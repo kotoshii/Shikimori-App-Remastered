@@ -10,7 +10,7 @@ apply plugin: 'kotlin-kapt'
 //before reading it, so a release got the stored number plus two (P7-T16)
 def versionMajor = 0
 def versionMinor = 10
-def versionPatch = 6
+def versionPatch = 7
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
 
 def versionFile = file('version.properties')
