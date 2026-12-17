@@ -180,6 +180,7 @@ class UserFragment : BaseFragment<UserPresenter, UserView>(), UserView {
         with(binding.appBarLayout.toolbar) {
             navigationIcon = null
             inflateMenu(R.menu.menu_user)
+            showMenuIcons()
             setOnMenuItemClickListener {
                 when (it.itemId) {
                     R.id.item_settings -> getPresenter().onSettingsClicked()

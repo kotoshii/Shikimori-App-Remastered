@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.utils
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.MenuItem
 import android.view.View
@@ -12,6 +13,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DimenRes
 import androidx.annotation.DrawableRes
+import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.iterator
@@ -97,6 +99,18 @@ fun Toolbar.hideMenu() {
 
 fun Toolbar.showMenu() {
     this.menu?.iterator()?.forEach { menuItem -> menuItem.isVisible = true }
+}
+
+/**
+ * Every ⋮ option has an icon (SPEC.md §5.5 `Menu`), given in the menu XML with its tint. A row of the ⋮
+ * popup draws its item's icon only when the menu asks for optional icons (appcompat's
+ * `MenuItemImpl.shouldShowIcon`), which is off by default. Call it after each `inflateMenu` whose menu has
+ * ⋮ options. `MenuBuilder` is marked for appcompat's own use (a lint error, not a build one), so the one
+ * call to it lives here.
+ */
+@SuppressLint("RestrictedApi")
+fun Toolbar.showMenuIcons() {
+    (menu as? MenuBuilder)?.setOptionalIconsVisible(true)
 }
 
 /**

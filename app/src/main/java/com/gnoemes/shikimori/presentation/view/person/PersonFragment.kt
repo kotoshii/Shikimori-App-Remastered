@@ -21,6 +21,7 @@ import com.gnoemes.shikimori.presentation.view.common.holders.DetailsHeadSimpleV
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.ifNotNull
 import com.gnoemes.shikimori.utils.images.ImageLoader
+import com.gnoemes.shikimori.utils.showMenuIcons
 import com.gnoemes.shikimori.utils.withArgs
 import javax.inject.Inject
 
@@ -66,6 +67,7 @@ class PersonFragment : BaseFragment<PersonPresenter, PersonView>(), PersonView {
             addBackButton { getPresenter().onBackPressed() }
             setTitle(R.string.common_person)
             inflateMenu(R.menu.menu_browser)
+            showMenuIcons()
             setOnMenuItemClickListener {
                 when (it.itemId) {
                     R.id.item_open_in_browser -> getPresenter().onOpenInBrowser()
