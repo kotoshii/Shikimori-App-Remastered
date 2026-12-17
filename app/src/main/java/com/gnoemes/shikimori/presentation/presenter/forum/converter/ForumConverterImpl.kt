@@ -20,17 +20,15 @@ class ForumConverterImpl @Inject constructor(
 
     companion object {
         /**
-         * Forums `/api/forums` returns but the forum screen must not offer:
-         * - hidden and premoderation are moderation forums, absent from shikimori.io's own menu;
-         * - tierlists and reviews cannot be opened: `/api/topics` answers 422 for those `forum`
-         *   values (checked 2026-10-01). Their topics still turn up in "all", which is why the
-         *   types themselves stay in [ForumType].
+         * Forums `/api/forums` returns but the forum screen must not offer: hidden and premoderation,
+         * the moderation forums, absent from shikimori.io's own menu. Their topics can still turn up
+         * in "all", which is why the types themselves stay in [ForumType]. (tierlists and reviews were
+         * here while `/api/topics` answered 422 for them, 2026-10-01 to at least 2026-12-09; they open
+         * since, checked 2026-12-17. tools/check_forums.py checks both lists every week.)
          */
         private val UNLISTABLE = setOf(
                 ForumType.HIDDEN,
-                ForumType.PREMODERATION,
-                ForumType.TIERLISTS,
-                ForumType.REVIEWS
+                ForumType.PREMODERATION
         )
     }
 }
