@@ -135,6 +135,8 @@
         <item name="android:listDivider">@drawable/list_divider_default</item>
 
         <item name="colorRateDefault">@color/rate_default_transparent</item>
+        <item name="colorRatePlanned">@color/rate_planned_transparent</item>
+        <item name="colorRateRewatching">@color/rate_rewatching_transparent</item>
         <item name="colorRateWatched">@color/rate_watched_transparent</item>
         <item name="colorRateOnHold">@color/rate_on_hold_transparent</item>
         <item name="colorRateDropped">@color/rate_dropped_transparent</item>
@@ -203,6 +205,8 @@
         <item name="android:listDivider">@drawable/list_divider_dark</item>
 
         <item name="colorRateDefault">@color/rate_default_transparent</item>
+        <item name="colorRatePlanned">@color/rate_planned_transparent</item>
+        <item name="colorRateRewatching">@color/rate_rewatching_transparent</item>
         <item name="colorRateWatched">@color/rate_watched_transparent</item>
         <item name="colorRateOnHold">@color/rate_on_hold_transparent</item>
         <item name="colorRateDropped">@color/rate_dropped_transparent</item>
@@ -277,6 +281,8 @@
         <item name="themeStrokeWidth">1dp</item>
 
         <item name="colorRateDefault">@color/rate_default_transparent</item>
+        <item name="colorRatePlanned">@color/rate_planned_transparent</item>
+        <item name="colorRateRewatching">@color/rate_rewatching_transparent</item>
         <item name="colorRateWatched">@color/rate_watched_transparent</item>
         <item name="colorRateOnHold">@color/rate_on_hold_transparent</item>
         <item name="colorRateDropped">@color/rate_dropped_transparent</item>

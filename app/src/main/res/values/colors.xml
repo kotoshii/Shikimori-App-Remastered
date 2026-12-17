@@ -136,8 +136,14 @@
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
 
+    <!--rate_default is «Смотрю»; «Запланировано» and «Пересматриваю» have their own since P13-T2 (P13-T1 Q46 a: these
+    darker shades, readable as text on white)-->
     <color name="rate_default_transparent">#1f3d5afe</color>
     <color name="rate_default_dark">#3d5afe</color>
+    <color name="rate_planned_transparent">#1f7986cb</color>
+    <color name="rate_planned_dark">#7986cb</color>
+    <color name="rate_rewatching_transparent">#1f0288d1</color>
+    <color name="rate_rewatching_dark">#0288d1</color>
     <color name="rate_watched_transparent">#1f00a700</color>
     <color name="rate_watched_dark">#00a700</color>
     <color name="rate_on_hold_transparent">#1fa26450</color>

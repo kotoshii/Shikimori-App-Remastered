@@ -37,6 +37,8 @@
     <attr name="themeStrokeWidth" format="dimension" />
 
     <attr name="colorRateDefault" format="color" />
+    <attr name="colorRatePlanned" format="color" />
+    <attr name="colorRateRewatching" format="color" />
     <attr name="colorRateWatched" format="color" />
     <attr name="colorRateOnHold" format="color" />
     <attr name="colorRateDropped" format="color" />
