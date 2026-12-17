@@ -67,13 +67,16 @@ class GlideImageLoader @Inject constructor(
                 .into(image)
     }
 
+    //through PictureTarget as setCircleImage, so a failed logo follows the app's rule (design system SPEC §6 item 13)
     override fun setBlurredCircleImage(image: ImageView, url: String?, radius: Int, sampling: Int) {
+        val target = PictureTarget(image)
         GlideApp.with(image)
-                .asDrawable()
+                .asBitmap()
                 .load(url)
                 .transform(BlurTransformation(radius, sampling))
                 .dontAnimate()
-                .into(image)
+                .listener(target)
+                .into(target)
     }
 
     override fun clearImage(image: ImageView) {
