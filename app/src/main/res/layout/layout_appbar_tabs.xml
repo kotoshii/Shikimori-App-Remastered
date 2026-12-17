@@ -9,16 +9,7 @@
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayout"
-        android:layout_width="match_parent"
-        android:layout_height="?actionBarSize"
-        android:background="?attr/colorPrimary"
-        app:tabContentStart="20dp"
-        app:tabIndicatorColor="?attr/colorAccent"
-        app:tabIndicatorFullWidth="true"
-        app:tabIndicatorHeight="4dp"
-        app:tabMode="scrollable"
-        app:tabPadding="4dp"
-        app:tabSelectedTextColor="?attr/colorOnPrimary"
-        app:tabTextAppearance="@style/TabsTextStyle" />
+        style="@style/TabLayoutStyle"
+        android:layout_width="match_parent" />
 
 </com.google.android.material.appbar.AppBarLayout>

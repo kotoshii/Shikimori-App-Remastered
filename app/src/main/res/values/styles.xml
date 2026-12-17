@@ -100,6 +100,27 @@
         <item name="android:textSize">16sp</item>
     </style>
 
+    <!-- The one tab bar (design system SPEC §5.5 Tabs). A label's colour goes here, never into TabsTextStyle:
+         item_calendar.xml uses that too. tabMinWidth 0: else a scrollable or auto tab is at least 72 dp wide.
+         The strip starts tabContentStart − tabPaddingStart in (4 dp), so the first label starts 20 dp in. -->
+    <style name="TabLayoutStyle">
+        <item name="android:layout_height">?actionBarSize</item>
+        <item name="android:background">?attr/colorPrimary</item>
+        <item name="tabContentStart">20dp</item>
+        <item name="tabIndicatorColor">?attr/colorAccent</item>
+        <item name="tabIndicatorFullWidth">true</item>
+        <item name="tabIndicatorHeight">4dp</item>
+        <item name="tabMode">auto</item>
+        <item name="tabMinWidth">0dp</item>
+        <item name="tabPaddingStart">16dp</item>
+        <item name="tabPaddingEnd">16dp</item>
+        <item name="tabPaddingTop">0dp</item>
+        <item name="tabPaddingBottom">0dp</item>
+        <item name="tabSelectedTextColor">?attr/colorOnPrimary</item>
+        <item name="tabTextColor">?attr/colorOnPrimarySecondary</item>
+        <item name="tabTextAppearance">@style/TabsTextStyle</item>
+    </style>
+
     <style name="PlayerTitleTextAppearance" parent="@style/Widget.MaterialComponents.Toolbar">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/player_controls</item>
