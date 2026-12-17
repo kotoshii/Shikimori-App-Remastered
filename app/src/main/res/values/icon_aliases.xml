@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design system icons that share a glyph with another: one drawable, one name per meaning.
+     Written by icons_to_drawables.py from icons.json; change the icons there. -->
+<resources>
+    <!-- "reviews", the forum «Отзывы» (reviews as a kind; not one review's opinion, that is thumbUp/thumbDown): the glyph of ic_recommend -->
+    <drawable name="ic_reviews">@drawable/ic_recommend</drawable>
+</resources>
