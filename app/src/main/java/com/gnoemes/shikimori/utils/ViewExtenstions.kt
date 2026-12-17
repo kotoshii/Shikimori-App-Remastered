@@ -116,8 +116,14 @@ fun Toolbar.showMenuIcons() {
 /**
  * A number at the toolbar's end, such as how many clubs: one menu item, its title replaced each time.
  * Each screen added another item on every load, so a refresh piled them up (BUGS #45).
+ * An empty list shows no number (SPEC §5.5 `Toolbar`): a count of 0 removes it. The screens send the
+ * count only with loaded data, so there is none while the first load runs or after it failed.
  */
 fun Toolbar.showCount(count: Int) {
+    if (count <= 0) {
+        menu.removeItem(R.id.item_count)
+        return
+    }
     if (menu.findItem(R.id.item_count) == null) inflateMenu(R.menu.menu_count)
     menu.findItem(R.id.item_count)?.title = count.toString()
 }
