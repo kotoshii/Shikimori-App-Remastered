@@ -10,16 +10,19 @@ interface BasePaginationView : BaseFragmentView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showData(data: List<Any>)
 
+    //the four are states of the list's one end row (the next page's spinner, or the failed line for a page that
+    //failed): one tag, so a rebuilt view gets only the last. The spinner's pair was replayed call by call, every
+    //call since the presenter started (SPEC §5.7)
+    @StateStrategyType(AddToEndSingleTagStrategy::class, tag = "pageEnd")
     fun showPageLoading()
 
+    @StateStrategyType(AddToEndSingleTagStrategy::class, tag = "pageEnd")
     fun hidePageLoading()
 
-    //«Повторить» at the end of the list for a page that failed; one tag, so only the last of the two is
-    //shown again when the view is rebuilt
-    @StateStrategyType(AddToEndSingleTagStrategy::class, tag = "pageError")
+    @StateStrategyType(AddToEndSingleTagStrategy::class, tag = "pageEnd")
     fun showPageError()
 
-    @StateStrategyType(AddToEndSingleTagStrategy::class, tag = "pageError")
+    @StateStrategyType(AddToEndSingleTagStrategy::class, tag = "pageEnd")
     fun hidePageError()
 
     fun onAllData()
