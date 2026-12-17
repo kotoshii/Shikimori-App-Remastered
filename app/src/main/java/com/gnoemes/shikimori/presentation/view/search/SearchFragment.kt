@@ -81,6 +81,7 @@ class SearchFragment : BasePaginationFragment<Any, SearchPresenter, SearchView>(
         private const val PHONE_WIDTH_DP = 360
         private const val SIDE_DP = 16
         private const val GAP_DP = 8
+        private const val FAB_SPACE_DP = 72
 
         fun newInstance(data: SearchNavigationData?) = SearchFragment().withArgs { putParcelable(AppExtras.ARGUMENT_SEARCH_DATA, data) }
     }
@@ -134,11 +135,16 @@ class SearchFragment : BasePaginationFragment<Any, SearchPresenter, SearchView>(
             //than the middle ones
             val gap = context.dp(GAP_DP)
             val halfGap = gap / 2
-            addItemDecoration(GridItemDecorator(gap, halfGap))
+            //the end row (the spinner, the failed line) spans the screen as on the other paged lists: inside the
+            //grid's 16 dp sides the failed line's text sat 32 dp in (P13-T2 stage 4, Test 4)
+            addItemDecoration(GridItemDecorator(gap, halfGap, fullWidth = searchAdapter::isEndRowAt))
             //the first row starts below the bar, as on «Списки», and the rows scroll on under it. 12dp below the
             //bar (with the first row's own half gap), as the rows are apart: it was 8 (the user's device test, 2026-11-12)
+            //the end of the list stops above the filters button (56 dp and its 16 dp margin): it covered the last cards'
+            //corner and the failed line's «Повторить» (P13-T2 stage 4, Test 4)
             clipToPadding = false
-            updatePadding(left = context.dp(SIDE_DP) - halfGap, top = context.dp(68), right = context.dp(SIDE_DP) - halfGap)
+            updatePadding(left = context.dp(SIDE_DP) - halfGap, top = context.dp(68), right = context.dp(SIDE_DP) - halfGap,
+                    bottom = context.dp(FAB_SPACE_DP))
             addOnScrollListener(nextPageListener)
         }
 

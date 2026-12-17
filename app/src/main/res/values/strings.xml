@@ -51,6 +51,7 @@
     <string name="common_error_signed_out">Сессия истекла, войдите снова</string>
     <string name="common_no_app_to_open">Нет приложения, чтобы открыть это</string>
     <string name="common_error_message_without_pull">Похоже, что у Вас отсутствует интернет-соединение или произошла ошибка.</string>
+    <string name="common_next_page_failed">Не удалось загрузить следующую страницу.</string>
     <string name="common_description">Описание</string>
     <string name="common_cancel">Отмена</string>
     <string name="common_cancel_variant">Отменить</string>

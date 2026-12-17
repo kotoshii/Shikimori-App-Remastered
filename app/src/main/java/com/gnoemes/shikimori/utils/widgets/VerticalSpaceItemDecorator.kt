@@ -4,11 +4,17 @@ import android.graphics.Rect
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 
+/**
+ * [space] above every row, and more before the first and after the last with [firstAndLastDoubleOrCustomSpacing].
+ * [ownSpacing] rows get none: they bring their own (a paged list's end row, the failed line: 8 dp above it and 16 dp
+ * below looked uneven, P13-T2 stage 4 Q9).
+ */
 class VerticalSpaceItemDecorator(
         private val space: Int,
         private val firstAndLastDoubleOrCustomSpacing: Boolean = false,
         private val firstCustomSpacing: Int = -1,
-        private val lastCustomSpacing: Int = -1
+        private val lastCustomSpacing: Int = -1,
+        private val ownSpacing: (position: Int) -> Boolean = { false }
 ) : RecyclerView.ItemDecoration() {
 
     private val firstHasCustom: Boolean
@@ -20,6 +26,7 @@ class VerticalSpaceItemDecorator(
     override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
         val pos = parent.getChildAdapterPosition(view)
         val lastIndex = parent.adapter?.itemCount?.minus(1)
+        if (pos != RecyclerView.NO_POSITION && ownSpacing(pos)) return
 
         outRect.top = space
         if (pos == lastIndex) outRect.bottom = space

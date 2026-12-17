@@ -60,7 +60,8 @@ class UserHistoryFragment : BasePaginationFragment<UserHistoryViewModel, UserHis
         with(defaultList.recyclerView) {
             adapter = this@UserHistoryFragment.adapter
             layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
-            addItemDecoration(VerticalSpaceItemDecorator(context.dimen(R.dimen.margin_normal).toInt(), true, 0))
+            addItemDecoration(VerticalSpaceItemDecorator(context.dimen(R.dimen.margin_normal).toInt(), true, 0,
+                    ownSpacing = historyAdapter::isEndRowAt))
             background = ColorDrawable(context.colorAttr(R.attr.colorPrimary))
             addOnScrollListener(nextPageListener)
         }

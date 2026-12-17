@@ -5,9 +5,14 @@ import android.view.View
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
+/**
+ * Even gaps between a grid's cells. [fullWidth] rows (a paged list's end row) take the list's whole width, its
+ * side padding too, so their own paddings place them as in a plain list.
+ */
 class GridItemDecorator(
         private val spacing: Int,
-        private val margin: Int = spacing
+        private val margin: Int = spacing,
+        private val fullWidth: (position: Int) -> Boolean = { false }
 ) : RecyclerView.ItemDecoration() {
 
     private val halfSpacing = spacing / 2
@@ -54,7 +59,12 @@ class GridItemDecorator(
 
         setTopSpacing()
         setBottomSpacing()
-        setLeftSpacing()
-        setRightSpacing()
+        if (pos != RecyclerView.NO_POSITION && fullWidth(pos)) {
+            outRect.left = -parent.paddingLeft
+            outRect.right = -parent.paddingRight
+        } else {
+            setLeftSpacing()
+            setRightSpacing()
+        }
     }
 }
