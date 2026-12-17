@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--the ring of the edit sheet's status buttons, the tiles' ring (colorTileBorder); none on the chosen one-->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:color="@android:color/transparent" android:state_checked="true"/>
     <item android:color="@android:color/transparent" android:state_selected="true"/>
-    <item android:color="?attr/colorDivider" />
+    <item android:color="?attr/colorTileBorder" />
 </selector>

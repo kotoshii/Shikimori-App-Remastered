@@ -11,7 +11,7 @@
     app:cardElevation="0dp"
     app:cardPreventCornerOverlap="false"
     app:strokeWidth="1dp"
-    app:strokeColor="?attr/colorDivider"
+    app:strokeColor="?attr/colorTileBorder"
     app:contentPadding="16dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout

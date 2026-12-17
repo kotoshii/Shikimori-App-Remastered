@@ -51,7 +51,7 @@
                 android:textSize="14sp"
                 app:icon="@drawable/ic_sort"
                 app:iconTint="?attr/colorOnPrimary"
-                app:strokeColor="?attr/colorDivider"
+                app:strokeColor="?attr/colorTileBorder"
                 app:strokeWidth="1dp"
                 tools:text="@string/sort_episodes" />
 

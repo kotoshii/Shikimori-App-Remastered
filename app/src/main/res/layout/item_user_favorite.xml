@@ -6,7 +6,7 @@
     app:cardCornerRadius="8dp"
     app:cardElevation="0dp"
     app:cardPreventCornerOverlap="false"
-    app:strokeColor="?attr/colorDivider"
+    app:strokeColor="?attr/colorTileBorder"
     app:strokeWidth="1dp">
 
     <ImageView

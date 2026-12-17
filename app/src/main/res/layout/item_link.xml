@@ -12,7 +12,7 @@
     app:cardBackgroundColor="@android:color/transparent"
     app:cardCornerRadius="4dp"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/colorDivider"
+    app:strokeColor="?attr/colorTileBorder"
     app:strokeWidth="1dp"
     tools:layout_marginTop="8dp">
 

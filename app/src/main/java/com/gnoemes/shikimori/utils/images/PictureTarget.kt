@@ -125,8 +125,9 @@ class PictureTarget(view: ImageView) : BitmapImageViewTarget(view), RequestListe
     private fun tintIcon() =
             ImageViewCompat.setImageTintList(view, ColorStateList.valueOf(view.context.colorAttr(R.attr.colorOnPrimarySecondary)))
 
-    //the line of the list's cards, so a picture missing from a card reads as part of it
-    private fun outlineColor() = view.context.colorAttr(R.attr.colorDivider)
+    //the ring of the list's cards, so a picture missing from a card reads as part of it; a round one
+    //takes the avatars' ring, which stays the divider colour (design system SPEC §5.3, UserRow)
+    private fun outlineColor() = view.context.colorAttr(if (round != null) R.attr.colorDivider else R.attr.colorTileBorder)
 
     private fun outlineWidth() = view.resources.getDimensionPixelSize(R.dimen.picture_outline_width)
 

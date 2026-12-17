@@ -289,6 +289,24 @@
         <item name="android:letterSpacing" tools:targetApi="lollipop">0.03</item>
     </style>
 
+    <!--the design system's ActionTile (SPEC §5.3): the title page's tiles («Хронология», «Похожее»…), and the
+    profile's later. Its size and paddings stay in each layout-->
+    <style name="ActionTileStyle" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="cardCornerRadius">8dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardMaxElevation">0dp</item>
+        <item name="cardPreventCornerOverlap">false</item>
+        <item name="rippleColor">?attr/colorDivider</item>
+        <item name="strokeColor">?attr/colorTileBorder</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="ActionTileLabelStyle">
+        <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
+        <item name="android:textSize">10sp</item>
+    </style>
+
     <style name="BackDropCardStyle" parent="Widget.MaterialComponents.CardView">
         <item name="shapeAppearance">@style/BackDropShapeStyle</item>
         <item name="cardPreventCornerOverlap">true</item>
