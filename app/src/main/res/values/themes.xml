@@ -18,6 +18,8 @@
 
         <item name="md_corner_radius">8dp</item>
         <item name="md_color_button_text">?attr/colorSecondary</item>
+        <!-- dialog buttons as their strings are written: «Отмена», not «ОТМЕНА» (SPEC.md §5.5 `Dialog`) -->
+        <item name="md_button_casing">literal</item>
         <item name="android:popupMenuStyle">@style/PopupMenuTheme</item>
         <item name="popupMenuStyle">@style/PopupMenuTheme</item>
         <item name="drawerArrowStyle">@style/DrawerIconStyle</item>

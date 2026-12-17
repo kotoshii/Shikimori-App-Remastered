@@ -20,7 +20,9 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.ViewBindings
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.presentation.view.settings.ToolbarCallback
 import com.gnoemes.shikimori.utils.HostingFilter
+import com.gnoemes.shikimori.utils.cancelButton
 import com.gnoemes.shikimori.utils.colorAttr
+import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.getDefaultSharedPreferences
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.putStringSet
@@ -129,7 +131,7 @@ class HostingFilterFragment : Fragment(), Toolbar.OnMenuItemClickListener {
             customView(R.layout.dialog_add_hosting)
             //the app's own strings: android.R.string.* follows the device locale, so it showed
             //"Cancel" on an english phone in an otherwise russian ui
-            negativeButton(res = R.string.common_cancel) { dismiss() }
+            cancelButton { dismiss() }
             //the dialog has to survive a bad value so the error can be shown in place
             noAutoDismiss()
 
@@ -171,8 +173,8 @@ class HostingFilterFragment : Fragment(), Toolbar.OnMenuItemClickListener {
             //the domain is deliberately not named - some are long enough to wreck the dialog, and
             //the row that was just tapped is the answer to "which one"
             message(R.string.settings_hosting_filter_delete_message)
-            negativeButton(res = R.string.common_cancel)
-            positiveButton(res = R.string.settings_hosting_filter_delete) { delete(domain) }
+            cancelButton()
+            destructiveButton(R.string.settings_hosting_filter_delete) { delete(domain) }
         }
     }
 
