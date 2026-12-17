@@ -42,13 +42,11 @@
 
     <ImageView
         android:id="@+id/commentImageView"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
+        style="@style/CountIconStyle"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="4dp"
         android:layout_marginRight="4dp"
         android:layout_marginBottom="8dp"
-        android:tint="?attr/colorPrimaryDark"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/commentView"
         app:layout_constraintTop_toBottomOf="@+id/barrier"
@@ -57,12 +55,12 @@
 
     <TextView
         android:id="@+id/commentView"
+        style="@style/CountTextStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="16dp"
         android:layout_marginRight="16dp"
-        android:textColor="?attr/colorPrimaryDark"
-        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="@+id/commentImageView"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/commentImageView"
         tools:text="42" />

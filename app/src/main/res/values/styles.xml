@@ -302,6 +302,24 @@
         <item name="android:letterSpacing" tools:targetApi="lollipop">0</item>
     </style>
 
+    <!--the design system's Count (SPEC §5.2): a 14 dp icon, 4 dp, a 12 sp number, both in the secondary text colour
+    (the topic rows' comments). The icon's place and the gap stay in each layout-->
+    <!--src_in: the colour is see-through (60%), and an ImageView's default src_atop laid it over the black icon as
+    pure black (P13-T2 stage 4, Test 7)-->
+    <style name="CountIconStyle">
+        <item name="android:layout_width">14dp</item>
+        <item name="android:layout_height">14dp</item>
+        <item name="android:tint">?attr/colorOnPrimarySecondary</item>
+        <item name="android:tintMode">src_in</item>
+    </style>
+
+    <style name="CountTextStyle">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+
     <!--the design system's ActionTile (SPEC §5.3): the title page's tiles («Хронология», «Похожее»…), and the
     profile's later. Its size and paddings stay in each layout-->
     <style name="ActionTileStyle" parent="Widget.MaterialComponents.CardView">
