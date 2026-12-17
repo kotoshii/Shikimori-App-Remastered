@@ -60,6 +60,40 @@
         <item name="android:textSize">18sp</item>
     </style>
 
+    <!--the design system's type (SPEC §3.3), each in the colour of its main use. lineHeight is appcompat's, read by
+    AppCompatTextView (the inflated TextViews), not by a TextView made in code-->
+    <!--card-title: a topic card's title-->
+    <style name="TextCardTitleStyle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">22sp</item>
+    </style>
+
+    <!--body-medium: row titles, text buttons-->
+    <style name="TextBodyMediumStyle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+
+    <!--secondary: metadata lines, the toolbar's second line-->
+    <style name="TextSecondaryStyle">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+
+    <!--tag: a type tag's label, white on the tag's colour-->
+    <style name="TextTagStyle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">11sp</item>
+        <item name="lineHeight">18sp</item>
+    </style>
+
     <style name="TabsTextStyle">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">?attr/colorOnSurface</item>

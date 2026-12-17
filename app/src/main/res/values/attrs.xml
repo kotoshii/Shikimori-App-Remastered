@@ -2,7 +2,25 @@
 <resources>
     <attr name="colorSecondaryTransparent" format="color" />
     <attr name="colorOnPrimarySecondary" format="color" />
+    <!--the faint text (38%, the design system's text-3): the «•» dividers and small texts on the cards
+    (faintTextColor), disabled texts. Never for a text that must be read-->
+    <attr name="colorOnPrimaryFaint" format="color" />
     <attr name="colorDivider" format="color" />
+    <!--the design system's tokens (knowledge/design-system SPEC §3.1): the empty part of a progress bar or a chart;
+    the ring of an outlined tile, card or button; a soft filled box and its ring (AMOLED only); a text field's ring
+    at rest; a neutral chip's fill and its ring (AMOLED only)-->
+    <attr name="colorTrack" format="color" />
+    <attr name="colorTileBorder" format="color" />
+    <attr name="colorFill" format="color" />
+    <attr name="colorFillBorder" format="color" />
+    <attr name="colorFieldBorder" format="color" />
+    <attr name="colorChipBackground" format="color" />
+    <attr name="colorChipBorder" format="color" />
+    <!--a review's opinion as text and icon, and the «against» votes: lighter on the dark themes-->
+    <attr name="colorOpinionPositive" format="color" />
+    <attr name="colorOpinionNeutral" format="color" />
+    <attr name="colorOpinionNegative" format="color" />
+    <attr name="colorVoteDown" format="color" />
     <attr name="colorTransparentBackground" format="color" />
     <attr name="colorOnTransparentBackground" format="color" />
     <attr name="colorDialogSurface" format="color" />
