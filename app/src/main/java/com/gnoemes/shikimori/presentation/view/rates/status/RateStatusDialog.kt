@@ -89,8 +89,8 @@ class RateStatusDialog : BaseBottomSheetDialogFragment() {
     private fun getTintColor(status: RateStatus): Int {
         return when (status) {
             RateStatus.WATCHING -> R.color.selector_rate_item_menu_text_color_blue
-            RateStatus.PLANNED -> R.color.selector_rate_item_menu_text_color_blue
-            RateStatus.REWATCHING -> R.color.selector_rate_item_menu_text_color_blue
+            RateStatus.PLANNED -> R.color.selector_rate_item_menu_text_color_planned
+            RateStatus.REWATCHING -> R.color.selector_rate_item_menu_text_color_rewatching
             RateStatus.COMPLETED -> R.color.selector_rate_item_menu_text_color_green
             RateStatus.ON_HOLD -> R.color.selector_rate_item_menu_text_color_gray
             RateStatus.DROPPED -> R.color.selector_rate_item_menu_text_color_red
@@ -100,8 +100,8 @@ class RateStatusDialog : BaseBottomSheetDialogFragment() {
     private fun getSelector(status: RateStatus): Int {
         return when (status) {
             RateStatus.WATCHING -> R.drawable.selector_rate_item_menu_background_default_second
-            RateStatus.PLANNED -> R.drawable.selector_rate_item_menu_background_default_second
-            RateStatus.REWATCHING -> R.drawable.selector_rate_item_menu_background_default_second
+            RateStatus.PLANNED -> R.drawable.selector_rate_item_menu_background_planned_second
+            RateStatus.REWATCHING -> R.drawable.selector_rate_item_menu_background_rewatching_second
             RateStatus.COMPLETED -> R.drawable.selector_rate_item_menu_background_watched_second
             RateStatus.ON_HOLD -> R.drawable.selector_rate_item_menu_background_on_hold_second
             RateStatus.DROPPED -> R.drawable.selector_rate_item_menu_background_dropped_second

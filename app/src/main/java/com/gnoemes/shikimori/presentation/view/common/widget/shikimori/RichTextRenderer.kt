@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.common.widget.shikimori
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -89,6 +90,8 @@ class RichTextRenderer(
     private val codeBackground = context.colorAttr(R.attr.colorTextCodeBackground)
     private val secondaryColor = context.colorAttr(R.attr.colorOnPrimarySecondary)
     private val openSpoilerTint = context.colorAttr(R.attr.colorTextSpoilerOpen)
+    private val accentColor = context.colorAttr(R.attr.colorAccent)
+    private val tileBorderColor = context.colorAttr(R.attr.colorTileBorder)
     private val borderWidth = context.dimenAttr(R.attr.themeStrokeWidth)
     private val borderColor = context.colorAttr(R.attr.colorDivider)
     private val banColor = ContextCompat.getColor(context, R.color.text_ban)
@@ -186,15 +189,27 @@ class RichTextRenderer(
         return barBox(quoteBarColor, content)
     }
 
-    /** A spoiler shown as a button with its label; a tap opens and closes the box below it. */
+    /**
+     * A spoiler shown as an outlined button with its label and a chevron, the design system's (SPEC §6 item 1;
+     * it was a grey filled one, which looked like the site, not the app); a tap opens and closes the box below it.
+     * A full-width one keeps its chevron at the button's end.
+     */
     private fun spoiler(spoiler: Block.Spoiler, align: Int): View {
         val column = column()
         val button = AppCompatTextView(context).apply {
-            setTextColor(Color.WHITE)
-            setBackgroundColor(spoilerColor)
-            setPadding(context.dp(10), context.dp(4), context.dp(10), context.dp(4))
+            text = spans(spoiler.label.ifEmpty { defaultLabel() }, null, links = false)
+            setTextColor(accentColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, SPOILER_TEXT_SP)
+            minHeight = context.dp(30)
+            setPadding(context.dp(10), context.dp(4), context.dp(6), context.dp(4))
             gravity = if (spoiler.isCentered) Gravity.CENTER else Gravity.START or Gravity.CENTER_VERTICAL
             if (spoiler.isFullWidth) setTypeface(typeface, Typeface.BOLD)
+            background = GradientDrawable().apply {
+                setStroke(context.dp(1), tileBorderColor)
+                cornerRadius = context.dp(4).toFloat()
+            }
+            compoundDrawablePadding = context.dp(2)
+            compoundDrawableTintList = ColorStateList.valueOf(accentColor)
         }
         column.addView(button, LinearLayout.LayoutParams(if (spoiler.isFullWidth) MATCH else WRAP, WRAP).apply { gravity = align })
         var box: View? = null
@@ -203,22 +218,22 @@ class RichTextRenderer(
             if (open && shown == null) {
                 val content = boxContent()
                 addBlocks(spoiler.blocks, content, align)
-                box = barBox(spoilerColor, content).also { column.addView(it) }
+                box = barBox(spoilerColor, content).also {
+                    column.addView(it, matchWidth().apply { topMargin = context.dp(4) })
+                }
             } else shown?.visibility = if (open) View.VISIBLE else View.GONE
-            button.text = spoilerButtonText(spoiler, open)
+            val chevron = context.drawable(if (open) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down)
+                    ?.apply { setBounds(0, 0, context.dp(18), context.dp(18)) }
+            button.setCompoundDrawablesRelative(null, null, chevron, null)
         }
         show(spoiler in opened)
-        button.setOnClickListener {
+        button.onTap {
             val open = spoiler !in opened
             if (open) opened.add(spoiler) else opened.remove(spoiler)
             show(open)
         }
         return column
     }
-
-    private fun spoilerButtonText(spoiler: Block.Spoiler, open: Boolean): CharSequence =
-            spans(spoiler.label.ifEmpty { defaultLabel() }, null, links = false)
-                    .append(if (open) "  ▴" else "  ▾")
 
     /**
      * A box with a coloured bar on its left: quotes, open spoilers, ban notes. On Amoled it is black like the
@@ -632,6 +647,8 @@ class RichTextRenderer(
         const val LABEL_PX = 12f
         const val LABEL_SPACING_PX = 0.5f
         const val REPLIES_TEXT_SP = 12f
+        //a block spoiler's label, as the design system's outlined button draws it
+        const val SPOILER_TEXT_SP = 13f
 
         //the site draws smileys 32 px high beside 13 px text; here a little over the line, to keep lines even
         const val SMILEY_SCALE = 1.6f

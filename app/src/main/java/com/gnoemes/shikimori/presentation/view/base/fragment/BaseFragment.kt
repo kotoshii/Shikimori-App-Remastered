@@ -78,7 +78,7 @@ abstract class BaseFragment<Presenter : BasePresenter<View>, View : BaseNetworkV
     private val screenContent: android.view.View? get() = screenView(R.id.fragment_content)
 
     //each found once per view and kept, as the synthetics' cache kept it: list rows carry the same ids
-    //(item_page_error's networkErrorView, item_progress's progressBar) and sit earlier in the tree than
+    //(item_progress's progressBar) and sit earlier in the tree than
     //fragment_base's own, so a later search could find a row's (P7-T14, the 5a review)
     private val screenViews = HashMap<Int, android.view.View>()
 

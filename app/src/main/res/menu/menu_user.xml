@@ -10,7 +10,9 @@
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/item_sign_out"
+        android:icon="@drawable/ic_logout"
         android:title="@string/user_sign_out"
+        app:iconTint="?attr/colorOnPrimarySecondary"
         android:visible="false"
         app:showAsAction="never" />
 </menu>

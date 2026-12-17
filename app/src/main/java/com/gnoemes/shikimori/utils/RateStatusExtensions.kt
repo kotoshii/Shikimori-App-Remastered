@@ -23,7 +23,9 @@ val RateStatus.iconRes: Int
 @get:ColorRes
 val RateStatus.badgeColorRes: Int
     get() = when (this) {
-        RateStatus.WATCHING, RateStatus.PLANNED, RateStatus.REWATCHING -> R.color.rate_default_dark
+        RateStatus.WATCHING -> R.color.rate_default_dark
+        RateStatus.PLANNED -> R.color.rate_planned_dark
+        RateStatus.REWATCHING -> R.color.rate_rewatching_dark
         RateStatus.COMPLETED -> R.color.rate_watched_dark
         RateStatus.ON_HOLD -> R.color.rate_on_hold_dark
         RateStatus.DROPPED -> R.color.rate_dropped_dark
@@ -54,7 +56,9 @@ fun MaterialButton.bindRateStatus(status: RateStatus?) {
     }
 
     val (background, tint) = when (status) {
-        RateStatus.PLANNED, RateStatus.WATCHING, RateStatus.REWATCHING -> Pair(R.color.rate_default_transparent, R.color.rate_default_dark)
+        RateStatus.WATCHING -> Pair(R.color.rate_default_transparent, R.color.rate_default_dark)
+        RateStatus.PLANNED -> Pair(R.color.rate_planned_transparent, R.color.rate_planned_dark)
+        RateStatus.REWATCHING -> Pair(R.color.rate_rewatching_transparent, R.color.rate_rewatching_dark)
         RateStatus.DROPPED -> Pair(R.color.rate_dropped_transparent, R.color.rate_dropped_dark)
         RateStatus.ON_HOLD -> Pair(R.color.rate_on_hold_transparent, R.color.rate_on_hold_dark)
         RateStatus.COMPLETED -> Pair(R.color.rate_watched_transparent, R.color.rate_watched_dark)

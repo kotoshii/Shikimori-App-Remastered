@@ -41,6 +41,8 @@ class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickLis
             timePicker(currentTime = LocalTime(initValue.toLong()).toDateTimeToday().toGregorianCalendar()) { _, datetime ->
                 action.invoke(DateTime(datetime).withZone(DateTimeZone.UTC).millisOfDay)
             }
+            //after timePicker, which sets the system's cancel
+            cancelButton()
         }
     }
 

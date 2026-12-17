@@ -180,6 +180,7 @@ class UserFragment : BaseFragment<UserPresenter, UserView>(), UserView {
         with(binding.appBarLayout.toolbar) {
             navigationIcon = null
             inflateMenu(R.menu.menu_user)
+            showMenuIcons()
             setOnMenuItemClickListener {
                 when (it.itemId) {
                     R.id.item_settings -> getPresenter().onSettingsClicked()
@@ -198,7 +199,7 @@ class UserFragment : BaseFragment<UserPresenter, UserView>(), UserView {
         context!!.materialDialog().show {
             message(R.string.user_sign_out_confirm)
             positiveButton(R.string.user_sign_out) { getPresenter().onSignOutConfirmed() }
-            negativeButton(R.string.common_cancel)
+            cancelButton()
         }
     }
 

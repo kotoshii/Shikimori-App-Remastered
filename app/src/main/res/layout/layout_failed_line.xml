@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the design system's FailedLine (SPEC §5.4): what failed, and «Повторить», on one line. The end of a paged list
+whose next page failed (PageErrorAdapterDelegate); a block that failed later. Its own ids: a list row must not
+repeat the screen's (BaseFragment.screenView)-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingLeft="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="8dp"
+    android:paddingRight="8dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/failedLineText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="14sp"
+        app:lineHeight="20sp"
+        tools:text="@string/common_next_page_failed" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/failedLineRetry"
+        style="@style/TextButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginLeft="8dp"
+        android:text="@string/common_repeat" />
+
+</LinearLayout>

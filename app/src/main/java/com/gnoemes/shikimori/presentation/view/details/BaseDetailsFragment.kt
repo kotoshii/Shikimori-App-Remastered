@@ -107,6 +107,7 @@ abstract class BaseDetailsFragment<Presenter : BaseDetailsPresenter<View, *>, Vi
             addBackButton { getPresenter().onBackPressed() }
             title = null
             inflateMenu(menuRes)
+            showMenuIcons()
             onMenuClick {
                 when (it?.itemId) {
                     R.id.item_rate -> getPresenter().onAction(DetailsAction.RateStatusDialog)

@@ -3,13 +3,11 @@ package com.gnoemes.shikimori.utils
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
-import android.graphics.Color
 import android.os.Build
 import android.os.Handler
 import androidx.annotation.ColorInt
 import androidx.annotation.StyleRes
 import androidx.appcompat.view.ContextThemeWrapper
-import androidx.core.graphics.ColorUtils
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.AscentTheme
 import com.gnoemes.shikimori.entity.app.domain.Constants
@@ -59,10 +57,13 @@ val Context.activeTheme: Theme
 val Context.isDarkTheme: Boolean
     get() = activeTheme != Theme.DEFAULT
 
-/** The faint black or white (38%) of the «•» dividers and the small texts on the cards. */
+/**
+ * The faint black or white (38%, `colorOnPrimaryFaint`) of the «•» dividers and the small texts on the cards. Read
+ * through the theme on screen: the converters hold the application's context, whose theme is the manifest's light one.
+ */
 @get:ColorInt
 val Context.faintTextColor: Int
-    get() = ColorUtils.setAlphaComponent(if (isDarkTheme) Color.WHITE else Color.BLACK, 97)
+    get() = ContextThemeWrapper(this, activeTheme.style).colorAttr(R.attr.colorOnPrimaryFaint)
 
 /** The day theme's style, the one picked in settings. */
 val Context.getCurrentTheme: Int

@@ -18,6 +18,8 @@
 
         <item name="md_corner_radius">8dp</item>
         <item name="md_color_button_text">?attr/colorSecondary</item>
+        <!-- dialog buttons as their strings are written: «Отмена», not «ОТМЕНА» (SPEC.md §5.5 `Dialog`) -->
+        <item name="md_button_casing">literal</item>
         <item name="android:popupMenuStyle">@style/PopupMenuTheme</item>
         <item name="popupMenuStyle">@style/PopupMenuTheme</item>
         <item name="drawerArrowStyle">@style/DrawerIconStyle</item>
@@ -100,6 +102,20 @@
         <item name="colorRateDialog">@color/default_colorRateDialog</item>
         <item name="colorSnackbarSurface">@color/default_colorSnackBar</item>
 
+        <item name="colorOnPrimaryFaint">@color/default_colorOnPrimaryFaint</item>
+        <item name="colorTrack">@color/default_colorTrack</item>
+        <item name="colorTileBorder">@color/default_colorTileBorder</item>
+        <item name="colorFill">@color/default_colorFill</item>
+        <item name="colorFillBorder">@android:color/transparent</item>
+        <item name="colorFieldBorder">@color/default_colorFieldBorder</item>
+        <item name="colorChipBackground">@color/default_colorChipBackground</item>
+        <item name="colorChipBorder">@android:color/transparent</item>
+        <item name="colorError">@color/default_colorError</item>
+        <item name="colorOpinionPositive">@color/default_colorOpinionPositive</item>
+        <item name="colorOpinionNeutral">@color/default_colorOpinionNeutral</item>
+        <item name="colorOpinionNegative">@color/default_colorOpinionNegative</item>
+        <item name="colorVoteDown">@color/default_colorVoteDown</item>
+
         <item name="android:textColor">@color/default_colorOnSurface</item>
         <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
         <item name="android:textColorSecondary">?attr/colorOnPrimarySecondary</item>
@@ -121,6 +137,8 @@
         <item name="android:listDivider">@drawable/list_divider_default</item>
 
         <item name="colorRateDefault">@color/rate_default_transparent</item>
+        <item name="colorRatePlanned">@color/rate_planned_transparent</item>
+        <item name="colorRateRewatching">@color/rate_rewatching_transparent</item>
         <item name="colorRateWatched">@color/rate_watched_transparent</item>
         <item name="colorRateOnHold">@color/rate_on_hold_transparent</item>
         <item name="colorRateDropped">@color/rate_dropped_transparent</item>
@@ -158,6 +176,20 @@
         <item name="colorRateDialog">@color/dark_colorRateDialog</item>
         <item name="colorSnackbarSurface">@color/dark_colorSnackBar</item>
 
+        <item name="colorOnPrimaryFaint">@color/dark_colorOnPrimaryFaint</item>
+        <item name="colorTrack">@color/dark_colorTrack</item>
+        <item name="colorTileBorder">@color/dark_colorTileBorder</item>
+        <item name="colorFill">@color/dark_colorFill</item>
+        <item name="colorFillBorder">@android:color/transparent</item>
+        <item name="colorFieldBorder">@color/dark_colorFieldBorder</item>
+        <item name="colorChipBackground">@color/dark_colorChipBackground</item>
+        <item name="colorChipBorder">@android:color/transparent</item>
+        <item name="colorError">@color/dark_colorError</item>
+        <item name="colorOpinionPositive">@color/dark_colorOpinionPositive</item>
+        <item name="colorOpinionNeutral">@color/dark_colorOpinionNeutral</item>
+        <item name="colorOpinionNegative">@color/dark_colorOpinionNegative</item>
+        <item name="colorVoteDown">@color/dark_colorVoteDown</item>
+
         <item name="android:textColor">@color/dark_colorOnSurface</item>
         <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
         <item name="android:textColorSecondary">?attr/colorOnPrimarySecondary</item>
@@ -175,6 +207,8 @@
         <item name="android:listDivider">@drawable/list_divider_dark</item>
 
         <item name="colorRateDefault">@color/rate_default_transparent</item>
+        <item name="colorRatePlanned">@color/rate_planned_transparent</item>
+        <item name="colorRateRewatching">@color/rate_rewatching_transparent</item>
         <item name="colorRateWatched">@color/rate_watched_transparent</item>
         <item name="colorRateOnHold">@color/rate_on_hold_transparent</item>
         <item name="colorRateDropped">@color/rate_dropped_transparent</item>
@@ -215,6 +249,20 @@
         <item name="colorRateDialog">@color/amoled_colorRateDialog</item>
         <item name="colorSnackbarSurface">@color/amoled_colorSnackBar</item>
 
+        <item name="colorOnPrimaryFaint">@color/dark_colorOnPrimaryFaint</item>
+        <item name="colorTrack">@color/amoled_colorTrack</item>
+        <item name="colorTileBorder">@color/amoled_colorTileBorder</item>
+        <item name="colorFill">@android:color/transparent</item>
+        <item name="colorFillBorder">@color/amoled_colorFillBorder</item>
+        <item name="colorFieldBorder">@color/amoled_colorFieldBorder</item>
+        <item name="colorChipBackground">@android:color/transparent</item>
+        <item name="colorChipBorder">@color/amoled_colorChipBorder</item>
+        <item name="colorError">@color/dark_colorError</item>
+        <item name="colorOpinionPositive">@color/dark_colorOpinionPositive</item>
+        <item name="colorOpinionNeutral">@color/dark_colorOpinionNeutral</item>
+        <item name="colorOpinionNegative">@color/dark_colorOpinionNegative</item>
+        <item name="colorVoteDown">@color/dark_colorVoteDown</item>
+
         <item name="android:textColor">@color/amoled_colorOnSurface</item>
         <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
         <item name="android:textColorSecondary">?attr/colorOnPrimarySecondary</item>
@@ -235,6 +283,8 @@
         <item name="themeStrokeWidth">1dp</item>
 
         <item name="colorRateDefault">@color/rate_default_transparent</item>
+        <item name="colorRatePlanned">@color/rate_planned_transparent</item>
+        <item name="colorRateRewatching">@color/rate_rewatching_transparent</item>
         <item name="colorRateWatched">@color/rate_watched_transparent</item>
         <item name="colorRateOnHold">@color/rate_on_hold_transparent</item>
         <item name="colorRateDropped">@color/rate_dropped_transparent</item>

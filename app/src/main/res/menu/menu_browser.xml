@@ -3,6 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/item_open_in_browser"
+        android:icon="@drawable/ic_open_site"
         android:title="@string/common_open_in_browser"
+        app:iconTint="?attr/colorOnPrimarySecondary"
         app:showAsAction="never" />
 </menu>

@@ -20,6 +20,19 @@
     <color name="default_colorRateDialog">#FFFFFF</color>
     <color name="default_colorSnackBar">#0d0d0d</color>
     <color name="default_colorStatusBar">#deFFFFFF</color>
+    <!--the design system's tokens (SPEC §3.1). Amoled reads the dark theme's value where the two are the same, so
+    each value is written once-->
+    <color name="default_colorOnPrimaryFaint">#61000000</color>
+    <color name="default_colorTrack">#14000000</color>
+    <color name="default_colorTileBorder">#1f000000</color>
+    <color name="default_colorFill">#0a000000</color>
+    <color name="default_colorFieldBorder">#1f000000</color>
+    <color name="default_colorChipBackground">#0f000000</color>
+    <color name="default_colorError">#d32f2f</color>
+    <color name="default_colorOpinionPositive">#3f7a0f</color>
+    <color name="default_colorOpinionNeutral">#3d7f91</color>
+    <color name="default_colorOpinionNegative">#d63b42</color>
+    <color name="default_colorVoteDown">#d11414</color>
 
     <color name="dark_colorPrimary">#2a2a2a</color>
     <color name="dark_colorPrimaryVariant">#99ffffff</color>
@@ -41,6 +54,17 @@
     <color name="dark_colorRateDialog">#212121</color>
     <color name="dark_colorSnackBar">#424242</color>
     <color name="dark_colorStatusBar">#de2a2a2a</color>
+    <color name="dark_colorOnPrimaryFaint">#61ffffff</color>
+    <color name="dark_colorTrack">#1affffff</color>
+    <color name="dark_colorTileBorder">#1fffffff</color>
+    <color name="dark_colorFill">#0dffffff</color>
+    <color name="dark_colorFieldBorder">#24ffffff</color>
+    <color name="dark_colorChipBackground">#14ffffff</color>
+    <color name="dark_colorError">#ff6e6e</color>
+    <color name="dark_colorOpinionPositive">#8bc34a</color>
+    <color name="dark_colorOpinionNeutral">#7fbccc</color>
+    <color name="dark_colorOpinionNegative">#ff7b80</color>
+    <color name="dark_colorVoteDown">#ef5350</color>
 
     <color name="amoled_colorPrimary">#000000</color>
     <color name="amoled_colorPrimaryVariant">#99FFFFFF</color>
@@ -63,6 +87,12 @@
     <color name="amoled_colorRateDialog">#000000</color>
     <color name="amoled_colorSnackBar">#000000</color>
     <color name="amoled_colorStatusBar">#de000000</color>
+    <!--no fill on black: a filled box and a neutral chip take an 18% ring instead-->
+    <color name="amoled_colorTrack">#1fffffff</color>
+    <color name="amoled_colorTileBorder">#2effffff</color>
+    <color name="amoled_colorFillBorder">#2effffff</color>
+    <color name="amoled_colorFieldBorder">#2effffff</color>
+    <color name="amoled_colorChipBorder">#2effffff</color>
 
     <!--user text (P8-T4): the site's own colours on the light theme (#678 spoilers, #548eaa quotes,
     #f3f5f7 boxes, #c7254e code on #f9f2f4), and darker ones for the dark themes, which the site has none of-->
@@ -106,8 +136,14 @@
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
 
+    <!--rate_default is «Смотрю»; «Запланировано» and «Пересматриваю» have their own since P13-T2 (P13-T1 Q46 a: these
+    darker shades, readable as text on white)-->
     <color name="rate_default_transparent">#1f3d5afe</color>
     <color name="rate_default_dark">#3d5afe</color>
+    <color name="rate_planned_transparent">#1f7986cb</color>
+    <color name="rate_planned_dark">#7986cb</color>
+    <color name="rate_rewatching_transparent">#1f0288d1</color>
+    <color name="rate_rewatching_dark">#0288d1</color>
     <color name="rate_watched_transparent">#1f00a700</color>
     <color name="rate_watched_dark">#00a700</color>
     <color name="rate_on_hold_transparent">#1fa26450</color>
@@ -121,6 +157,16 @@
     <color name="topic_collection">#1fd52f</color>
     <color name="topic_new_episode">#428686</color>
     <color name="topic_release">#42865e</color>
+    <!--the design system's new type tags (SPEC §3.2): a critique, an article, a contest, a topic's spoiler and 18+
+    marks, and a review's opinion on its topic page (shaded for 4.5:1 with white text)-->
+    <color name="topic_opinion">#26a69a</color>
+    <color name="topic_article">#5c6bc0</color>
+    <color name="topic_contest">#ffb300</color>
+    <color name="topic_spoilers">#8d6e63</color>
+    <color name="topic_censored">#e877ac</color>
+    <color name="topic_positive">#3f7a0f</color>
+    <color name="topic_neutral">#3d7f91</color>
+    <color name="topic_negative">#d63b42</color>
 
     <color name="comment_review">#1fd52f</color>
     <color name="comment_offtopic">#f477ad</color>
@@ -163,5 +209,17 @@
     <!--the site's colours for these two manga statuses (b-anime_status_tag.sass)-->
     <color name="status_paused">#a063cf</color>
     <color name="status_discontinued">#b19143</color>
+
+    <!--the design system's other fixed colours (SPEC §3.2). online, achievement_done and vote_up have the «Просмотрено»
+    green but are their own on purpose: a status colour change must not move them-->
+    <color name="online">#00a700</color>
+    <color name="ban_warning">#f9a825</color>
+    <color name="achievement_done">#00a700</color>
+    <color name="vote_up">#00a700</color>
+    <!--the homepage's catalog shortcuts, the site's hues (show_v2.sass: hsl(357,96%,66%), hsl(195,71%,65%),
+    hsl(92,75%,44%))-->
+    <color name="catalog_anime">#fc555d</color>
+    <color name="catalog_manga">#66c5e5</color>
+    <color name="catalog_ranobe">#6bc41c</color>
 
 </resources>

@@ -135,7 +135,8 @@ class RateFragment : BasePaginationFragment<Rate, RatePresenter, RateView>(), Ra
             layoutManager = LinearLayoutManager(context).apply { initialPrefetchItemCount = 5 }
             itemAnimator = DefaultItemAnimator()
             val customSpacing = context.dp(68)
-            addItemDecoration(VerticalSpaceItemDecorator(context.dp(8), true, firstCustomSpacing = customSpacing, lastCustomSpacing = context!!.dp(16)))
+            addItemDecoration(VerticalSpaceItemDecorator(context.dp(8), true, firstCustomSpacing = customSpacing, lastCustomSpacing = context!!.dp(16),
+                    ownSpacing = _adapter::isEndRowAt))
             //the rows scroll on under the top bar and the owner's strip
             clipToPadding = false
             addOnScrollListener(nextPageListener)
@@ -223,6 +224,8 @@ class RateFragment : BasePaginationFragment<Rate, RatePresenter, RateView>(), Ra
     }
 
     private fun getRateTextColor(ordinal: Int): Int = when (ordinal) {
+        RateStatus.PLANNED.ordinal -> R.color.selector_rate_item_menu_text_color_planned
+        RateStatus.REWATCHING.ordinal -> R.color.selector_rate_item_menu_text_color_rewatching
         RateStatus.COMPLETED.ordinal -> R.color.selector_rate_item_menu_text_color_green
         RateStatus.ON_HOLD.ordinal -> R.color.selector_rate_item_menu_text_color_gray
         RateStatus.DROPPED.ordinal -> R.color.selector_rate_item_menu_text_color_red
@@ -230,6 +233,8 @@ class RateFragment : BasePaginationFragment<Rate, RatePresenter, RateView>(), Ra
     }
 
     private fun getRateBackground(ordinal: Int): Int = when (ordinal) {
+        RateStatus.PLANNED.ordinal -> R.drawable.selector_rate_item_menu_background_planned
+        RateStatus.REWATCHING.ordinal -> R.drawable.selector_rate_item_menu_background_rewatching
         RateStatus.COMPLETED.ordinal -> R.drawable.selector_rate_item_menu_background_watched
         RateStatus.ON_HOLD.ordinal -> R.drawable.selector_rate_item_menu_background_on_hold
         RateStatus.DROPPED.ordinal -> R.drawable.selector_rate_item_menu_background_dropped

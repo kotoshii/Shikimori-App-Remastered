@@ -60,10 +60,65 @@
         <item name="android:textSize">18sp</item>
     </style>
 
+    <!--the design system's type (SPEC §3.3), each in the colour of its main use. lineHeight is appcompat's, read by
+    AppCompatTextView (the inflated TextViews), not by a TextView made in code-->
+    <!--card-title: a topic card's title-->
+    <style name="TextCardTitleStyle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">22sp</item>
+    </style>
+
+    <!--body-medium: row titles, text buttons-->
+    <style name="TextBodyMediumStyle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+
+    <!--secondary: metadata lines, the toolbar's second line-->
+    <style name="TextSecondaryStyle">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+
+    <!--tag: a type tag's label, white on the tag's colour-->
+    <style name="TextTagStyle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">11sp</item>
+        <item name="lineHeight">18sp</item>
+    </style>
+
     <style name="TabsTextStyle">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- The one tab bar (design system SPEC §5.5 Tabs). A label's colour goes here, never into TabsTextStyle:
+         item_calendar.xml uses that too. tabMinWidth 0: else a scrollable or auto tab is at least 72 dp wide.
+         The strip starts tabContentStart − tabPaddingStart in (4 dp), so the first label starts 20 dp in. -->
+    <style name="TabLayoutStyle">
+        <item name="android:layout_height">?actionBarSize</item>
+        <item name="android:background">?attr/colorPrimary</item>
+        <item name="tabContentStart">20dp</item>
+        <item name="tabIndicatorColor">?attr/colorAccent</item>
+        <item name="tabIndicatorFullWidth">true</item>
+        <item name="tabIndicatorHeight">4dp</item>
+        <item name="tabMode">auto</item>
+        <item name="tabMinWidth">0dp</item>
+        <item name="tabPaddingStart">16dp</item>
+        <item name="tabPaddingEnd">16dp</item>
+        <item name="tabPaddingTop">0dp</item>
+        <item name="tabPaddingBottom">0dp</item>
+        <item name="tabSelectedTextColor">?attr/colorOnPrimary</item>
+        <item name="tabTextColor">?attr/colorOnPrimarySecondary</item>
+        <item name="tabTextAppearance">@style/TabsTextStyle</item>
     </style>
 
     <style name="PlayerTitleTextAppearance" parent="@style/Widget.MaterialComponents.Toolbar">
@@ -253,6 +308,55 @@
         <item name="cornerRadius">4dp</item>
         <item name="rippleColor">?attr/colorSecondaryTransparent</item>
         <item name="android:letterSpacing" tools:targetApi="lollipop">0.03</item>
+    </style>
+
+    <!--the design system's text button (SPEC §5.4): an accent label with no ring and no fill, not in capitals, such as
+    FailedLine's «Повторить». The library's insets keep the touch area 48 dp around its 36 dp-->
+    <style name="TextButtonStyle" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textColor">?attr/colorSecondary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="rippleColor">?attr/colorSecondaryTransparent</item>
+        <item name="android:letterSpacing" tools:targetApi="lollipop">0</item>
+    </style>
+
+    <!--the design system's Count (SPEC §5.2): a 14 dp icon, 4 dp, a 12 sp number, both in the secondary text colour
+    (the topic rows' comments). The icon's place and the gap stay in each layout-->
+    <!--src_in: the colour is see-through (60%), and an ImageView's default src_atop laid it over the black icon as
+    pure black (P13-T2 stage 4, Test 7)-->
+    <style name="CountIconStyle">
+        <item name="android:layout_width">14dp</item>
+        <item name="android:layout_height">14dp</item>
+        <item name="android:tint">?attr/colorOnPrimarySecondary</item>
+        <item name="android:tintMode">src_in</item>
+    </style>
+
+    <style name="CountTextStyle">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+
+    <!--the design system's ActionTile (SPEC §5.3): the title page's tiles («Хронология», «Похожее»…), and the
+    profile's later. Its size and paddings stay in each layout-->
+    <style name="ActionTileStyle" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="cardCornerRadius">8dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardMaxElevation">0dp</item>
+        <item name="cardPreventCornerOverlap">false</item>
+        <item name="rippleColor">?attr/colorDivider</item>
+        <item name="strokeColor">?attr/colorTileBorder</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="ActionTileLabelStyle">
+        <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
+        <item name="android:textSize">10sp</item>
     </style>
 
     <style name="BackDropCardStyle" parent="Widget.MaterialComponents.CardView">

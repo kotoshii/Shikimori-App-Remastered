@@ -181,7 +181,7 @@ class SettingsAnimeFragment : BaseSettingsFragment() {
             message(text = message)
             input(prefill = prefill, inputType = InputType.TYPE_CLASS_NUMBER, waitForPositiveButton = false, callback = callback)
             positiveButton(R.string.common_accept)
-            negativeButton(R.string.common_cancel)
+            cancelButton()
         }
         return true
     }

@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.utils
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.MenuItem
 import android.view.View
@@ -12,6 +13,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DimenRes
 import androidx.annotation.DrawableRes
+import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.iterator
@@ -100,10 +102,28 @@ fun Toolbar.showMenu() {
 }
 
 /**
+ * Every ⋮ option has an icon (SPEC.md §5.5 `Menu`), given in the menu XML with its tint. A row of the ⋮
+ * popup draws its item's icon only when the menu asks for optional icons (appcompat's
+ * `MenuItemImpl.shouldShowIcon`), which is off by default. Call it after each `inflateMenu` whose menu has
+ * ⋮ options. `MenuBuilder` is marked for appcompat's own use (a lint error, not a build one), so the one
+ * call to it lives here.
+ */
+@SuppressLint("RestrictedApi")
+fun Toolbar.showMenuIcons() {
+    (menu as? MenuBuilder)?.setOptionalIconsVisible(true)
+}
+
+/**
  * A number at the toolbar's end, such as how many clubs: one menu item, its title replaced each time.
  * Each screen added another item on every load, so a refresh piled them up (BUGS #45).
+ * An empty list shows no number (SPEC §5.5 `Toolbar`): a count of 0 removes it. The screens send the
+ * count only with loaded data, so there is none while the first load runs or after it failed.
  */
 fun Toolbar.showCount(count: Int) {
+    if (count <= 0) {
+        menu.removeItem(R.id.item_count)
+        return
+    }
     if (menu.findItem(R.id.item_count) == null) inflateMenu(R.menu.menu_count)
     menu.findItem(R.id.item_count)?.title = count.toString()
 }

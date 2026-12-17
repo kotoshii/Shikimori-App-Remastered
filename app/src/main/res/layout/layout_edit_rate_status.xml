@@ -34,13 +34,13 @@
         style="@style/CircleButtonStyle"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        app:backgroundTint="@color/selector_rate_blue_transparent"
+        app:backgroundTint="@color/selector_rate_planned_transparent"
         app:icon="@drawable/ic_planned"
-        app:iconTint="@color/selector_rate_blue"
+        app:iconTint="@color/selector_rate_planned"
         app:layout_constraintEnd_toStartOf="@+id/reProgressBtn"
         app:layout_constraintStart_toEndOf="@+id/progressBtn"
         app:layout_constraintTop_toTopOf="@+id/progressBtn"
-        app:rippleColor="@color/selector_rate_blue_transparent"
+        app:rippleColor="@color/selector_rate_planned_transparent"
         app:strokeColor="@color/selector_divider" />
 
 
@@ -51,13 +51,13 @@
         android:layout_height="40dp"
         android:layout_marginEnd="56dp"
         android:layout_marginRight="56dp"
-        app:backgroundTint="@color/selector_rate_blue_transparent"
+        app:backgroundTint="@color/selector_rate_rewatching_transparent"
         app:icon="@drawable/ic_replay"
-        app:iconTint="@color/selector_rate_blue"
+        app:iconTint="@color/selector_rate_rewatching"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/plannedBtn"
         app:layout_constraintTop_toTopOf="@+id/progressBtn"
-        app:rippleColor="@color/selector_rate_blue_transparent"
+        app:rippleColor="@color/selector_rate_rewatching_transparent"
         app:strokeColor="@color/selector_divider" />
 
     <com.google.android.material.button.MaterialButton
