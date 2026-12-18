@@ -8,6 +8,10 @@ enum class TopicEvent(type: String) {
     @SerializedName("released")
     RELEASED("released"),
     @SerializedName("anons")
+    ANONS("anons"),
+    @SerializedName("ongoing")
+    ONGOING("ongoing"),
+    @SerializedName("")
     NONE("")
 
 }

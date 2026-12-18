@@ -4,6 +4,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 
 /** A forum's name, in the forum menu and on a topic's toolbar alike. */
@@ -30,7 +31,7 @@ val ForumType.nameRes: Int
         ForumType.PREMODERATION -> R.string.forum_premoderation
     }
 
-/** A topic's tag by its kind: the text and its colour together. */
+/** A topic's tag: the text and its colour together. */
 class TopicTag(@StringRes val text: Int, @ColorRes val color: Int)
 
 /** «новость», «коллекция»…; null for a kind without a tag. */
@@ -39,6 +40,20 @@ val TopicType.tag: TopicTag?
         TopicType.NEWS, TopicType.NEWS_LINK_ONLY -> TopicTag(R.string.topic_tag_news, R.color.topic_news)
         TopicType.COLLECTION -> TopicTag(R.string.topic_tag_collection, R.color.topic_collection)
         TopicType.COSPLAY -> TopicTag(R.string.topic_tag_cosplay, R.color.topic_cosplay)
-        TopicType.REVIEW -> TopicTag(R.string.topic_tag_review, R.color.topic_review)
+        //the site's words: a critique is a «рецензия», a review an «отзыв»
+        TopicType.CRITIQUE -> TopicTag(R.string.topic_tag_review, R.color.topic_review)
+        TopicType.REVIEW -> TopicTag(R.string.topic_tag_summary, R.color.topic_opinion)
+        TopicType.ARTICLE -> TopicTag(R.string.topic_tag_article, R.color.topic_article)
+        TopicType.CONTEST, TopicType.CONTEST_STATUS -> TopicTag(R.string.topic_tag_contest, R.color.topic_contest)
         else -> null
+    }
+
+/** «анонс», «релиз»…: what a generated news says happened to its title, shown in place of [TopicType.tag]. */
+val TopicEvent.tag: TopicTag?
+    get() = when (this) {
+        TopicEvent.ANONS -> TopicTag(R.string.topic_tag_anons, R.color.status_anons)
+        TopicEvent.ONGOING -> TopicTag(R.string.topic_tag_ongoing, R.color.status_ongoing)
+        TopicEvent.RELEASED -> TopicTag(R.string.topic_tag_release, R.color.topic_release)
+        TopicEvent.EPISODE -> TopicTag(R.string.topic_tag_episode, R.color.topic_new_episode)
+        TopicEvent.NONE -> null
     }

@@ -20,6 +20,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 import com.gnoemes.shikimori.presentation.presenter.common.converter.HtmlContentParser
 import com.gnoemes.shikimori.presentation.presenter.common.converter.TitleTextConverter
+import com.gnoemes.shikimori.utils.TopicTag
 import com.gnoemes.shikimori.utils.color
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.labelRes
@@ -43,12 +44,12 @@ class TopicViewModelConverterImpl @Inject constructor(
     override fun convertTopic(it: Topic, withFooter: Boolean): TopicViewModel {
         val createdDate = dateTimeConverter.convertDateAgoToString(it.dateCreated)
 
-        //a new episode or a release first, else the kind of topic
-        val typeTag = it.type.tag
-        val tag = getTag(it.event, it.episode) ?: typeTag?.let { tag -> context.getString(tag.text) }
-        val tagColor = (getTagColor(it.event) ?: typeTag?.color)?.let { res -> context.color(res) }
+        //what happened to the title first, else the kind of topic
+        val tag = it.event.tag ?: it.type.tag
+        val tagText = tag?.let { tag -> tagText(tag, it) }
+        val tagColor = tag?.let { tag -> context.color(tag.color) }
 
-        val userViewModel = TopicUserViewModel(it.user, createdDate, tag, tagColor)
+        val userViewModel = TopicUserViewModel(it.user, createdDate, tagText, tagColor)
         //the post, and on the topic page the image and video wall the api cuts from its end (BB_CODES.md §5)
         val body = parser.parse(it.descriptionHtml, it.url)
         val content = if (withFooter) RichText(body.blocks + parser.parse(it.footer, it.url).blocks) else body
@@ -91,19 +92,9 @@ class TopicViewModelConverterImpl @Inject constructor(
     private fun line(@StringRes label: Int, value: String): CharSequence =
             context.getString(label).toBold().append(" ").append(value)
 
-    private fun getTagColor(event: TopicEvent): Int? {
-        return when (event) {
-            TopicEvent.RELEASED -> R.color.topic_release
-            TopicEvent.EPISODE -> R.color.topic_new_episode
-            else -> null
-        }
-    }
-
-    private fun getTag(event: TopicEvent, episode: String?): String? {
-        return when {
-            event == TopicEvent.EPISODE || !episode.isNullOrBlank() -> "$episode ${context.getString(R.string.topic_tag_episode)}"
-            event == TopicEvent.RELEASED -> context.getString(R.string.topic_tag_release)
-            else -> null
-        }
+    //a new episode's tag says which one: «12 эпизод»
+    private fun tagText(tag: TopicTag, topic: Topic): String {
+        val text = context.getString(tag.text)
+        return if (topic.event == TopicEvent.EPISODE && !topic.episode.isNullOrBlank()) "${topic.episode} $text" else text
     }
 }

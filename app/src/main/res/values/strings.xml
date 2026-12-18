@@ -403,6 +403,10 @@
     <string name="topic_tag_cosplay">косплей</string>
     <string name="topic_tag_episode">эпизод</string>
     <string name="topic_tag_release">релиз</string>
+    <string name="topic_tag_anons">анонс</string>
+    <string name="topic_tag_ongoing">онгоинг</string>
+    <string name="topic_tag_article">статья</string>
+    <string name="topic_tag_contest">турнир</string>
     <string name="topic_tag_offtopic">оффтопик</string>
     <string name="topic_tag_summary">отзыв</string>
 
