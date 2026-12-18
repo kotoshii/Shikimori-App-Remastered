@@ -2,7 +2,9 @@ package com.gnoemes.shikimori.presentation.presenter.topic.list
 
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
+import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.presentation.TopicCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.presentation.presenter.base.BasePaginationPresenter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
@@ -23,6 +25,13 @@ class TopicListPresenter @Inject constructor(
 
     lateinit var type: ForumType
 
+    /** Nearly every news has a picture, so its skeleton has one too. */
+    val hasPictures: Boolean
+        get() = type == ForumType.NEWS
+
+    override val firstLoadRows: List<SkeletonItem>
+        get() = List(FIRST_LOAD_CARDS) { TopicCardSkeleton(it, hasPictures) }
+
     override fun initData() {
         super.initData()
 
@@ -41,4 +50,7 @@ class TopicListPresenter @Inject constructor(
         }
     }
 
+    private companion object {
+        const val FIRST_LOAD_CARDS = 5
+    }
 }

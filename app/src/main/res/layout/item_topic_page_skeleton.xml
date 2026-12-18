@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the end of a topic list while its next page loads. The list's decorator gives an end row no gaps, so it has its own-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <include
+        android:id="@+id/firstSkeletonView"
+        layout="@layout/item_topic_card_skeleton" />
+
+    <include
+        android:id="@+id/secondSkeletonView"
+        layout="@layout/item_topic_card_skeleton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp" />
+
+</LinearLayout>

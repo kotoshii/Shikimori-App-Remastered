@@ -53,7 +53,7 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
         fun newInstance(type: ForumType) = TopicListFragment().withArgs { putSerializable(AppExtras.ARGUMENT_FORUM_TYPE, type) }
     }
 
-    private val topicAdapter by lazy { TopicListAdapter(imageLoader, getPresenter()::onContentClicked) }
+    private val topicAdapter by lazy { TopicListAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter().hasPictures) }
 
     override val adapter: BasePaginationAdapter
         get() = topicAdapter
@@ -76,7 +76,7 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
         ViewCompat.setNestedScrollingEnabled(defaultList.recyclerView, false)
 
         screenErrorView?.setText(R.string.common_error_message)
-        screenEmptyView?.setText(R.string.search_nothing)
+        screenEmptyView?.setText(R.string.topic_list_empty)
     }
 
     ///////////////////////////////////////////////////////////////////////////

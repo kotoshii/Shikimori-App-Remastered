@@ -3,19 +3,25 @@ package com.gnoemes.shikimori.presentation.view.base.adapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.entity.common.presentation.PageErrorItem
+import com.gnoemes.shikimori.entity.common.presentation.PageSkeletonItem
 import com.gnoemes.shikimori.entity.common.presentation.ProgressItem
+import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
 import com.gnoemes.shikimori.presentation.view.common.adapter.PageErrorAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.ProgressAdapterDelegate
 
 /**
- * A paged list. It ends with at most one of two rows of its own: the next page's spinner, or
- * «Повторить» for a page that failed.
+ * A paged list. It ends with at most one row of its own: the next page loading - a spinner, or skeletons of the
+ * list's rows ([pageLoadingRow]) - or «Повторить» for a page that failed.
  */
 abstract class BasePaginationAdapter : BaseAdapter<Any>() {
 
     /** What «Повторить» does: set by the screen. */
     var onRetryPage: () -> Unit = {}
+
+    /** The end row while the next page loads: [PageSkeletonItem] in a list with a delegate for it. */
+    protected open val pageLoadingRow: Any
+        get() = ProgressItem()
 
     private var list: RecyclerView? = null
 
@@ -41,10 +47,12 @@ abstract class BasePaginationAdapter : BaseAdapter<Any>() {
     //the end row stays where it is, so only the rows before it are compared. A list with no rows
     //drops it: it ended the rows that were there (a type switch in «Поиск» showed it at the top until
     //its posted hide came). An emptied list drops every row at once, with no fade: on a hidden list the
-    //fade waited and played when the list showed again, the old rows with it (P10-T3 Q19, Q22)
+    //fade waited and played when the list showed again, the old rows with it (P10-T3 Q19, Q22). The first load's
+    //skeletons are a state, not rows: to and from them the list is swapped at once too, as EpisodeAdapter's
     override fun bindItems(newItems: List<Any>) {
-        if (newItems.isEmpty()) {
+        if (newItems.isEmpty() || newItems.first() is SkeletonItem || items.firstOrNull() is SkeletonItem) {
             items.clear()
+            items.addAll(newItems)
             notifyDataSetChanged()
             return
         }
@@ -62,7 +70,7 @@ abstract class BasePaginationAdapter : BaseAdapter<Any>() {
     }
 
     open fun showProgress(isVisible: Boolean) {
-        if (isVisible) showEndRow(ProgressItem())
+        if (isVisible) showEndRow(pageLoadingRow)
         else if (isProgress()) removeEndRow()
     }
 
@@ -71,13 +79,15 @@ abstract class BasePaginationAdapter : BaseAdapter<Any>() {
         else if (isPageError()) removeEndRow()
     }
 
-    open fun isProgress() = items.isNotEmpty() && items.last() is ProgressItem
+    open fun isProgress() = items.isNotEmpty() && isPageLoading(items.last())
 
     fun isPageError() = items.isNotEmpty() && items.last() is PageErrorItem
 
     fun isEndRowAt(position: Int) = items.getOrNull(position)?.let { isEndRow(it) } == true
 
-    private fun isEndRow(item: Any) = item is ProgressItem || item is PageErrorItem
+    private fun isEndRow(item: Any) = isPageLoading(item) || item is PageErrorItem
+
+    private fun isPageLoading(item: Any) = item is ProgressItem || item is PageSkeletonItem
 
     //one replaces the other: the spinner of a page asked again replaces its «Повторить»
     private fun showEndRow(row: Any) {

@@ -419,6 +419,8 @@
     <string name="votes_up">Полезно</string>
     <string name="votes_down">Бесполезно</string>
 
+    <string name="topic_list_empty">Здесь пока нет топиков</string>
+
     <!--a critique's scores-->
     <string name="critique_storyline">Сюжет</string>
     <string name="critique_characters">Персонажи</string>

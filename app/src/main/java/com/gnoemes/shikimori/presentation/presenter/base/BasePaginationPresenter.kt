@@ -4,6 +4,7 @@ import com.gnoemes.shikimori.entity.app.domain.exceptions.BaseException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.HiddenListException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
+import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetPaginator
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
 import com.gnoemes.shikimori.presentation.view.base.fragment.BasePaginationView
@@ -14,6 +15,9 @@ import io.reactivex.Single
 abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> : BaseNetworkPresenter<View>(), ViewController<Items> {
 
     private var paginator: PageOffsetPaginator<Items>? = null
+
+    /** What the list shows while its first page loads: skeletons of its rows; none - the refresh circle. */
+    protected open val firstLoadRows: List<SkeletonItem> = emptyList()
 
     protected abstract fun getPaginatorRequestFactory(): (Int) -> Single<Page<Items>>
 
@@ -73,7 +77,13 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
     }
 
     override fun showEmptyProgress(show: Boolean) {
-        if (show) viewState.onShowLoading()
+        if (show && firstLoadRows.isNotEmpty()) {
+            viewState.showData(firstLoadRows)
+            //hidden behind the error or the empty view until now
+            viewState.showContent(true)
+            //a pull on that view started the circle by itself: never both
+            viewState.onHideLoading()
+        } else if (show) viewState.onShowLoading()
         else viewState.onHideLoading()
     }
 
@@ -101,7 +111,11 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
         if ((throwable as? BaseException)?.tag != NetworkException.TAG
                 && (throwable as? BaseException)?.tag != ServiceCodeException.TAG
                 && (throwable as? BaseException)?.tag != HiddenListException.TAG) {
-            if (show) viewState.showEmptyView()
+            if (show) {
+                viewState.showEmptyView()
+                //the first load's skeletons would stay under it
+                viewState.showContent(false)
+            }
         }
 
         if (!show) {
