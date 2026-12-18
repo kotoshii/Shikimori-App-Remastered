@@ -59,11 +59,7 @@ class TopicViewModelConverterImpl @Inject constructor(
                 userViewModel,
                 contentViewModel,
                 it.commentsCount,
-                it.type,
-                convertLinked(it.linked),
-                it.isViewed,
-                it.event,
-                it.episode
+                convertLinked(it.linked)
         )
     }
 
