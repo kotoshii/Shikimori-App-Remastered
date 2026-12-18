@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.base.adapter
 
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.entity.common.presentation.PageErrorItem
 import com.gnoemes.shikimori.entity.common.presentation.ProgressItem
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
@@ -16,6 +17,8 @@ abstract class BasePaginationAdapter : BaseAdapter<Any>() {
     /** What «Повторить» does: set by the screen. */
     var onRetryPage: () -> Unit = {}
 
+    private var list: RecyclerView? = null
+
     init {
         delegatesManager.addDelegate(ProgressAdapterDelegate())
         delegatesManager.addDelegate(PageErrorAdapterDelegate { onRetryPage() })
@@ -23,6 +26,16 @@ abstract class BasePaginationAdapter : BaseAdapter<Any>() {
 
     override fun getItemId(position: Int): Long {
         return items[position].hashCode().toLong()
+    }
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        list = recyclerView
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
+        list = null
     }
 
     //the end row stays where it is, so only the rows before it are compared. A list with no rows
@@ -45,6 +58,7 @@ abstract class BasePaginationAdapter : BaseAdapter<Any>() {
         DiffUtil
                 .calculateDiff(DiffCallback(newItems, oldData), false)
                 .dispatchUpdatesTo(this)
+        renewGaps()
     }
 
     open fun showProgress(isVisible: Boolean) {
@@ -79,11 +93,18 @@ abstract class BasePaginationAdapter : BaseAdapter<Any>() {
                 notifyItemInserted(items.lastIndex)
             }
         }
+        renewGaps()
     }
 
     private fun removeEndRow() {
         items.removeAt(items.lastIndex)
         notifyItemRemoved(items.size)
+        renewGaps()
     }
+
+    //a decorator gives the last row a bigger gap under it, and RecyclerView keeps a row's gaps until the row is
+    //bound again (getItemDecorInsetsForChild): with a page added under it, the old last row kept its gap in the
+    //middle of the list
+    private fun renewGaps() = list?.invalidateItemDecorations()
 
 }
