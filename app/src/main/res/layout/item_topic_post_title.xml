@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The topic page's post title (TopicAdapter): layout_topic's title, with its margins and the space under it as padding. -->
+<!-- The topic page's post title (TopicAdapter), with its margins and the space under it as padding. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/TextHeadlineStyle"

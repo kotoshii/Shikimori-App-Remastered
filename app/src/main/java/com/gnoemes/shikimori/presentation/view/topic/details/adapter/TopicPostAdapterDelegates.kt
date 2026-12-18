@@ -101,7 +101,7 @@ class TopicPostEndAdapterDelegate : AbsListItemAdapterDelegate<TopicPostEndRow, 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view)
 }
 
-/** The title block (`TopicLinkedViewHolder`, the same as in the forum's rows); a tap opens the title. */
+/** The title block (`TopicLinkedViewHolder`); a tap opens the title. */
 class TopicTitleBlockAdapterDelegate(
         private val imageLoader: ImageLoader,
         private val navigationCallback: (Type, Long) -> Unit

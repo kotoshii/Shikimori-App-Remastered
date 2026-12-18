@@ -30,11 +30,11 @@ import com.gnoemes.shikimori.utils.widgets.UniqueStateLinearLayout
  *
  * While cut and closed, only the top-level parts that fill the cut are built; the rest when it is opened. A
  * long post in a forum row or a long comment then costs a few views, not hundreds (P8-T4: the «Статьи» forum
- * stuttered while every row built its whole article).
+ * stuttered while every row built its whole article; its rows have shown no text since P15-T3).
  *
  * Whether it is cut and open, and the spoilers opened, live in a [RichTextState]: this view's own for
  * [setContent], or one its owner keeps for [setContentState], so a list that reuses this view for another
- * row shows each text again as the user left it (the topic page's comments, the forum's rows).
+ * row shows each text again as the user left it (the topic page's comments).
  *
  * `app:content_selectable="false"` (a forum row's post): the text cannot be selected, and a tap on its plain
  * words — or anywhere on it while it is cut — reaches the view under it, which opens the topic. Its links,
