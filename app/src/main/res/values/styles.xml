@@ -341,9 +341,8 @@
         <item name="lineHeight">16sp</item>
     </style>
 
-    <!--the design system's ActionTile (SPEC §5.3): the title page's tiles («Хронология», «Похожее»…), and the
-    profile's later. Its size and paddings stay in each layout-->
-    <style name="ActionTileStyle" parent="Widget.MaterialComponents.CardView">
+    <!--the design system's outlined card: the surface with a ring, no shadow (a topic's card; the action tiles)-->
+    <style name="OutlinedCardStyle" parent="Widget.MaterialComponents.CardView">
         <item name="cardBackgroundColor">?attr/colorSurface</item>
         <item name="cardCornerRadius">8dp</item>
         <item name="cardElevation">0dp</item>
@@ -352,6 +351,40 @@
         <item name="rippleColor">?attr/colorDivider</item>
         <item name="strokeColor">?attr/colorTileBorder</item>
         <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!--the design system's ActionTile (SPEC §5.3): the title page's tiles («Хронология», «Похожее»…), and the
+    profile's later. Its size and paddings stay in each layout-->
+    <style name="ActionTileStyle" parent="OutlinedCardStyle" />
+
+    <!--the design system's LinkedTitle (SPEC §5.3): a soft box, on Amoled a ring instead. Its corners and paddings
+    stay in its two layouts-->
+    <style name="LinkedTitleStyle" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">?attr/colorFill</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardMaxElevation">0dp</item>
+        <item name="cardPreventCornerOverlap">false</item>
+        <item name="rippleColor">?attr/colorDivider</item>
+        <item name="strokeColor">?attr/colorFillBorder</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!--a picture with round corners inside a card; grey until it loads-->
+    <style name="PictureCardStyle" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">?attr/colorTrack</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardMaxElevation">0dp</item>
+        <item name="cardPreventCornerOverlap">false</item>
+    </style>
+
+    <!--the design system's TypeTag (SPEC §5.2); its text and colour: TextView.bindTag-->
+    <style name="TypeTagStyle" parent="TextTagStyle">
+        <item name="android:background">@drawable/bg_type_tag</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:minHeight">18dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">6dp</item>
     </style>
 
     <style name="ActionTileLabelStyle">

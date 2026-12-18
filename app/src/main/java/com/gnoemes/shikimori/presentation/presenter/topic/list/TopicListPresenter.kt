@@ -3,7 +3,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.list
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
-import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.presentation.presenter.base.BasePaginationPresenter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
@@ -19,7 +19,7 @@ class TopicListPresenter @Inject constructor(
         private val interactor: TopicInteractor,
         private val converter: TopicViewModelConverter,
         private val topicResourceProvider: TopicResourceProvider
-) : BasePaginationPresenter<TopicViewModel, TopicListView>() {
+) : BasePaginationPresenter<TopicCardViewModel, TopicListView>() {
 
     lateinit var type: ForumType
 
@@ -31,15 +31,12 @@ class TopicListPresenter @Inject constructor(
         if (type == ForumType.MY_CLUBS) viewState.setMyClubsEmptyText()
     }
 
-    override val galleryName: String
-        get() = topicResourceProvider.getTopicName(type)
-
-    //reading the topics' HTML takes a while on a long post, so it runs off the main thread
-    override fun getPaginatorRequestFactory(): (Int) -> Single<Page<TopicViewModel>> {
+    //the cards' previews are read from the topics' HTML, which takes a while on a long post: off the main thread
+    override fun getPaginatorRequestFactory(): (Int) -> Single<Page<TopicCardViewModel>> {
         return { page: Int ->
             interactor.getList(type, page)
                     .observeOn(Schedulers.computation())
-                    .map { it.map(converter::apply) }
+                    .map { page -> page.map { converter.convertCards(it, withForum = type == ForumType.ALL) } }
                     .observeOn(AndroidSchedulers.mainThread())
         }
     }

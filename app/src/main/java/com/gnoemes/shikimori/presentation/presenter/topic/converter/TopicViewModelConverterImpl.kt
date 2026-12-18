@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.data.local.preference.titleName
 import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.common.domain.LinkedContent
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.manga.domain.Manga
 import com.gnoemes.shikimori.entity.roles.domain.Character
@@ -14,13 +15,17 @@ import com.gnoemes.shikimori.entity.roles.domain.Person
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
+import com.gnoemes.shikimori.entity.topic.presentation.TopicCardLinkedViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicContentViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicPreview
+import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesViewModel
 import com.gnoemes.shikimori.presentation.presenter.common.converter.HtmlContentParser
 import com.gnoemes.shikimori.presentation.presenter.common.converter.TitleTextConverter
-import com.gnoemes.shikimori.utils.TopicTag
 import com.gnoemes.shikimori.utils.color
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.labelRes
@@ -35,24 +40,18 @@ class TopicViewModelConverterImpl @Inject constructor(
         private val dateTimeConverter: DateTimeConverter,
         private val parser: HtmlContentParser,
         private val settings: SettingsSource,
-        private val titleText: TitleTextConverter
+        private val titleText: TitleTextConverter,
+        private val previews: TopicPreviewConverter
 ) : TopicViewModelConverter {
 
-    override fun apply(t: List<Topic>): List<TopicViewModel> =
-            t.map { convertTopic(it, withFooter = false) }
-
-    override fun convertTopic(it: Topic, withFooter: Boolean): TopicViewModel {
+    override fun convertTopic(it: Topic): TopicViewModel {
         val createdDate = dateTimeConverter.convertDateAgoToString(it.dateCreated)
 
-        //what happened to the title first, else the kind of topic
-        val tag = it.event.tag ?: it.type.tag
-        val tagText = tag?.let { tag -> tagText(tag, it) }
-        val tagColor = tag?.let { tag -> context.color(tag.color) }
+        val tag = convertTag(it)
 
-        val userViewModel = TopicUserViewModel(it.user, createdDate, tagText, tagColor)
-        //the post, and on the topic page the image and video wall the api cuts from its end (BB_CODES.md §5)
-        val body = parser.parse(it.descriptionHtml, it.url)
-        val content = if (withFooter) RichText(body.blocks + parser.parse(it.footer, it.url).blocks) else body
+        val userViewModel = TopicUserViewModel(it.user, createdDate, tag?.text, tag?.let { context.color(it.color) })
+        //the post, and the image and video wall the api cuts from its end (BB_CODES.md §5)
+        val content = RichText(parser.parse(it.descriptionHtml, it.url).blocks + parser.parse(it.footer, it.url).blocks)
         val contentViewModel = TopicContentViewModel(it.title, content)
 
         return TopicViewModel(
@@ -68,33 +67,81 @@ class TopicViewModelConverterImpl @Inject constructor(
         )
     }
 
-    /** The title block, for the forum list and the topic page alike. */
+    override fun convertCards(topics: List<Topic>, withForum: Boolean): List<TopicCardViewModel> =
+            topics.map { convertCard(it, withForum) }
+
+    private fun convertCard(topic: Topic, withForum: Boolean): TopicCardViewModel {
+        val preview = previews.convert(topic)
+        val spoilers = TopicTagViewModel(context.getString(R.string.topic_tag_spoilers), R.color.topic_spoilers)
+                .takeIf { (preview as? TopicPreview.Posters)?.isSpoiler == true }
+        val tags = listOfNotNull(convertTag(topic), spoilers)
+        val isNamedByLinked = topic.linked != null && topic.type in NAMED_BY_LINKED
+
+        return TopicCardViewModel(
+                topic.id,
+                tags,
+                topic.forumName.takeIf { withForum && tags.isEmpty() },
+                topic.title.takeUnless { isNamedByLinked },
+                topic.linked?.let { convertCardLinked(it, isNamedByLinked) },
+                preview,
+                topic.critique?.let { TopicVotesViewModel(it.votesFor, it.votesAgainst) },
+                topic.user,
+                dateTimeConverter.convertDateAgoToString(topic.dateCreated),
+                topic.commentsCount
+        )
+    }
+
+    //the line about the title has plain text: colour on a card is only in its tags and its preview
+    private fun convertCardLinked(linked: LinkedContent, isNamedByLinked: Boolean): TopicCardLinkedViewModel {
+        val details = when {
+            linked.linkedType == Type.CLUB -> context.getString(R.string.topic_linked_club)
+            !isNamedByLinked -> null
+            linked is Anime -> titleText.describe(linked).toString()
+            linked is Manga -> titleText.describe(linked).toString()
+            else -> null
+        }
+        return TopicCardLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked), details)
+    }
+
+    private fun linkedName(linked: LinkedContent): String = when (linked) {
+        is Anime -> settings.titleName(linked.name, linked.nameRu)
+        is Manga -> settings.titleName(linked.name, linked.nameRu)
+        is Character -> settings.titleName(linked.name, linked.nameRu)
+        is Person -> settings.titleName(linked.name, linked.nameRu)
+        else -> linked.linkedName
+    }
+
+    /** The title block of the topic page. */
     private fun convertLinked(linked: LinkedContent?): TopicLinkedViewModel? = when (linked) {
         null -> null
-        is Anime -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl,
-                settings.titleName(linked.name, linked.nameRu),
+        is Anime -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked),
                 line(R.string.details_type, String.format(context.getString(R.string.type_pattern_without_duration),
                         titleText.typeLabel(linked.type) ?: linked.type.type.uppercase(Locale.getDefault()), linked.episodes.unknownIfZero())),
                 line(R.string.details_season, dateTimeConverter.convertAnimeSeasonToString(linked.dateAired)),
                 line(R.string.details_status, context.getString(linked.status.labelRes(true))))
-        is Manga -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl,
-                settings.titleName(linked.name, linked.nameRu),
+        is Manga -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked),
                 line(R.string.details_type, String.format(context.getString(R.string.type_pattern_manga),
                         titleText.typeLabel(linked.type).orEmpty(), linked.volumes.unknownIfZero(), linked.chapters.unknownIfZero())),
                 line(R.string.details_season, dateTimeConverter.convertAnimeSeasonToString(linked.dateAired)),
                 line(R.string.details_status, context.getString(linked.status.labelRes(false))))
-        is Character -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked.name, linked.nameRu))
-        is Person -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked.name, linked.nameRu))
-        else -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linked.linkedName)
+        else -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked))
     }
 
     //«Тип: TV (12 эп.)»: the label in bold
     private fun line(@StringRes label: Int, value: String): CharSequence =
             context.getString(label).toBold().append(" ").append(value)
 
-    //a new episode's tag says which one: «12 эпизод»
-    private fun tagText(tag: TopicTag, topic: Topic): String {
+    //what happened to the title first, else the kind of topic; a new episode's tag says which one: «12 эпизод»
+    private fun convertTag(topic: Topic): TopicTagViewModel? {
+        val tag = topic.event.tag ?: topic.type.tag ?: return null
         val text = context.getString(tag.text)
-        return if (topic.event == TopicEvent.EPISODE && !topic.episode.isNullOrBlank()) "${topic.episode} $text" else text
+        val isEpisode = topic.event == TopicEvent.EPISODE && !topic.episode.isNullOrBlank()
+        return TopicTagViewModel(if (isEpisode) "${topic.episode} $text" else text, tag.color)
+    }
+
+    private companion object {
+        /** The kinds whose title in the api is only the name of what they are about (P15-T2 Q56 a). */
+        val NAMED_BY_LINKED = setOf(TopicType.NEWS_LINK_ONLY, TopicType.CRITIQUE, TopicType.CLUB, TopicType.ANIME,
+                TopicType.MANGA, TopicType.RANOBE, TopicType.CHARACTER, TopicType.PERSON)
     }
 }

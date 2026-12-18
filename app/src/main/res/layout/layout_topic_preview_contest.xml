@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a topic card's preview: a contest that started or finished-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_fill_box"
+    android:orientation="vertical"
+    android:paddingStart="10dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/contestNameView"
+        style="@style/TextBodyMediumStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Лучший аниме-фильм 2024-2025 гг" />
+
+    <TextView
+        android:id="@+id/contestFactsView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="12sp"
+        app:lineHeight="18sp"
+        tools:text="Число участников: 32&#10;Число раундов: 8" />
+
+    <TextView
+        android:id="@+id/contestWinnersView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/topic_contest_winners"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/contestWinner1View"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="13sp"
+        tools:text="1. Человек-бензопила: Резе" />
+
+    <TextView
+        android:id="@+id/contestWinner2View"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="13sp"
+        tools:text="2. Клинок, рассекающий демонов: Бесконечная крепость" />
+
+    <TextView
+        android:id="@+id/contestWinner3View"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="13sp"
+        tools:text="3. Оглянись" />
+
+    <TextView
+        android:id="@+id/contestMoreView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="12sp"
+        tools:text="и ещё 13" />
+
+</LinearLayout>

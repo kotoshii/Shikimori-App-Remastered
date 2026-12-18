@@ -1,14 +1,15 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.converter
 
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
-import io.reactivex.functions.Function
 
-interface TopicViewModelConverter : Function<List<Topic>, List<TopicViewModel>> {
+/** Both read HTML: not on the main thread. */
+interface TopicViewModelConverter {
 
-    /**
-     * One topic; [withFooter] adds the wall the api sends apart (`html_footer`), for the topic page — the
-     * forum list shows the post alone (P8-T4 plan §1). Reads HTML: not on the main thread.
-     */
-    fun convertTopic(it: Topic, withFooter: Boolean = true): TopicViewModel
+    /** The topic page's post, with the wall the api sends apart (`html_footer`). */
+    fun convertTopic(it: Topic): TopicViewModel
+
+    /** A list's cards. [withForum]: the list mixes forums, so a topic without a tag shows its forum. */
+    fun convertCards(topics: List<Topic>, withForum: Boolean): List<TopicCardViewModel>
 }

@@ -1,11 +1,14 @@
 package com.gnoemes.shikimori.utils
 
+import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
+import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 
 /** A forum's name, in the forum menu and on a topic's toolbar alike. */
 @get:StringRes
@@ -31,6 +34,17 @@ val ForumType.nameRes: Int
         ForumType.PREMODERATION -> R.string.forum_premoderation
     }
 
+/** A critique's score, in the site's words. */
+@get:StringRes
+val CritiqueScore.Kind.nameRes: Int
+    get() = when (this) {
+        CritiqueScore.Kind.STORYLINE -> R.string.critique_storyline
+        CritiqueScore.Kind.CHARACTERS -> R.string.critique_characters
+        CritiqueScore.Kind.ANIMATION -> R.string.critique_animation
+        CritiqueScore.Kind.MUSIC -> R.string.critique_music
+        CritiqueScore.Kind.OVERALL -> R.string.critique_overall
+    }
+
 /** A topic's tag: the text and its colour together. */
 class TopicTag(@StringRes val text: Int, @ColorRes val color: Int)
 
@@ -47,6 +61,14 @@ val TopicType.tag: TopicTag?
         TopicType.CONTEST, TopicType.CONTEST_STATUS -> TopicTag(R.string.topic_tag_contest, R.color.topic_contest)
         else -> null
     }
+
+/** A tag in a view of TypeTagStyle; null hides it. */
+fun TextView.bindTag(tag: TopicTagViewModel?) {
+    visibleIf { tag != null }
+    if (tag == null) return
+    text = tag.text
+    backgroundTintList = context.colorStateList(tag.color)
+}
 
 /** «анонс», «релиз»…: what a generated news says happened to its title, shown in place of [TopicType.tag]. */
 val TopicEvent.tag: TopicTag?

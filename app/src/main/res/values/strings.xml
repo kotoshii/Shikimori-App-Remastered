@@ -409,6 +409,22 @@
     <string name="topic_tag_contest">турнир</string>
     <string name="topic_tag_offtopic">оффтопик</string>
     <string name="topic_tag_summary">отзыв</string>
+    <string name="topic_tag_spoilers">спойлеры</string>
+
+    <!--a topic's card: the line about its club, the box of a contest that finished, what TalkBack reads for the icons-->
+    <string name="topic_linked_club">Клуб</string>
+    <string name="topic_contest_winners">Победители</string>
+    <string name="topic_contest_more">и ещё %d</string>
+    <string name="topic_comments">Комментарии</string>
+    <string name="votes_up">Полезно</string>
+    <string name="votes_down">Бесполезно</string>
+
+    <!--a critique's scores-->
+    <string name="critique_storyline">Сюжет</string>
+    <string name="critique_characters">Персонажи</string>
+    <string name="critique_animation">Рисовка</string>
+    <string name="critique_music">Звуковой ряд</string>
+    <string name="critique_overall">Итоговая оценка</string>
 
     <string name="forum_site">Сайт</string>
     <string name="forum_clubs">Клубы</string>

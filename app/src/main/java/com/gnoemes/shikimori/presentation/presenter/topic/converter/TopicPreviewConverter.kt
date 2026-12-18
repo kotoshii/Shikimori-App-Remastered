@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.converter
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Block
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Inline
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
+import com.gnoemes.shikimori.entity.topic.domain.Critique
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPreview
@@ -10,9 +11,9 @@ import com.gnoemes.shikimori.presentation.presenter.common.converter.HtmlContent
 import javax.inject.Inject
 
 /**
- * A topic's preview for its card. The api gives it only inside the topic's HTML, so it is read from what
- * [HtmlContentParser] makes of that; one that is not there, or looks different one day, is left out of the card.
- * Reads no more than the kind needs: a critique's text alone can be 190 thousand characters.
+ * A topic's preview for its card. But for a critique's scores, the api gives it only inside the topic's HTML, so it is
+ * read from what [HtmlContentParser] makes of that; one that is not there, or looks different one day, is left out of
+ * the card. Reads no more than the kind needs: a critique's text alone can be 190 thousand characters.
  */
 class TopicPreviewConverter @Inject constructor(
         private val parser: HtmlContentParser
@@ -22,6 +23,7 @@ class TopicPreviewConverter @Inject constructor(
         TopicType.NEWS, TopicType.ARTICLE -> picturePreview(parser.parse(topic.footer))
         TopicType.COLLECTION -> postersPreview(parser.parse(topic.descriptionHtml))
         TopicType.CONTEST_STATUS -> contestPreview(parser.parse(topic.descriptionHtml))
+        TopicType.CRITIQUE -> scoresPreview(topic.critique)
         else -> null
     }
 }
@@ -37,6 +39,10 @@ internal fun picturePreview(footer: RichText): TopicPreview.Picture? {
     wall.videos.forEach { video -> video.thumbnail?.let { return TopicPreview.Picture(it, video.host) } }
     return wall.images.firstOrNull()?.let { TopicPreview.Picture(it.url, null) }
 }
+
+/** As on the site's cards: the first two there are (Rails `stars_limit = 2`). */
+internal fun scoresPreview(critique: Critique?): TopicPreview.Scores? =
+        critique?.scores?.take(2)?.takeIf { it.isNotEmpty() }?.let { TopicPreview.Scores(it) }
 
 internal fun postersPreview(body: RichText): TopicPreview.Posters? {
     val cards = body.blocks.filterIsInstance<Block.Cards>().firstOrNull { it.cards.isNotEmpty() } ?: return null

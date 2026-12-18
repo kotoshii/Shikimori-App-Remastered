@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a topic card's preview: a collection's first titles in six equal places of 44 dp, narrower when the card is;
+«+188» takes the last. The posters are added in code (TopicPreviewViewHolder)-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/postersView"
+        android:layout_width="0dp"
+        android:layout_height="62dp"
+        android:divider="@drawable/divider_posters"
+        android:orientation="horizontal"
+        android:showDividers="middle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="294dp">
+
+        <TextView
+            android:id="@+id/postersMoreView"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_poster_more"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnPrimarySecondary"
+            android:textSize="13sp"
+            tools:text="+188" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

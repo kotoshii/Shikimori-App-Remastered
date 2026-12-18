@@ -1,6 +1,11 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.converter
 
+import com.gnoemes.shikimori.entity.common.domain.LinkedContent
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
+import com.gnoemes.shikimori.entity.topic.domain.Critique
+import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
+import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore.Kind
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPreview
 import com.gnoemes.shikimori.presentation.presenter.common.converter.HtmlContentReader
 import org.junit.Assert.assertEquals
@@ -92,4 +97,21 @@ class TopicPreviewConverterTest {
         assertNull(contestPreview(parse("Топик обсуждения <a href=\"/contests/185\">турнира</a>.")))
         assertNull(contestPreview(parse(null)))
     }
+
+    // A critique's scores
+
+    @Test
+    fun `a critique shows the first two scores its author gave`() {
+        val scores = listOf(CritiqueScore(Kind.CHARACTERS, 7), CritiqueScore(Kind.MUSIC, 9), CritiqueScore(Kind.OVERALL, 8))
+        assertEquals(TopicPreview.Scores(scores.take(2)), scoresPreview(critique(scores)))
+    }
+
+    @Test
+    fun `a critique without scores has no preview`() {
+        assertNull(scoresPreview(critique(emptyList())))
+        assertNull(scoresPreview(null))
+    }
+
+    private fun critique(scores: List<CritiqueScore>) =
+            Critique(object : LinkedContent(1, Type.ANIME, null, "Title") {}, scores, votesFor = 3, votesAgainst = 1)
 }
