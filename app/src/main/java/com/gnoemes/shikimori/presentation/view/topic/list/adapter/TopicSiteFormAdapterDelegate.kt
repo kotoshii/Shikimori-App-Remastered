@@ -35,7 +35,9 @@ class TopicSiteFormAdapterDelegate(
         init {
             if (isInBlock) {
                 binding.siteFormDivider.gone()
-                itemView.updatePadding(top = 0, bottom = itemView.dp(12))
+                //as high as it is drawn, like the chips of «Каталог»: the title above has an empty 17 dp under its letters
+                chip.setEnsureMinTouchTargetSize(false)
+                itemView.updatePadding(top = 0, bottom = itemView.dp(16))
             }
             chip.onClick { callback() }
             //the ↗ is the chip's close icon, which has a listener of its own
