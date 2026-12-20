@@ -26,13 +26,15 @@ class AnimeUpdateRepositoryImpl @Inject constructor(
             topicApi.getUpdates(page, PAGE_SIZE)
                     .map { Page.withExtraRow(it, PAGE_SIZE) }
                     .flatMap { loaded ->
-                        addFacts(loaded.items.filter(this::isStatusChange)).map { Page(it, loaded.isLast) }
+                        addFacts(loaded.items.filter(this::isShown)).map { Page(it, loaded.isLast) }
                     }
 
-    //the other rows are new episodes and the titles' own topics, which have no event. Manga and ranobe have only those,
-    //and their ids are other titles among anime
-    private fun isStatusChange(row: AnimeUpdateResponse): Boolean =
-            row.event in STATUS_CHANGES && row.linked?.url?.startsWith("/animes/") == true
+    //the rest are the titles' own topics, which have no event. Manga and ranobe have only those, and their ids are other
+    //titles among anime
+    private fun isShown(row: AnimeUpdateResponse): Boolean {
+        val isWanted = row.event in STATUS_CHANGES || row.event == TopicEvent.EPISODE && settingsSource.homeSettings.showEpisodes
+        return isWanted && row.linked?.url?.startsWith("/animes/") == true
+    }
 
     //the rows have no rating and no genres, and do not say which titles are 18+: those are missing in this answer when the
     //app does not show them, and their rows go too
@@ -56,6 +58,7 @@ class AnimeUpdateRepositoryImpl @Inject constructor(
                         row.id,
                         anime,
                         row.event,
+                        row.episode,
                         row.dateCreated,
                         facts.rating ?: AgeRating.NONE,
                         facts.genres.orEmpty().mapNotNull { GenreV2.of(it.id, it.name, it.russian, it.kind) }.sortedBy { it.kind }

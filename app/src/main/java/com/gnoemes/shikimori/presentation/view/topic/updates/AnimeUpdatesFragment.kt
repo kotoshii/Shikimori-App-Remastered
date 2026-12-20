@@ -51,10 +51,11 @@ class AnimeUpdatesFragment : BasePaginationFragment<AnimeUpdateViewModel, AnimeU
         screenToolbar?.apply {
             addBackButton { getPresenter().onBackPressed() }
             setTitle(R.string.home_updates)
-            inflateMenu(R.menu.menu_browser)
+            inflateMenu(R.menu.menu_anime_updates)
             showMenuIcons()
             setOnMenuItemClickListener {
                 when (it.itemId) {
+                    R.id.item_episodes -> getPresenter().onEpisodesClicked()
                     R.id.item_open_in_browser -> getPresenter().onOpenSite()
                 }
                 true
@@ -83,4 +84,12 @@ class AnimeUpdatesFragment : BasePaginationFragment<AnimeUpdateViewModel, AnimeU
     override fun getPresenter(): AnimeUpdatesPresenter = updatesPresenter
 
     override fun getFragmentLayout(): Int = R.layout.fragment_default_list
+
+    ///////////////////////////////////////////////////////////////////////////
+    // MVP
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun showEpisodesChoice(isOn: Boolean) {
+        screenToolbar?.menu?.findItem(R.id.item_episodes)?.isChecked = isOn
+    }
 }

@@ -24,19 +24,32 @@ class AnimeUpdatesPresenter @Inject constructor(
     //a page of the list can take several of the api's: the api's page that each page of the list starts from
     private val starts = mutableMapOf(1 to 1)
 
-    //whether the list on screen was asked with 18+ titles (the setting, and signed in); null before the first load
-    private var loadedWithR18: Boolean? = null
+    /** What the list depends on; a guest has no 18+. */
+    private data class Choice(val allowsR18: Boolean, val showsEpisodes: Boolean)
+
+    private val choice: Choice
+        get() = Choice(settingsSource.allowR18Content, settingsSource.homeSettings.showEpisodes)
+
+    //of the list on screen; null before the first load
+    private var loadedWith: Choice? = null
 
     override val firstLoadRows: List<SkeletonItem> = List(FIRST_LOAD_ROWS) { AnimeUpdateSkeleton }
 
     override fun loadData() {
-        loadedWithR18 = settingsSource.allowR18Content
+        loadedWith = choice.also { viewState.showEpisodesChoice(it.showsEpisodes) }
         super.loadData()
     }
 
-    //18+ was switched, or the user signed in or out, while the list was away
+    //18+ or the episodes were switched, or the user signed in or out, while the list was away
     override fun onViewReattached() {
-        if (loadedWithR18 != null && loadedWithR18 != settingsSource.allowR18Content) loadAnew()
+        if (loadedWith != null && loadedWith != choice) loadAnew()
+    }
+
+    /** The homepage's own setting: its block follows when the page shows again. */
+    fun onEpisodesClicked() {
+        val settings = settingsSource.homeSettings
+        settingsSource.homeSettings = settings.copy(showEpisodes = !settings.showEpisodes)
+        loadAnew()
     }
 
     override fun getPaginatorRequestFactory(): (Int) -> Single<Page<AnimeUpdateViewModel>> = { page: Int ->

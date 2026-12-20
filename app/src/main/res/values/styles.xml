@@ -267,6 +267,19 @@
         <item name="rippleColor">@color/selector_button_ripple_color</item>
     </style>
 
+    <!--five in a row: no room for a button's own side padding. On a narrow phone, or with a large font, a long word
+    gets smaller instead of breaking into two lines-->
+    <style name="HomeRefreshButtonStyle" parent="CatalogColumnButtonStyle">
+        <item name="android:paddingLeft">3dp</item>
+        <item name="android:paddingRight">3dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:maxLines">1</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">9sp</item>
+        <item name="autoSizeMaxTextSize">15sp</item>
+        <item name="autoSizeStepGranularity">0.5sp</item>
+    </style>
+
     <style name="CatalogSettingsHeaderStyle">
         <item name="android:paddingLeft">16dp</item>
         <item name="android:paddingRight">16dp</item>

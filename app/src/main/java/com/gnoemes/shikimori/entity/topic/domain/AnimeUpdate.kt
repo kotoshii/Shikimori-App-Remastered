@@ -7,11 +7,12 @@ import com.google.gson.annotations.SerializedName
 import org.joda.time.DateTime
 
 //saved on the device as JSON (HomeCopyStore): fixed names (BUGS #21)
-/** What happened to a title: it was announced, has started or has ended ([event]). */
+/** What happened to a title: it was announced, has started or has ended, or a new [episode] came out ([event]). */
 data class AnimeUpdate(
         @field:SerializedName("id") val id: Long,
         @field:SerializedName("anime") val anime: Anime,
         @field:SerializedName("event") val event: TopicEvent,
+        @field:SerializedName("episode") val episode: String?,
         @field:SerializedName("dateCreated") val dateCreated: DateTime,
         @field:SerializedName("rating") val rating: AgeRating,
         @field:SerializedName("genres") val genres: List<GenreV2>

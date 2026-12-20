@@ -13,6 +13,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DimenRes
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
@@ -20,6 +21,7 @@ import androidx.core.view.iterator
 import androidx.fragment.app.Fragment
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.databinding.LayoutSwitchRowBinding
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.utils.widgets.DebouncedOnClickListener
 import com.gnoemes.shikimori.utils.widgets.DebouncedOnMenuClickListener
@@ -196,6 +198,14 @@ fun Fragment.hideSoftInput() {
     context?.inputMethodManager()?.hideSoftInputFromWindow(window, 0)
 }
 
-
-
-
+/**
+ * A settings sheet's switch row (layout_switch_row). Its value first, then the listener: setting the value would report it
+ * as a change.
+ */
+fun LayoutSwitchRowBinding.setUp(@StringRes title: Int, @StringRes summary: Int, isChecked: Boolean, onChange: (Boolean) -> Unit) {
+    rowTitle.setText(title)
+    rowSummary.setText(summary)
+    rowSwitch.isChecked = isChecked
+    rowSwitch.setOnCheckedChangeListener { _, checked -> onChange(checked) }
+    root.setOnClickListener { rowSwitch.toggle() }
+}

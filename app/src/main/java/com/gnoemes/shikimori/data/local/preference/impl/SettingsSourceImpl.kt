@@ -125,11 +125,13 @@ class SettingsSourceImpl @Inject constructor(
             val default = HomeSettings()
             val autoRefresh = prefs.getString(SettingsExtras.HOME_AUTO_REFRESH, null)
             return HomeSettings(
-                    autoRefresh = HomeAutoRefresh.values().find { it.name == autoRefresh } ?: default.autoRefresh
+                    autoRefresh = HomeAutoRefresh.values().find { it.name == autoRefresh } ?: default.autoRefresh,
+                    showEpisodes = prefs.getBoolean(SettingsExtras.HOME_EPISODE_UPDATES, default.showEpisodes)
             )
         }
         set(value) = prefs.edit()
                 .putString(SettingsExtras.HOME_AUTO_REFRESH, value.autoRefresh.name)
+                .putBoolean(SettingsExtras.HOME_EPISODE_UPDATES, value.showEpisodes)
                 .apply()
 
     override var seenHostings: Set<String>

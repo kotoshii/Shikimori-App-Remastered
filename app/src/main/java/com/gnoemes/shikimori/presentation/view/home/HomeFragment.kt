@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.entity.home.domain.HomeSettings
 import com.gnoemes.shikimori.presentation.presenter.home.HomePresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
@@ -19,7 +20,7 @@ import com.gnoemes.shikimori.utils.showRefresh
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
 import javax.inject.Inject
 
-class HomeFragment : BaseFragment<HomePresenter, HomeView>(), HomeView, TabRootFragment {
+class HomeFragment : BaseFragment<HomePresenter, HomeView>(), HomeView, TabRootFragment, HomeSettingsDialog.Callback {
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -35,6 +36,8 @@ class HomeFragment : BaseFragment<HomePresenter, HomeView>(), HomeView, TabRootF
     }
 
     companion object {
+        private const val SETTINGS_SHEET_TAG = "homeSettings"
+
         fun newInstance() = HomeFragment()
     }
 
@@ -52,6 +55,7 @@ class HomeFragment : BaseFragment<HomePresenter, HomeView>(), HomeView, TabRootF
             setOnMenuItemClickListener {
                 when (it.itemId) {
                     R.id.item_refresh -> getPresenter().onRefresh()
+                    R.id.item_home_settings -> getPresenter().onSettingsClicked()
                 }
                 true
             }
@@ -90,6 +94,8 @@ class HomeFragment : BaseFragment<HomePresenter, HomeView>(), HomeView, TabRootF
         defaultList.recyclerView.smoothScrollToPosition(0)
     }
 
+    override fun onHomeSettingsChanged(settings: HomeSettings) = getPresenter().onSettingsChanged(settings)
+
     ///////////////////////////////////////////////////////////////////////////
     // GETTERS
     ///////////////////////////////////////////////////////////////////////////
@@ -110,6 +116,11 @@ class HomeFragment : BaseFragment<HomePresenter, HomeView>(), HomeView, TabRootF
 
     override fun showUpdateTime(time: String?) {
         screenToolbar?.subtitle = time?.let { getString(R.string.home_updated, it) }
+    }
+
+    override fun showSettingsSheet(settings: HomeSettings) {
+        if (childFragmentManager.findFragmentByTag(SETTINGS_SHEET_TAG) != null) return
+        HomeSettingsDialog.newInstance(settings).show(childFragmentManager, SETTINGS_SHEET_TAG)
     }
 
     override fun showRefreshFailed() = showErrorMessage(getString(R.string.home_refresh_failed))

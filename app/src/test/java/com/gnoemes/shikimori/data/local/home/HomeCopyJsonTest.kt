@@ -75,10 +75,10 @@ class HomeCopyJsonTest {
 
     @Test
     fun `the titles and their updates`() {
-        val update = AnimeUpdate(8, anime, TopicEvent.RELEASED, now, AgeRating.PG_13, listOf(GenreV2(9, "Drama", "Драма", GenreV2.Kind.GENRE)))
+        val update = AnimeUpdate(8, anime, TopicEvent.EPISODE, "12", now, AgeRating.PG_13, listOf(GenreV2(9, "Drama", "Драма", GenreV2.Kind.GENRE)))
         val copy = HomeCopy(HomeViewer(null, false), mapOf(
                 HomeBlock.ONGOINGS to LoadedBlock(HomeContent.Titles(listOf(anime)), now),
-                HomeBlock.UPDATES to LoadedBlock(HomeContent.Updates(listOf(update)), now.minusDays(1))))
+                HomeBlock.UPDATES to LoadedBlock(HomeContent.Updates(listOf(update), withEpisodes = true), now.minusDays(1))))
 
         assertEquals(copy, reread(copy))
     }

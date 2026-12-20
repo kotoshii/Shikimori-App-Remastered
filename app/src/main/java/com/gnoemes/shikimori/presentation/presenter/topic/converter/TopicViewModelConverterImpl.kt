@@ -11,7 +11,6 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.manga.domain.Manga
 import com.gnoemes.shikimori.entity.topic.domain.Topic
-import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardLinkedViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
@@ -28,6 +27,7 @@ import com.gnoemes.shikimori.utils.color
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.labelRes
 import com.gnoemes.shikimori.utils.tag
+import com.gnoemes.shikimori.utils.tagViewModel
 import com.gnoemes.shikimori.utils.toBold
 import com.gnoemes.shikimori.utils.unknownIfZero
 import java.util.Locale
@@ -137,13 +137,10 @@ class TopicViewModelConverterImpl @Inject constructor(
     private fun line(@StringRes label: Int, value: String): CharSequence =
             context.getString(label).toBold().append(" ").append(value)
 
-    //what happened to the title first, else the kind of topic; a new episode's tag says which one: «12 эпизод»
-    private fun convertTag(topic: Topic): TopicTagViewModel? {
-        val tag = topic.event.tag ?: topic.type.tag ?: return null
-        val text = context.getString(tag.text)
-        val isEpisode = topic.event == TopicEvent.EPISODE && !topic.episode.isNullOrBlank()
-        return TopicTagViewModel(if (isEpisode) "${topic.episode} $text" else text, tag.color)
-    }
+    //what happened to the title first, else the kind of topic
+    private fun convertTag(topic: Topic): TopicTagViewModel? =
+            topic.event.tagViewModel(context, topic.episode)
+                    ?: topic.type.tag?.let { TopicTagViewModel(context.getString(it.text), it.color) }
 
     private companion object {
         /** The kinds whose title in the api is only the name of what they are about (P15-T2 Q56 a). */

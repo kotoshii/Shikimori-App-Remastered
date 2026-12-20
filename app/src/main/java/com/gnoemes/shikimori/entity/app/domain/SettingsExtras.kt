@@ -84,8 +84,9 @@ object SettingsExtras {
     const val CATALOG_SHOW_YEAR = "CATALOG_SHOW_YEAR"
     const val CATALOG_SEARCH_AS_YOU_TYPE = "CATALOG_SEARCH_AS_YOU_TYPE"
 
-    //«Главная» (HomeSettings): not on the settings screen
+    //«Настройки главной» (HomeSettings): not on the settings screen
     const val HOME_AUTO_REFRESH = "HOME_AUTO_REFRESH"
+    const val HOME_EPISODE_UPDATES = "HOME_EPISODE_UPDATES"
 
     const val SORT_KEY_PART = "rate_sort"
     const val ORDER_KEY_PART = "rate_order"

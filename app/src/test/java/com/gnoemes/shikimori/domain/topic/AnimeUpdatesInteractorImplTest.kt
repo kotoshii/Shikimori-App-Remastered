@@ -38,6 +38,7 @@ class AnimeUpdatesInteractorImplTest {
                 id,
                 Anime(id, "", null, Image(null, null, null, null), "", AnimeType.TV, null, Status.ANONS, 0, 0, null, null),
                 TopicEvent.ANONS,
+                null,
                 DateTime(2026, 12, 20, 12, 0, DateTimeZone.UTC),
                 AgeRating.NONE,
                 emptyList())

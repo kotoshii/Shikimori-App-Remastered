@@ -16,7 +16,11 @@ sealed class HomeContent {
 
     data class Topics(@field:SerializedName("items") val items: List<Topic>) : HomeContent()
 
-    data class Updates(@field:SerializedName("items") val items: List<AnimeUpdate>) : HomeContent()
+    data class Updates(
+            @field:SerializedName("items") val items: List<AnimeUpdate>,
+            /** The setting it was loaded with. */
+            @field:SerializedName("with_episodes") val withEpisodes: Boolean
+    ) : HomeContent()
 
     /** [last] is null when the user's history has no title. */
     data class Activity(val last: LastActivity?) : HomeContent()

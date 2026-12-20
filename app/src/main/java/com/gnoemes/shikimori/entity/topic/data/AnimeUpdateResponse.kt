@@ -10,7 +10,9 @@ data class AnimeUpdateResponse(
         @field:SerializedName("id") val id: Long,
         @field:SerializedName("linked") val linked: AnimeResponse?,
         @field:SerializedName("created_at") val dateCreated: DateTime,
-        @field:SerializedName("event") private val _event: TopicEvent?
+        @field:SerializedName("event") private val _event: TopicEvent?,
+        //the number of the new episode
+        @field:SerializedName("episode") val episode: String?
 ) {
     //no event, or one the app does not know
     val event: TopicEvent

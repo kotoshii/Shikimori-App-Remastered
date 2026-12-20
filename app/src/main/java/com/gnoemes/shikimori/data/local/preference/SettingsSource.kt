@@ -40,7 +40,7 @@ interface SettingsSource {
     /** How «Поиск» shows its list; written by its «Отображение» sheet (P10-T3). */
     var catalogSettings: CatalogSettings
 
-    /** How «Главная» loads. */
+    /** How «Главная» loads; written by its «Настройки главной» sheet and by the full list of «Обновления аниме». */
     var homeSettings: HomeSettings
 
     val hideAnime365: Boolean

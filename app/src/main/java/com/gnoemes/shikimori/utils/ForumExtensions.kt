@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.utils
 
+import android.content.Context
 import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
@@ -109,3 +110,10 @@ val TopicEvent.tag: TopicTag?
         TopicEvent.EPISODE -> TopicTag(R.string.topic_tag_episode, R.color.topic_new_episode)
         TopicEvent.NONE -> null
     }
+
+/** The tag as it is shown: a new episode's says which one, «12 эпизод». */
+fun TopicEvent.tagViewModel(context: Context, episode: String?): TopicTagViewModel? = tag?.let {
+    val text = context.getString(it.text)
+    val isNumbered = this == TopicEvent.EPISODE && !episode.isNullOrBlank()
+    TopicTagViewModel(if (isNumbered) "$episode $text" else text, it.color)
+}

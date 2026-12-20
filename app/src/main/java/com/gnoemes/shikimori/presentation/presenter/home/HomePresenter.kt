@@ -22,6 +22,7 @@ import com.gnoemes.shikimori.entity.home.domain.HomeAutoRefresh
 import com.gnoemes.shikimori.entity.home.domain.HomeBlock
 import com.gnoemes.shikimori.entity.home.domain.HomeContent
 import com.gnoemes.shikimori.entity.home.domain.HomeCopy
+import com.gnoemes.shikimori.entity.home.domain.HomeSettings
 import com.gnoemes.shikimori.entity.home.domain.HomeTile
 import com.gnoemes.shikimori.entity.home.domain.HomeViewer
 import com.gnoemes.shikimori.entity.home.domain.LoadedBlock
@@ -115,6 +116,9 @@ class HomePresenter @Inject constructor(
 
     private val remaking = loadSlot()
 
+    //the setting that «Обновления аниме», on screen or still loading, was asked with
+    private var updatesWithEpisodes = false
+
     /** A guest has no activity. */
     private val blocks: List<HomeBlock>
         get() = HomeBlock.values().filter { it != HomeBlock.ACTIVITY || loadedFor?.isGuest == false }
@@ -153,7 +157,12 @@ class HomePresenter @Inject constructor(
 
     private fun open(saved: Map<HomeBlock, BlockState.Loaded>) {
         isOpening = false
-        states += saved
+        //they can be switched without this page: in the full list, by a restored backup
+        updatesWithEpisodes = settingsSource.homeSettings.showEpisodes
+        states += saved.filterValues {
+            val content = it.block.content
+            content !is HomeContent.Updates || content.withEpisodes == updatesWithEpisodes
+        }
         showUpdateTime()
         loadOutdated()
     }
@@ -195,7 +204,9 @@ class HomePresenter @Inject constructor(
         showUpdateTime()
         remakeRows()
         //not behind the error view: it has its own «Повторить»
-        if (!isNothingLoaded) loadOutdated()
+        if (isNothingLoaded) return
+        loadSwitchedUpdates()
+        loadOutdated()
     }
 
     /** A pull or ⟳. The blocks that are loading already go on. */
@@ -211,6 +222,22 @@ class HomePresenter @Inject constructor(
     }
 
     fun onRetryBlock(block: HomeBlock) = if (loadedFor != viewer) loadAnew() else load(listOf(block), isRetry = true)
+
+    fun onSettingsClicked() = viewState.showSettingsSheet(settingsSource.homeSettings)
+
+    /** The page's age matters only the next time it shows. */
+    fun onSettingsChanged(settings: HomeSettings) {
+        settingsSource.homeSettings = settings
+        //else the next load asks with the new setting anyway
+        if (!isOpening && !isNothingLoaded) loadSwitchedUpdates()
+    }
+
+    //from its skeleton: the rows on screen are the other setting's
+    private fun loadSwitchedUpdates() {
+        if (updatesWithEpisodes == settingsSource.homeSettings.showEpisodes) return
+        states[HomeBlock.UPDATES] = BlockState.Loading
+        load(listOf(HomeBlock.UPDATES))
+    }
 
     /** The blocks that are missing or too old, and what the user can have changed on another screen: a status, the activity. */
     private fun loadOutdated() {
@@ -234,6 +261,7 @@ class HomePresenter @Inject constructor(
         val now = DateTime.now()
         blocks.forEach { if (states[it] !is BlockState.Loaded) states[it] = BlockState.Loading }
         running += blocks
+        if (HomeBlock.UPDATES in blocks) updatesWithEpisodes = settingsSource.homeSettings.showEpisodes
         //back from the error view, if it was there
         viewState.hideNetworkView()
         viewState.showContent(true)
@@ -259,7 +287,7 @@ class HomePresenter @Inject constructor(
                 .toSingle(HomeContent.Activity(null))
         HomeBlock.NEWS -> topicInteractor.getList(ForumType.NEWS, 1, NEWS_COUNT).map { toContent(it.items) }
         HomeBlock.HOT_TOPICS -> topicInteractor.getHotTopics(HOT_COUNT).map { toContent(it) }
-        HomeBlock.UPDATES -> updatesInteractor.getNewest(UPDATES_COUNT).map { HomeContent.Updates(it) }
+        HomeBlock.UPDATES -> updatesInteractor.getNewest(UPDATES_COUNT).map { HomeContent.Updates(it, updatesWithEpisodes) }
         HomeBlock.CONTENT -> contentInteractor.getNewest().map { toContent(it) }
     }
 
