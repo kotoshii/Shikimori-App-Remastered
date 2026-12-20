@@ -421,6 +421,12 @@
 
     <string name="topic_list_empty">Здесь пока нет топиков</string>
 
+    <!--the site's forms, opened from the top of a topic list-->
+    <string name="topic_write_news">Написать новость</string>
+    <string name="topic_write_critique">Написать рецензию</string>
+    <string name="topic_write_article">Написать статью</string>
+    <string name="topic_create_collection">Создать коллекцию</string>
+
     <!--a critique's scores-->
     <string name="critique_storyline">Сюжет</string>
     <string name="critique_characters">Персонажи</string>

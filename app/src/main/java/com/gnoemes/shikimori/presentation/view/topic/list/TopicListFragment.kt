@@ -54,7 +54,7 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
         fun newInstance(type: ForumType) = TopicListFragment().withArgs { putSerializable(AppExtras.ARGUMENT_FORUM_TYPE, type) }
     }
 
-    private val topicAdapter by lazy { TopicListAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter().hasPictures) }
+    private val topicAdapter by lazy { TopicListAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter()::onSiteFormClicked, getPresenter().hasPictures) }
 
     override val adapter: BasePaginationAdapter
         get() = topicAdapter
@@ -81,7 +81,7 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
             adapter = this@TopicListFragment.adapter
             layoutManager = LinearLayoutManager(context)
             addItemDecoration(VerticalSpaceItemDecorator(dp(8), true, firstCustomSpacing = dp(16), lastCustomSpacing = dp(24),
-                    ownSpacing = topicAdapter::isEndRowAt))
+                    ownSpacing = topicAdapter::hasOwnSpacing))
             addOnScrollListener(nextPageListener)
         }
         ViewCompat.setNestedScrollingEnabled(defaultList.recyclerView, false)

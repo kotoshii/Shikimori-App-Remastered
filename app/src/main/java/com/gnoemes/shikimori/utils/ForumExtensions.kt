@@ -38,6 +38,23 @@ val ForumType.nameRes: Int
 val ForumType.siteUrl: String
     get() = (if (this == ForumType.ALL) "/forum" else "/forum/$type").appendHostIfNeed()
 
+/** A form of the site that the app does not have; [path] needs the id of the user who fills it in. */
+class SiteForm(@StringRes val name: Int, val path: (userId: Long) -> String)
+
+/** The site's form for a new topic of a forum, as its own button opens it; null for a forum without a form of its own. */
+val ForumType.siteForm: SiteForm?
+    get() = when (this) {
+        ForumType.NEWS -> SiteForm(R.string.topic_write_news) {
+            "/forum/news/new?topic%5Bforum_id%5D=20&topic%5Buser_id%5D=$it&topic%5Btype%5D=Topics::NewsTopic"
+        }
+        ForumType.CRITIQUES -> SiteForm(R.string.topic_write_critique) {
+            "/forum/critiques/new?topic%5Bforum_id%5D=12&topic%5Buser_id%5D=$it"
+        }
+        ForumType.ARTICLES -> SiteForm(R.string.topic_write_article) { "/articles/new?article%5Buser_id%5D=$it" }
+        ForumType.COLLECTIONS -> SiteForm(R.string.topic_create_collection) { "/collections/new?collection%5Buser_id%5D=$it" }
+        else -> null
+    }
+
 /** A critique's score, in the site's words. */
 @get:StringRes
 val CritiqueScore.Kind.nameRes: Int

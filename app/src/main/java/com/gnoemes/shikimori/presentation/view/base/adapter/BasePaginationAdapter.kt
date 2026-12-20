@@ -48,12 +48,15 @@ abstract class BasePaginationAdapter : BaseAdapter<Any>() {
     //drops it: it ended the rows that were there (a type switch in «Поиск» showed it at the top until
     //its posted hide came). An emptied list drops every row at once, with no fade: on a hidden list the
     //fade waited and played when the list showed again, the old rows with it (P10-T3 Q19, Q22). The first load's
-    //skeletons are a state, not rows: to and from them the list is swapped at once too, as EpisodeAdapter's
+    //skeletons are a state, not rows: to and from them the list is swapped at once too, as EpisodeAdapter's. They can have
+    //header rows above them. A first load starts at the top, also when the list it replaces was scrolled
     override fun bindItems(newItems: List<Any>) {
-        if (newItems.isEmpty() || newItems.first() is SkeletonItem || items.firstOrNull() is SkeletonItem) {
+        val isFirstLoad = newItems.any { it is SkeletonItem }
+        if (newItems.isEmpty() || isFirstLoad || items.any { it is SkeletonItem }) {
             items.clear()
             items.addAll(newItems)
             notifyDataSetChanged()
+            if (isFirstLoad) list?.scrollToPosition(0)
             return
         }
         val endRow = items.lastOrNull()?.takeIf { isEndRow(it) }

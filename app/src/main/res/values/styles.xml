@@ -219,6 +219,22 @@
         </item>
     </style>
 
+    <!--the design system's site chip (SPEC §5.2): opens a page of the site. A Material chip takes no icon after its
+    text but the close icon, so the ↗ is that one: a tap on it goes to its own listener. 12 dp before the text, 4 dp
+    between the text and the ↗, 10 dp after it. Its view is 48 dp high, the tap area Material adds around the 32 drawn-->
+    <style name="SiteChipStyle" parent="ActionChipStyle">
+        <item name="closeIcon">@drawable/ic_open_site</item>
+        <item name="closeIconVisible">true</item>
+        <item name="closeIconSize">14dp</item>
+        <item name="closeIconTint">?attr/colorSecondary</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="textStartPadding">8dp</item>
+        <item name="textEndPadding">2dp</item>
+        <item name="closeIconStartPadding">2dp</item>
+        <item name="closeIconEndPadding">2dp</item>
+        <item name="chipEndPadding">8dp</item>
+    </style>
+
     <!--the catalog's card sizes in «Отображение» («Крупные · Средние · Мелкие»): the filter chips' colours,
     as a button with 6dp corners (P10-T3 Q4)-->
     <style name="CatalogColumnButtonStyle" parent="Widget.MaterialComponents.Button.OutlinedButton">

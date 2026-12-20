@@ -19,6 +19,9 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
     /** What the list shows while its first page loads: skeletons of its rows; none - the refresh circle. */
     protected open val firstLoadRows: List<SkeletonItem> = emptyList()
 
+    /** Rows above the list's own, while its first page loads too. An empty or failed list is hidden with them. */
+    protected open val headerRows: List<Any> = emptyList()
+
     protected abstract fun getPaginatorRequestFactory(): (Int) -> Single<Page<Items>>
 
     override fun initData() {
@@ -56,7 +59,7 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
 
     override fun showData(show: Boolean, data: List<Items>) {
         if (show) {
-            viewState.showData(data)
+            viewState.showData(headerRows + data)
             viewState.hideNetworkView()
         }
         viewState.showContent(show)
@@ -78,7 +81,7 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
 
     override fun showEmptyProgress(show: Boolean) {
         if (show && firstLoadRows.isNotEmpty()) {
-            viewState.showData(firstLoadRows)
+            viewState.showData(headerRows + firstLoadRows)
             //hidden behind the error or the empty view until now
             viewState.showContent(true)
             //a pull on that view started the circle by itself: never both
