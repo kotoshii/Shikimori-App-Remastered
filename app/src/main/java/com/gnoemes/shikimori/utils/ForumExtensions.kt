@@ -15,7 +15,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 val ForumType.nameRes: Int
     get() = when (this) {
         ForumType.ALL -> R.string.forum_all
-        ForumType.MY_CLUBS -> R.string.forum_my_clubs
+        ForumType.MY_CLUBS -> R.string.topic_my_feed
         ForumType.NEWS -> R.string.forum_news
         ForumType.ANIME_AND_MANGA -> R.string.forum_animanga
         ForumType.CLUBS -> R.string.forum_clubs
