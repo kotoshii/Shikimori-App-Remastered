@@ -64,7 +64,7 @@ class TopicCardAdapterDelegate(
             linkedTitle.bind(item.linked.takeIf { item.title == null })
             linkedCompact.bind(item.linked.takeIf { item.title != null })
 
-            preview.bind(item.preview, item.isLead)
+            preview.bind(item.preview)
 
             author.bind(item.user, item.createdDate)
             binding.votesView.root.visibleIf { item.votes != null }

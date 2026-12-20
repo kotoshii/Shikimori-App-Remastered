@@ -21,9 +21,7 @@ data class TopicCardViewModel(
         val votes: TopicVotesViewModel?,
         val user: UserBrief,
         val createdDate: String,
-        val commentsCount: Long,
-        /** The newest news at the top of «Новости»: its picture goes from edge to edge. */
-        val isLead: Boolean = false
+        val commentsCount: Long
 )
 
 /** «новость», «12 эпизод», «спойлеры»… */

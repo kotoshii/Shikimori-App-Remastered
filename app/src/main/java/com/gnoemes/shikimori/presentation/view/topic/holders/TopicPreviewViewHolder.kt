@@ -4,7 +4,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.children
-import androidx.core.view.updateLayoutParams
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemTopicPreviewPosterBinding
 import com.gnoemes.shikimori.databinding.LayoutScoreLineBinding
@@ -15,7 +14,6 @@ import com.gnoemes.shikimori.databinding.LayoutTopicPreviewScoresBinding
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPreview
 import com.gnoemes.shikimori.utils.colorAttr
-import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.drawable
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.images.ImageLoader
@@ -46,20 +44,13 @@ class TopicPreviewViewHolder(
         }
     }
 
-    /** [isLead]: a picture takes the card's whole width, over the padding at its sides. Null hides the preview. */
-    fun bind(preview: TopicPreview?, isLead: Boolean) {
+    /** Null hides the preview. */
+    fun bind(preview: TopicPreview?) {
         container.visibleIf { preview != null }
         container.children.forEach { it.gone() }
 
-        val isEdgeToEdge = isLead && preview is TopicPreview.Picture
-        container.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            val margin = if (isEdgeToEdge) -context.dp(CARD_PADDING_DP) else 0
-            leftMargin = margin
-            rightMargin = margin
-        }
-
         when (preview) {
-            is TopicPreview.Picture -> bindPicture(preview, isEdgeToEdge)
+            is TopicPreview.Picture -> bindPicture(preview)
             is TopicPreview.Posters -> posters.bind(preview)
             is TopicPreview.Contest -> bindContest(preview)
             is TopicPreview.Scores -> bindScores(preview)
@@ -67,9 +58,8 @@ class TopicPreviewViewHolder(
         }
     }
 
-    private fun bindPicture(preview: TopicPreview.Picture, isEdgeToEdge: Boolean) = with(picture) {
+    private fun bindPicture(preview: TopicPreview.Picture) = with(picture) {
         root.visible()
-        root.radius = if (isEdgeToEdge) 0f else context.dp(PICTURE_CORNER_DP).toFloat()
         imageLoader.setImageListItem(pictureView, preview.url)
         videoView.visibleIf { preview.videoHost != null }
         videoHostView.text = preview.videoHost
@@ -144,8 +134,5 @@ class TopicPreviewViewHolder(
     private companion object {
         /** How many posters fit on a card (layout_topic_preview_posters). */
         const val PLACES = 6
-        const val PICTURE_CORNER_DP = 6
-        /** item_topic_card's side padding. */
-        const val CARD_PADDING_DP = 12
     }
 }
