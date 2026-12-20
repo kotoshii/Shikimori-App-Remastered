@@ -66,7 +66,26 @@ class TopicViewModelConverterImpl @Inject constructor(
     override fun convertCards(topics: List<Topic>, withForum: Boolean): List<TopicCardViewModel> =
             topics.map { convertCard(it, withForum) }
 
-    private fun convertCard(topic: Topic, withForum: Boolean): TopicCardViewModel {
+    override fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel> =
+            topics.map { convertCard(it, withForum = true, isCompact = true) }
+
+    override fun convertNewsCards(topics: List<Topic>): List<TopicCardViewModel> = topics.map {
+        TopicCardViewModel(
+                it.id,
+                tags = emptyList(),
+                forum = null,
+                title = it.title,
+                linked = null,
+                preview = null,
+                votes = null,
+                user = it.user,
+                createdDate = dateTimeConverter.convertDateAgoToString(it.dateCreated),
+                commentsCount = it.commentsCount
+        )
+    }
+
+    private fun convertCard(topic: Topic, withForum: Boolean, isCompact: Boolean = false): TopicCardViewModel {
+        //a compact card needs it too: only the preview knows that a collection has spoilers
         val preview = previews.convert(topic)
         val spoilers = TopicTagViewModel(context.getString(R.string.topic_tag_spoilers), R.color.topic_spoilers)
                 .takeIf { (preview as? TopicPreview.Posters)?.isSpoiler == true }
@@ -78,22 +97,23 @@ class TopicViewModelConverterImpl @Inject constructor(
                 tags,
                 topic.forumName.takeIf { withForum && tags.isEmpty() },
                 topic.title.takeUnless { isNamedByLinked },
-                topic.linked?.let { convertCardLinked(it, isNamedByLinked) },
-                preview,
+                topic.linked?.let { convertCardLinked(it, isNamedByLinked, isCompact) },
+                preview.takeUnless { isCompact },
                 topic.critique?.let { TopicVotesViewModel(it.votesFor, it.votesAgainst) },
                 topic.user,
                 dateTimeConverter.convertDateAgoToString(topic.dateCreated),
-                topic.commentsCount
+                topic.commentsCount,
+                titleLines = if (isCompact) 1 else 2
         )
     }
 
     //the line about the title has plain text: colour on a card is only in its tags and its preview
-    private fun convertCardLinked(linked: LinkedContent, isNamedByLinked: Boolean): TopicCardLinkedViewModel {
+    private fun convertCardLinked(linked: LinkedContent, isNamedByLinked: Boolean, isCompact: Boolean): TopicCardLinkedViewModel {
         val details = when {
             linked.linkedType == Type.CLUB -> context.getString(R.string.topic_linked_club)
             !isNamedByLinked -> null
-            linked is Anime -> titleText.describe(linked).toString()
-            linked is Manga -> titleText.describe(linked).toString()
+            linked is Anime -> if (isCompact) titleText.typeLabel(linked.type) else titleText.describe(linked).toString()
+            linked is Manga -> if (isCompact) titleText.typeLabel(linked.type) else titleText.describe(linked).toString()
             else -> null
         }
         return TopicCardLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked), details)

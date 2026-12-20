@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.view.topic.list.adapter
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemTopicCardBinding
@@ -18,10 +19,14 @@ import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
-/** A topic of any kind. A tap opens it, but for a tap on what it is about or on its author, which opens that. */
+/**
+ * A topic of any kind. A tap opens it, but for a tap on what it is about or on its author, which opens that.
+ * [isCompact]: the lower card of a block of a page (`TopicViewModelConverter.convertCompactCards`).
+ */
 class TopicCardAdapterDelegate(
         private val imageLoader: ImageLoader,
-        private val navigationCallback: (Type, Long) -> Unit
+        private val navigationCallback: (Type, Long) -> Unit,
+        private val isCompact: Boolean = false
 ) : AbsListItemAdapterDelegate<TopicCardViewModel, Any, TopicCardAdapterDelegate.ViewHolder>() {
 
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicCardViewModel
@@ -45,6 +50,13 @@ class TopicCardAdapterDelegate(
 
         init {
             binding.container.setOnClickListener { navigationCallback(Type.TOPIC, item.id) }
+
+            if (isCompact) {
+                binding.linesView.updatePadding(top = itemView.dp(10))
+                binding.linkedCompactView.root.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = itemView.dp(6) }
+                //10 dp above and below its 20
+                binding.lastLineView.updateLayoutParams { height = itemView.dp(40) }
+            }
         }
 
         fun bind(item: TopicCardViewModel) {
@@ -56,13 +68,19 @@ class TopicCardAdapterDelegate(
             binding.forumView.visibleIf { item.forum != null }
             binding.firstLineView.visibleIf { item.tags.isNotEmpty() || item.forum != null }
             binding.firstLineView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = itemView.dp(if (item.title != null) 6 else 8)
+                bottomMargin = itemView.dp(when {
+                    //the line under it has a gap of its own then
+                    isCompact -> if (item.title != null) 4 else 0
+                    else -> if (item.title != null) 6 else 8
+                })
             }
 
             binding.titleView.text = item.title
+            binding.titleView.maxLines = item.titleLines
             binding.titleView.visibleIf { item.title != null }
-            linkedTitle.bind(item.linked.takeIf { item.title == null })
-            linkedCompact.bind(item.linked.takeIf { item.title != null })
+            val isInTitlePlace = item.title == null && !isCompact
+            linkedTitle.bind(item.linked.takeIf { isInTitlePlace })
+            linkedCompact.bind(item.linked.takeUnless { isInTitlePlace })
 
             preview.bind(item.preview)
 

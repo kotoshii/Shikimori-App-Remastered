@@ -13,8 +13,10 @@ preview; the author, the time, the votes and the comments-->
     android:layout_marginEnd="16dp"
     app:contentPadding="1dp">
 
-    <!--the last line's own height gives the 12 dp above and below it-->
+    <!--the last line's own height gives the 12 dp above and below it. A compact card, of a block of a page, has less of both:
+    TopicCardAdapterDelegate-->
     <LinearLayout
+        android:id="@+id/linesView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -83,6 +85,7 @@ preview; the author, the time, the votes and the comments-->
             android:layout_marginTop="10dp" />
 
         <LinearLayout
+            android:id="@+id/lastLineView"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:gravity="center_vertical"
