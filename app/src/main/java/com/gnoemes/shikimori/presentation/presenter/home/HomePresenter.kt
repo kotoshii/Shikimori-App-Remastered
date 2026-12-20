@@ -97,9 +97,9 @@ class HomePresenter @Inject constructor(
         load(HomeBlock.values().filter { it !in running })
     }
 
-    fun onRetryBlock(block: HomeBlock) = load(listOf(block))
+    fun onRetryBlock(block: HomeBlock) = load(listOf(block), isRetry = true)
 
-    private fun load(blocks: List<HomeBlock>) {
+    private fun load(blocks: List<HomeBlock>, isRetry: Boolean = false) {
         blocks.forEach { if (states[it] !is BlockState.Loaded) states[it] = BlockState.Loading }
         running += blocks
         //back from the error view, if it was there
@@ -109,7 +109,7 @@ class HomePresenter @Inject constructor(
 
         blocks.forEach { block ->
             slots.getValue(block).start {
-                getRows(block).subscribe({ onLoaded(block, it) }, { onFailed(block, it) })
+                getRows(block).subscribe({ onLoaded(block, it) }, { onFailed(block, it, isRetry) })
             }
         }
     }
@@ -135,10 +135,13 @@ class HomePresenter @Inject constructor(
         onEnded(block)
     }
 
-    private fun onFailed(block: HomeBlock, throwable: Throwable) {
+    private fun onFailed(block: HomeBlock, throwable: Throwable, isRetry: Boolean) {
         Log.e(TAG, "$block did not load", throwable)
         lastError = throwable
         if (states[block] !is BlockState.Loaded) states[block] = BlockState.Failed
+        //with no network it fails at once and the same line stays: without a message the tap looks as if it did nothing.
+        //A refresh that started meanwhile has a message of its own
+        if (isRetry && !isRefreshing) showErrorText(throwable)
         onEnded(block)
     }
 
