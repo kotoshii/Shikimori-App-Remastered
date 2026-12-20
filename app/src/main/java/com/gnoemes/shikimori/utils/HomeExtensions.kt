@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.entity.home.domain.HomeTile
 val HomeBlock.nameRes: Int
     get() = when (this) {
         HomeBlock.NEWS -> R.string.topic_news
+        HomeBlock.HOT_TOPICS -> R.string.home_hot_topics
     }
 
 /** What the block says in its place when it did not load. */
@@ -17,6 +18,7 @@ val HomeBlock.nameRes: Int
 val HomeBlock.errorRes: Int
     get() = when (this) {
         HomeBlock.NEWS -> R.string.home_news_failed
+        HomeBlock.HOT_TOPICS -> R.string.home_hot_topics_failed
     }
 
 @get:DrawableRes

@@ -11,6 +11,9 @@ interface TopicInteractor {
 
     fun getList(type: ForumType, page: Int, limit: Int = Constants.DEFAULT_LIMIT): Single<Page<Topic>>
 
+    /** «Темы дня»: the most commented topics of the last 24 hours, in that order. The api gives 10 at most. */
+    fun getHotTopics(limit: Int = 10): Single<List<Topic>>
+
     fun getDetails(id: Long): Single<Topic>
 
     fun getForums(): Single<List<Forum>>

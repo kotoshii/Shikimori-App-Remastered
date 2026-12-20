@@ -2,7 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.provider
 
 import android.content.Context
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.utils.nameRes
 import javax.inject.Inject
 
@@ -10,7 +10,7 @@ class TopicResourceProviderImpl @Inject constructor(
         private val context: Context
 ) : TopicResourceProvider {
 
-    override fun getTopicName(type: ForumType): String = context.getString(type.nameRes)
+    override fun getListName(type: TopicListType): String = context.getString(type.nameRes)
 
     override fun getCommentsMoreText(limit: Int, diff: Int?): String {
         return if (diff == null) {

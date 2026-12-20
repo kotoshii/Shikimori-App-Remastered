@@ -22,6 +22,8 @@ class TopicRepositoryImpl @Inject constructor(
                     .map { Page.endsWhenEmpty(it, limit) }
                     .map { it.map(converter::apply) }
 
+    override fun getHotTopics(limit: Int): Single<List<Topic>> = api.getHot(limit).map(converter)
+
     override fun getDetails(id: Long): Single<Topic> = api.getDetails(id).map { converter.convertResponse(it) }
 
     override fun getLinkedTopicId(linkedType: String, linkedId: Long): Maybe<Long> =

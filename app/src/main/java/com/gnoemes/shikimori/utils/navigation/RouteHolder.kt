@@ -11,13 +11,13 @@ import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Screens
-import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.EmbeddedPlayerNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.ExternalPlayerData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment
 import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
@@ -61,7 +61,7 @@ object RouteHolder {
             Screens.TOPIC_DETAILS -> TopicFragment.newInstance(data as Long)
             Screens.USER_DETAILS -> UserFragment.newInstance(data as Long)
             Screens.FORUM -> ForumFragment.newInstance()
-            Screens.TOPICS -> TopicListFragment.newInstance(data as ForumType)
+            Screens.TOPICS -> TopicListFragment.newInstance(data as TopicListType)
             Screens.SERIES -> SeriesFragment.newInstance(data as SeriesNavigationData)
             Screens.USER_FRIENDS -> FriendsFragment.newInstance(data as Long)
             Screens.USER_CLUBS -> UserClubsFragment.newInstance(data as Long)

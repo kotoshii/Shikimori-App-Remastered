@@ -18,6 +18,7 @@ import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
@@ -115,6 +116,8 @@ class HomePresenter @Inject constructor(
         HomeBlock.NEWS -> topicInteractor.getList(ForumType.NEWS, 1, NEWS_COUNT)
                 .map { it.items }
                 .toCards(topicConverter::convertNewsCards)
+        HomeBlock.HOT_TOPICS -> topicInteractor.getHotTopics(HOT_COUNT)
+                .toCards(topicConverter::convertCompactCards)
     }
 
     //the cards read the topics' HTML: off the main thread, as in the topic lists
@@ -175,6 +178,7 @@ class HomePresenter @Inject constructor(
 
     private fun skeletons(block: HomeBlock): List<Any> = when (block) {
         HomeBlock.NEWS -> List(NEWS_COUNT) { TopicCompactCardSkeleton(it, isNews = true) }
+        HomeBlock.HOT_TOPICS -> List(HOT_COUNT) { TopicCompactCardSkeleton(it, isNews = false) }
     }
 
     /** The site lets only a signed-in user fill in its form. */
@@ -201,6 +205,7 @@ class HomePresenter @Inject constructor(
     /** The › of a block's title. */
     fun onBlockOpened(block: HomeBlock) = when (block) {
         HomeBlock.NEWS -> openTopics(ForumType.NEWS)
+        HomeBlock.HOT_TOPICS -> openTopics(TopicListType.Hot)
     }
 
     fun onSiteFormClicked() {
@@ -218,11 +223,14 @@ class HomePresenter @Inject constructor(
                 .addToDisposables()
     }
 
-    private fun openTopics(type: ForumType) = router.navigateTo(Screens.TOPICS, type)
+    private fun openTopics(forum: ForumType) = openTopics(TopicListType.Forum(forum))
+
+    private fun openTopics(type: TopicListType) = router.navigateTo(Screens.TOPICS, type)
 
     private companion object {
         const val TAG = "HomePresenter"
 
         const val NEWS_COUNT = 4
+        const val HOT_COUNT = 3
     }
 }

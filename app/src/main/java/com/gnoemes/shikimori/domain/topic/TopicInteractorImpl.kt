@@ -17,6 +17,10 @@ class TopicInteractorImpl @Inject constructor(
             repository.getList(page, limit, type)
                     .applyErrorHandlerAndSchedulers()
 
+    override fun getHotTopics(limit: Int): Single<List<Topic>> =
+            repository.getHotTopics(limit)
+                    .applyErrorHandlerAndSchedulers()
+
     override fun getDetails(id: Long): Single<Topic> =
             repository.getDetails(id)
                     .applyErrorHandlerAndSchedulers()

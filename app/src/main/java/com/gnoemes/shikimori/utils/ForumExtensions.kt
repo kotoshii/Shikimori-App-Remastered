@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 
@@ -32,6 +33,13 @@ val ForumType.nameRes: Int
         ForumType.CRITIQUES -> R.string.forum_critiques
         ForumType.HIDDEN -> R.string.forum_hidden
         ForumType.PREMODERATION -> R.string.forum_premoderation
+    }
+
+@get:StringRes
+val TopicListType.nameRes: Int
+    get() = when (this) {
+        is TopicListType.Forum -> type.nameRes
+        is TopicListType.Hot -> R.string.home_hot_topics
     }
 
 /** The site's page with the same list of topics. */

@@ -11,6 +11,8 @@ interface TopicRepository {
 
     fun getList(page: Int, limit: Int, type: ForumType): Single<Page<Topic>>
 
+    fun getHotTopics(limit: Int): Single<List<Topic>>
+
     fun getDetails(id: Long): Single<Topic>
 
     /**

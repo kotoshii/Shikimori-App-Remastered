@@ -6,6 +6,7 @@ import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.presentation.ListDividerItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.forum.presentation.ForumRow
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.view.forum.ForumView
 import com.gnoemes.shikimori.utils.siteUrl
@@ -17,7 +18,7 @@ class ForumPresenter @Inject constructor() : BaseNetworkPresenter<ForumView>() {
 
     override fun initData() = viewState.showRows(ROWS)
 
-    fun onForumClicked(type: ForumType) = router.navigateTo(Screens.TOPICS, type)
+    fun onForumClicked(type: ForumType) = router.navigateTo(Screens.TOPICS, TopicListType.Forum(type))
 
     fun onOpenSite() = onOpenWeb(ForumType.ALL.siteUrl)
 

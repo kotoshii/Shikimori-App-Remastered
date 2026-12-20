@@ -8,7 +8,7 @@ import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
-import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.presentation.presenter.topic.list.TopicListPresenter
 import com.gnoemes.shikimori.presentation.view.base.adapter.BasePaginationAdapter
@@ -42,14 +42,14 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
         }
 
         arguments?.let {
-            topicPresenter.type = it.getSerializable(AppExtras.ARGUMENT_FORUM_TYPE) as ForumType
+            topicPresenter.type = it.getSerializable(AppExtras.ARGUMENT_TOPIC_LIST_TYPE) as TopicListType
         }
 
         return topicPresenter
     }
 
     companion object {
-        fun newInstance(type: ForumType) = TopicListFragment().withArgs { putSerializable(AppExtras.ARGUMENT_FORUM_TYPE, type) }
+        fun newInstance(type: TopicListType) = TopicListFragment().withArgs { putSerializable(AppExtras.ARGUMENT_TOPIC_LIST_TYPE, type) }
     }
 
     private val topicAdapter by lazy { TopicListAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter()::onSiteFormClicked, getPresenter().hasPictures) }
@@ -62,7 +62,7 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
 
         screenToolbar?.apply {
             addBackButton { topicPresenter.onBackPressed() }
-            inflateMenu(R.menu.menu_browser)
+            if (topicPresenter.hasSitePage) inflateMenu(R.menu.menu_browser)
             showMenuIcons()
             setOnMenuItemClickListener {
                 when (it.itemId) {
@@ -99,7 +99,7 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
     // MVP
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun setMyClubsEmptyText() {
-        screenEmptyView?.setText(R.string.forum_my_clubs_empty)
+    override fun setEmptyText(text: Int) {
+        screenEmptyView?.setText(text)
     }
 }

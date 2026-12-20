@@ -404,6 +404,8 @@
     <string name="home_refresh">Обновить</string>
     <string name="home_refresh_failed">Не удалось обновить главную</string>
     <string name="home_news_failed">Не удалось загрузить новости.</string>
+    <string name="home_hot_topics">Темы дня</string>
+    <string name="home_hot_topics_failed">Не удалось загрузить темы дня.</string>
 
     <string name="topic_news">Новости</string>
     <string name="topic_my_feed">Моя лента</string>
@@ -432,6 +434,7 @@
     <string name="votes_down">Бесполезно</string>
 
     <string name="topic_list_empty">Здесь пока нет топиков</string>
+    <string name="topic_hot_empty">Сейчас нет обсуждаемых тем</string>
 
     <!--the site's forms, opened from the top of a topic list-->
     <string name="topic_write_news">Написать новость</string>

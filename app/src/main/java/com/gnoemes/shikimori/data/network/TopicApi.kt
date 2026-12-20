@@ -19,6 +19,10 @@ interface TopicApi {
                 @Query("linked_id") linkedId: Long? = null
     ): Single<List<TopicResponse>>
 
+    /** The topics with the most comments in the last 24 hours. At most 10, with no pages and no extra row. */
+    @GET("/api/topics/hot")
+    fun getHot(@Query("limit") limit: Int): Single<List<TopicResponse>>
+
     @GET("/api/topics/{id}")
     fun getDetails(@Path("id") id: Long): Single<TopicResponse>
 
