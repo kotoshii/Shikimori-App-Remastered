@@ -108,6 +108,10 @@ class HomeFragment : BaseFragment<HomePresenter, HomeView>(), HomeView, TabRootF
         defaultList.recyclerView.invalidateItemDecorations()
     }
 
+    override fun showUpdateTime(time: String?) {
+        screenToolbar?.subtitle = time?.let { getString(R.string.home_updated, it) }
+    }
+
     override fun showRefreshFailed() = showErrorMessage(getString(R.string.home_refresh_failed))
 
     override fun onShowLoading() = defaultList.refreshLayout.showRefresh()

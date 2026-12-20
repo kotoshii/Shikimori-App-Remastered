@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.data.local.preference
 
 import com.gnoemes.shikimori.entity.chronology.ChronologyType
 import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
+import com.gnoemes.shikimori.entity.home.domain.HomeSettings
 import com.gnoemes.shikimori.entity.search.domain.CatalogSettings
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
@@ -38,6 +39,9 @@ interface SettingsSource {
 
     /** How «Поиск» shows its list; written by its «Отображение» sheet (P10-T3). */
     var catalogSettings: CatalogSettings
+
+    /** How «Главная» loads. */
+    var homeSettings: HomeSettings
 
     val hideAnime365: Boolean
 

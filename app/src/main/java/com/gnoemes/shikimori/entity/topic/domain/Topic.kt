@@ -3,29 +3,39 @@ package com.gnoemes.shikimori.entity.topic.domain
 import com.gnoemes.shikimori.entity.common.domain.LinkedContent
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
+import com.google.gson.annotations.SerializedName
 import org.joda.time.DateTime
 
+//saved on the device as JSON (HomeCopyStore): fixed names (BUGS #21)
 data class Topic(
-        val id: Long,
-        val title: String,
-        val description: String?,
-        val descriptionHtml: String?,
-        val footer: String?,
-        val dateCreated: DateTime,
-        val commentsCount: Long,
+        @field:SerializedName("id") val id: Long,
+        @field:SerializedName("title") val title: String,
+        @field:SerializedName("description") val description: String?,
+        @field:SerializedName("descriptionHtml") val descriptionHtml: String?,
+        @field:SerializedName("footer") val footer: String?,
+        @field:SerializedName("dateCreated") val dateCreated: DateTime,
+        @field:SerializedName("commentsCount") val commentsCount: Long,
         //the api's own name: a topic needs no forum type, so one in a forum the app does not know opens
         //too (BUGS #41)
-        val forumName: String,
+        @field:SerializedName("forumName") val forumName: String,
         /** The topic's page on the site, `<forum>/<id>`, which the site redirects to the full address. */
-        val url: String,
-        val user: UserBrief,
-        val type: TopicType,
-        val linkedType: Type,
+        @field:SerializedName("url") val url: String,
+        @field:SerializedName("user") val user: UserBrief,
+        @field:SerializedName("type") val type: TopicType,
+        @field:SerializedName("linkedType") val linkedType: Type,
         /** What the topic is about; a critique's title too, which the api keeps inside the critique. */
-        val linked: LinkedContent?,
+        @field:SerializedName("linked") val linked: LinkedContent?,
         /** Only of a critique's topic. */
-        val critique: Critique?,
-        val isViewed: Boolean,
-        val event : TopicEvent,
-        val episode : String?
-)
+        @field:SerializedName("critique") val critique: Critique?,
+        @field:SerializedName("isViewed") val isViewed: Boolean,
+        @field:SerializedName("event") val event: TopicEvent,
+        @field:SerializedName("episode") val episode: String?
+) {
+
+    /**
+     * Without the texts that a compact card does not show: a critique's alone can be 190 thousand characters. A collection
+     * keeps its own, as nothing else says that it has spoilers.
+     */
+    fun withoutText(): Topic =
+            copy(description = null, descriptionHtml = descriptionHtml.takeIf { type == TopicType.COLLECTION }, footer = null)
+}

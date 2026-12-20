@@ -11,6 +11,10 @@ interface HomeView : BaseFragmentView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showPage(rows: List<Any>)
 
+    /** The toolbar's second line, «Обновлено 20:40»; null while the page has not loaded whole. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun showUpdateTime(time: String?)
+
     /** Some block did not load again; it keeps what it had. */
     @StateStrategyType(SkipStrategy::class)
     fun showRefreshFailed()

@@ -36,5 +36,8 @@ interface UserRepository {
 
     fun isSignedIn(): Boolean
 
+    /** Known without a request; null for a guest. */
+    fun getSignedInUserId(): Long?
+
     fun setUserStatus(status: UserStatus)
 }

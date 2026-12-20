@@ -412,6 +412,7 @@
     <string name="home_recommendations">Рекомендации</string>
     <string name="home_top_anime">Топ аниме</string>
     <string name="home_refresh">Обновить</string>
+    <string name="home_updated">Обновлено %s</string>
     <string name="home_refresh_failed">Не удалось обновить главную</string>
     <string name="home_news_failed">Не удалось загрузить новости.</string>
     <string name="home_hot_topics">Темы дня</string>
