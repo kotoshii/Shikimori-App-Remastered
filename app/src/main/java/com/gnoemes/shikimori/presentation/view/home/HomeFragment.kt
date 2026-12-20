@@ -31,7 +31,7 @@ class HomeFragment : BaseFragment<HomePresenter, HomeView>(), HomeView, TabRootF
         fun newInstance() = HomeFragment()
     }
 
-    private val homeAdapter by lazy { HomeAdapter(getPresenter()::onTileClicked) }
+    private val homeAdapter by lazy { HomeAdapter(getPresenter()::onShortcutClicked, getPresenter()::onTileClicked) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

@@ -235,6 +235,20 @@
         <item name="chipEndPadding">8dp</item>
     </style>
 
+    <!--the design system's chip with a `tone` (SPEC §5.2): its colours are set in code, from the one colour. They are
+    see-through, so no surface under them and no shadow when pressed-->
+    <style name="ToneChipStyle" parent="Widget.MaterialComponents.Chip.Action">
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAppearance">@style/ToneChipTextAppearance</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+    </style>
+
+    <style name="ToneChipTextAppearance" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+    </style>
+
     <!--the catalog's card sizes in «Отображение» («Крупные · Средние · Мелкие»): the filter chips' colours,
     as a button with 6dp corners (P10-T3 Q4)-->
     <style name="CatalogColumnButtonStyle" parent="Widget.MaterialComponents.Button.OutlinedButton">

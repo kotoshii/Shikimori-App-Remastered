@@ -394,6 +394,10 @@
     <string name="user_sign_out_confirm">Выйти из аккаунта?</string>
 
     <!--the homepage-->
+    <string name="home_catalog">Каталог</string>
+    <string name="home_catalog_ongoings">Онгоинги</string>
+    <string name="home_catalog_anonses">Анонсы</string>
+    <string name="home_catalog_year">%d год</string>
     <string name="home_community">Сообщество</string>
     <string name="home_recommendations">Рекомендации</string>
     <string name="home_top_anime">Топ аниме</string>
