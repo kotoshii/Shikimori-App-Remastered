@@ -59,8 +59,11 @@ sealed class Block {
     /** `[wall]`: a grid of images and videos. A news topic has its own in `html_footer`. */
     data class Wall(val videos: List<Video>, val images: List<Image>) : Block()
 
-    /** Poster cards of titles (`[animes ids=…]`, collections), and the «ещё +N» tile of a shortened list. */
-    data class Cards(val cards: List<Card>, val more: MoreLink?) : Block()
+    /**
+     * Poster cards of titles (`[animes ids=…]`, collections), and the «ещё +N» tile of a shortened list.
+     * [isSpoiler]: a collection its author marked as spoilers; the site blurs its posters.
+     */
+    data class Cards(val cards: List<Card>, val more: MoreLink?, val isSpoiler: Boolean = false) : Block()
 
     /** A critique's ratings: «Сюжет — 10, Эпик вин!». */
     data class Ratings(val lines: List<Rating>) : Block()

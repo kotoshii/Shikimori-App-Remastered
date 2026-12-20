@@ -11,7 +11,8 @@ import javax.inject.Inject
 
 class TopicResponseConverterImpl @Inject constructor(
         private val userConverter: UserBriefResponseConverter,
-        private val linkedConverter: LinkedContentResponseConverter
+        private val linkedConverter: LinkedContentResponseConverter,
+        private val critiqueConverter: CritiqueResponseConverter
 ) : TopicResponseConverter {
 
     override fun apply(t: List<TopicResponse>): List<Topic> = t.mapNotNull { convertResponse(it) }
@@ -20,6 +21,9 @@ class TopicResponseConverterImpl @Inject constructor(
         if (it == null) {
             return null
         }
+
+        val type = convertType(it.type, it.description, it.descriptionHtml)
+        val critique = if (type == TopicType.CRITIQUE) critiqueConverter.convertResponse(it.linked) else null
 
         return Topic(
                 it.id,
@@ -36,9 +40,10 @@ class TopicResponseConverterImpl @Inject constructor(
                 //`/topics/<id>` is no page (404, live 2026-11-09); `/forum/<forum>/<id>` redirects to the topic
                 "${it.forum.url.trimEnd('/')}/${it.id}".appendHostIfNeed(),
                 userConverter.convertResponse(it.user)!!,
-                convertType(it.type, it.description, it.descriptionHtml),
+                type,
                 it.linkedType,
-                linkedConverter.convertResponse(it.linked, it.linkedType),
+                critique?.target ?: linkedConverter.convertResponse(it.linked, it.linkedType),
+                critique,
                 it.isViewed,
                 it.event,
                 it.episode

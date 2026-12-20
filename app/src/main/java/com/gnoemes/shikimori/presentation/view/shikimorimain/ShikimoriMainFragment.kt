@@ -84,6 +84,8 @@ class ShikimoriMainFragment : BaseFragment<ShikimoriMainPresenter, ShikimoriMain
     // MVP
     ///////////////////////////////////////////////////////////////////////////
 
+    //«Моя лента» (the forum my_clubs) had a tab between the two: hidden while the api refuses its list, which is ready
+    //for when it opens. tools/check_forums.py says when
     inner class PagerAdapter(
             fm: FragmentManager
     ) : FragmentStatePagerAdapter(fm) {
@@ -91,17 +93,15 @@ class ShikimoriMainFragment : BaseFragment<ShikimoriMainPresenter, ShikimoriMain
         override fun getItem(position: Int): Fragment {
             return when (position) {
                 0 -> TopicListFragment.newInstance(ForumType.NEWS)
-                1 -> TopicListFragment.newInstance(ForumType.MY_CLUBS)
                 else -> ForumFragment.newInstance()
             }
         }
 
-        override fun getCount(): Int = 3
+        override fun getCount(): Int = 2
 
         override fun getPageTitle(position: Int): CharSequence? {
             return when (position) {
                 0 -> context?.getString(R.string.topic_news)
-                1 -> context?.getString(R.string.topic_my_feed)
                 else -> context?.getString(R.string.topic_forum)
             }
         }

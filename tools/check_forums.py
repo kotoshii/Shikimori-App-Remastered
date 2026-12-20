@@ -1,16 +1,17 @@
 r"""Check that every forum the app opens still opens: `/api/topics?forum=…` answers 200 with a list.
 
 The forum screen lists the forums of `/api/forums` (less UNLISTABLE in ForumConverterImpl.kt), and the app opens
-a few forums of its own: «Всё подряд» (`all`), «Главная»'s «Новости» and «Моя лента» (`news`, `my_clubs`). Shikimori
-drops and changes forums without notice: `cosplay` left `/api/forums` in December 2026 and `my_clubs` began to answer
-422; `tierlists` and `reviews` answered 422 from October to December 2026, then opened again. check_enums.py only
-compares the forum names; this check opens each one.
+a few forums of its own: «Всё подряд» (`all`) and «Главная»'s «Новости» (`news`). Shikimori drops and changes forums
+without notice: `cosplay` left `/api/forums` in December 2026 and `my_clubs` began to answer 422; `tierlists` and
+`reviews` answered 422 from October to December 2026, then opened again. check_enums.py only compares the forum names;
+this check opens each one.
 
 The forums come from the app's code, so the check follows it: the live list less the `ForumType` constants in the
 `UNLISTABLE` set, plus every other `ForumType` constant named in FIXED_FILES, mapped to its value through
-ForumType.kt. A forum that does not answer 200 with a list fails, unless KNOWN names it with the reason; a KNOWN one
-that opens again is printed, so it can leave KNOWN. The UNLISTABLE ones are opened too and only printed: they are
-left out on purpose (moderation forums), not because they fail.
+ForumType.kt. A forum that does not answer 200 with a list fails, unless KNOWN names it with the reason. The KNOWN ones
+are opened even when the app has hidden them, and one that opens again is printed as a notice, so it can leave KNOWN.
+The UNLISTABLE ones are opened too and only printed: they are left out on purpose (moderation forums), not because they
+fail.
 
 Usage:
     python tools/check_forums.py
@@ -29,14 +30,14 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 JAVA = "app/src/main/java/com/gnoemes/shikimori/"
 FORUM_TYPE = JAVA + "entity/forum/domain/ForumType.kt"
 CONVERTER = JAVA + "presentation/presenter/forum/converter/ForumConverterImpl.kt"
-#files that open a forum by its constant: «Всё подряд», and «Главная»'s tabs
+#files that open a forum by its constant: «Всё подряд», and «Главная»'s «Новости»
 FIXED_FILES = [CONVERTER, JAVA + "presentation/view/shikimorimain/ShikimoriMainFragment.kt"]
 HOST = "https://shikimori.io"
 
 #forums that do not open today, and why that is accepted for now
 KNOWN = {
-    "my_clubs": "«Моя лента»: 422 for guests and signed-in users since December 2026 (checked 2026-12-17); left as it is"
-                " until the forum screens' rework (decided 2026-12-17)",
+    "my_clubs": "«Моя лента»: 422 for guests and signed-in users since December 2026 (checked 2026-12-17); the app hides"
+                " it until it opens (ShikimoriMainFragment.kt)",
 }
 
 CONSTANT = re.compile(r'SerializedName\(\s*"([^"]+)"[^)]*\)\s*([A-Z_]+)\s*\(')
@@ -76,7 +77,7 @@ def main():
     unlistable, fixed = app_forums()
     try:
         live = {forum["permalink"] for forum in request_json(HOST + "/api/forums")}
-        listed = (live - unlistable) | fixed
+        listed = (live - unlistable) | fixed | set(KNOWN)
         answers = {}
         for forum in sorted(listed | (unlistable & live)):
             time.sleep(0.4)  # shikimori allows 5 requests a second
@@ -93,7 +94,7 @@ def main():
                 print("::warning file=tools/check_forums.py::forum %s does not open (%s), accepted: %s"
                       % (forum, answer, KNOWN[forum]))
             else:
-                print("forum %s opens again: remove it from KNOWN" % forum)
+                print("::notice file=tools/check_forums.py::forum %s opens again: show it in the app and remove it from KNOWN" % forum)
         elif answer:
             print("::error file=%s::the app opens forum %s, and /api/topics answers %s" % (CONVERTER, forum, answer))
             failed = True

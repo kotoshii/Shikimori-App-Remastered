@@ -10,7 +10,8 @@ interface ImageLoader {
 
     fun setImageWithPlaceHolder(image: ImageView, url: String?)
 
-    fun setImageListItem(image: ImageView, url: String?)
+    /** [blurred]: the picture hints at itself only (a collection marked as spoilers). */
+    fun setImageListItem(image: ImageView, url: String?, blurred: Boolean = false)
 
     fun setBlurredImage(image : ImageView, url : String?,  radius : Int = 25, sampling : Int = 1)
 

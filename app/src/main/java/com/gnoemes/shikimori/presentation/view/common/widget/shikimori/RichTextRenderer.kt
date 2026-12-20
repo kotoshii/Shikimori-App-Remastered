@@ -62,16 +62,12 @@ import com.google.android.flexbox.JustifyContent
  * so views built again from the same state show them as the user left them (a list that reuses its rows).
  * A spoiler's content is built when it is first opened, so a closed one costs nothing and its images load
  * only once seen.
- *
- * [selectable]: whether the text can be selected. A text that cannot (a forum row's post) takes only the taps
- * on its links, spoilers and pictures; a tap on its plain words reaches the view under it.
  */
 class RichTextRenderer(
         private val context: Context,
         private val imageLoader: ImageLoader?,
         private val listener: RichTextListener?,
-        val state: RichTextState,
-        private val selectable: Boolean = true
+        val state: RichTextState
 ) {
 
     private val text: RichText = state.text
@@ -287,7 +283,7 @@ class RichTextRenderer(
             text = code.text
             typeface = Typeface.MONOSPACE
             setTextColor(ContextCompat.getColor(context, R.color.text_code_block))
-            setTextIsSelectable(selectable)
+            setTextIsSelectable(true)
         }, FrameLayout.LayoutParams(WRAP, WRAP))
     }
 
@@ -456,7 +452,6 @@ class RichTextRenderer(
             Paragraph(inlines, align, look).also { it.rebuild() }.root
 
     private fun textView(align: Int, look: ((ShikimoriTextView) -> Unit)?): ShikimoriTextView = ShikimoriTextView(context).apply {
-        if (!selectable) passPlainTaps()
         imageLoader = this@RichTextRenderer.imageLoader
         layoutParams = matchWidth()
         gravity = align

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the design system's VoteCounts (SPEC §5.2): the readers' votes for and against, to read only (voting is on the
+site)-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:contentDescription="@string/votes_up"
+        android:tint="@color/vote_up"
+        app:srcCompat="@drawable/ic_vote_up" />
+
+    <TextView
+        android:id="@+id/votesUpView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="@color/vote_up"
+        android:textSize="12sp"
+        tools:text="18" />
+
+    <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginStart="10dp"
+        android:contentDescription="@string/votes_down"
+        android:tint="?attr/colorVoteDown"
+        app:srcCompat="@drawable/ic_vote_down" />
+
+    <TextView
+        android:id="@+id/votesDownView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="?attr/colorVoteDown"
+        android:textSize="12sp"
+        tools:text="5" />
+
+</LinearLayout>

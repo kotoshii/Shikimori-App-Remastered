@@ -8,6 +8,7 @@ import android.widget.ImageView
 import com.bumptech.glide.Priority
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
 import com.bumptech.glide.load.resource.gif.GifDrawable
 import com.bumptech.glide.request.RequestListener
@@ -46,12 +47,12 @@ class GlideImageLoader @Inject constructor(
     //a list's poster, at the size the view is laid out at: one size per poster in a list, so a poster
     //scrolled back into view comes from memory. It was asked at half the measured size, and at full size
     //by a view not measured yet - two sizes of one poster in memory, and every one blurry (P10-T3 Q13)
-    override fun setImageListItem(image: ImageView, url: String?) {
+    override fun setImageListItem(image: ImageView, url: String?, blurred: Boolean) {
         val target = PictureTarget(image).apply { waitForLayout() }
         GlideApp.with(image)
                 .asBitmap()
                 .dontAnimate()
-                .centerCrop()
+                .run { if (blurred) transform(CenterCrop(), BlurTransformation()) else centerCrop() }
                 .load(url)
                 .listener(target)
                 .into(target)

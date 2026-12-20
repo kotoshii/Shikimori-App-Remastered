@@ -1,17 +1,21 @@
 package com.gnoemes.shikimori.utils
 
+import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
+import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
+import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 
 /** A forum's name, in the forum menu and on a topic's toolbar alike. */
 @get:StringRes
 val ForumType.nameRes: Int
     get() = when (this) {
         ForumType.ALL -> R.string.forum_all
-        ForumType.MY_CLUBS -> R.string.forum_my_clubs
+        ForumType.MY_CLUBS -> R.string.topic_my_feed
         ForumType.NEWS -> R.string.forum_news
         ForumType.ANIME_AND_MANGA -> R.string.forum_animanga
         ForumType.CLUBS -> R.string.forum_clubs
@@ -30,7 +34,39 @@ val ForumType.nameRes: Int
         ForumType.PREMODERATION -> R.string.forum_premoderation
     }
 
-/** A topic's tag by its kind: the text and its colour together. */
+/** The site's page with the same list of topics. */
+val ForumType.siteUrl: String
+    get() = (if (this == ForumType.ALL) "/forum" else "/forum/$type").appendHostIfNeed()
+
+/** A form of the site that the app does not have; [path] needs the id of the user who fills it in. */
+class SiteForm(@StringRes val name: Int, val path: (userId: Long) -> String)
+
+/** The site's form for a new topic of a forum, as its own button opens it; null for a forum without a form of its own. */
+val ForumType.siteForm: SiteForm?
+    get() = when (this) {
+        ForumType.NEWS -> SiteForm(R.string.topic_write_news) {
+            "/forum/news/new?topic%5Bforum_id%5D=20&topic%5Buser_id%5D=$it&topic%5Btype%5D=Topics::NewsTopic"
+        }
+        ForumType.CRITIQUES -> SiteForm(R.string.topic_write_critique) {
+            "/forum/critiques/new?topic%5Bforum_id%5D=12&topic%5Buser_id%5D=$it"
+        }
+        ForumType.ARTICLES -> SiteForm(R.string.topic_write_article) { "/articles/new?article%5Buser_id%5D=$it" }
+        ForumType.COLLECTIONS -> SiteForm(R.string.topic_create_collection) { "/collections/new?collection%5Buser_id%5D=$it" }
+        else -> null
+    }
+
+/** A critique's score, in the site's words. */
+@get:StringRes
+val CritiqueScore.Kind.nameRes: Int
+    get() = when (this) {
+        CritiqueScore.Kind.STORYLINE -> R.string.critique_storyline
+        CritiqueScore.Kind.CHARACTERS -> R.string.critique_characters
+        CritiqueScore.Kind.ANIMATION -> R.string.critique_animation
+        CritiqueScore.Kind.MUSIC -> R.string.critique_music
+        CritiqueScore.Kind.OVERALL -> R.string.critique_overall
+    }
+
+/** A topic's tag: the text and its colour together. */
 class TopicTag(@StringRes val text: Int, @ColorRes val color: Int)
 
 /** «новость», «коллекция»…; null for a kind without a tag. */
@@ -39,6 +75,28 @@ val TopicType.tag: TopicTag?
         TopicType.NEWS, TopicType.NEWS_LINK_ONLY -> TopicTag(R.string.topic_tag_news, R.color.topic_news)
         TopicType.COLLECTION -> TopicTag(R.string.topic_tag_collection, R.color.topic_collection)
         TopicType.COSPLAY -> TopicTag(R.string.topic_tag_cosplay, R.color.topic_cosplay)
-        TopicType.REVIEW -> TopicTag(R.string.topic_tag_review, R.color.topic_review)
+        //the site's words: a critique is a «рецензия», a review an «отзыв»
+        TopicType.CRITIQUE -> TopicTag(R.string.topic_tag_review, R.color.topic_review)
+        TopicType.REVIEW -> TopicTag(R.string.topic_tag_summary, R.color.topic_opinion)
+        TopicType.ARTICLE -> TopicTag(R.string.topic_tag_article, R.color.topic_article)
+        TopicType.CONTEST, TopicType.CONTEST_STATUS -> TopicTag(R.string.topic_tag_contest, R.color.topic_contest)
         else -> null
+    }
+
+/** A tag in a view of TypeTagStyle; null hides it. */
+fun TextView.bindTag(tag: TopicTagViewModel?) {
+    visibleIf { tag != null }
+    if (tag == null) return
+    text = tag.text
+    backgroundTintList = context.colorStateList(tag.color)
+}
+
+/** «анонс», «релиз»…: what a generated news says happened to its title, shown in place of [TopicType.tag]. */
+val TopicEvent.tag: TopicTag?
+    get() = when (this) {
+        TopicEvent.ANONS -> TopicTag(R.string.topic_tag_anons, R.color.status_anons)
+        TopicEvent.ONGOING -> TopicTag(R.string.topic_tag_ongoing, R.color.status_ongoing)
+        TopicEvent.RELEASED -> TopicTag(R.string.topic_tag_release, R.color.topic_release)
+        TopicEvent.EPISODE -> TopicTag(R.string.topic_tag_episode, R.color.topic_new_episode)
+        TopicEvent.NONE -> null
     }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a line of text in a skeleton: a pill at any height (design system SPEC §5.1). Inside a ShimmerFrameLayout-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/colorShimmer" />
+    <corners android:radius="100dp" />
+</shape>

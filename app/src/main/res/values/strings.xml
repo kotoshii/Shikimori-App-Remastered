@@ -75,7 +75,7 @@
     <string name="common_episodes">Эпизоды</string>
     <string name="common_volumes">Тома</string>
     <string name="common_chapters">Главы</string>
-    <string name="common_open_in_browser">Открыть веб-версию</string>
+    <string name="common_open_in_browser">Открыть на сайте</string>
     <string name="common_source">Источник</string>
     <string name="common_person">Человек</string>
     <string name="common_repeat">Повторить</string>
@@ -403,8 +403,36 @@
     <string name="topic_tag_cosplay">косплей</string>
     <string name="topic_tag_episode">эпизод</string>
     <string name="topic_tag_release">релиз</string>
+    <string name="topic_tag_anons">анонс</string>
+    <string name="topic_tag_ongoing">онгоинг</string>
+    <string name="topic_tag_article">статья</string>
+    <string name="topic_tag_contest">турнир</string>
     <string name="topic_tag_offtopic">оффтопик</string>
     <string name="topic_tag_summary">отзыв</string>
+    <string name="topic_tag_spoilers">спойлеры</string>
+
+    <!--a topic's card: the line about its club, the box of a contest that finished, what TalkBack reads for the icons-->
+    <string name="topic_linked_club">Клуб</string>
+    <string name="topic_contest_winners">Победители</string>
+    <string name="topic_contest_more">и ещё %d</string>
+    <string name="topic_comments">Комментарии</string>
+    <string name="votes_up">Полезно</string>
+    <string name="votes_down">Бесполезно</string>
+
+    <string name="topic_list_empty">Здесь пока нет топиков</string>
+
+    <!--the site's forms, opened from the top of a topic list-->
+    <string name="topic_write_news">Написать новость</string>
+    <string name="topic_write_critique">Написать рецензию</string>
+    <string name="topic_write_article">Написать статью</string>
+    <string name="topic_create_collection">Создать коллекцию</string>
+
+    <!--a critique's scores-->
+    <string name="critique_storyline">Сюжет</string>
+    <string name="critique_characters">Персонажи</string>
+    <string name="critique_animation">Рисовка</string>
+    <string name="critique_music">Звуковой ряд</string>
+    <string name="critique_overall">Итоговая оценка</string>
 
     <string name="forum_site">Сайт</string>
     <string name="forum_clubs">Клубы</string>
@@ -413,7 +441,6 @@
     <string name="forum_news">Новости</string>
     <string name="forum_collection">Коллекции</string>
     <string name="forum_all">Всё подряд</string>
-    <string name="forum_my_clubs">Мои клубы</string>
     <string name="forum_contests">Турниры</string>
     <string name="forum_reviews">Отзывы</string>
     <string name="forum_animanga">Аниме и манга</string>

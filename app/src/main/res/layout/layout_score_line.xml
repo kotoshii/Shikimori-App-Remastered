@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a critique's score: the design system's Stars (SPEC §5.2), the app's rating bar without its animation, which a
+reused row would play again. Its stars' pictures are set in code, as on the title page-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/scoreNameView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="88dp"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="12sp"
+        tools:text="Сюжет" />
+
+    <com.willy.ratingbar.BaseRatingBar
+        android:id="@+id/scoreStarsView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        app:srb_isIndicator="true"
+        app:srb_numStars="5"
+        app:srb_starHeight="12dp"
+        app:srb_starPadding="0.5dp"
+        app:srb_starWidth="12dp"
+        app:srb_stepSize="0.1" />
+
+    <TextView
+        android:id="@+id/scoreValueView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="12sp"
+        tools:text="10" />
+
+</LinearLayout>

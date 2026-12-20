@@ -21,7 +21,10 @@ data class Topic(
         val user: UserBrief,
         val type: TopicType,
         val linkedType: Type,
+        /** What the topic is about; a critique's title too, which the api keeps inside the critique. */
         val linked: LinkedContent?,
+        /** Only of a critique's topic. */
+        val critique: Critique?,
         val isViewed: Boolean,
         val event : TopicEvent,
         val episode : String?

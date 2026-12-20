@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the design system's LinkedTitle, page size (SPEC §5.3): on a topic's card in the title's place-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/LinkedTitleStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardCornerRadius="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="8dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/linkedPosterCard"
+            style="@style/PictureCardStyle"
+            android:layout_width="36dp"
+            android:layout_height="51dp"
+            app:cardCornerRadius="4dp">
+
+            <ImageView
+                android:id="@+id/linkedPosterView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/linkedNameView"
+                style="@style/TextBodyMediumStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Re:Zero. Жизнь с нуля в альтернативном мире 4" />
+
+            <TextView
+                android:id="@+id/linkedDetailsView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnPrimarySecondary"
+                android:textSize="12sp"
+                tools:text="2026  •  TV Сериал  •  19 эп." />
+
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:tint="?attr/colorOnPrimarySecondary"
+            android:tintMode="src_in"
+            app:srcCompat="@drawable/ic_chevron_right" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
