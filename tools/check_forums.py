@@ -1,6 +1,6 @@
 r"""Check that every forum the app opens still opens: `/api/topics?forum=…` answers 200 with a list.
 
-The forum list and the old homepage's tabs name the forums they open in the app's code. Shikimori drops and changes
+The forum list and the homepage name the forums they open in the app's code. Shikimori drops and changes
 forums without notice: `cosplay` left `/api/forums` in December 2026 and `my_clubs` began to answer 422; `tierlists` and
 `reviews` answered 422 from October to December 2026, then opened again. check_enums.py only compares the forum names;
 this check opens each one.
@@ -27,7 +27,7 @@ JAVA = "app/src/main/java/com/gnoemes/shikimori/"
 FORUM_TYPE = JAVA + "entity/forum/domain/ForumType.kt"
 #the files that open a forum by its constant
 FILES = [JAVA + "presentation/presenter/forum/ForumPresenter.kt",
-         JAVA + "presentation/view/shikimorimain/ShikimoriMainFragment.kt"]
+         JAVA + "presentation/presenter/home/HomePresenter.kt"]
 HOST = "https://shikimori.io"
 
 #forums the app would show if they opened

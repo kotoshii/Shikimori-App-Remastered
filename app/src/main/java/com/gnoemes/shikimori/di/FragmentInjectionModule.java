@@ -30,6 +30,7 @@ import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment;
 import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment;
 import com.gnoemes.shikimori.presentation.view.forum.ForumFragment;
 import com.gnoemes.shikimori.presentation.view.friends.FriendsFragment;
+import com.gnoemes.shikimori.presentation.view.home.HomeFragment;
 import com.gnoemes.shikimori.presentation.view.manga.MangaFragment;
 import com.gnoemes.shikimori.presentation.view.person.PersonFragment;
 import com.gnoemes.shikimori.presentation.view.rates.RateFragment;
@@ -41,7 +42,6 @@ import com.gnoemes.shikimori.presentation.view.search.filter.seasons.FilterSeaso
 import com.gnoemes.shikimori.presentation.view.series.SeriesFragment;
 import com.gnoemes.shikimori.presentation.view.series.episodes.EpisodesFragment;
 import com.gnoemes.shikimori.presentation.view.common.fragment.EditRateFragment;
-import com.gnoemes.shikimori.presentation.view.shikimorimain.ShikimoriMainFragment;
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment;
 import com.gnoemes.shikimori.presentation.view.topic.comment.CommentFragment;
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment;
@@ -81,7 +81,7 @@ public interface FragmentInjectionModule {
 
     @BottomChildScope
     @ContributesAndroidInjector
-    ShikimoriMainFragment mainFragment();
+    HomeFragment homeFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector

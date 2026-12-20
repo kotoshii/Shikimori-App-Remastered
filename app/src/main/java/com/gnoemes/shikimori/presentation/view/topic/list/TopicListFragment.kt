@@ -14,12 +14,10 @@ import com.gnoemes.shikimori.presentation.presenter.topic.list.TopicListPresente
 import com.gnoemes.shikimori.presentation.view.base.adapter.BasePaginationAdapter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BasePaginationFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
-import com.gnoemes.shikimori.presentation.view.shikimorimain.ShikimoriMainFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicListAdapter
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
-import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.ifNotNull
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.showMenuIcons
@@ -62,8 +60,7 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (parentFragment is ShikimoriMainFragment) screenToolbar?.gone()
-        else screenToolbar?.apply {
+        screenToolbar?.apply {
             addBackButton { topicPresenter.onBackPressed() }
             inflateMenu(R.menu.menu_browser)
             showMenuIcons()

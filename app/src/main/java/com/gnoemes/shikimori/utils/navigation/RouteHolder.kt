@@ -28,6 +28,7 @@ import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment
 import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment
 import com.gnoemes.shikimori.presentation.view.forum.ForumFragment
 import com.gnoemes.shikimori.presentation.view.friends.FriendsFragment
+import com.gnoemes.shikimori.presentation.view.home.HomeFragment
 import com.gnoemes.shikimori.presentation.view.manga.MangaFragment
 import com.gnoemes.shikimori.presentation.view.person.PersonFragment
 import com.gnoemes.shikimori.presentation.view.player.embedded.EmbeddedPlayerActivity
@@ -37,7 +38,6 @@ import com.gnoemes.shikimori.presentation.view.screenshots.ScreenshotsActivity
 import com.gnoemes.shikimori.presentation.view.search.SearchFragment
 import com.gnoemes.shikimori.presentation.view.series.SeriesFragment
 import com.gnoemes.shikimori.presentation.view.settings.SettingsActivity
-import com.gnoemes.shikimori.presentation.view.shikimorimain.ShikimoriMainFragment
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
@@ -52,7 +52,7 @@ object RouteHolder {
             BottomScreens.RATES -> RateFragment.newInstance(data as? RateNavigationData)
             BottomScreens.CALENDAR -> CalendarFragment.newInstance()
             BottomScreens.SEARCH -> SearchFragment.newInstance(data as? SearchNavigationData)
-            BottomScreens.MAIN -> ShikimoriMainFragment.newInstance()
+            BottomScreens.MAIN -> HomeFragment.newInstance()
             BottomScreens.MORE -> UserFragment.newInstance()
             Screens.ANIME_DETAILS -> AnimeFragment.newInstance(data as Long)
             Screens.MANGA_DETAILS -> MangaFragment.newInstance(data as CommonNavigationData)

@@ -393,6 +393,11 @@
     <string name="user_sign_out">Выйти</string>
     <string name="user_sign_out_confirm">Выйти из аккаунта?</string>
 
+    <!--the homepage-->
+    <string name="home_community">Сообщество</string>
+    <string name="home_recommendations">Рекомендации</string>
+    <string name="home_top_anime">Топ аниме</string>
+
     <string name="topic_news">Новости</string>
     <string name="topic_my_feed">Моя лента</string>
     <string name="topic_forum">Форум</string>

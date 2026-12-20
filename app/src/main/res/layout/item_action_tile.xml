@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the design system's ActionTile (SPEC §5.3) in a grid: as wide as its cell, a label of up to two lines. The title
+page's tiles in their sideways row (item_details_action) are as wide as their labels-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/ActionTileStyle"
+    android:layout_width="match_parent"
+    android:layout_height="64dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp">
+
+        <ImageView
+            android:id="@+id/tileIconView"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:tint="?attr/colorOnSurface"
+            tools:src="@drawable/ic_recommend" />
+
+        <TextView
+            android:id="@+id/tileLabelView"
+            style="@style/ActionTileLabelStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:gravity="center_horizontal"
+            android:hyphenationFrequency="full"
+            android:maxLines="2"
+            app:lineHeight="12sp"
+            tools:text="Рекомендации" />
+
+    </LinearLayout>
+
+    <!--the tile opens a page of the site. src_in: the colour is see-through, see CountIconStyle-->
+    <ImageView
+        android:id="@+id/tileSiteView"
+        android:layout_width="12dp"
+        android:layout_height="12dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="5dp"
+        android:layout_marginEnd="5dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_open_site"
+        android:tint="?attr/colorOnPrimaryFaint"
+        android:tintMode="src_in"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,28 @@
+package com.gnoemes.shikimori.utils
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.entity.home.domain.HomeTile
+
+@get:DrawableRes
+val HomeTile.iconRes: Int
+    get() = when (this) {
+        HomeTile.FORUM -> R.drawable.ic_forum
+        HomeTile.COLLECTIONS -> R.drawable.ic_collection
+        HomeTile.CRITIQUES -> R.drawable.ic_critique
+        HomeTile.ARTICLES -> R.drawable.ic_article
+        HomeTile.RECOMMENDATIONS -> R.drawable.ic_recommend
+        HomeTile.TOP_ANIME -> R.drawable.ic_mini_star
+    }
+
+@get:StringRes
+val HomeTile.nameRes: Int
+    get() = when (this) {
+        HomeTile.FORUM -> R.string.topic_forum
+        HomeTile.COLLECTIONS -> R.string.forum_collection
+        HomeTile.CRITIQUES -> R.string.forum_critiques
+        HomeTile.ARTICLES -> R.string.forum_articles
+        HomeTile.RECOMMENDATIONS -> R.string.home_recommendations
+        HomeTile.TOP_ANIME -> R.string.home_top_anime
+    }
