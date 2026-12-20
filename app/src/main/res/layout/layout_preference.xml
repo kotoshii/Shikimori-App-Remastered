@@ -46,7 +46,7 @@
             android:layout_below="@android:id/title"
             android:layout_alignStart="@android:id/title"
             android:layout_alignLeft="@android:id/title"
-            android:maxLines="4"
+            android:maxLines="10"
             android:textColor="?attr/colorOnPrimarySecondary"
             android:textSize="12sp" />
 
