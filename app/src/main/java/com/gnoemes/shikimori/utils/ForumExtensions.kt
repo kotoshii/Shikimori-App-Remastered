@@ -34,6 +34,10 @@ val ForumType.nameRes: Int
         ForumType.PREMODERATION -> R.string.forum_premoderation
     }
 
+/** The site's page with the same list of topics. */
+val ForumType.siteUrl: String
+    get() = (if (this == ForumType.ALL) "/forum" else "/forum/$type").appendHostIfNeed()
+
 /** A critique's score, in the site's words. */
 @get:StringRes
 val CritiqueScore.Kind.nameRes: Int

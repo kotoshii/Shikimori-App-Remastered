@@ -12,6 +12,7 @@ import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewMod
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListView
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.utils.siteUrl
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
@@ -58,6 +59,8 @@ class TopicListPresenter @Inject constructor(
                     .observeOn(AndroidSchedulers.mainThread())
         }
     }
+
+    fun onOpenSite() = onOpenWeb(type.siteUrl)
 
     private companion object {
         const val FIRST_LOAD_CARDS = 5

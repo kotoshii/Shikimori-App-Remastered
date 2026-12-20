@@ -22,6 +22,7 @@ import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.ifNotNull
 import com.gnoemes.shikimori.utils.images.ImageLoader
+import com.gnoemes.shikimori.utils.showMenuIcons
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
 import com.gnoemes.shikimori.utils.withArgs
 import javax.inject.Inject
@@ -62,7 +63,17 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
         super.onViewCreated(view, savedInstanceState)
 
         if (parentFragment is ShikimoriMainFragment) screenToolbar?.gone()
-        else screenToolbar?.addBackButton { topicPresenter.onBackPressed() }
+        else screenToolbar?.apply {
+            addBackButton { topicPresenter.onBackPressed() }
+            inflateMenu(R.menu.menu_browser)
+            showMenuIcons()
+            setOnMenuItemClickListener {
+                when (it.itemId) {
+                    R.id.item_open_in_browser -> topicPresenter.onOpenSite()
+                }
+                true
+            }
+        }
 
         //the cards lie on their own colour, told apart by their rings
         defaultList.refreshLayout.setBackgroundColor(view.context.colorAttr(R.attr.colorSurface))
