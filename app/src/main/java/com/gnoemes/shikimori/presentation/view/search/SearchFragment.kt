@@ -98,7 +98,7 @@ class SearchFragment : BasePaginationFragment<Any, SearchPresenter, SearchView>(
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //what to search, picked in a sheet. A catalog opened with a genre or studio has the back arrow
+        //what to search, picked in a sheet. A catalog opened with a filter (a genre, a studio) has the back arrow
         //here instead (addBackButton)
         with(binding.toolbarCard.toolbar) {
             title = null
