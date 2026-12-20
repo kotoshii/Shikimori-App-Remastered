@@ -1,5 +1,7 @@
 package com.gnoemes.shikimori.di.topic
 
+import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
+import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractorImpl
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractorImpl
 import dagger.Binds
@@ -10,4 +12,7 @@ interface TopicInteractorModule {
 
     @Binds
     fun bindInteractor(interactor : TopicInteractorImpl) : TopicInteractor
+
+    @Binds
+    fun bindContentInteractor(interactor: ContentTopicsInteractorImpl): ContentTopicsInteractor
 }

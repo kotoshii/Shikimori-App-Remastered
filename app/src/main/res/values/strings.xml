@@ -406,6 +406,8 @@
     <string name="home_news_failed">Не удалось загрузить новости.</string>
     <string name="home_hot_topics">Темы дня</string>
     <string name="home_hot_topics_failed">Не удалось загрузить темы дня.</string>
+    <string name="home_content">Контент</string>
+    <string name="home_content_failed">Не удалось загрузить контент.</string>
 
     <string name="topic_news">Новости</string>
     <string name="topic_my_feed">Моя лента</string>

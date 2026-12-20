@@ -10,4 +10,7 @@ sealed class TopicListType : Serializable {
 
     /** «Темы дня». */
     data object Hot : TopicListType()
+
+    /** «Контент». */
+    data object Content : TopicListType()
 }

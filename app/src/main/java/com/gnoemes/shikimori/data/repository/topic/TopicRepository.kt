@@ -21,5 +21,8 @@ interface TopicRepository {
      */
     fun getLinkedTopicId(linkedType: String, linkedId: Long): Maybe<Long>
 
+    /** The topic where a contest is discussed; empty when the api gives none. */
+    fun getContestTopic(contestId: Long): Maybe<Topic>
+
     fun getForums(): Single<List<Forum>>
 }

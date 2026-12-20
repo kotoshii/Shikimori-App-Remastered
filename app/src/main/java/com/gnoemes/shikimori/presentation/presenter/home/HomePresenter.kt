@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.presenter.home
 import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.common.domain.FilterItem
@@ -44,6 +45,7 @@ import javax.inject.Inject
 class HomePresenter @Inject constructor(
         private val shortcutsProvider: CatalogShortcutsProvider,
         private val topicInteractor: TopicInteractor,
+        private val contentInteractor: ContentTopicsInteractor,
         private val userInteractor: UserInteractor,
         private val topicConverter: TopicViewModelConverter
 ) : BaseNetworkPresenter<HomeView>() {
@@ -118,6 +120,8 @@ class HomePresenter @Inject constructor(
                 .toCards(topicConverter::convertNewsCards)
         HomeBlock.HOT_TOPICS -> topicInteractor.getHotTopics(HOT_COUNT)
                 .toCards(topicConverter::convertCompactCards)
+        HomeBlock.CONTENT -> contentInteractor.getNewest()
+                .toCards(topicConverter::convertCompactCards)
     }
 
     //the cards read the topics' HTML: off the main thread, as in the topic lists
@@ -179,6 +183,7 @@ class HomePresenter @Inject constructor(
     private fun skeletons(block: HomeBlock): List<Any> = when (block) {
         HomeBlock.NEWS -> List(NEWS_COUNT) { TopicCompactCardSkeleton(it, isNews = true) }
         HomeBlock.HOT_TOPICS -> List(HOT_COUNT) { TopicCompactCardSkeleton(it, isNews = false) }
+        HomeBlock.CONTENT -> List(CONTENT_COUNT) { TopicCompactCardSkeleton(it, isNews = false) }
     }
 
     /** The site lets only a signed-in user fill in its form. */
@@ -206,6 +211,7 @@ class HomePresenter @Inject constructor(
     fun onBlockOpened(block: HomeBlock) = when (block) {
         HomeBlock.NEWS -> openTopics(ForumType.NEWS)
         HomeBlock.HOT_TOPICS -> openTopics(TopicListType.Hot)
+        HomeBlock.CONTENT -> openTopics(TopicListType.Content)
     }
 
     fun onSiteFormClicked() {
@@ -232,5 +238,8 @@ class HomePresenter @Inject constructor(
 
         const val NEWS_COUNT = 4
         const val HOT_COUNT = 3
+
+        //without the contests, which are rare
+        const val CONTENT_COUNT = 3
     }
 }

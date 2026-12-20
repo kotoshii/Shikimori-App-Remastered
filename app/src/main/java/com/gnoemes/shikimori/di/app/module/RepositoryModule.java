@@ -10,6 +10,8 @@ import com.gnoemes.shikimori.data.repository.app.impl.AppUpdateSourceImpl;
 import com.gnoemes.shikimori.data.repository.app.impl.AuthorizationRepositoryImpl;
 import com.gnoemes.shikimori.data.repository.app.impl.TokenRepositoryImpl;
 import com.gnoemes.shikimori.data.repository.app.impl.TokenSourceImpl;
+import com.gnoemes.shikimori.data.repository.contest.ContestRepository;
+import com.gnoemes.shikimori.data.repository.contest.ContestRepositoryImpl;
 import com.gnoemes.shikimori.data.repository.download.DownloadRepository;
 import com.gnoemes.shikimori.data.repository.download.DownloadRepositoryImpl;
 import com.gnoemes.shikimori.data.repository.rates.RatesRepository;
@@ -51,6 +53,10 @@ public interface RepositoryModule {
     @Binds
     @Reusable
     TopicRepository bindTopicRepository(TopicRepositoryImpl repository);
+
+    @Binds
+    @Reusable
+    ContestRepository bindContestRepository(ContestRepositoryImpl repository);
 
     @Binds
     @Reusable

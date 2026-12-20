@@ -11,6 +11,7 @@ val HomeBlock.nameRes: Int
     get() = when (this) {
         HomeBlock.NEWS -> R.string.topic_news
         HomeBlock.HOT_TOPICS -> R.string.home_hot_topics
+        HomeBlock.CONTENT -> R.string.home_content
     }
 
 /** What the block says in its place when it did not load. */
@@ -19,6 +20,7 @@ val HomeBlock.errorRes: Int
     get() = when (this) {
         HomeBlock.NEWS -> R.string.home_news_failed
         HomeBlock.HOT_TOPICS -> R.string.home_hot_topics_failed
+        HomeBlock.CONTENT -> R.string.home_content_failed
     }
 
 @get:DrawableRes

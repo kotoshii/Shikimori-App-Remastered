@@ -40,6 +40,7 @@ val TopicListType.nameRes: Int
     get() = when (this) {
         is TopicListType.Forum -> type.nameRes
         is TopicListType.Hot -> R.string.home_hot_topics
+        is TopicListType.Content -> R.string.home_content
     }
 
 /** The site's page with the same list of topics. */

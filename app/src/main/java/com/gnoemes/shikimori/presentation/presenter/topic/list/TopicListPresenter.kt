@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.list
 
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
@@ -28,6 +29,7 @@ import javax.inject.Inject
 @InjectViewState
 class TopicListPresenter @Inject constructor(
         private val interactor: TopicInteractor,
+        private val contentInteractor: ContentTopicsInteractor,
         private val userInteractor: UserInteractor,
         private val converter: TopicViewModelConverter,
         private val topicResourceProvider: TopicResourceProvider
@@ -109,6 +111,7 @@ class TopicListPresenter @Inject constructor(
     private fun getTopics(page: Int): Single<Page<Topic>> = when (val type = type) {
         is TopicListType.Forum -> interactor.getList(type.type, page, pageSize)
         is TopicListType.Hot -> wholeList(page) { interactor.getHotTopics() }
+        is TopicListType.Content -> wholeList(page) { contentInteractor.getAll() }
     }
 
     //the list comes whole, so its first page is the last one too. The paginator can still ask for the second: after a
