@@ -2,20 +2,17 @@ package com.gnoemes.shikimori.presentation.view.forum
 
 import android.os.Bundle
 import android.view.View
-import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.entity.forum.domain.Forum
+import com.gnoemes.shikimori.databinding.FragmentForumBinding
 import com.gnoemes.shikimori.presentation.presenter.forum.ForumPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.forum.adapter.ForumAdapter
-import com.gnoemes.shikimori.utils.gone
-import com.gnoemes.shikimori.utils.hideRefresh
-import com.gnoemes.shikimori.utils.showRefresh
-import com.gnoemes.shikimori.utils.visibleIf
+import com.gnoemes.shikimori.utils.addBackButton
+import com.gnoemes.shikimori.utils.showMenuIcons
 
 class ForumFragment : BaseFragment<ForumPresenter, ForumView>(), ForumView {
 
@@ -33,21 +30,31 @@ class ForumFragment : BaseFragment<ForumPresenter, ForumView>(), ForumView {
         fun newInstance() = ForumFragment()
     }
 
-    private val adapter by lazy { ForumAdapter(getPresenter()::onForumClicked) }
+    private val binding by viewBinding(FragmentForumBinding::bind)
+
+    private val forumAdapter by lazy { ForumAdapter(getPresenter()::onForumClicked) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        screenToolbar?.gone()
+        screenToolbar?.apply {
+            setTitle(R.string.topic_forum)
+            addBackButton { getPresenter().onBackPressed() }
+            inflateMenu(R.menu.menu_browser)
+            showMenuIcons()
+            setOnMenuItemClickListener {
+                if (it.itemId == R.id.item_open_in_browser) getPresenter().onOpenSite()
+                true
+            }
+        }
 
-        with(defaultList.recyclerView) {
-            adapter = this@ForumFragment.adapter
+        with(binding.recyclerView) {
+            adapter = forumAdapter
             layoutManager = LinearLayoutManager(context)
             setHasFixedSize(true)
-            addItemDecoration(DividerItemDecoration(context, DividerItemDecoration.VERTICAL))
+            //the toolbar stays, as on the topic lists: it has the page's colour, so sliding away it looked like a line of the page
+            isNestedScrollingEnabled = false
         }
-        defaultList.refreshLayout.setOnRefreshListener { getPresenter().onRefresh() }
-        screenErrorView?.setText(R.string.common_error_message)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -62,14 +69,5 @@ class ForumFragment : BaseFragment<ForumPresenter, ForumView>(), ForumView {
     // MVP
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun showData(items: List<Forum>) {
-        adapter.bindItems(items)
-    }
-
-    override fun showContent(show: Boolean) {
-        defaultList.recyclerView.visibleIf { show }
-    }
-
-    override fun onShowLoading() = defaultList.refreshLayout.showRefresh()
-    override fun onHideLoading() = defaultList.refreshLayout.hideRefresh()
+    override fun showRows(rows: List<Any>) = forumAdapter.bindItems(rows)
 }

@@ -1,50 +1,20 @@
 package com.gnoemes.shikimori.presentation.view.forum.adapter
 
-import android.view.View
-import android.view.ViewGroup
-import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.databinding.ItemForumBinding
-import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
-import com.gnoemes.shikimori.utils.inflate
-import com.gnoemes.shikimori.utils.onClick
+import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
+import com.gnoemes.shikimori.presentation.view.common.adapter.ListDividerAdapterDelegate
 
-class ForumAdapter(
-        private val callback: (ForumType) -> Unit
-) : RecyclerView.Adapter<ForumAdapter.ViewHolder>() {
+class ForumAdapter(callback: (ForumType) -> Unit) : BaseAdapter<Any>() {
 
-    private val items = mutableListOf<Forum>()
-
-    override fun getItemCount(): Int = items.size
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
-            ViewHolder(parent.inflate(R.layout.item_forum))
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(items[position])
-    }
-
-    fun bindItems(newItems: List<Forum>) {
-        items.clear()
-        items.addAll(newItems)
-        notifyDataSetChanged()
-    }
-
-    inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-
-        val binding = ItemForumBinding.bind(view)
-
-        private lateinit var item: Forum
-
-        init {
-            binding.forumNameView.onClick { callback.invoke(item.type) }
+    init {
+        delegatesManager.apply {
+            addDelegate(ForumRowAdapterDelegate(callback))
+            addDelegate(ListDividerAdapterDelegate(R.layout.item_link_rows_divider))
         }
-
-        fun bind(item: Forum) {
-            this.item = item
-            binding.forumNameView.text = item.name
-        }
-
     }
+
+    override fun areItemsTheSame(oldItem: Any, newItem: Any): Boolean = oldItem == newItem
+
+    override fun areContentsTheSame(oldItem: Any, newItem: Any): Boolean = oldItem == newItem
 }

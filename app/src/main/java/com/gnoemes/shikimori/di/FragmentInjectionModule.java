@@ -17,7 +17,6 @@ import com.gnoemes.shikimori.di.search.FilterModule;
 import com.gnoemes.shikimori.di.search.SearchModule;
 import com.gnoemes.shikimori.di.series.EpisodeModule;
 import com.gnoemes.shikimori.di.series.SeriesModule;
-import com.gnoemes.shikimori.di.shikimorimain.ShikimoriMainModule;
 import com.gnoemes.shikimori.di.similar.SimilarModule;
 import com.gnoemes.shikimori.di.topic.details.TopicModule;
 import com.gnoemes.shikimori.di.topic.list.TopicListModule;
@@ -29,6 +28,7 @@ import com.gnoemes.shikimori.presentation.view.character.CharacterFragment;
 import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment;
 import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment;
 import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment;
+import com.gnoemes.shikimori.presentation.view.forum.ForumFragment;
 import com.gnoemes.shikimori.presentation.view.friends.FriendsFragment;
 import com.gnoemes.shikimori.presentation.view.manga.MangaFragment;
 import com.gnoemes.shikimori.presentation.view.person.PersonFragment;
@@ -80,8 +80,12 @@ public interface FragmentInjectionModule {
     SearchFragment searchFragment();
 
     @BottomChildScope
-    @ContributesAndroidInjector(modules = ShikimoriMainModule.class)
+    @ContributesAndroidInjector
     ShikimoriMainFragment mainFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector
+    ForumFragment forumFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = TopicListModule.class)
