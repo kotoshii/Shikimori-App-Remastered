@@ -407,6 +407,15 @@
         <item name="cardPreventCornerOverlap">false</item>
     </style>
 
+    <!--the design system's ProgressBar (SPEC §5.2): the height is the layout's, the fill's colour is progressTint, set here
+    or in code-->
+    <style name="ProgressBarStyle" parent="Widget.AppCompat.ProgressBar.Horizontal">
+        <item name="android:maxHeight">16dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:progressDrawable">@drawable/progress_bar</item>
+        <item name="android:progressTint">?attr/colorSecondary</item>
+    </style>
+
     <!--the design system's TypeTag (SPEC §5.2); its text and colour: TextView.bindTag-->
     <style name="TypeTagStyle" parent="TextTagStyle">
         <item name="android:background">@drawable/bg_type_tag</item>

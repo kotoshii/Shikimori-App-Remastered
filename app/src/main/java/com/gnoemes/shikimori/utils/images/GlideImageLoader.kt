@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.utils.images
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.view.View
@@ -47,12 +48,14 @@ class GlideImageLoader @Inject constructor(
     //a list's poster, at the size the view is laid out at: one size per poster in a list, so a poster
     //scrolled back into view comes from memory. It was asked at half the measured size, and at full size
     //by a view not measured yet - two sizes of one poster in memory, and every one blurry (P10-T3 Q13)
-    override fun setImageListItem(image: ImageView, url: String?, blurred: Boolean) {
-        val target = PictureTarget(image).apply { waitForLayout() }
+    override fun setImageListItem(image: ImageView, url: String?, blurred: Boolean, onReady: ((Bitmap) -> Unit)?) {
+        val target = PictureTarget(image, onReady).apply { waitForLayout() }
         GlideApp.with(image)
                 .asBitmap()
                 .dontAnimate()
                 .run { if (blurred) transform(CenterCrop(), BlurTransformation()) else centerCrop() }
+                //the pixels of a picture that Android keeps in the graphics memory cannot be read
+                .run { if (onReady != null) disallowHardwareConfig() else this }
                 .load(url)
                 .listener(target)
                 .into(target)

@@ -40,4 +40,9 @@ public interface DateTimeResourceProvider {
     String getMinutesAgoString(int minutes);
 
     String getMonthString(int month);
+
+    /**
+     * The month after a day's number: «12 нояб.», «3 марта»
+     */
+    String getMonthOfDateString(int month);
 }

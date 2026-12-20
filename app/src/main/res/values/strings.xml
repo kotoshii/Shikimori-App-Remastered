@@ -215,6 +215,9 @@
     <string name="episode_short">эп.</string>
     <string name="episode_count">%d эп.</string>
     <string name="episode_aired_of">%1$d из %2$d эп.</string>
+    <string name="episode_progress">%1$d / %2$d эп.</string>
+    <string name="chapter_count">%d гл.</string>
+    <string name="chapter_progress">%1$d / %2$d гл.</string>
     <string name="minute_short">мин</string>
     <string name="hour_short">ч</string>
     <string name="type_pattern_manga">%s, %s т. %s гл.</string>
@@ -398,6 +401,9 @@
     <!--the homepage-->
     <string name="home_ongoings">Сейчас на экранах</string>
     <string name="home_ongoings_failed">Не удалось загрузить онгоинги.</string>
+    <string name="home_activity">Моя активность</string>
+    <string name="home_activity_failed">Не удалось загрузить историю.</string>
+    <string name="home_activity_empty">Нет истории</string>
     <string name="home_catalog">Каталог</string>
     <string name="home_catalog_ongoings">Онгоинги</string>
     <string name="home_catalog_anonses">Анонсы</string>
@@ -616,6 +622,22 @@
     <string name="month_oct_short">окт</string>
     <string name="month_nov_short">ноя</string>
     <string name="month_dec_short">дек</string>
+
+    <!--a month after a day's number, as the site writes it-->
+    <string-array name="months_of_date">
+        <item>янв.</item>
+        <item>февр.</item>
+        <item>марта</item>
+        <item>апр.</item>
+        <item>мая</item>
+        <item>июня</item>
+        <item>июля</item>
+        <item>авг.</item>
+        <item>сент.</item>
+        <item>окт.</item>
+        <item>нояб.</item>
+        <item>дек.</item>
+    </string-array>
 
     <string-array name="search_types">
         <item>@string/common_anime</item>

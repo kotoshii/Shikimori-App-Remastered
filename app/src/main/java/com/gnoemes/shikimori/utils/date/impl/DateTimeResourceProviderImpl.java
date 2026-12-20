@@ -103,6 +103,11 @@ public class DateTimeResourceProviderImpl implements DateTimeResourceProvider {
     }
 
     @Override
+    public String getMonthOfDateString(int month) {
+        return context.getResources().getStringArray(R.array.months_of_date)[month - 1];
+    }
+
+    @Override
     public String getMonthString(int month) {
         switch (month) {
             case 1:

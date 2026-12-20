@@ -6,6 +6,8 @@ import com.gnoemes.shikimori.di.search.SearchUtilModule
 import com.gnoemes.shikimori.di.topic.TopicInteractorModule
 import com.gnoemes.shikimori.di.topic.TopicUtilModule
 import com.gnoemes.shikimori.di.user.UserInteractorModule
+import com.gnoemes.shikimori.domain.home.LastActivityInteractor
+import com.gnoemes.shikimori.domain.home.LastActivityInteractorImpl
 import com.gnoemes.shikimori.domain.home.OngoingsInteractor
 import com.gnoemes.shikimori.domain.home.OngoingsInteractorImpl
 import dagger.Binds
@@ -23,4 +25,7 @@ interface HomeModule {
 
     @Binds
     fun bindOngoingsInteractor(interactor: OngoingsInteractorImpl): OngoingsInteractor
+
+    @Binds
+    fun bindLastActivityInteractor(interactor: LastActivityInteractorImpl): LastActivityInteractor
 }

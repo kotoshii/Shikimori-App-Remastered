@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--ProgressBarStyle: the fill's colour is the bar's progressTint. The fill is scaled and not clipped, so both its ends are round-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorTrack" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+
+    <item android:id="@android:id/progress">
+        <scale
+            android:scaleWidth="100%"
+            android:scaleGravity="start">
+            <shape android:shape="rectangle">
+                <solid android:color="@color/white" />
+                <corners android:radius="100dp" />
+            </shape>
+        </scale>
+    </item>
+
+</layer-list>

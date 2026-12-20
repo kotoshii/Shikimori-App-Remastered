@@ -6,6 +6,9 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
 import com.gnoemes.shikimori.entity.home.domain.HomeBlock
 import com.gnoemes.shikimori.entity.home.domain.HomeTile
+import com.gnoemes.shikimori.entity.home.presentation.ActivityEmptyRow
+import com.gnoemes.shikimori.entity.home.presentation.ActivityRow
+import com.gnoemes.shikimori.entity.home.presentation.ActivitySkeletonRow
 import com.gnoemes.shikimori.entity.home.presentation.CatalogShortcutsRow
 import com.gnoemes.shikimori.entity.home.presentation.HomeTilesRow
 import com.gnoemes.shikimori.entity.home.presentation.OngoingsRow
@@ -37,6 +40,9 @@ class HomeAdapter(
             addDelegate(BlockErrorAdapterDelegate(retryCallback))
             addDelegate(OngoingsAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(LayoutRowAdapterDelegate(OngoingsSkeletonRow, R.layout.item_home_ongoings_skeleton))
+            addDelegate(ActivityAdapterDelegate(imageLoader, navigationCallback))
+            addDelegate(LayoutRowAdapterDelegate(ActivityEmptyRow, R.layout.item_home_activity_empty))
+            addDelegate(LayoutRowAdapterDelegate(ActivitySkeletonRow, R.layout.item_home_activity_skeleton))
             addDelegate(CatalogShortcutsAdapterDelegate(shortcutCallback))
             addDelegate(HomeTilesAdapterDelegate(tileCallback))
             addDelegate(TopicSiteFormAdapterDelegate(siteFormCallback, isInBlock = true))
@@ -54,6 +60,7 @@ class HomeAdapter(
     override fun areItemsTheSame(oldItem: Any, newItem: Any): Boolean =
             when (oldItem) {
                 is OngoingsRow -> newItem is OngoingsRow
+                is ActivityRow -> newItem is ActivityRow
                 is CatalogShortcutsRow -> newItem is CatalogShortcutsRow
                 is HomeTilesRow -> newItem is HomeTilesRow
                 is TopicCardViewModel -> newItem is TopicCardViewModel && oldItem.id == newItem.id

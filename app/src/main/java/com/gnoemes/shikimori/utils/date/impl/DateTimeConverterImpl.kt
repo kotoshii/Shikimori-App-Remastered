@@ -70,5 +70,11 @@ class DateTimeConverterImpl @Inject constructor(
         val years = Math.abs(Years.yearsBetween(now, date).years)
     }
 
+    override fun convertDayMonthTime(dateTime: DateTime): String {
+        val month = resourceProvider.getMonthOfDateString(dateTime.monthOfYear)
+        val year = if (dateUtils.isSameYear(dateTime)) "" else " ${dateTime.year}"
+        return "${dateTime.dayOfMonth} $month$year, ${DateTimeFormat.forPattern("HH:mm").print(dateTime)}"
+    }
+
     override fun convertShortMonth(dateTime: DateTime): String = resourceProvider.getMonthString(dateTime.monthOfYear)
 }

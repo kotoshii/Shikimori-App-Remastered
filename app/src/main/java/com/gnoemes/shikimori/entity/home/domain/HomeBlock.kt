@@ -6,6 +6,7 @@ package com.gnoemes.shikimori.entity.home.domain
  */
 enum class HomeBlock(val isAboveCatalog: Boolean = false) {
     ONGOINGS(isAboveCatalog = true),
+    ACTIVITY(isAboveCatalog = true),
     NEWS,
     HOT_TOPICS,
     CONTENT

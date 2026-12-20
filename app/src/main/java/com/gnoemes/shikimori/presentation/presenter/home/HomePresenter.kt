@@ -4,6 +4,7 @@ import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
+import com.gnoemes.shikimori.domain.home.LastActivityInteractor
 import com.gnoemes.shikimori.domain.home.OngoingsInteractor
 import com.gnoemes.shikimori.domain.search.SearchInteractor
 import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
@@ -18,6 +19,8 @@ import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.home.domain.HomeBlock
 import com.gnoemes.shikimori.entity.home.domain.HomeTile
+import com.gnoemes.shikimori.entity.home.presentation.ActivityEmptyRow
+import com.gnoemes.shikimori.entity.home.presentation.ActivitySkeletonRow
 import com.gnoemes.shikimori.entity.home.presentation.HomeTilesRow
 import com.gnoemes.shikimori.entity.home.presentation.OngoingsRow
 import com.gnoemes.shikimori.entity.home.presentation.OngoingsSkeletonRow
@@ -30,6 +33,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
+import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.presenter.search.converter.SearchViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
@@ -53,12 +57,14 @@ import javax.inject.Inject
 class HomePresenter @Inject constructor(
         private val shortcutsProvider: CatalogShortcutsProvider,
         private val ongoingsInteractor: OngoingsInteractor,
+        private val activityInteractor: LastActivityInteractor,
         private val searchInteractor: SearchInteractor,
         private val topicInteractor: TopicInteractor,
         private val contentInteractor: ContentTopicsInteractor,
         private val userInteractor: UserInteractor,
         private val settingsSource: SettingsSource,
         private val titleConverter: SearchViewModelConverter,
+        private val activityConverter: ActivityRowConverter,
         private val topicConverter: TopicViewModelConverter
 ) : BaseNetworkPresenter<HomeView>() {
 
@@ -85,6 +91,10 @@ class HomePresenter @Inject constructor(
 
     private var loadedFor: Viewer? = null
 
+    /** A guest has no activity. */
+    private val blocks: List<HomeBlock>
+        get() = HomeBlock.values().filter { it != HomeBlock.ACTIVITY || loadedFor?.isGuest == false }
+
     //the series shown, and the user's statuses of anime: read again each time the page shows, and the cards are made again
     private var ongoings: List<Anime> = emptyList()
     private var statuses: Map<Long, RateStatus> = emptyMap()
@@ -106,8 +116,14 @@ class HomePresenter @Inject constructor(
     override fun initData() {
         loadedFor = viewer
         statuses = emptyMap()
+        //what still loads is for another viewer, and may be a block that this one does not have
+        slots.values.forEach { it.cancel() }
+        running.clear()
+        isRefreshing = false
+        viewState.onHideLoading()
+
         HomeBlock.values().forEach { states[it] = BlockState.Loading }
-        load(HomeBlock.values().toList())
+        load(blocks)
     }
 
     override fun onViewReattached() {
@@ -117,18 +133,24 @@ class HomePresenter @Inject constructor(
         }
         //the seasons and the years in «Каталог» are today's, and the app can stay open for days
         showPage()
-        //a status may have changed on a title's page
+        //a status may have changed on a title's page, and so did the activity. Not behind the error view: it has its own «Повторить»
         loadStatuses()
+        if (HomeBlock.ACTIVITY in blocks && HomeBlock.ACTIVITY !in running && !isNothingLoaded) load(listOf(HomeBlock.ACTIVITY))
     }
 
     /** A pull or ⟳. The blocks that are loading already go on. */
     fun onRefresh() {
+        //the app has signed the user out since the page was loaded
+        if (loadedFor != viewer) {
+            initData()
+            return
+        }
         isRefreshing = true
         viewState.onShowLoading()
-        load(HomeBlock.values().filter { it !in running })
+        load(blocks.filter { it !in running })
     }
 
-    fun onRetryBlock(block: HomeBlock) = load(listOf(block), isRetry = true)
+    fun onRetryBlock(block: HomeBlock) = if (loadedFor != viewer) initData() else load(listOf(block), isRetry = true)
 
     private fun load(blocks: List<HomeBlock>, isRetry: Boolean = false) {
         blocks.forEach { if (states[it] !is BlockState.Loaded) states[it] = BlockState.Loading }
@@ -152,6 +174,9 @@ class HomePresenter @Inject constructor(
                     ongoings = it
                     ongoingsRows()
                 }
+        HomeBlock.ACTIVITY -> activityInteractor.getLast()
+                .map<List<Any>> { listOf(activityConverter.convert(it)) }
+                .toSingle(listOf(ActivityEmptyRow))
         HomeBlock.NEWS -> topicInteractor.getList(ForumType.NEWS, 1, NEWS_COUNT)
                 .map { it.items }
                 .toCards(topicConverter::convertNewsCards)
@@ -209,7 +234,7 @@ class HomePresenter @Inject constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     private fun showPage() {
-        val (above, below) = HomeBlock.values().partition { it.isAboveCatalog }
+        val (above, below) = blocks.partition { it.isAboveCatalog }
         viewState.showPage(above.flatMap { blockRows(it) } + listOf(
                 BlockHeaderRow<HomeBlock>(R.string.home_catalog),
                 shortcutsProvider.getRow(DateTime.now()),
@@ -238,6 +263,7 @@ class HomePresenter @Inject constructor(
 
     private fun skeletons(block: HomeBlock): List<Any> = when (block) {
         HomeBlock.ONGOINGS -> listOf(OngoingsSkeletonRow)
+        HomeBlock.ACTIVITY -> listOf(ActivitySkeletonRow)
         HomeBlock.NEWS -> List(NEWS_COUNT) { TopicCompactCardSkeleton(it, isNews = true) }
         HomeBlock.HOT_TOPICS -> List(HOT_COUNT) { TopicCompactCardSkeleton(it, isNews = false) }
         HomeBlock.CONTENT -> List(CONTENT_COUNT) { TopicCompactCardSkeleton(it, isNews = false) }
@@ -267,6 +293,7 @@ class HomePresenter @Inject constructor(
     /** The › of a block's title. */
     fun onBlockOpened(block: HomeBlock) = when (block) {
         HomeBlock.ONGOINGS -> onShortcutClicked(Type.ANIME, shortcutsProvider.ongoings)
+        HomeBlock.ACTIVITY -> openMyHistory()
         HomeBlock.NEWS -> openTopics(ForumType.NEWS)
         HomeBlock.HOT_TOPICS -> openTopics(TopicListType.Hot)
         HomeBlock.CONTENT -> openTopics(TopicListType.Content)
@@ -286,6 +313,10 @@ class HomePresenter @Inject constructor(
                 .subscribe({ onOpenWeb(form.path(it).appendHostIfNeed()) }, this::showErrorText)
                 .addToDisposables()
     }
+
+    private fun openMyHistory() = userInteractor.getMyUserId()
+            .subscribe({ router.navigateTo(Screens.USER_HISTORY, UserHistoryNavigationData(it, name = null)) }, this::showErrorText)
+            .addToDisposables()
 
     private fun openTopics(forum: ForumType) = openTopics(TopicListType.Forum(forum))
 

@@ -10,8 +10,6 @@ import com.gnoemes.shikimori.entity.common.domain.LinkedContent
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.manga.domain.Manga
-import com.gnoemes.shikimori.entity.roles.domain.Character
-import com.gnoemes.shikimori.entity.roles.domain.Person
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
@@ -116,31 +114,23 @@ class TopicViewModelConverterImpl @Inject constructor(
             linked is Manga -> if (isCompact) titleText.typeLabel(linked.type) else titleText.describe(linked).toString()
             else -> null
         }
-        return TopicCardLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked), details)
-    }
-
-    private fun linkedName(linked: LinkedContent): String = when (linked) {
-        is Anime -> settings.titleName(linked.name, linked.nameRu)
-        is Manga -> settings.titleName(linked.name, linked.nameRu)
-        is Character -> settings.titleName(linked.name, linked.nameRu)
-        is Person -> settings.titleName(linked.name, linked.nameRu)
-        else -> linked.linkedName
+        return TopicCardLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked), details)
     }
 
     /** The title block of the topic page. */
     private fun convertLinked(linked: LinkedContent?): TopicLinkedViewModel? = when (linked) {
         null -> null
-        is Anime -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked),
+        is Anime -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked),
                 line(R.string.details_type, String.format(context.getString(R.string.type_pattern_without_duration),
                         titleText.typeLabel(linked.type) ?: linked.type.type.uppercase(Locale.getDefault()), linked.episodes.unknownIfZero())),
                 line(R.string.details_season, dateTimeConverter.convertAnimeSeasonToString(linked.dateAired)),
                 line(R.string.details_status, context.getString(linked.status.labelRes(true))))
-        is Manga -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked),
+        is Manga -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked),
                 line(R.string.details_type, String.format(context.getString(R.string.type_pattern_manga),
                         titleText.typeLabel(linked.type).orEmpty(), linked.volumes.unknownIfZero(), linked.chapters.unknownIfZero())),
                 line(R.string.details_season, dateTimeConverter.convertAnimeSeasonToString(linked.dateAired)),
                 line(R.string.details_status, context.getString(linked.status.labelRes(false))))
-        else -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked))
+        else -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked))
     }
 
     //«Тип: TV (12 эп.)»: the label in bold

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--in the place of item_home_activity, at its height, when the user's history has no title-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/LinkedTitleStyle"
+    android:layout_width="match_parent"
+    android:layout_height="98dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    app:cardCornerRadius="8dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="@string/home_activity_empty"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="14sp" />
+
+</com.google.android.material.card.MaterialCardView>
