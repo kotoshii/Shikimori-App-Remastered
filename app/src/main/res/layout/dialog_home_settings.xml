@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the homepage's settings sheet, under the shared sheet bar, as the catalog's «Отображение»: each change applies at once.
+It scrolls where the screen is too low for it (a phone on its side)-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="8dp">
+
+        <include
+            android:id="@+id/refreshRow"
+            layout="@layout/layout_switch_row" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingLeft="16dp"
+            android:paddingTop="2dp"
+            android:paddingRight="16dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hour1"
+                style="@style/HomeRefreshButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="@string/home_settings_hour_1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hours3"
+                style="@style/HomeRefreshButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:text="@string/home_settings_hours_3" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hours8"
+                style="@style/HomeRefreshButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:text="@string/home_settings_hours_8" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/day1"
+                style="@style/HomeRefreshButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:text="@string/home_settings_day_1" />
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:background="?attr/colorDivider" />
+
+        <TextView
+            style="@style/CatalogSettingsHeaderStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="16dp"
+            android:paddingBottom="4dp"
+            android:text="@string/home_updates" />
+
+        <include
+            android:id="@+id/episodesRow"
+            layout="@layout/layout_switch_row" />
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

@@ -22,18 +22,12 @@ class SearchViewModelConverterImpl @Inject constructor(
     override fun convert(items: List<Any>, settings: CatalogSettings, statuses: Map<Long, RateStatus>): List<SearchItem> =
             items.mapNotNull { convertItem(it, settings, statuses) }
 
+    override fun convertOngoings(items: List<Anime>, statuses: Map<Long, RateStatus>): List<SearchItem> =
+            items.map { convertAnime(it, ONGOINGS_LOOK, statuses).copy(description = titleText.airedEpisodes(it)) }
+
     private fun convertItem(item: Any, look: CatalogSettings, statuses: Map<Long, RateStatus>): SearchItem? =
             when (item) {
-                is Anime -> SearchItem(
-                        item.id,
-                        Type.ANIME,
-                        item.image,
-                        name(item.name, item.nameRu, look),
-                        titleText.typeLabel(item.type)?.takeIf { look.showType },
-                        if (look.showsLine) titleText.describe(item, lineParts(look)) else null,
-                        score(item.score, look),
-                        statuses[item.id]?.takeIf { look.showStatus }
-                )
+                is Anime -> convertAnime(item, look, statuses)
                 is Manga -> SearchItem(
                         item.id,
                         if (item.isRanobe) Type.RANOBE else Type.MANGA,
@@ -50,6 +44,17 @@ class SearchViewModelConverterImpl @Inject constructor(
                 else -> null
             }
 
+    private fun convertAnime(item: Anime, look: CatalogSettings, statuses: Map<Long, RateStatus>) = SearchItem(
+            item.id,
+            Type.ANIME,
+            item.image,
+            name(item.name, item.nameRu, look),
+            titleText.typeLabel(item.type)?.takeIf { look.showType },
+            if (look.showsLine) titleText.describe(item, lineParts(look)) else null,
+            score(item.score, look),
+            statuses[item.id]?.takeIf { look.showStatus }
+    )
+
     private fun name(name: String, nameRu: String?, look: CatalogSettings): String? =
             if (look.showName) settings.titleName(name, nameRu) else null
 
@@ -63,4 +68,8 @@ class SearchViewModelConverterImpl @Inject constructor(
     //as the title page shows it; none for an announcement or a title with too few votes
     private fun score(score: Double?, look: CatalogSettings): String? =
             score?.takeIf { look.showScore && it > 0 }?.toString()
+
+    private companion object {
+        val ONGOINGS_LOOK = CatalogSettings(showType = false, showYear = false, showCount = false)
+    }
 }

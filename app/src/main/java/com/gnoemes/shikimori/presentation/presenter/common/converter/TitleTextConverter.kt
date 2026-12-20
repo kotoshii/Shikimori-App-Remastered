@@ -5,6 +5,7 @@ import android.text.SpannableStringBuilder
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.anime.domain.AnimeType
+import com.gnoemes.shikimori.entity.common.domain.AgeRating
 import com.gnoemes.shikimori.entity.common.domain.Status
 import com.gnoemes.shikimori.entity.manga.domain.Manga
 import com.gnoemes.shikimori.entity.manga.domain.MangaType
@@ -29,6 +30,11 @@ class TitleTextConverter @Inject constructor(
 
     /** «Манга», «Ранобэ», «Ваншот»…; null for an unknown kind. */
     fun typeLabel(type: MangaType): String? = type.labelRes?.let { context.getString(it) }
+
+    /** «PG-13», «R+»…: the short names of the catalog's filter; null for a title without a rating. */
+    fun ratingLabel(rating: AgeRating): String? =
+            if (rating == AgeRating.NONE) null
+            else context.resources.getStringArray(R.array.age_ratings)[(AgeRating.values().toList() - AgeRating.NONE).indexOf(rating)]
 
     /**
      * Which parts [describe] writes: the release status with the start year, the type, the episodes or
@@ -80,6 +86,13 @@ class TitleTextConverter @Inject constructor(
         //and an announcement's count has its word (P10-T3 Q15, Q16)
         if (parts.count && manga.chapters != 0) line.add(chapters(manga.chapters))
         return line.text
+    }
+
+    /** «7 из 12 эп.» of a series that airs now, «7 эп.» when its total is not known. */
+    fun airedEpisodes(anime: Anime): String = when {
+        anime.episodes != 0 -> context.getString(R.string.episode_aired_of, anime.episodesAired, anime.episodes)
+        anime.episodesAired != 0 -> context.getString(R.string.episode_count, anime.episodesAired)
+        else -> ""
     }
 
     private fun chapters(count: Int): String =

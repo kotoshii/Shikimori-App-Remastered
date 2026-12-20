@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/item_episodes"
+        android:checkable="true"
+        android:icon="@drawable/ic_tv"
+        android:title="@string/home_episodes"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/item_open_in_browser"
+        android:icon="@drawable/ic_open_site"
+        android:title="@string/common_open_in_browser"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+
+</menu>

@@ -43,6 +43,14 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
         paginator = null
     }
 
+    /** Another list in this one's place: its first page with its skeletons, not a refresh over the old rows. */
+    protected fun loadAnew() {
+        destroyPaginator()
+        //the error or the empty view in the old list's place
+        showEmptyError(false, null)
+        loadData()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
 

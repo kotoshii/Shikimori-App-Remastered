@@ -7,6 +7,8 @@ import com.gnoemes.shikimori.di.app.annotations.SettingsQualifier
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.entity.chronology.ChronologyType
 import com.gnoemes.shikimori.entity.rates.domain.RateSwipeAction
+import com.gnoemes.shikimori.entity.home.domain.HomeAutoRefresh
+import com.gnoemes.shikimori.entity.home.domain.HomeSettings
 import com.gnoemes.shikimori.entity.search.domain.CatalogSettings
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
@@ -116,6 +118,22 @@ class SettingsSourceImpl @Inject constructor(
                 .putBoolean(SettingsExtras.CATALOG_SHOW_NAME, value.showName)
                 .putBoolean(SettingsExtras.CATALOG_SHOW_YEAR, value.showYear)
                 .putBoolean(SettingsExtras.CATALOG_SEARCH_AS_YOU_TYPE, value.searchAsYouType)
+                .apply()
+
+    override var homeSettings: HomeSettings
+        get() {
+            val default = HomeSettings()
+            val autoRefresh = prefs.getString(SettingsExtras.HOME_AUTO_REFRESH, null)
+            return HomeSettings(
+                    isAutoRefreshOn = prefs.getBoolean(SettingsExtras.HOME_AUTO_REFRESH_ON, default.isAutoRefreshOn),
+                    autoRefresh = HomeAutoRefresh.values().find { it.name == autoRefresh } ?: default.autoRefresh,
+                    showEpisodes = prefs.getBoolean(SettingsExtras.HOME_EPISODE_UPDATES, default.showEpisodes)
+            )
+        }
+        set(value) = prefs.edit()
+                .putBoolean(SettingsExtras.HOME_AUTO_REFRESH_ON, value.isAutoRefreshOn)
+                .putString(SettingsExtras.HOME_AUTO_REFRESH, value.autoRefresh.name)
+                .putBoolean(SettingsExtras.HOME_EPISODE_UPDATES, value.showEpisodes)
                 .apply()
 
     override var seenHostings: Set<String>

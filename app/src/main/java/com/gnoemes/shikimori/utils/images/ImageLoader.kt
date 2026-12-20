@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.utils.images
 
+import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.ImageView
@@ -10,8 +11,11 @@ interface ImageLoader {
 
     fun setImageWithPlaceHolder(image: ImageView, url: String?)
 
-    /** [blurred]: the picture hints at itself only (a collection marked as spoilers). */
-    fun setImageListItem(image: ImageView, url: String?, blurred: Boolean = false)
+    /**
+     * [blurred]: the picture hints at itself only (a collection marked as spoilers). [onReady] gets the picture once it is
+     * shown, to read its colours.
+     */
+    fun setImageListItem(image: ImageView, url: String?, blurred: Boolean = false, onReady: ((Bitmap) -> Unit)? = null)
 
     fun setBlurredImage(image : ImageView, url : String?,  radius : Int = 25, sampling : Int = 1)
 

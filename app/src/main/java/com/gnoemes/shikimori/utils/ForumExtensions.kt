@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.utils
 
+import android.content.Context
 import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
@@ -7,6 +8,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 
@@ -32,6 +34,14 @@ val ForumType.nameRes: Int
         ForumType.CRITIQUES -> R.string.forum_critiques
         ForumType.HIDDEN -> R.string.forum_hidden
         ForumType.PREMODERATION -> R.string.forum_premoderation
+    }
+
+@get:StringRes
+val TopicListType.nameRes: Int
+    get() = when (this) {
+        is TopicListType.Forum -> type.nameRes
+        is TopicListType.Hot -> R.string.home_hot_topics
+        is TopicListType.Content -> R.string.home_content
     }
 
 /** The site's page with the same list of topics. */
@@ -100,3 +110,10 @@ val TopicEvent.tag: TopicTag?
         TopicEvent.EPISODE -> TopicTag(R.string.topic_tag_episode, R.color.topic_new_episode)
         TopicEvent.NONE -> null
     }
+
+/** The tag as it is shown: a new episode's says which one, «12 эпизод». */
+fun TopicEvent.tagViewModel(context: Context, episode: String?): TopicTagViewModel? = tag?.let {
+    val text = context.getString(it.text)
+    val isNumbered = this == TopicEvent.EPISODE && !episode.isNullOrBlank()
+    TopicTagViewModel(if (isNumbered) "$episode $text" else text, it.color)
+}

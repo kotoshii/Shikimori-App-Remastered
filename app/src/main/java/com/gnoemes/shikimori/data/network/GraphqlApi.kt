@@ -1,9 +1,11 @@
 package com.gnoemes.shikimori.data.network
 
+import com.gnoemes.shikimori.entity.common.data.graphql.AnimeFactsQueryResponse
 import com.gnoemes.shikimori.entity.common.data.graphql.GenreQueryResponse
 import com.gnoemes.shikimori.entity.common.data.graphql.GenreVocabularyResponse
 import com.gnoemes.shikimori.entity.common.data.graphql.GraphqlRequest
 import com.gnoemes.shikimori.entity.common.data.graphql.PosterQueryResponse
+import com.gnoemes.shikimori.entity.contest.data.ContestQueryResponse
 import io.reactivex.Single
 import retrofit2.Call
 import retrofit2.http.Body
@@ -31,4 +33,12 @@ interface GraphqlApi {
      */
     @POST("/api/graphql")
     fun getGenreVocabulary(@Body request: GraphqlRequest): Single<GenreVocabularyResponse>
+
+    /** The ratings and v2 genres of several anime at once. */
+    @POST("/api/graphql")
+    fun getAnimeFacts(@Body request: GraphqlRequest): Single<AnimeFactsQueryResponse>
+
+    /** Contests are only here: the rest api has none. */
+    @POST("/api/graphql")
+    fun getContests(@Body request: GraphqlRequest): Single<ContestQueryResponse>
 }

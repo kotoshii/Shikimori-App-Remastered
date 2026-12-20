@@ -74,5 +74,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override fun isSignedIn(): Boolean = userSource.isSignedIn()
 
+    override fun getSignedInUserId(): Long? = if (isSignedIn()) userSource.getUserId() else null
+
     override fun setUserStatus(status: UserStatus) = userSource.setUserStatus(status)
 }

@@ -213,6 +213,11 @@
 
     <string name="episode_number">%d эпизод</string>
     <string name="episode_short">эп.</string>
+    <string name="episode_count">%d эп.</string>
+    <string name="episode_aired_of">%1$d из %2$d эп.</string>
+    <string name="episode_progress">%1$d / %2$d эп.</string>
+    <string name="chapter_count">%d гл.</string>
+    <string name="chapter_progress">%1$d / %2$d гл.</string>
     <string name="minute_short">мин</string>
     <string name="hour_short">ч</string>
     <string name="type_pattern_manga">%s, %s т. %s гл.</string>
@@ -393,6 +398,45 @@
     <string name="user_sign_out">Выйти</string>
     <string name="user_sign_out_confirm">Выйти из аккаунта?</string>
 
+    <!--the homepage-->
+    <string name="home_ongoings">Сейчас на экранах</string>
+    <string name="home_ongoings_failed">Не удалось загрузить онгоинги.</string>
+    <string name="home_activity">Моя активность</string>
+    <string name="home_activity_failed">Не удалось загрузить историю.</string>
+    <string name="home_activity_empty">Нет истории</string>
+    <string name="home_catalog">Каталог</string>
+    <string name="home_catalog_ongoings">Онгоинги</string>
+    <string name="home_catalog_anonses">Анонсы</string>
+    <string name="home_catalog_year">%d год</string>
+    <string name="home_community">Сообщество</string>
+    <string name="home_recommendations">Рекомендации</string>
+    <string name="home_top_anime">Топ аниме</string>
+    <string name="home_refresh">Обновить</string>
+    <string name="home_updated">Обновлено %s</string>
+    <string name="home_settings">Настройки главной</string>
+    <string name="home_settings_refresh">Обновлять автоматически</string>
+    <string name="home_settings_hour_1">1 час</string>
+    <string name="home_settings_hours_3">3 часа</string>
+    <string name="home_settings_hours_8">8 часов</string>
+    <string name="home_settings_day_1">1 день</string>
+    <string name="home_settings_refresh_hint">Главная обновится сама, когда вы её откроете, если с прошлого обновления прошло больше %s.</string>
+    <string name="home_settings_period_hour_1">1 часа</string>
+    <string name="home_settings_period_hours_3">3 часов</string>
+    <string name="home_settings_period_hours_8">8 часов</string>
+    <string name="home_settings_period_day_1">1 дня</string>
+    <string name="home_settings_manual_hint">Главная обновляется только вручную: потяните страницу вниз или нажмите кнопку обновления.</string>
+    <string name="home_episodes">Новые эпизоды</string>
+    <string name="home_episodes_summary">Показывать ещё и выход каждой новой серии. Серии выходят часто, поэтому в блоке будут только последние несколько часов.</string>
+    <string name="home_refresh_failed">Не удалось обновить главную</string>
+    <string name="home_news_failed">Не удалось загрузить новости.</string>
+    <string name="home_hot_topics">Темы дня</string>
+    <string name="home_hot_topics_failed">Не удалось загрузить темы дня.</string>
+    <string name="home_updates">Обновления аниме</string>
+    <string name="home_updates_failed">Не удалось загрузить обновления аниме.</string>
+    <string name="home_updates_empty">Обновлений пока нет</string>
+    <string name="home_content">Контент</string>
+    <string name="home_content_failed">Не удалось загрузить контент.</string>
+
     <string name="topic_news">Новости</string>
     <string name="topic_my_feed">Моя лента</string>
     <string name="topic_forum">Форум</string>
@@ -420,6 +464,7 @@
     <string name="votes_down">Бесполезно</string>
 
     <string name="topic_list_empty">Здесь пока нет топиков</string>
+    <string name="topic_hot_empty">Сейчас нет обсуждаемых тем</string>
 
     <!--the site's forms, opened from the top of a topic list-->
     <string name="topic_write_news">Написать новость</string>
@@ -595,6 +640,22 @@
     <string name="month_oct_short">окт</string>
     <string name="month_nov_short">ноя</string>
     <string name="month_dec_short">дек</string>
+
+    <!--a month after a day's number, as the site writes it-->
+    <string-array name="months_of_date">
+        <item>янв.</item>
+        <item>февр.</item>
+        <item>марта</item>
+        <item>апр.</item>
+        <item>мая</item>
+        <item>июня</item>
+        <item>июля</item>
+        <item>авг.</item>
+        <item>сент.</item>
+        <item>окт.</item>
+        <item>нояб.</item>
+        <item>дек.</item>
+    </string-array>
 
     <string-array name="search_types">
         <item>@string/common_anime</item>

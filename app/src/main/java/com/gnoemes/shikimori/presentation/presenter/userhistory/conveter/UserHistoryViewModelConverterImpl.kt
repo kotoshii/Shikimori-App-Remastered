@@ -5,8 +5,6 @@ import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.data.local.preference.titleName
-import com.gnoemes.shikimori.entity.anime.domain.Anime
-import com.gnoemes.shikimori.entity.manga.domain.Manga
 import com.gnoemes.shikimori.entity.user.domain.UserHistory
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryHeaderViewModel
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryViewModel
@@ -26,19 +24,13 @@ class UserHistoryViewModelConverterImpl @Inject constructor(
             t.map { convertHistory(it) }
 
     private fun convertHistory(it: UserHistory): UserHistoryViewModel {
-        //an entry can come without a title
-        val name = when (val target = it.target) {
-            is Anime -> settings.titleName(target.name, target.nameRu)
-            is Manga -> settings.titleName(target.name, target.nameRu)
-            else -> target?.linkedName
-        }
-
-       return UserHistoryViewModel(
+        return UserHistoryViewModel(
                 it.id,
                 it.description,
                 dateConverter.convertDateAgoToString(it.dateCreated),
                 it.dateCreated,
-                name,
+                //an entry can come without a title
+                it.target?.let(settings::titleName),
                 it.target
         )
     }

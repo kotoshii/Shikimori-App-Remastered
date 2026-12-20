@@ -355,6 +355,7 @@ class SearchPresenter @Inject constructor(
         searchPayload?.let {
             if (it.genre != null) onGenreSearch(it.genre)
             else if (it.studioId != null) onStudioSearch(it.studioId, it.studioName)
+            else if (it.filter != null) putFilter(it.filter)
         }
         viewState.addBackButton()
         showFilterIcon()

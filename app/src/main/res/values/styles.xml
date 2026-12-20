@@ -26,6 +26,7 @@
         <item name="android:textColorSecondary">?attr/colorOnPrimarySecondary</item>
         <item name="actionMenuTextColor">?attr/colorOnPrimary</item>
         <item name="titleTextAppearance">@style/ToolbarTextAppearance</item>
+        <item name="subtitleTextAppearance">@style/SubtitleTextAppearance</item>
     </style>
 
     <style name="ToolbarTextAppearance">
@@ -235,6 +236,20 @@
         <item name="chipEndPadding">8dp</item>
     </style>
 
+    <!--the design system's chip with a `tone` (SPEC §5.2): its colours are set in code, from the one colour. They are
+    see-through, so no surface under them and no shadow when pressed-->
+    <style name="ToneChipStyle" parent="Widget.MaterialComponents.Chip.Action">
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAppearance">@style/ToneChipTextAppearance</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+    </style>
+
+    <style name="ToneChipTextAppearance" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+    </style>
+
     <!--the catalog's card sizes in «Отображение» («Крупные · Средние · Мелкие»): the filter chips' colours,
     as a button with 6dp corners (P10-T3 Q4)-->
     <style name="CatalogColumnButtonStyle" parent="Widget.MaterialComponents.Button.OutlinedButton">
@@ -250,6 +265,18 @@
         <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">6dp</item>
         <item name="rippleColor">@color/selector_button_ripple_color</item>
+    </style>
+
+    <!--four in a row: no room for a button's own side padding. With a large font a long text gets smaller instead of
+    breaking into two lines-->
+    <style name="HomeRefreshButtonStyle" parent="CatalogColumnButtonStyle">
+        <item name="android:paddingLeft">3dp</item>
+        <item name="android:paddingRight">3dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">9sp</item>
+        <item name="autoSizeMaxTextSize">15sp</item>
+        <item name="autoSizeStepGranularity">0.5sp</item>
     </style>
 
     <style name="CatalogSettingsHeaderStyle">
@@ -391,6 +418,15 @@
         <item name="cardElevation">0dp</item>
         <item name="cardMaxElevation">0dp</item>
         <item name="cardPreventCornerOverlap">false</item>
+    </style>
+
+    <!--the design system's ProgressBar (SPEC §5.2): the height is the layout's, the fill's colour is progressTint, set here
+    or in code-->
+    <style name="ProgressBarStyle" parent="Widget.AppCompat.ProgressBar.Horizontal">
+        <item name="android:maxHeight">16dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:progressDrawable">@drawable/progress_bar</item>
+        <item name="android:progressTint">?attr/colorSecondary</item>
     </style>
 
     <!--the design system's TypeTag (SPEC §5.2); its text and colour: TextView.bindTag-->

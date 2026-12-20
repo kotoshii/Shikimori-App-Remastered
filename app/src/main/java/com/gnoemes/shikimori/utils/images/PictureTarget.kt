@@ -37,7 +37,10 @@ fun isNotFound(e: GlideException?, model: Any?): Boolean =
  * included, a small icon inside a thin outline. Every failed poster read «404 not found», and a round
  * picture stayed an empty circle (BUGS #77, P7-T5 Q138 a, Q168 a).
  */
-class PictureTarget(view: ImageView) : BitmapImageViewTarget(view), RequestListener<Bitmap> {
+class PictureTarget(
+        view: ImageView,
+        private val onReady: ((Bitmap) -> Unit)? = null
+) : BitmapImageViewTarget(view), RequestListener<Bitmap> {
 
     //a round view draws any picture cropped to its circle and allows no other scale type: its outline
     //is its own border, and the icon is padded out to its size to stay small
@@ -86,6 +89,7 @@ class PictureTarget(view: ImageView) : BitmapImageViewTarget(view), RequestListe
     override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
         restore()
         super.onResourceReady(resource, transition.takeIf { round == null })
+        onReady?.invoke(resource)
     }
 
     override fun onLoadFailed(errorDrawable: Drawable?) {

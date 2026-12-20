@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--as high as it is drawn, 32 dp, like the filter sheet's chips (item_chip_filter): with the 48 dp tap area Material adds,
+the rows stood too far apart-->
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/ToneChipStyle"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    app:ensureMinTouchTargetSize="false"
+    tools:text="Онгоинги" />

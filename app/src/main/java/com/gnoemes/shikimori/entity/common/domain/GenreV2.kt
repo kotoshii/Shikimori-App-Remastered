@@ -1,8 +1,10 @@
 package com.gnoemes.shikimori.entity.common.domain
 
 import android.os.Parcelable
+import com.google.gson.annotations.SerializedName
 import kotlinx.parcelize.Parcelize
 
+//saved on the device as JSON (HomeCopyStore): fixed names (BUGS #21)
 /**
  * A genre as shikimori's v2 taxonomy describes it - the graphql `Genre` type.
  *
@@ -16,10 +18,10 @@ import kotlinx.parcelize.Parcelize
  */
 @Parcelize
 data class GenreV2(
-        val id: Long,
-        val name: String,
-        val russianName: String,
-        val kind: Kind
+        @field:SerializedName("id") val id: Long,
+        @field:SerializedName("name") val name: String,
+        @field:SerializedName("russianName") val russianName: String,
+        @field:SerializedName("kind") val kind: Kind
 ) : Parcelable {
 
     companion object {

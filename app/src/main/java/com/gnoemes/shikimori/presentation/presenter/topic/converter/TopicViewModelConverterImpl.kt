@@ -10,10 +10,7 @@ import com.gnoemes.shikimori.entity.common.domain.LinkedContent
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.manga.domain.Manga
-import com.gnoemes.shikimori.entity.roles.domain.Character
-import com.gnoemes.shikimori.entity.roles.domain.Person
 import com.gnoemes.shikimori.entity.topic.domain.Topic
-import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardLinkedViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
@@ -30,6 +27,7 @@ import com.gnoemes.shikimori.utils.color
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.labelRes
 import com.gnoemes.shikimori.utils.tag
+import com.gnoemes.shikimori.utils.tagViewModel
 import com.gnoemes.shikimori.utils.toBold
 import com.gnoemes.shikimori.utils.unknownIfZero
 import java.util.Locale
@@ -66,7 +64,26 @@ class TopicViewModelConverterImpl @Inject constructor(
     override fun convertCards(topics: List<Topic>, withForum: Boolean): List<TopicCardViewModel> =
             topics.map { convertCard(it, withForum) }
 
-    private fun convertCard(topic: Topic, withForum: Boolean): TopicCardViewModel {
+    override fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel> =
+            topics.map { convertCard(it, withForum = true, isCompact = true) }
+
+    override fun convertNewsCards(topics: List<Topic>): List<TopicCardViewModel> = topics.map {
+        TopicCardViewModel(
+                it.id,
+                tags = emptyList(),
+                forum = null,
+                title = it.title,
+                linked = null,
+                preview = null,
+                votes = null,
+                user = it.user,
+                createdDate = dateTimeConverter.convertDateAgoToString(it.dateCreated),
+                commentsCount = it.commentsCount
+        )
+    }
+
+    private fun convertCard(topic: Topic, withForum: Boolean, isCompact: Boolean = false): TopicCardViewModel {
+        //a compact card needs it too: only the preview knows that a collection has spoilers
         val preview = previews.convert(topic)
         val spoilers = TopicTagViewModel(context.getString(R.string.topic_tag_spoilers), R.color.topic_spoilers)
                 .takeIf { (preview as? TopicPreview.Posters)?.isSpoiler == true }
@@ -78,62 +95,52 @@ class TopicViewModelConverterImpl @Inject constructor(
                 tags,
                 topic.forumName.takeIf { withForum && tags.isEmpty() },
                 topic.title.takeUnless { isNamedByLinked },
-                topic.linked?.let { convertCardLinked(it, isNamedByLinked) },
-                preview,
+                topic.linked?.let { convertCardLinked(it, isNamedByLinked, isCompact) },
+                preview.takeUnless { isCompact },
                 topic.critique?.let { TopicVotesViewModel(it.votesFor, it.votesAgainst) },
                 topic.user,
                 dateTimeConverter.convertDateAgoToString(topic.dateCreated),
-                topic.commentsCount
+                topic.commentsCount,
+                titleLines = if (isCompact) 1 else 2
         )
     }
 
     //the line about the title has plain text: colour on a card is only in its tags and its preview
-    private fun convertCardLinked(linked: LinkedContent, isNamedByLinked: Boolean): TopicCardLinkedViewModel {
+    private fun convertCardLinked(linked: LinkedContent, isNamedByLinked: Boolean, isCompact: Boolean): TopicCardLinkedViewModel {
         val details = when {
             linked.linkedType == Type.CLUB -> context.getString(R.string.topic_linked_club)
             !isNamedByLinked -> null
-            linked is Anime -> titleText.describe(linked).toString()
-            linked is Manga -> titleText.describe(linked).toString()
+            linked is Anime -> if (isCompact) titleText.typeLabel(linked.type) else titleText.describe(linked).toString()
+            linked is Manga -> if (isCompact) titleText.typeLabel(linked.type) else titleText.describe(linked).toString()
             else -> null
         }
-        return TopicCardLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked), details)
-    }
-
-    private fun linkedName(linked: LinkedContent): String = when (linked) {
-        is Anime -> settings.titleName(linked.name, linked.nameRu)
-        is Manga -> settings.titleName(linked.name, linked.nameRu)
-        is Character -> settings.titleName(linked.name, linked.nameRu)
-        is Person -> settings.titleName(linked.name, linked.nameRu)
-        else -> linked.linkedName
+        return TopicCardLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked), details)
     }
 
     /** The title block of the topic page. */
     private fun convertLinked(linked: LinkedContent?): TopicLinkedViewModel? = when (linked) {
         null -> null
-        is Anime -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked),
+        is Anime -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked),
                 line(R.string.details_type, String.format(context.getString(R.string.type_pattern_without_duration),
                         titleText.typeLabel(linked.type) ?: linked.type.type.uppercase(Locale.getDefault()), linked.episodes.unknownIfZero())),
                 line(R.string.details_season, dateTimeConverter.convertAnimeSeasonToString(linked.dateAired)),
                 line(R.string.details_status, context.getString(linked.status.labelRes(true))))
-        is Manga -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked),
+        is Manga -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked),
                 line(R.string.details_type, String.format(context.getString(R.string.type_pattern_manga),
                         titleText.typeLabel(linked.type).orEmpty(), linked.volumes.unknownIfZero(), linked.chapters.unknownIfZero())),
                 line(R.string.details_season, dateTimeConverter.convertAnimeSeasonToString(linked.dateAired)),
                 line(R.string.details_status, context.getString(linked.status.labelRes(false))))
-        else -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, linkedName(linked))
+        else -> TopicLinkedViewModel(linked.linkedType, linked.linkedId, linked.imageUrl, settings.titleName(linked))
     }
 
     //«Тип: TV (12 эп.)»: the label in bold
     private fun line(@StringRes label: Int, value: String): CharSequence =
             context.getString(label).toBold().append(" ").append(value)
 
-    //what happened to the title first, else the kind of topic; a new episode's tag says which one: «12 эпизод»
-    private fun convertTag(topic: Topic): TopicTagViewModel? {
-        val tag = topic.event.tag ?: topic.type.tag ?: return null
-        val text = context.getString(tag.text)
-        val isEpisode = topic.event == TopicEvent.EPISODE && !topic.episode.isNullOrBlank()
-        return TopicTagViewModel(if (isEpisode) "${topic.episode} $text" else text, tag.color)
-    }
+    //what happened to the title first, else the kind of topic
+    private fun convertTag(topic: Topic): TopicTagViewModel? =
+            topic.event.tagViewModel(context, topic.episode)
+                    ?: topic.type.tag?.let { TopicTagViewModel(context.getString(it.text), it.color) }
 
     private companion object {
         /** The kinds whose title in the api is only the name of what they are about (P15-T2 Q56 a). */

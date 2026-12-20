@@ -11,13 +11,13 @@ import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Screens
-import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.EmbeddedPlayerNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.ExternalPlayerData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment
 import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
@@ -26,7 +26,9 @@ import com.gnoemes.shikimori.presentation.view.character.CharacterFragment
 import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment
 import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment
 import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment
+import com.gnoemes.shikimori.presentation.view.forum.ForumFragment
 import com.gnoemes.shikimori.presentation.view.friends.FriendsFragment
+import com.gnoemes.shikimori.presentation.view.home.HomeFragment
 import com.gnoemes.shikimori.presentation.view.manga.MangaFragment
 import com.gnoemes.shikimori.presentation.view.person.PersonFragment
 import com.gnoemes.shikimori.presentation.view.player.embedded.EmbeddedPlayerActivity
@@ -36,10 +38,10 @@ import com.gnoemes.shikimori.presentation.view.screenshots.ScreenshotsActivity
 import com.gnoemes.shikimori.presentation.view.search.SearchFragment
 import com.gnoemes.shikimori.presentation.view.series.SeriesFragment
 import com.gnoemes.shikimori.presentation.view.settings.SettingsActivity
-import com.gnoemes.shikimori.presentation.view.shikimorimain.ShikimoriMainFragment
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
+import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment
 import com.gnoemes.shikimori.presentation.view.user.UserFragment
 import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment
 import com.gnoemes.shikimori.utils.toUri
@@ -51,7 +53,7 @@ object RouteHolder {
             BottomScreens.RATES -> RateFragment.newInstance(data as? RateNavigationData)
             BottomScreens.CALENDAR -> CalendarFragment.newInstance()
             BottomScreens.SEARCH -> SearchFragment.newInstance(data as? SearchNavigationData)
-            BottomScreens.MAIN -> ShikimoriMainFragment.newInstance()
+            BottomScreens.MAIN -> HomeFragment.newInstance()
             BottomScreens.MORE -> UserFragment.newInstance()
             Screens.ANIME_DETAILS -> AnimeFragment.newInstance(data as Long)
             Screens.MANGA_DETAILS -> MangaFragment.newInstance(data as CommonNavigationData)
@@ -59,7 +61,9 @@ object RouteHolder {
             Screens.PERSON_DETAILS -> PersonFragment.newInstance(data as Long)
             Screens.TOPIC_DETAILS -> TopicFragment.newInstance(data as Long)
             Screens.USER_DETAILS -> UserFragment.newInstance(data as Long)
-            Screens.TOPICS -> TopicListFragment.newInstance(data as ForumType)
+            Screens.FORUM -> ForumFragment.newInstance()
+            Screens.TOPICS -> TopicListFragment.newInstance(data as TopicListType)
+            Screens.ANIME_UPDATES -> AnimeUpdatesFragment.newInstance()
             Screens.SERIES -> SeriesFragment.newInstance(data as SeriesNavigationData)
             Screens.USER_FRIENDS -> FriendsFragment.newInstance(data as Long)
             Screens.USER_CLUBS -> UserClubsFragment.newInstance(data as Long)

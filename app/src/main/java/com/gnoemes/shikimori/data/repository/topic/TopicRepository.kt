@@ -11,6 +11,8 @@ interface TopicRepository {
 
     fun getList(page: Int, limit: Int, type: ForumType): Single<Page<Topic>>
 
+    fun getHotTopics(limit: Int): Single<List<Topic>>
+
     fun getDetails(id: Long): Single<Topic>
 
     /**
@@ -18,6 +20,9 @@ interface TopicRepository {
      * `Review`); empty when the api gives none, as for an 18+ topic the user hides.
      */
     fun getLinkedTopicId(linkedType: String, linkedId: Long): Maybe<Long>
+
+    /** The topic where a contest is discussed; empty when the api gives none. */
+    fun getContestTopic(contestId: Long): Maybe<Topic>
 
     fun getForums(): Single<List<Forum>>
 }

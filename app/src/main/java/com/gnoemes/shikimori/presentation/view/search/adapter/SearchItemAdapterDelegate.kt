@@ -13,6 +13,7 @@ import com.gnoemes.shikimori.databinding.ItemSearchBinding
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.utils.badgeColorRes
+import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.iconRes
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
@@ -21,19 +22,27 @@ import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 import kotlin.math.roundToInt
 
+/** [widthDp]: of a card in a row that scrolls sideways; null for the cards of a grid, as wide as its cells. */
 class SearchItemAdapterDelegate(
         private val imageLoader: ImageLoader,
-        private val callback: (Type, Long) -> Unit
+        private val callback: (Type, Long) -> Unit,
+        private val widthDp: Int? = null
 ) : AbsListItemAdapterDelegate<SearchItem, Any, SearchItemAdapterDelegate.ViewHolder>() {
 
     /** The sizes for the grid's card width; the adapter draws the cards again when it changes. */
-    var look: CatalogCardLook = CatalogCardLook.LARGE
+    var look: CatalogCardLook = widthDp?.let { CatalogCardLook.of(it.toFloat()) } ?: CatalogCardLook.LARGE
 
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean =
             item is SearchItem
 
     override fun onCreateViewHolder(parent: ViewGroup): ViewHolder =
-            ViewHolder(parent.inflate(R.layout.item_search))
+            ViewHolder(parent.inflate(R.layout.item_search).apply {
+                if (widthDp != null) updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    width = dp(widthDp)
+                    //it only sets a grid's rows apart
+                    bottomMargin = 0
+                }
+            })
 
     override fun onBindViewHolder(item: SearchItem, holder: ViewHolder, payloads: MutableList<Any>) {
         holder.bind(item)

@@ -1,11 +1,15 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.list
 
 import com.arellomobile.mvp.InjectViewState
+import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
@@ -25,12 +29,17 @@ import javax.inject.Inject
 @InjectViewState
 class TopicListPresenter @Inject constructor(
         private val interactor: TopicInteractor,
+        private val contentInteractor: ContentTopicsInteractor,
         private val userInteractor: UserInteractor,
         private val converter: TopicViewModelConverter,
         private val topicResourceProvider: TopicResourceProvider
 ) : BasePaginationPresenter<TopicCardViewModel, TopicListView>() {
 
-    lateinit var type: ForumType
+    lateinit var type: TopicListType
+
+    /** Null for a list that is no forum: a block of the homepage in full. */
+    private val forum: ForumType?
+        get() = (type as? TopicListType.Forum)?.type
 
     //whether the list on screen was loaded for a guest; null before the first load
     private var loadedForGuest: Boolean? = null
@@ -40,11 +49,15 @@ class TopicListPresenter @Inject constructor(
 
     /** Nearly every news has a picture, so its skeleton has one too. */
     val hasPictures: Boolean
-        get() = type == ForumType.NEWS
+        get() = forum == ForumType.NEWS
+
+    /** A block of the homepage has no page of its own on the site. */
+    val hasSitePage: Boolean
+        get() = forum != null
 
     /** A critique or an article comes with its whole text, about 200 KB each: fewer of them at a time. */
     private val pageSize: Int
-        get() = when (type) {
+        get() = when (forum) {
             ForumType.CRITIQUES -> 5
             ForumType.ARTICLES -> 10
             else -> Constants.DEFAULT_LIMIT
@@ -55,14 +68,15 @@ class TopicListPresenter @Inject constructor(
 
     /** The site lets only a signed-in user fill in its form. */
     override val headerRows: List<Any>
-        get() = if (isGuest) emptyList() else listOfNotNull(type.siteForm?.let { TopicSiteFormRow(it.name) })
+        get() = if (isGuest) emptyList() else listOfNotNull(forum?.siteForm?.let { TopicSiteFormRow(it.name) })
 
     override fun initData() {
         super.initData()
 
-        viewState.setTitle(topicResourceProvider.getTopicName(type))
+        viewState.setTitle(topicResourceProvider.getListName(type))
 
-        if (type == ForumType.MY_CLUBS) viewState.setMyClubsEmptyText()
+        if (forum == ForumType.MY_CLUBS) viewState.setEmptyText(R.string.forum_my_clubs_empty)
+        if (type is TopicListType.Hot) viewState.setEmptyText(R.string.topic_hot_empty)
     }
 
     override fun loadData() {
@@ -76,28 +90,32 @@ class TopicListPresenter @Inject constructor(
         if (loadedForGuest != null && loadedForGuest != isGuest) loadAnew()
     }
 
-    /** Another list in this one's place: its first page with its skeletons, not a refresh over the old rows. */
-    private fun loadAnew() {
-        destroyPaginator()
-        //the error or the empty view in the old list's place
-        showEmptyError(false, null)
-        loadData()
-    }
-
     //the cards' previews are read from the topics' HTML, which takes a while on a long post: off the main thread
     override fun getPaginatorRequestFactory(): (Int) -> Single<Page<TopicCardViewModel>> {
         return { page: Int ->
-            interactor.getList(type, page, pageSize)
+            getTopics(page)
                     .observeOn(Schedulers.computation())
-                    .map { page -> page.map { converter.convertCards(it, withForum = type == ForumType.ALL) } }
+                    .map { page -> page.map { converter.convertCards(it, withForum = forum == ForumType.ALL || type is TopicListType.Hot) } }
                     .observeOn(AndroidSchedulers.mainThread())
         }
     }
 
-    fun onOpenSite() = onOpenWeb(type.siteUrl)
+    private fun getTopics(page: Int): Single<Page<Topic>> = when (val type = type) {
+        is TopicListType.Forum -> interactor.getList(type.type, page, pageSize)
+        is TopicListType.Hot -> wholeList(page) { interactor.getHotTopics() }
+        is TopicListType.Content -> wholeList(page) { contentInteractor.getAll() }
+    }
+
+    //the list comes whole, so its first page is the last one too. The paginator can still ask for the second: after a
+    //refresh that failed it no longer knows that the list has ended
+    private fun wholeList(page: Int, load: () -> Single<List<Topic>>): Single<Page<Topic>> =
+            if (page > 1) Single.just(Page(emptyList(), isLast = true))
+            else load().map { Page(it, isLast = true) }
+
+    fun onOpenSite() = onOpenWeb(forum?.siteUrl)
 
     fun onSiteFormClicked() {
-        val form = type.siteForm ?: return
+        val form = forum?.siteForm ?: return
 
         //the app has signed the user out since the list was loaded
         if (isGuest) {

@@ -21,7 +21,8 @@ data class TopicCardViewModel(
         val votes: TopicVotesViewModel?,
         val user: UserBrief,
         val createdDate: String,
-        val commentsCount: Long
+        val commentsCount: Long,
+        val titleLines: Int = 2
 )
 
 /** «новость», «12 эпизод», «спойлеры»… */

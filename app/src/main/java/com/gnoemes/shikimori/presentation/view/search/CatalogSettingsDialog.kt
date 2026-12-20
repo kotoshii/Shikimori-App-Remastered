@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.entity.search.domain.CatalogSettings
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseBottomSheetDialogFragment
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.dimenAttr
+import com.gnoemes.shikimori.utils.setUp
 import com.gnoemes.shikimori.utils.setUsable
 import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.withArgs
@@ -66,7 +67,6 @@ class CatalogSettingsDialog : BaseBottomSheetDialogFragment() {
         binding.scoreSwitch.isChecked = settings.showScore
         binding.nameSwitch.isChecked = settings.showName
         binding.yearSwitch.isChecked = settings.showYear
-        binding.liveSwitch.isChecked = settings.searchAsYouType
         //a guest has no list: the row is greyed out and does nothing, and the line under it says why
         val signedIn = arguments?.getBoolean(SIGNED_IN_KEY) == true
         binding.statusTitle.setUsable(signedIn)
@@ -87,9 +87,10 @@ class CatalogSettingsDialog : BaseBottomSheetDialogFragment() {
         binding.scoreSwitch.onChecked { change(settings.copy(showScore = it)) }
         binding.nameSwitch.onChecked { change(settings.copy(showName = it)) }
         binding.yearSwitch.onChecked { change(settings.copy(showYear = it)) }
-        binding.liveSwitch.onChecked { change(settings.copy(searchAsYouType = it)) }
+        binding.liveRow.setUp(R.string.catalog_settings_live, getString(R.string.catalog_settings_live_summary), settings.searchAsYouType) {
+            change(settings.copy(searchAsYouType = it))
+        }
         binding.statusRow.setOnClickListener { binding.statusSwitch.toggle() }
-        binding.liveRow.setOnClickListener { binding.liveSwitch.toggle() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

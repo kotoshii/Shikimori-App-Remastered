@@ -43,8 +43,7 @@ abstract class BaseFragment<Presenter : BasePresenter<View>, View : BaseNetworkV
 
     /**
      * The root of the screen's own layout: inside fragment_content ([layoutRoot]), or the whole view of a
-     * screen that does without fragment_base (whose view can hold other screens' fragment_content: the pages
-     * of ShikimoriMainFragment's pager).
+     * screen that does without fragment_base.
      */
     private val contentRoot: android.view.View?
         get() {

@@ -56,11 +56,13 @@ class MainPresenter @Inject constructor(
         disposable.add(d)
     }
 
-    //the list and the catalog let their first screen act first (scroll up, open the search); every
-    //tab goes back to its first screen otherwise
+    //the list, the catalog and the homepage let their first screen act first (open a random title, put the cursor in
+    //the search, scroll up); every tab goes back to its first screen otherwise
     fun onTabItemReselected(screenKey: String) {
-        if (screenKey == BottomScreens.RATES || screenKey == BottomScreens.SEARCH) viewState.tabRootActionOrClearBackStack(screenKey)
-        else viewState.clearBackStack(screenKey)
+        when (screenKey) {
+            BottomScreens.RATES, BottomScreens.SEARCH, BottomScreens.MAIN -> viewState.tabRootActionOrClearBackStack(screenKey)
+            else -> viewState.clearBackStack(screenKey)
+        }
     }
 
     //«Ещё» opens on its first screen each time
