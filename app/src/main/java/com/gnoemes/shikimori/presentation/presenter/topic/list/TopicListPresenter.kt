@@ -90,14 +90,6 @@ class TopicListPresenter @Inject constructor(
         if (loadedForGuest != null && loadedForGuest != isGuest) loadAnew()
     }
 
-    /** Another list in this one's place: its first page with its skeletons, not a refresh over the old rows. */
-    private fun loadAnew() {
-        destroyPaginator()
-        //the error or the empty view in the old list's place
-        showEmptyError(false, null)
-        loadData()
-    }
-
     //the cards' previews are read from the topics' HTML, which takes a while on a long post: off the main thread
     override fun getPaginatorRequestFactory(): (Int) -> Single<Page<TopicCardViewModel>> {
         return { page: Int ->

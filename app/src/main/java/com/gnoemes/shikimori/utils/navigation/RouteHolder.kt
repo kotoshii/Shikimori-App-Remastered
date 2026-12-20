@@ -41,6 +41,7 @@ import com.gnoemes.shikimori.presentation.view.settings.SettingsActivity
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
+import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment
 import com.gnoemes.shikimori.presentation.view.user.UserFragment
 import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment
 import com.gnoemes.shikimori.utils.toUri
@@ -62,6 +63,7 @@ object RouteHolder {
             Screens.USER_DETAILS -> UserFragment.newInstance(data as Long)
             Screens.FORUM -> ForumFragment.newInstance()
             Screens.TOPICS -> TopicListFragment.newInstance(data as TopicListType)
+            Screens.ANIME_UPDATES -> AnimeUpdatesFragment.newInstance()
             Screens.SERIES -> SeriesFragment.newInstance(data as SeriesNavigationData)
             Screens.USER_FRIENDS -> FriendsFragment.newInstance(data as Long)
             Screens.USER_CLUBS -> UserClubsFragment.newInstance(data as Long)

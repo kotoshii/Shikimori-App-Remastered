@@ -21,6 +21,7 @@ import com.gnoemes.shikimori.di.series.SeriesModule;
 import com.gnoemes.shikimori.di.similar.SimilarModule;
 import com.gnoemes.shikimori.di.topic.details.TopicModule;
 import com.gnoemes.shikimori.di.topic.list.TopicListModule;
+import com.gnoemes.shikimori.di.topic.updates.AnimeUpdatesModule;
 import com.gnoemes.shikimori.di.user.UserModule;
 import com.gnoemes.shikimori.di.userhistory.UserHistoryModule;
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment;
@@ -47,6 +48,7 @@ import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment;
 import com.gnoemes.shikimori.presentation.view.topic.comment.CommentFragment;
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment;
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment;
+import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment;
 import com.gnoemes.shikimori.presentation.view.user.UserFragment;
 import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment;
 
@@ -91,6 +93,10 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = TopicListModule.class)
     TopicListFragment topicListFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = AnimeUpdatesModule.class)
+    AnimeUpdatesFragment animeUpdatesFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = TopicModule.class)

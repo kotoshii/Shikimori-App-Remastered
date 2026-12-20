@@ -416,6 +416,9 @@
     <string name="home_news_failed">Не удалось загрузить новости.</string>
     <string name="home_hot_topics">Темы дня</string>
     <string name="home_hot_topics_failed">Не удалось загрузить темы дня.</string>
+    <string name="home_updates">Обновления аниме</string>
+    <string name="home_updates_failed">Не удалось загрузить обновления аниме.</string>
+    <string name="home_updates_empty">Обновлений пока нет</string>
     <string name="home_content">Контент</string>
     <string name="home_content_failed">Не удалось загрузить контент.</string>
 

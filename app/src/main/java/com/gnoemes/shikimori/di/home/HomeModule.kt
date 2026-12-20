@@ -5,6 +5,7 @@ import com.gnoemes.shikimori.di.search.SearchRepositoryModule
 import com.gnoemes.shikimori.di.search.SearchUtilModule
 import com.gnoemes.shikimori.di.topic.TopicInteractorModule
 import com.gnoemes.shikimori.di.topic.TopicUtilModule
+import com.gnoemes.shikimori.di.topic.updates.AnimeUpdatesModule
 import com.gnoemes.shikimori.di.user.UserInteractorModule
 import com.gnoemes.shikimori.domain.home.LastActivityInteractor
 import com.gnoemes.shikimori.domain.home.LastActivityInteractorImpl
@@ -19,6 +20,7 @@ import dagger.Module
     SearchUtilModule::class,
     TopicUtilModule::class,
     TopicInteractorModule::class,
+    AnimeUpdatesModule::class,
     UserInteractorModule::class
 ])
 interface HomeModule {

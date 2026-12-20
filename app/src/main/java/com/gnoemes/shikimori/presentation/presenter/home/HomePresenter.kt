@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.domain.home.LastActivityInteractor
 import com.gnoemes.shikimori.domain.home.OngoingsInteractor
 import com.gnoemes.shikimori.domain.search.SearchInteractor
+import com.gnoemes.shikimori.domain.topic.AnimeUpdatesInteractor
 import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
@@ -30,12 +31,14 @@ import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
+import com.gnoemes.shikimori.entity.topic.presentation.AnimeUpdateSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.presenter.search.converter.SearchViewModelConverter
+import com.gnoemes.shikimori.presentation.presenter.topic.converter.AnimeUpdateViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.view.home.HomeView
 import com.gnoemes.shikimori.utils.appendHostIfNeed
@@ -60,12 +63,14 @@ class HomePresenter @Inject constructor(
         private val activityInteractor: LastActivityInteractor,
         private val searchInteractor: SearchInteractor,
         private val topicInteractor: TopicInteractor,
+        private val updatesInteractor: AnimeUpdatesInteractor,
         private val contentInteractor: ContentTopicsInteractor,
         private val userInteractor: UserInteractor,
         private val settingsSource: SettingsSource,
         private val titleConverter: SearchViewModelConverter,
         private val activityConverter: ActivityRowConverter,
-        private val topicConverter: TopicViewModelConverter
+        private val topicConverter: TopicViewModelConverter,
+        private val updateConverter: AnimeUpdateViewModelConverter
 ) : BaseNetworkPresenter<HomeView>() {
 
     private sealed class BlockState {
@@ -182,6 +187,8 @@ class HomePresenter @Inject constructor(
                 .toCards(topicConverter::convertNewsCards)
         HomeBlock.HOT_TOPICS -> topicInteractor.getHotTopics(HOT_COUNT)
                 .toCards(topicConverter::convertCompactCards)
+        HomeBlock.UPDATES -> updatesInteractor.getNewest(UPDATES_COUNT)
+                .map<List<Any>> { updateConverter.convert(it) }
         HomeBlock.CONTENT -> contentInteractor.getNewest()
                 .toCards(topicConverter::convertCompactCards)
     }
@@ -266,6 +273,7 @@ class HomePresenter @Inject constructor(
         HomeBlock.ACTIVITY -> listOf(ActivitySkeletonRow)
         HomeBlock.NEWS -> List(NEWS_COUNT) { TopicCompactCardSkeleton(it, isNews = true) }
         HomeBlock.HOT_TOPICS -> List(HOT_COUNT) { TopicCompactCardSkeleton(it, isNews = false) }
+        HomeBlock.UPDATES -> List(UPDATES_COUNT) { AnimeUpdateSkeleton }
         HomeBlock.CONTENT -> List(CONTENT_COUNT) { TopicCompactCardSkeleton(it, isNews = false) }
     }
 
@@ -296,6 +304,7 @@ class HomePresenter @Inject constructor(
         HomeBlock.ACTIVITY -> openMyHistory()
         HomeBlock.NEWS -> openTopics(ForumType.NEWS)
         HomeBlock.HOT_TOPICS -> openTopics(TopicListType.Hot)
+        HomeBlock.UPDATES -> router.navigateTo(Screens.ANIME_UPDATES)
         HomeBlock.CONTENT -> openTopics(TopicListType.Content)
     }
 
@@ -327,6 +336,7 @@ class HomePresenter @Inject constructor(
 
         const val NEWS_COUNT = 4
         const val HOT_COUNT = 3
+        const val UPDATES_COUNT = 3
 
         //without the contests, which are rare
         const val CONTENT_COUNT = 3

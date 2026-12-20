@@ -9,5 +9,6 @@ enum class HomeBlock(val isAboveCatalog: Boolean = false) {
     ACTIVITY(isAboveCatalog = true),
     NEWS,
     HOT_TOPICS,
+    UPDATES,
     CONTENT
 }

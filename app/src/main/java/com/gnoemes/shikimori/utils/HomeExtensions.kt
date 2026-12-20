@@ -13,6 +13,7 @@ val HomeBlock.nameRes: Int
         HomeBlock.ACTIVITY -> R.string.home_activity
         HomeBlock.NEWS -> R.string.topic_news
         HomeBlock.HOT_TOPICS -> R.string.home_hot_topics
+        HomeBlock.UPDATES -> R.string.home_updates
         HomeBlock.CONTENT -> R.string.home_content
     }
 
@@ -24,6 +25,7 @@ val HomeBlock.errorRes: Int
         HomeBlock.ACTIVITY -> R.string.home_activity_failed
         HomeBlock.NEWS -> R.string.home_news_failed
         HomeBlock.HOT_TOPICS -> R.string.home_hot_topics_failed
+        HomeBlock.UPDATES -> R.string.home_updates_failed
         HomeBlock.CONTENT -> R.string.home_content_failed
     }
 

@@ -13,6 +13,8 @@ import com.gnoemes.shikimori.entity.home.presentation.CatalogShortcutsRow
 import com.gnoemes.shikimori.entity.home.presentation.HomeTilesRow
 import com.gnoemes.shikimori.entity.home.presentation.OngoingsRow
 import com.gnoemes.shikimori.entity.home.presentation.OngoingsSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.AnimeUpdateSkeleton
+import com.gnoemes.shikimori.entity.topic.presentation.AnimeUpdateViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
@@ -22,6 +24,7 @@ import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDe
 import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicCardAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicCompactCardSkeletonAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicSiteFormAdapterDelegate
+import com.gnoemes.shikimori.presentation.view.topic.updates.adapter.AnimeUpdateAdapterDelegate
 import com.gnoemes.shikimori.utils.images.ImageLoader
 
 class HomeAdapter(
@@ -48,6 +51,8 @@ class HomeAdapter(
             addDelegate(TopicSiteFormAdapterDelegate(siteFormCallback, isInBlock = true))
             addDelegate(TopicCardAdapterDelegate(imageLoader, navigationCallback, isCompact = true))
             addDelegate(TopicCompactCardSkeletonAdapterDelegate())
+            addDelegate(AnimeUpdateAdapterDelegate(imageLoader, navigationCallback))
+            addDelegate(LayoutRowAdapterDelegate(AnimeUpdateSkeleton, R.layout.item_anime_update_skeleton))
         }
     }
 
@@ -64,6 +69,7 @@ class HomeAdapter(
                 is CatalogShortcutsRow -> newItem is CatalogShortcutsRow
                 is HomeTilesRow -> newItem is HomeTilesRow
                 is TopicCardViewModel -> newItem is TopicCardViewModel && oldItem.id == newItem.id
+                is AnimeUpdateViewModel -> newItem is AnimeUpdateViewModel && oldItem.id == newItem.id
                 else -> oldItem == newItem
             }
 
