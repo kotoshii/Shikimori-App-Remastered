@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--the top of a topic list whose topics are written on the site: «Написать новость ↗». The chip's view is 48 dp, 8 of them
 above and below what it draws, so 12 dp are seen. The list's decorator gives this row no gaps: the 8 dp under the divider
-and the first card's own 8 make that card's 16-->
+and the first card's own 8 make that card's 16. In a block of a page it has other gaps and no divider
+(TopicSiteFormAdapterDelegate)-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -20,6 +21,7 @@ and the first card's own 8 make that card's 16-->
         tools:text="Написать новость" />
 
     <View
+        android:id="@+id/siteFormDivider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="4dp"

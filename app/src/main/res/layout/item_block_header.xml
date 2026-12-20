@@ -1,15 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--the design system's BlockHeader (SPEC §5.3)-->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/blockTitleView"
-    style="@style/TextHeadlineStyle"
     android:layout_width="match_parent"
     android:layout_height="48dp"
-    android:ellipsize="end"
+    android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:maxLines="1"
+    android:orientation="horizontal"
     android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:textColor="?attr/colorOnPrimary"
-    tools:text="Каталог" />
+    android:paddingEnd="16dp">
+
+    <TextView
+        android:id="@+id/blockTitleView"
+        style="@style/TextHeadlineStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?attr/colorOnPrimary"
+        tools:text="Каталог" />
+
+    <!--src_in: the colour is see-through, see CountIconStyle-->
+    <ImageView
+        android:id="@+id/blockOpensView"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginStart="2dp"
+        android:importantForAccessibility="no"
+        android:tint="?attr/colorOnPrimarySecondary"
+        android:tintMode="src_in"
+        app:srcCompat="@drawable/ic_chevron_right" />
+
+</LinearLayout>

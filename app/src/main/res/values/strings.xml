@@ -401,6 +401,9 @@
     <string name="home_community">Сообщество</string>
     <string name="home_recommendations">Рекомендации</string>
     <string name="home_top_anime">Топ аниме</string>
+    <string name="home_refresh">Обновить</string>
+    <string name="home_refresh_failed">Не удалось обновить главную</string>
+    <string name="home_news_failed">Не удалось загрузить новости.</string>
 
     <string name="topic_news">Новости</string>
     <string name="topic_my_feed">Моя лента</string>

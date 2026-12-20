@@ -9,6 +9,7 @@ import com.gnoemes.shikimori.di.club.UserClubsModule;
 import com.gnoemes.shikimori.di.comment.CommentModule;
 import com.gnoemes.shikimori.di.favorites.FavoritesModule;
 import com.gnoemes.shikimori.di.friends.FriendsModule;
+import com.gnoemes.shikimori.di.home.HomeModule;
 import com.gnoemes.shikimori.di.manga.MangaModule;
 import com.gnoemes.shikimori.di.person.PersonModule;
 import com.gnoemes.shikimori.di.rate.RateModule;
@@ -80,7 +81,7 @@ public interface FragmentInjectionModule {
     SearchFragment searchFragment();
 
     @BottomChildScope
-    @ContributesAndroidInjector
+    @ContributesAndroidInjector(modules = HomeModule.class)
     HomeFragment homeFragment();
 
     @BottomChildScope

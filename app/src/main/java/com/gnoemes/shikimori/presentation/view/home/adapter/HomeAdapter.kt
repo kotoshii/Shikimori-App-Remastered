@@ -3,31 +3,53 @@ package com.gnoemes.shikimori.presentation.view.home.adapter
 import com.gnoemes.shikimori.entity.common.domain.FilterItem
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
+import com.gnoemes.shikimori.entity.home.domain.HomeBlock
 import com.gnoemes.shikimori.entity.home.domain.HomeTile
 import com.gnoemes.shikimori.entity.home.presentation.CatalogShortcutsRow
 import com.gnoemes.shikimori.entity.home.presentation.HomeTilesRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
+import com.gnoemes.shikimori.presentation.view.common.adapter.BlockErrorAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.BlockHeaderAdapterDelegate
+import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicCardAdapterDelegate
+import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicCompactCardSkeletonAdapterDelegate
+import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicSiteFormAdapterDelegate
+import com.gnoemes.shikimori.utils.images.ImageLoader
 
 class HomeAdapter(
+        imageLoader: ImageLoader,
+        navigationCallback: (Type, Long) -> Unit,
         shortcutCallback: (Type, FilterItem) -> Unit,
-        tileCallback: (HomeTile) -> Unit
+        tileCallback: (HomeTile) -> Unit,
+        blockCallback: (HomeBlock) -> Unit,
+        retryCallback: (HomeBlock) -> Unit,
+        siteFormCallback: () -> Unit
 ) : BaseAdapter<Any>() {
 
     init {
         delegatesManager.apply {
-            addDelegate(BlockHeaderAdapterDelegate())
+            addDelegate(BlockHeaderAdapterDelegate(blockCallback))
+            addDelegate(BlockErrorAdapterDelegate(retryCallback))
             addDelegate(CatalogShortcutsAdapterDelegate(shortcutCallback))
             addDelegate(HomeTilesAdapterDelegate(tileCallback))
+            addDelegate(TopicSiteFormAdapterDelegate(siteFormCallback, isInBlock = true))
+            addDelegate(TopicCardAdapterDelegate(imageLoader, navigationCallback, isCompact = true))
+            addDelegate(TopicCompactCardSkeletonAdapterDelegate())
         }
     }
 
-    fun isBlockHeader(position: Int) = items.getOrNull(position) is BlockHeaderRow
+    fun isBlockHeader(position: Int) = items.getOrNull(position) is BlockHeaderRow<*>
+
+    fun isCardUnderCard(position: Int) = isCard(position) && isCard(position - 1)
+
+    private fun isCard(position: Int) = items.getOrNull(position).let { it is TopicCardViewModel || it is TopicCompactCardSkeleton }
 
     override fun areItemsTheSame(oldItem: Any, newItem: Any): Boolean =
             when (oldItem) {
                 is CatalogShortcutsRow -> newItem is CatalogShortcutsRow
                 is HomeTilesRow -> newItem is HomeTilesRow
+                is TopicCardViewModel -> newItem is TopicCardViewModel && oldItem.id == newItem.id
                 else -> oldItem == newItem
             }
 

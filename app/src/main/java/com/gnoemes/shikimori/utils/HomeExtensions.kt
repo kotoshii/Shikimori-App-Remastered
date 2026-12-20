@@ -3,7 +3,21 @@ package com.gnoemes.shikimori.utils
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.entity.home.domain.HomeBlock
 import com.gnoemes.shikimori.entity.home.domain.HomeTile
+
+@get:StringRes
+val HomeBlock.nameRes: Int
+    get() = when (this) {
+        HomeBlock.NEWS -> R.string.topic_news
+    }
+
+/** What the block says in its place when it did not load. */
+@get:StringRes
+val HomeBlock.errorRes: Int
+    get() = when (this) {
+        HomeBlock.NEWS -> R.string.home_news_failed
+    }
 
 @get:DrawableRes
 val HomeTile.iconRes: Int
