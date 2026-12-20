@@ -3,16 +3,13 @@ package com.gnoemes.shikimori.entity.home.domain
 import org.joda.time.DateTime
 
 /** How old «Главная» can be when it shows before it loads again by itself. */
-enum class HomeAutoRefresh(private val minutes: Int?) {
-    MINUTES_15(15),
-    MINUTES_30(30),
-    HOUR_1(60),
-    HOURS_3(180),
-    NEVER(null);
+enum class HomeAutoRefresh(private val hours: Int) {
+    HOUR_1(1),
+    HOURS_3(3),
+    HOURS_8(8),
+    DAY_1(24);
 
-    fun isOutdated(loadedAt: DateTime, now: DateTime): Boolean {
-        if (minutes == null) return false
-        //a time that has not come yet: the phone's clock was set back
-        return loadedAt.isAfter(now) || loadedAt.plusMinutes(minutes).isBefore(now)
-    }
+    //a time that has not come yet is old too: the phone's clock was set back
+    fun isOutdated(loadedAt: DateTime, now: DateTime): Boolean =
+            loadedAt.isAfter(now) || loadedAt.plusHours(hours).isBefore(now)
 }

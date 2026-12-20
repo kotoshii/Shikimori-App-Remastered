@@ -18,7 +18,6 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
-import com.gnoemes.shikimori.entity.home.domain.HomeAutoRefresh
 import com.gnoemes.shikimori.entity.home.domain.HomeBlock
 import com.gnoemes.shikimori.entity.home.domain.HomeContent
 import com.gnoemes.shikimori.entity.home.domain.HomeCopy
@@ -249,11 +248,11 @@ class HomePresenter @Inject constructor(
 
     private fun isOutdated(block: HomeBlock, now: DateTime): Boolean {
         if (block == HomeBlock.ACTIVITY) return true
-        val autoRefresh = settingsSource.homeSettings.autoRefresh
+        val settings = settingsSource.homeSettings
         return when (val state = states.getValue(block)) {
             is BlockState.Loading -> true
-            is BlockState.Failed -> autoRefresh != HomeAutoRefresh.NEVER
-            is BlockState.Loaded -> autoRefresh.isOutdated(state.block.loadedAt, now)
+            is BlockState.Failed -> settings.isAutoRefreshOn
+            is BlockState.Loaded -> settings.isAutoRefreshOn && settings.autoRefresh.isOutdated(state.block.loadedAt, now)
         }
     }
 

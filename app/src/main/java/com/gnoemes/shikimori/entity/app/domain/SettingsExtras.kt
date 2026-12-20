@@ -85,6 +85,7 @@ object SettingsExtras {
     const val CATALOG_SEARCH_AS_YOU_TYPE = "CATALOG_SEARCH_AS_YOU_TYPE"
 
     //«Настройки главной» (HomeSettings): not on the settings screen
+    const val HOME_AUTO_REFRESH_ON = "HOME_AUTO_REFRESH_ON"
     const val HOME_AUTO_REFRESH = "HOME_AUTO_REFRESH"
     const val HOME_EPISODE_UPDATES = "HOME_EPISODE_UPDATES"
 

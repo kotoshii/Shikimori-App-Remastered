@@ -12,20 +12,16 @@ class HomeAutoRefreshTest {
 
     @Test
     fun `old only after the chosen time`() {
-        assertFalse(HomeAutoRefresh.MINUTES_30.isOutdated(now, now))
-        assertFalse(HomeAutoRefresh.MINUTES_30.isOutdated(now.minusMinutes(30), now))
-        assertTrue(HomeAutoRefresh.MINUTES_30.isOutdated(now.minusMinutes(31), now))
-        assertFalse(HomeAutoRefresh.HOURS_3.isOutdated(now.minusMinutes(179), now))
+        assertFalse(HomeAutoRefresh.HOUR_1.isOutdated(now, now))
+        assertFalse(HomeAutoRefresh.HOUR_1.isOutdated(now.minusMinutes(60), now))
+        assertTrue(HomeAutoRefresh.HOUR_1.isOutdated(now.minusMinutes(61), now))
+        assertFalse(HomeAutoRefresh.HOURS_8.isOutdated(now.minusHours(7), now))
+        assertFalse(HomeAutoRefresh.DAY_1.isOutdated(now.minusHours(23), now))
+        assertTrue(HomeAutoRefresh.DAY_1.isOutdated(now.minusHours(25), now))
     }
 
     @Test
     fun `a time that has not come yet is old`() {
         assertTrue(HomeAutoRefresh.HOURS_3.isOutdated(now.plusMinutes(1), now))
-    }
-
-    @Test
-    fun `never`() {
-        assertFalse(HomeAutoRefresh.NEVER.isOutdated(now.minusYears(1), now))
-        assertFalse(HomeAutoRefresh.NEVER.isOutdated(now.plusYears(1), now))
     }
 }

@@ -9,46 +9,26 @@ It scrolls where the screen is too low for it (a phone on its side)-->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingTop="8dp">
 
-        <TextView
-            style="@style/CatalogSettingsHeaderStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="16dp"
-            android:text="@string/home_settings_refresh" />
+        <include
+            android:id="@+id/refreshRow"
+            layout="@layout/layout_switch_row" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:paddingLeft="16dp"
-            android:paddingTop="10dp"
+            android:paddingTop="2dp"
             android:paddingRight="16dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/minutes15"
-                style="@style/HomeRefreshButtonStyle"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1"
-                android:text="@string/home_settings_minutes_15" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/minutes30"
-                style="@style/HomeRefreshButtonStyle"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_marginLeft="6dp"
-                android:layout_weight="1"
-                android:text="@string/home_settings_minutes_30" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/hour1"
                 style="@style/HomeRefreshButtonStyle"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_marginLeft="6dp"
                 android:layout_weight="1"
                 android:text="@string/home_settings_hour_1" />
 
@@ -57,30 +37,29 @@ It scrolls where the screen is too low for it (a phone on its side)-->
                 style="@style/HomeRefreshButtonStyle"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_marginLeft="6dp"
+                android:layout_marginLeft="8dp"
                 android:layout_weight="1"
                 android:text="@string/home_settings_hours_3" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/never"
+                android:id="@+id/hours8"
                 style="@style/HomeRefreshButtonStyle"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_marginLeft="6dp"
+                android:layout_marginLeft="8dp"
                 android:layout_weight="1"
-                android:text="@string/home_settings_never" />
+                android:text="@string/home_settings_hours_8" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/day1"
+                style="@style/HomeRefreshButtonStyle"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:text="@string/home_settings_day_1" />
 
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/refreshHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingLeft="16dp"
-            android:paddingTop="8dp"
-            android:paddingRight="16dp"
-            android:textColor="?attr/colorOnPrimarySecondary"
-            android:textSize="12sp" />
 
         <View
             android:layout_width="match_parent"

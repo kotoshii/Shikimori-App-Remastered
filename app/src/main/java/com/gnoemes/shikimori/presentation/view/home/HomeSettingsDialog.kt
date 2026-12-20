@@ -11,10 +11,11 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.BaseBottomSheetDial
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.dimenAttr
 import com.gnoemes.shikimori.utils.setUp
+import com.gnoemes.shikimori.utils.setUsable
 import com.gnoemes.shikimori.utils.withArgs
 
 /**
- * «Настройки главной»: how old the page can be before it loads again by itself, and whether «Обновления аниме» has the new
+ * «Настройки главной»: whether the page loads again by itself and how old it can be before that, and whether «Обновления аниме» has the new
  * episodes too. Works as the catalog's «Отображение»: each change goes to the page at once ([Callback]), and the sheet keeps
  * its own settings through a rotation.
  */
@@ -34,11 +35,10 @@ class HomeSettingsDialog : BaseBottomSheetDialogFragment() {
 
     private val refreshButtons
         get() = listOf(
-                HomeAutoRefresh.MINUTES_15 to binding.minutes15,
-                HomeAutoRefresh.MINUTES_30 to binding.minutes30,
                 HomeAutoRefresh.HOUR_1 to binding.hour1,
                 HomeAutoRefresh.HOURS_3 to binding.hours3,
-                HomeAutoRefresh.NEVER to binding.never
+                HomeAutoRefresh.HOURS_8 to binding.hours8,
+                HomeAutoRefresh.DAY_1 to binding.day1
         )
 
     //a short sheet: as tall as its content, and no taller than the screen
@@ -59,6 +59,10 @@ class HomeSettingsDialog : BaseBottomSheetDialogFragment() {
             addBackButton(R.drawable.ic_close) { dismiss() }
         }
 
+        binding.refreshRow.setUp(R.string.home_settings_refresh, refreshHint(), settings.isAutoRefreshOn) {
+            change(settings.copy(isAutoRefreshOn = it))
+            showAutoRefresh()
+        }
         showAutoRefresh()
         //a checkable button turns itself off when tapped again: one of them is always on
         refreshButtons.forEach { (autoRefresh, button) ->
@@ -67,7 +71,7 @@ class HomeSettingsDialog : BaseBottomSheetDialogFragment() {
                 showAutoRefresh()
             }
         }
-        binding.episodesRow.setUp(R.string.home_episodes, R.string.home_episodes_summary, settings.showEpisodes) {
+        binding.episodesRow.setUp(R.string.home_episodes, getString(R.string.home_episodes_summary), settings.showEpisodes) {
             change(settings.copy(showEpisodes = it))
         }
     }
@@ -78,20 +82,25 @@ class HomeSettingsDialog : BaseBottomSheetDialogFragment() {
     }
 
     private fun showAutoRefresh() {
-        refreshButtons.forEach { (autoRefresh, button) -> button.isChecked = autoRefresh == settings.autoRefresh }
-        val period = when (settings.autoRefresh) {
-            HomeAutoRefresh.MINUTES_15 -> R.string.home_settings_period_minutes_15
-            HomeAutoRefresh.MINUTES_30 -> R.string.home_settings_period_minutes_30
-            HomeAutoRefresh.HOUR_1 -> R.string.home_settings_period_hour_1
-            HomeAutoRefresh.HOURS_3 -> R.string.home_settings_period_hours_3
-            HomeAutoRefresh.NEVER -> null
+        refreshButtons.forEach { (autoRefresh, button) ->
+            button.isChecked = autoRefresh == settings.autoRefresh
+            button.setUsable(settings.isAutoRefreshOn)
         }
-        binding.refreshHint.text =
-                if (period == null) getString(R.string.home_settings_never_hint)
-                else getString(R.string.home_settings_refresh_hint, getString(period))
+        binding.refreshRow.rowSummary.text = refreshHint()
     }
 
-    //a switch Android sets back after a rotation reports the value the sheet already has: no change
+    private fun refreshHint(): String {
+        if (!settings.isAutoRefreshOn) return getString(R.string.home_settings_manual_hint)
+        val period = when (settings.autoRefresh) {
+            HomeAutoRefresh.HOUR_1 -> R.string.home_settings_period_hour_1
+            HomeAutoRefresh.HOURS_3 -> R.string.home_settings_period_hours_3
+            HomeAutoRefresh.HOURS_8 -> R.string.home_settings_period_hours_8
+            HomeAutoRefresh.DAY_1 -> R.string.home_settings_period_day_1
+        }
+        return getString(R.string.home_settings_refresh_hint, getString(period))
+    }
+
+    //a tap on the time that is chosen already is no change
     private fun change(newSettings: HomeSettings) {
         if (newSettings == settings) return
         settings = newSettings

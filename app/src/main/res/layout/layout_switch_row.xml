@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--a settings sheet's row: a name, what it does on the line under it, the switch at the end. The whole row turns the
-switch. Set up by LayoutSwitchRowBinding.setUp (utils/ViewExtenstions.kt)-->
+switch. Set up by LayoutSwitchRowBinding.setUp (utils/ViewExtenstions.kt). Android does not save the switch's state: it does so
+by id, and a sheet can have this row twice. The sheet keeps its settings itself-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -45,6 +46,7 @@ switch. Set up by LayoutSwitchRowBinding.setUp (utils/ViewExtenstions.kt)-->
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:clickable="false"
-        android:focusable="false" />
+        android:focusable="false"
+        android:saveEnabled="false" />
 
 </LinearLayout>

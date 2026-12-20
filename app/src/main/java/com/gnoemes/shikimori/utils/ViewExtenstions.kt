@@ -202,9 +202,9 @@ fun Fragment.hideSoftInput() {
  * A settings sheet's switch row (layout_switch_row). Its value first, then the listener: setting the value would report it
  * as a change.
  */
-fun LayoutSwitchRowBinding.setUp(@StringRes title: Int, @StringRes summary: Int, isChecked: Boolean, onChange: (Boolean) -> Unit) {
+fun LayoutSwitchRowBinding.setUp(@StringRes title: Int, summary: String, isChecked: Boolean, onChange: (Boolean) -> Unit) {
     rowTitle.setText(title)
-    rowSummary.setText(summary)
+    rowSummary.text = summary
     rowSwitch.isChecked = isChecked
     rowSwitch.setOnCheckedChangeListener { _, checked -> onChange(checked) }
     root.setOnClickListener { rowSwitch.toggle() }

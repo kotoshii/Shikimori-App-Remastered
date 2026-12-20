@@ -87,7 +87,7 @@ class CatalogSettingsDialog : BaseBottomSheetDialogFragment() {
         binding.scoreSwitch.onChecked { change(settings.copy(showScore = it)) }
         binding.nameSwitch.onChecked { change(settings.copy(showName = it)) }
         binding.yearSwitch.onChecked { change(settings.copy(showYear = it)) }
-        binding.liveRow.setUp(R.string.catalog_settings_live, R.string.catalog_settings_live_summary, settings.searchAsYouType) {
+        binding.liveRow.setUp(R.string.catalog_settings_live, getString(R.string.catalog_settings_live_summary), settings.searchAsYouType) {
             change(settings.copy(searchAsYouType = it))
         }
         binding.statusRow.setOnClickListener { binding.statusSwitch.toggle() }
