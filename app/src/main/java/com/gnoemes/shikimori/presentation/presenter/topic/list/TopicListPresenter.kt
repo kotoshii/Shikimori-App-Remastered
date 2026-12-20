@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.list
 
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
+import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardSkeleton
@@ -29,6 +30,14 @@ class TopicListPresenter @Inject constructor(
     val hasPictures: Boolean
         get() = type == ForumType.NEWS
 
+    /** A critique or an article comes with its whole text, about 200 KB each: fewer of them at a time. */
+    private val pageSize: Int
+        get() = when (type) {
+            ForumType.CRITIQUES -> 5
+            ForumType.ARTICLES -> 10
+            else -> Constants.DEFAULT_LIMIT
+        }
+
     override val firstLoadRows: List<SkeletonItem>
         get() = List(FIRST_LOAD_CARDS) { TopicCardSkeleton(it, hasPictures) }
 
@@ -43,7 +52,7 @@ class TopicListPresenter @Inject constructor(
     //the cards' previews are read from the topics' HTML, which takes a while on a long post: off the main thread
     override fun getPaginatorRequestFactory(): (Int) -> Single<Page<TopicCardViewModel>> {
         return { page: Int ->
-            interactor.getList(type, page)
+            interactor.getList(type, page, pageSize)
                     .observeOn(Schedulers.computation())
                     .map { page -> page.map { converter.convertCards(it, withForum = type == ForumType.ALL) } }
                     .observeOn(AndroidSchedulers.mainThread())
