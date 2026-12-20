@@ -26,6 +26,10 @@ class CatalogShortcutsProvider @Inject constructor(
         private val dateTimeConverter: DateTimeConverter
 ) {
 
+    /** The catalog's «Онгоинги» of anime. */
+    val ongoings: FilterItem
+        get() = statusFilter(Status.ONGOING, isAnime = true)
+
     fun getRow(now: DateTime) = CatalogShortcutsRow(listOf(
             Line(Type.ANIME, R.string.common_anime, R.color.catalog_anime,
                     listOf(status(Status.ONGOING, R.string.home_catalog_ongoings, isAnime = true)) +
@@ -41,7 +45,10 @@ class CatalogShortcutsProvider @Inject constructor(
     ))
 
     private fun status(status: Status, @StringRes text: Int, isAnime: Boolean) =
-            Shortcut(context.getString(text), FilterItem(FilterType.STATUS.value, status.status, context.getString(status.labelRes(isAnime))))
+            Shortcut(context.getString(text), statusFilter(status, isAnime))
+
+    private fun statusFilter(status: Status, isAnime: Boolean) =
+            FilterItem(FilterType.STATUS.value, status.status, context.getString(status.labelRes(isAnime)))
 
     private fun season(season: SeasonYear): Shortcut {
         val name = dateTimeConverter.convertSeasonToString(season)

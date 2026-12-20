@@ -6,12 +6,14 @@ import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.presentation.view.base.adapter.BasePaginationAdapter
 import com.gnoemes.shikimori.utils.images.ImageLoader
 
+/** The catalog's cards: in its grid, or in a sideways row with cards of [cardWidthDp]. */
 class SearchAdapter(
         imageLoader: ImageLoader,
-        callback: (Type, Long) -> Unit
+        callback: (Type, Long) -> Unit,
+        cardWidthDp: Int? = null
 ) : BasePaginationAdapter() {
 
-    private val cards = SearchItemAdapterDelegate(imageLoader, callback)
+    private val cards = SearchItemAdapterDelegate(imageLoader, callback, cardWidthDp)
 
     init {
         delegatesManager.apply {

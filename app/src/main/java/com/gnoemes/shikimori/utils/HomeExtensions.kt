@@ -9,6 +9,7 @@ import com.gnoemes.shikimori.entity.home.domain.HomeTile
 @get:StringRes
 val HomeBlock.nameRes: Int
     get() = when (this) {
+        HomeBlock.ONGOINGS -> R.string.home_ongoings
         HomeBlock.NEWS -> R.string.topic_news
         HomeBlock.HOT_TOPICS -> R.string.home_hot_topics
         HomeBlock.CONTENT -> R.string.home_content
@@ -18,6 +19,7 @@ val HomeBlock.nameRes: Int
 @get:StringRes
 val HomeBlock.errorRes: Int
     get() = when (this) {
+        HomeBlock.ONGOINGS -> R.string.home_ongoings_failed
         HomeBlock.NEWS -> R.string.home_news_failed
         HomeBlock.HOT_TOPICS -> R.string.home_hot_topics_failed
         HomeBlock.CONTENT -> R.string.home_content_failed

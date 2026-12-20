@@ -82,6 +82,13 @@ class TitleTextConverter @Inject constructor(
         return line.text
     }
 
+    /** «7 из 12 эп.» of a series that airs now, «7 эп.» when its total is not known. */
+    fun airedEpisodes(anime: Anime): String = when {
+        anime.episodes != 0 -> context.getString(R.string.episode_aired_of, anime.episodesAired, anime.episodes)
+        anime.episodesAired != 0 -> context.getString(R.string.episode_count, anime.episodesAired)
+        else -> ""
+    }
+
     private fun chapters(count: Int): String =
             context.resources.getQuantityString(R.plurals.chapters, count, count)
 

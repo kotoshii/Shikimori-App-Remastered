@@ -213,6 +213,8 @@
 
     <string name="episode_number">%d эпизод</string>
     <string name="episode_short">эп.</string>
+    <string name="episode_count">%d эп.</string>
+    <string name="episode_aired_of">%1$d из %2$d эп.</string>
     <string name="minute_short">мин</string>
     <string name="hour_short">ч</string>
     <string name="type_pattern_manga">%s, %s т. %s гл.</string>
@@ -394,6 +396,8 @@
     <string name="user_sign_out_confirm">Выйти из аккаунта?</string>
 
     <!--the homepage-->
+    <string name="home_ongoings">Сейчас на экранах</string>
+    <string name="home_ongoings_failed">Не удалось загрузить онгоинги.</string>
     <string name="home_catalog">Каталог</string>
     <string name="home_catalog_ongoings">Онгоинги</string>
     <string name="home_catalog_anonses">Анонсы</string>

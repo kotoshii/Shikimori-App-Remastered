@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--item_search while it loads, at the 112 dp it has in a sideways row. Inside a ShimmerFrameLayout-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="112dp"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingBottom="5dp">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="158dp"
+        android:background="@drawable/bg_skeleton_block" />
+
+    <View
+        android:layout_width="90dp"
+        android:layout_height="10dp"
+        android:layout_marginTop="5dp"
+        android:background="@drawable/bg_skeleton_line" />
+
+    <View
+        android:layout_width="56dp"
+        android:layout_height="8dp"
+        android:layout_marginTop="5dp"
+        android:background="@drawable/bg_skeleton_line" />
+
+</LinearLayout>

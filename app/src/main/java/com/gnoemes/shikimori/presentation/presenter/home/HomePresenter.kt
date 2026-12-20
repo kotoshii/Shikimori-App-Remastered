@@ -3,9 +3,13 @@ package com.gnoemes.shikimori.presentation.presenter.home
 import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.data.local.preference.SettingsSource
+import com.gnoemes.shikimori.domain.home.OngoingsInteractor
+import com.gnoemes.shikimori.domain.search.SearchInteractor
 import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
+import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.common.domain.FilterItem
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
@@ -15,7 +19,10 @@ import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.home.domain.HomeBlock
 import com.gnoemes.shikimori.entity.home.domain.HomeTile
 import com.gnoemes.shikimori.entity.home.presentation.HomeTilesRow
+import com.gnoemes.shikimori.entity.home.presentation.OngoingsRow
+import com.gnoemes.shikimori.entity.home.presentation.OngoingsSkeletonRow
 import com.gnoemes.shikimori.entity.main.BottomScreens
+import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.entity.topic.domain.Topic
@@ -24,6 +31,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
+import com.gnoemes.shikimori.presentation.presenter.search.converter.SearchViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.view.home.HomeView
 import com.gnoemes.shikimori.utils.appendHostIfNeed
@@ -44,9 +52,13 @@ import javax.inject.Inject
 @InjectViewState
 class HomePresenter @Inject constructor(
         private val shortcutsProvider: CatalogShortcutsProvider,
+        private val ongoingsInteractor: OngoingsInteractor,
+        private val searchInteractor: SearchInteractor,
         private val topicInteractor: TopicInteractor,
         private val contentInteractor: ContentTopicsInteractor,
         private val userInteractor: UserInteractor,
+        private val settingsSource: SettingsSource,
+        private val titleConverter: SearchViewModelConverter,
         private val topicConverter: TopicViewModelConverter
 ) : BaseNetworkPresenter<HomeView>() {
 
@@ -55,6 +67,9 @@ class HomePresenter @Inject constructor(
         object Failed : BlockState()
         class Loaded(val rows: List<Any>) : BlockState()
     }
+
+    /** What the page depends on: the api leaves out the titles and the topics that the 18+ settings hide, the account's too. */
+    private data class Viewer(val isGuest: Boolean, val allowsR18: Boolean)
 
     private val states = mutableMapOf<HomeBlock, BlockState>()
     private val slots = HomeBlock.values().associateWith { loadSlot() }
@@ -68,11 +83,18 @@ class HomePresenter @Inject constructor(
     //of the blocks that ended since the last time none was running
     private var lastError: Throwable? = null
 
-    //whether the page was loaded for a guest: the api leaves out the topics that the account's 18+ setting hides
-    private var loadedForGuest = false
+    private var loadedFor: Viewer? = null
+
+    //the series shown, and the user's statuses of anime: read again each time the page shows, and the cards are made again
+    private var ongoings: List<Anime> = emptyList()
+    private var statuses: Map<Long, RateStatus> = emptyMap()
+    private val statusLoad = loadSlot()
 
     private val isGuest: Boolean
         get() = !userInteractor.isSignedIn()
+
+    private val viewer: Viewer
+        get() = Viewer(isGuest, settingsSource.allowR18Content)
 
     private val isNothingLoaded: Boolean
         get() = states.values.none { it is BlockState.Loaded }
@@ -82,13 +104,22 @@ class HomePresenter @Inject constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun initData() {
-        loadedForGuest = isGuest
+        loadedFor = viewer
+        statuses = emptyMap()
         HomeBlock.values().forEach { states[it] = BlockState.Loading }
         load(HomeBlock.values().toList())
     }
 
-    //the seasons and the years in «Каталог» are today's, and the app can stay open for days
-    override fun onViewReattached() = if (loadedForGuest != isGuest) initData() else showPage()
+    override fun onViewReattached() {
+        if (loadedFor != viewer) {
+            initData()
+            return
+        }
+        //the seasons and the years in «Каталог» are today's, and the app can stay open for days
+        showPage()
+        //a status may have changed on a title's page
+        loadStatuses()
+    }
 
     /** A pull or ⟳. The blocks that are loading already go on. */
     fun onRefresh() {
@@ -111,10 +142,16 @@ class HomePresenter @Inject constructor(
             slots.getValue(block).start {
                 getRows(block).subscribe({ onLoaded(block, it) }, { onFailed(block, it, isRetry) })
             }
+            if (block == HomeBlock.ONGOINGS) loadStatuses()
         }
     }
 
     private fun getRows(block: HomeBlock): Single<List<Any>> = when (block) {
+        HomeBlock.ONGOINGS -> ongoingsInteractor.getRandom()
+                .map<List<Any>> {
+                    ongoings = it
+                    ongoingsRows()
+                }
         HomeBlock.NEWS -> topicInteractor.getList(ForumType.NEWS, 1, NEWS_COUNT)
                 .map { it.items }
                 .toCards(topicConverter::convertNewsCards)
@@ -129,6 +166,15 @@ class HomePresenter @Inject constructor(
             observeOn(Schedulers.computation())
                     .map<List<Any>> { convert(it) }
                     .observeOn(AndroidSchedulers.mainThread())
+
+    //none for a guest, with no request. Without them the cards have no badges: not worth a message
+    private fun loadStatuses() = statusLoad.start {
+        searchInteractor.getMyStatuses(Type.ANIME).subscribe({
+            statuses = it
+            if (states[HomeBlock.ONGOINGS] is BlockState.Loaded) states[HomeBlock.ONGOINGS] = BlockState.Loaded(ongoingsRows())
+            showPage()
+        }, { Log.w(TAG, "the list statuses were not read", it) })
+    }
 
     private fun onLoaded(block: HomeBlock, rows: List<Any>) {
         states[block] = BlockState.Loaded(rows)
@@ -162,12 +208,15 @@ class HomePresenter @Inject constructor(
     // ROWS
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun showPage() = viewState.showPage(listOf(
-            BlockHeaderRow<HomeBlock>(R.string.home_catalog),
-            shortcutsProvider.getRow(DateTime.now()),
-            BlockHeaderRow<HomeBlock>(R.string.home_community),
-            HomeTilesRow(HomeTile.values().toList())
-    ) + HomeBlock.values().flatMap { blockRows(it) })
+    private fun showPage() {
+        val (above, below) = HomeBlock.values().partition { it.isAboveCatalog }
+        viewState.showPage(above.flatMap { blockRows(it) } + listOf(
+                BlockHeaderRow<HomeBlock>(R.string.home_catalog),
+                shortcutsProvider.getRow(DateTime.now()),
+                BlockHeaderRow<HomeBlock>(R.string.home_community),
+                HomeTilesRow(HomeTile.values().toList())
+        ) + below.flatMap { blockRows(it) })
+    }
 
     private fun blockRows(block: HomeBlock): List<Any> {
         val content = contentRows(block)
@@ -183,7 +232,12 @@ class HomePresenter @Inject constructor(
         is BlockState.Failed -> if (isNothingLoaded && running.isNotEmpty()) skeletons(block) else listOf(BlockErrorRow(block, block.errorRes))
     }
 
+    private fun ongoingsRows(): List<Any> =
+            if (ongoings.isEmpty()) emptyList()
+            else listOf(OngoingsRow(titleConverter.convertOngoings(ongoings, statuses)))
+
     private fun skeletons(block: HomeBlock): List<Any> = when (block) {
+        HomeBlock.ONGOINGS -> listOf(OngoingsSkeletonRow)
         HomeBlock.NEWS -> List(NEWS_COUNT) { TopicCompactCardSkeleton(it, isNews = true) }
         HomeBlock.HOT_TOPICS -> List(HOT_COUNT) { TopicCompactCardSkeleton(it, isNews = false) }
         HomeBlock.CONTENT -> List(CONTENT_COUNT) { TopicCompactCardSkeleton(it, isNews = false) }
@@ -212,6 +266,7 @@ class HomePresenter @Inject constructor(
 
     /** The › of a block's title. */
     fun onBlockOpened(block: HomeBlock) = when (block) {
+        HomeBlock.ONGOINGS -> onShortcutClicked(Type.ANIME, shortcutsProvider.ongoings)
         HomeBlock.NEWS -> openTopics(ForumType.NEWS)
         HomeBlock.HOT_TOPICS -> openTopics(TopicListType.Hot)
         HomeBlock.CONTENT -> openTopics(TopicListType.Content)
