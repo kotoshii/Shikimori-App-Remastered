@@ -28,6 +28,10 @@ jobs:
         # what AGP 8 needs; the image's default, 25, is too new for Gradle 8.14
         run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
 
+      - name: Placeholder OAuth keys
+        # app/build.gradle stops without them; the real ones are only on the release machine, and nothing here signs in
+        run: printf 'ShikimoriClientId=placeholder\nShikimoriClientSecret=placeholder\n' > local.properties
+
       - name: Build debug and release, run the unit tests
         run: ./gradlew assembleDebug assembleRelease testDebugUnitTest --console=plain
 

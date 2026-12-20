@@ -4,6 +4,27 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-parcelize'
 apply plugin: 'kotlin-kapt'
 
+//The keys of the app's shikimori OAuth app. They live in local.properties, which git ignores, so the secret is not
+//published with the code. A build without them stops here, before it takes a version code below: with a made-up value
+//it would pass, and the app would fail only at the sign-in
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def oauthKey = { String name ->
+    def value = localProps.getProperty(name)?.trim()
+    if (!value) {
+        throw new GradleException("No ${name} in local.properties. Add two lines without quotes, " +
+                "ShikimoriClientId=... and ShikimoriClientSecret=..., with the keys of your own OAuth app: " +
+                "register it at https://shikimori.io/oauth/applications with the redirect urn:ietf:wg:oauth:2.0:oob")
+    }
+    //buildConfigField copies the value into Java code as it is, so it needs its quotes
+    return "\"${value}\"".toString()
+}
+def shikimoriClientId = oauthKey('ShikimoriClientId')
+def shikimoriClientSecret = oauthKey('ShikimoriClientSecret')
+
 //The version. The name is the three numbers below; the code (versionCode) is a counter in version.properties: every
 //build takes the stored number plus one, and a release build stores that number, so each release is one higher than
 //the last one. What the advanced-build-version plugin did up to 1.7.3; its 3.0.0, the one for AGP 8, stored the number
@@ -66,8 +87,8 @@ android {
     }
 
     buildTypes.each {
-        it.buildConfigField 'String', 'ShikimoriClientId', ShikimoriClientId
-        it.buildConfigField 'String', 'ShikimoriClientSecret', ShikimoriClientSecret
+        it.buildConfigField 'String', 'ShikimoriClientId', shikimoriClientId
+        it.buildConfigField 'String', 'ShikimoriClientSecret', shikimoriClientSecret
         it.buildConfigField 'String', 'ShikimoriBaseUrl', ShikimoriBaseUrl
         it.buildConfigField 'String', 'KodikToken', KodikToken
     }
