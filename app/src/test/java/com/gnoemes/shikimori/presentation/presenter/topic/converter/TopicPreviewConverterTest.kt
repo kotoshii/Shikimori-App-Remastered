@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.converter
 
+import com.gnoemes.shikimori.data.repository.tierlist.converter.TierlistCardsConverter
 import com.gnoemes.shikimori.entity.common.domain.LinkedContent
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
@@ -15,7 +16,8 @@ import org.junit.Test
 
 /**
  * The card previews on real api answers: `topic_<id>_footer` and `_body` are fields of `/api/topics` rows
- * (`_list_body`: a collection's, which the list cuts to six titles; its own page has them all), 2026-12-18.
+ * (`_list_body`: a collection's, which the list cuts to six titles; its own page has them all), 2026-12-18; the
+ * tierlists' 2026-12-21.
  */
 class TopicPreviewConverterTest {
 
@@ -64,6 +66,46 @@ class TopicPreviewConverterTest {
         assertEquals(6, posters.urls.size)
         assertEquals(119, posters.more)
         assertTrue(posters.isSpoiler)
+    }
+
+    @Test
+    fun `a tierlist's topic shows its first six posters, as a collection`() {
+        val posters = postersPreview(fixture("topic_642610_list_body"))!!
+        assertEquals(6, posters.urls.size)
+        assertTrue(posters.urls.all { it!!.startsWith("https://") })
+        assertEquals(43, posters.more)
+        assertEquals(false, posters.isSpoiler)
+        assertEquals(false, posters.isCensored)
+    }
+
+    @Test
+    fun `an 18+ tierlist has its mark, apart from the spoilers' one`() {
+        val posters = postersPreview(fixture("topic_653506_list_body"))!!
+        assertEquals(6, posters.urls.size)
+        assertTrue(posters.more > 0)
+        assertEquals(false, posters.isSpoiler)
+        assertTrue(posters.isCensored)
+    }
+
+    @Test
+    fun `a tierlist can have both marks`() {
+        val stream = javaClass.getResourceAsStream("/richtext/topic_653506_list_body.html")!!
+        val html = stream.bufferedReader(Charsets.UTF_8).readText().replace("is-censored", "is-spoilers is-censored")
+        val posters = postersPreview(parse(html))!!
+        assertTrue(posters.isSpoiler)
+        assertTrue(posters.isCensored)
+    }
+
+    @Test
+    fun `the cards of the site's list of tierlists have the same posters`() {
+        val stream = javaClass.getResourceAsStream("/tierlist/catalog_page.html")!!
+        val posters = TierlistCardsConverter().convertList(stream.bufferedReader(Charsets.UTF_8).readText())
+                .map { postersPreview(parse(it.postersHtml))!! }
+
+        assertTrue(posters.all { preview -> preview.urls.size == 6 && preview.urls.all { it!!.startsWith("https://") } })
+        assertEquals(137, posters.first().more)
+        assertEquals(listOf(false, false, true, false), posters.map { it.isSpoiler })
+        assertEquals(listOf(false, false, false, true), posters.map { it.isCensored })
     }
 
     @Test

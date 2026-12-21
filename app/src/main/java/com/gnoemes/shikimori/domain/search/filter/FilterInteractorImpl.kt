@@ -16,10 +16,12 @@ class FilterInteractorImpl @Inject constructor(
     override fun getAnimeFilters(): Single<List<FilterCategory>> = repository.getAnimeFilters().applyErrorHandlerAndSchedulers()
     override fun getMangaFilters(): Single<List<FilterCategory>> = repository.getMangaFilters().applyErrorHandlerAndSchedulers()
     override fun getRanobeFilters(): Single<List<FilterCategory>> = repository.getRanobeFilters().applyErrorHandlerAndSchedulers()
+    override fun getTierlistFilters(): Single<List<FilterCategory>> = repository.getTierlistFilters().applyErrorHandlerAndSchedulers()
 
     override fun getFilters(type: Type): Single<List<FilterCategory>> = when (type) {
         Type.MANGA -> getMangaFilters()
         Type.RANOBE -> getRanobeFilters()
+        Type.TIERLIST -> getTierlistFilters()
         else -> getAnimeFilters()
     }
 
@@ -27,11 +29,13 @@ class FilterInteractorImpl @Inject constructor(
     //episodes sort for it with 422 (BUGS #10)
     override fun getSortFilters(type: Type): Single<List<FilterItem>> = when (type) {
         Type.MANGA, Type.RANOBE -> getMangaSortFilters()
+        Type.TIERLIST -> getTierlistSortFilters()
         else -> getAnimeSortFilters()
     }
 
     override fun getAnimeSortFilters(): Single<List<FilterItem>> = repository.getAnimeSortFilters().applyErrorHandlerAndSchedulers()
     override fun getMangaSortFilters(): Single<List<FilterItem>> = repository.getMangaSortFilters().applyErrorHandlerAndSchedulers()
+    override fun getTierlistSortFilters(): Single<List<FilterItem>> = repository.getTierlistSortFilters().applyErrorHandlerAndSchedulers()
 
     override fun getCompanies(filter: FilterType): Single<List<FilterItem>> = repository.getCompanies(filter).applyErrorHandlerAndSchedulers()
 

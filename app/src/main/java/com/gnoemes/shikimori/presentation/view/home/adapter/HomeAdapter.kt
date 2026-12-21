@@ -48,7 +48,7 @@ class HomeAdapter(
             addDelegate(LayoutRowAdapterDelegate(ActivitySkeletonRow, R.layout.item_home_activity_skeleton))
             addDelegate(CatalogShortcutsAdapterDelegate(shortcutCallback))
             addDelegate(HomeTilesAdapterDelegate(tileCallback))
-            addDelegate(TopicSiteFormAdapterDelegate(siteFormCallback, isInBlock = true))
+            addDelegate(TopicSiteFormAdapterDelegate(siteFormCallback, TopicSiteFormAdapterDelegate.Place.BLOCK))
             addDelegate(TopicCardAdapterDelegate(imageLoader, navigationCallback, isCompact = true))
             addDelegate(TopicCompactCardSkeletonAdapterDelegate())
             addDelegate(AnimeUpdateAdapterDelegate(imageLoader, navigationCallback))

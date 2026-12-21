@@ -21,11 +21,14 @@ class TopicPreviewConverter @Inject constructor(
 
     fun convert(topic: Topic): TopicPreview? = when (topic.type) {
         TopicType.NEWS, TopicType.ARTICLE -> picturePreview(parser.parse(topic.footer))
-        TopicType.COLLECTION -> postersPreview(parser.parse(topic.descriptionHtml))
+        TopicType.COLLECTION, TopicType.TIERLIST -> convertPosters(topic.descriptionHtml)
         TopicType.CONTEST_STATUS -> contestPreview(parser.parse(topic.descriptionHtml))
         TopicType.CRITIQUE -> scoresPreview(topic.critique)
         else -> null
     }
+
+    /** [html]: the row of posters of a collection or a tierlist, or a text with it. */
+    fun convertPosters(html: String?): TopicPreview.Posters? = postersPreview(parser.parse(html))
 }
 
 //the functions below are apart from the class so the unit tests can run them without the settings
@@ -48,7 +51,7 @@ internal fun postersPreview(body: RichText): TopicPreview.Posters? {
     val cards = body.blocks.filterIsInstance<Block.Cards>().firstOrNull { it.cards.isNotEmpty() } ?: return null
     //«ещё +119»
     val more = cards.more?.text?.let { NUMBER.find(it) }?.value?.toIntOrNull() ?: 0
-    return TopicPreview.Posters(cards.cards.map { it.poster }, more, cards.isSpoiler)
+    return TopicPreview.Posters(cards.cards.map { it.poster }, more, cards.isSpoiler, cards.isCensored)
 }
 
 /**

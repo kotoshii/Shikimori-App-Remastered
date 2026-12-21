@@ -2,11 +2,10 @@ package com.gnoemes.shikimori.entity.topic.presentation
 
 import androidx.annotation.ColorRes
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.entity.user.domain.UserBrief
 
 /**
  * A topic in a list: the design system's TopicCard, the same for every kind of topic. Each part is shown only when the
- * topic has it.
+ * topic has it. A tierlist in the site's list of them is one too, with [id] its own.
  */
 data class TopicCardViewModel(
         val id: Long,
@@ -17,13 +16,20 @@ data class TopicCardViewModel(
         val title: String?,
         val linked: TopicCardLinkedViewModel?,
         val preview: TopicPreview?,
-        /** Only of a critique. */
+        /** Only of a critique, and of a tierlist in its own lists. */
         val votes: TopicVotesViewModel?,
-        val user: UserBrief,
+        val author: TopicCardAuthor,
         val createdDate: String,
         val commentsCount: Long,
         val titleLines: Int = 2
-)
+) {
+    /** Only a collection or a tierlist says so. */
+    val isCensored: Boolean
+        get() = (preview as? TopicPreview.Posters)?.isCensored == true
+}
+
+/** [id] is null when only the nickname is known (`TierlistAuthor`). */
+data class TopicCardAuthor(val id: Long?, val nickname: String, val avatar: String?)
 
 /** «новость», «12 эпизод», «спойлеры»… */
 data class TopicTagViewModel(val text: String, @ColorRes val color: Int)

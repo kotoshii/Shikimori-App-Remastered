@@ -33,6 +33,9 @@ class SearchQueryBuilderImpl @Inject constructor(
                         else query + (SearchConstants.ORDER to SearchConstants.DEFAULT_ORDER.toString())
                     }
 
+    override fun createTierlistsQuery(filters: Map<String, MutableList<FilterItem>>): Map<String, String> =
+            filters.mapValues { convertFilters(it.value) }
+
     override fun createQueryFromIds(ids: MutableCollection<Long>): Single<Map<String, String>> =
             Single.fromCallable<Map<String, String>> {
                 val queryMap = ArrayMap<String, String>()

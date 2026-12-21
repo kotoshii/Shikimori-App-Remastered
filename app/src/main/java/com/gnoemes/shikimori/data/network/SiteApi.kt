@@ -1,0 +1,68 @@
+package com.gnoemes.shikimori.data.network
+
+import com.gnoemes.shikimori.entity.common.data.SitePageResponse
+import io.reactivex.Single
+import okhttp3.ResponseBody
+import retrofit2.Response
+import retrofit2.http.GET
+import retrofit2.http.Header
+import retrofit2.http.Path
+import retrofit2.http.Query
+import retrofit2.http.QueryMap
+
+/**
+ * What the site's own pages load, for data that the api does not have. No api: shikimori can change it at any time, so
+ * every call here has a check in tools/ that the Live check workflow runs each week.
+ */
+interface SiteApi {
+
+    /**
+     * Whom the site knows by the [cookies]: the user, or `null` for nobody. The api's own address, but asked without the app's
+     * token, which would name the app's user. tools/check_tierlists.py
+     */
+    @GET("/api/users/whoami")
+    fun whoami(@Header("Cookie") cookies: String): Single<Response<ResponseBody>>
+
+    /**
+     * A page of the forum «Тирлисты», 8 cards; past the last one it has no content. The 18+ ones are there only with the
+     * [cookies] of a user signed in on the site; null asks as a guest. tools/check_tierlists.py
+     */
+    @GET("/forum/tierlists/p-{page}.json")
+    fun getForumTierlists(@Path("page") page: Int, @Header("Cookie") cookies: String?): Single<SitePageResponse>
+
+    /**
+     * A page of the site's list of all tierlists (`/tierlists`), 20 cards; past the last one it is the last one again.
+     * [query]: `search`, `order`, `type` and `filled`, as the page's own address takes them; a value that the site does not
+     * know is ignored. The 18+ ones, and `filled`, need the [cookies] of a user signed in on the site.
+     * tools/check_tierlists.py
+     */
+    @GET("/tierlists/catalog_page")
+    fun getTierlists(
+            @Query("page") page: Int,
+            @QueryMap query: Map<String, String>,
+            @Header("Cookie") cookies: String?
+    ): Single<SitePageResponse>
+
+    /**
+     * The page of a tierlist with one user's board, empty when that user has not filled it. The site sends it on to the
+     * page's full address. An 18+ one answers 403 without the [cookies] of a user signed in on the site.
+     */
+    @GET("/tierlists/{id}/{userId}")
+    fun getTierlist(
+            @Path("id") id: Long,
+            @Path("userId") userId: Long,
+            @Header("Cookie") cookies: String?
+    ): Single<Response<ResponseBody>>
+
+    /** The tierlist's own page: a guest's board, an empty one. The rest is as in the page with a user's board. */
+    @GET("/tierlists/{id}")
+    fun getTierlist(@Path("id") id: Long, @Header("Cookie") cookies: String?): Single<Response<ResponseBody>>
+
+    /** Those who have filled a tierlist, 60 a page; past the last page it is the last one again. */
+    @GET("/tierlists/{id}/fillers")
+    fun getTierlistFillers(
+            @Path("id") id: Long,
+            @Query("page") page: Int,
+            @Header("Cookie") cookies: String?
+    ): Single<Response<ResponseBody>>
+}

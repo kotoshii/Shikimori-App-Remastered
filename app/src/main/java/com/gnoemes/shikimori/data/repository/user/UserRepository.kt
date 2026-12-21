@@ -39,5 +39,11 @@ interface UserRepository {
     /** Known without a request; null for a guest. */
     fun getSignedInUserId(): Long?
 
+    /**
+     * Whether the site itself still knows the user: its login is a cookie, apart from the app's token, and can end before it.
+     * Some of what the site alone has is there only for its signed-in users.
+     */
+    fun isSignedInOnSite(): Single<Boolean>
+
     fun setUserStatus(status: UserStatus)
 }

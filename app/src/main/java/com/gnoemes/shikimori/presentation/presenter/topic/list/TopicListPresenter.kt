@@ -1,13 +1,19 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.list
 
+import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.domain.tierlist.TierlistInteractor
 import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
+import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardSkeleton
@@ -17,12 +23,11 @@ import com.gnoemes.shikimori.presentation.presenter.base.BasePaginationPresenter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListView
-import com.gnoemes.shikimori.entity.common.domain.Page
-import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.gnoemes.shikimori.utils.siteForm
 import com.gnoemes.shikimori.utils.siteUrl
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.functions.BiFunction
 import io.reactivex.schedulers.Schedulers
 import javax.inject.Inject
 
@@ -30,6 +35,7 @@ import javax.inject.Inject
 class TopicListPresenter @Inject constructor(
         private val interactor: TopicInteractor,
         private val contentInteractor: ContentTopicsInteractor,
+        private val tierlistInteractor: TierlistInteractor,
         private val userInteractor: UserInteractor,
         private val converter: TopicViewModelConverter,
         private val topicResourceProvider: TopicResourceProvider
@@ -43,6 +49,21 @@ class TopicListPresenter @Inject constructor(
 
     //whether the list on screen was loaded for a guest; null before the first load
     private var loadedForGuest: Boolean? = null
+
+    //the tierlists of every page read so far, by their topics' ids; null in every other list. Without the site's own login
+    //its list has no 18+ ones, which the api's list for a signed-in user has, and then the rest stand further down here
+    //than there
+    private var tierlistCards: Map<Long, TierlistCard>? = null
+    private var haveTierlistNamesFailed = false
+
+    //the 18+ tierlists of the pages on screen: the site names them only to a user signed in there
+    private var hasCensoredTierlists = false
+    private var hasCensoredNames = false
+    private var isSiteLoginClosed = false
+    private var isSigningInOnSite = false
+
+    //what a card of «Тирлисты» opens, by the ids of the topics
+    private val tierlistPages = HashMap<Long, TierlistNavigationData>()
 
     private val isGuest: Boolean
         get() = !userInteractor.isSignedIn()
@@ -60,6 +81,8 @@ class TopicListPresenter @Inject constructor(
         get() = when (forum) {
             ForumType.CRITIQUES -> 5
             ForumType.ARTICLES -> 10
+            //as many as the site has on a page
+            ForumType.TIERLISTS -> 8
             else -> Constants.DEFAULT_LIMIT
         }
 
@@ -81,13 +104,16 @@ class TopicListPresenter @Inject constructor(
 
     override fun loadData() {
         loadedForGuest = isGuest
+        if (isGuest) showSiteLogin()
         super.loadData()
     }
 
     //the user signed in or out meanwhile: the site's form is for a signed-in user, and so is the site's 18+ setting,
     //which decides the topics the api sends
     override fun onViewReattached() {
-        if (loadedForGuest != null && loadedForGuest != isGuest) loadAnew()
+        val wasSigningIn = isSigningInOnSite
+        isSigningInOnSite = false
+        if (loadedForGuest != null && (loadedForGuest != isGuest || wasSigningIn)) loadAnew()
     }
 
     //the cards' previews are read from the topics' HTML, which takes a while on a long post: off the main thread
@@ -95,15 +121,90 @@ class TopicListPresenter @Inject constructor(
         return { page: Int ->
             getTopics(page)
                     .observeOn(Schedulers.computation())
-                    .map { page -> page.map { converter.convertCards(it, withForum = forum == ForumType.ALL || type is TopicListType.Hot) } }
+                    .map { page ->
+                        val cards = page.map { converter.convertCards(it, withForum = forum == ForumType.ALL || type is TopicListType.Hot, tierlistCards) }
+                        cards to getTierlistPages(page.items, cards.items)
+                    }
                     .observeOn(AndroidSchedulers.mainThread())
+                    .doOnSuccess { (cards, pages) ->
+                        tierlistPages += pages
+                        checkSiteLogin(page, cards.items)
+                    }
+                    .map { (cards, _) -> cards }
         }
     }
 
     private fun getTopics(page: Int): Single<Page<Topic>> = when (val type = type) {
-        is TopicListType.Forum -> interactor.getList(type.type, page, pageSize)
+        is TopicListType.Forum ->
+            if (type.type == ForumType.TIERLISTS) getTierlists(page) else interactor.getList(type.type, page, pageSize)
         is TopicListType.Hot -> wholeList(page) { interactor.getHotTopics() }
         is TopicListType.Content -> wholeList(page) { contentInteractor.getAll() }
+    }
+
+    /**
+     * The api's topics lack the tierlists' names and votes, so the same page of the site's own list is read next to them.
+     * When only that one fails, the list opens all the same, without them.
+     */
+    private fun getTierlists(page: Int): Single<Page<Topic>> = Single.zip(
+            interactor.getList(ForumType.TIERLISTS, page, pageSize),
+            tierlistInteractor.getCards(page)
+                    .doOnError { Log.e("Tierlists", "the names on page $page: $it") }
+                    .onErrorReturnItem(emptyMap()),
+            BiFunction { topics, cards -> topics.also { addTierlistCards(page, it.items, cards) } }
+    )
+
+    private fun addTierlistCards(page: Int, topics: List<Topic>, cards: Map<Long, TierlistCard>) {
+        val allCards = tierlistCards.orEmpty() + cards
+        tierlistCards = allCards
+
+        val haveFailed = cards.isEmpty() && topics.any { it.id !in allCards }
+        //once, not again with every page of the list
+        if (haveFailed && (page == 1 || !haveTierlistNamesFailed)) viewState.showErrorMessage(topicResourceProvider.tierlistNamesFailed)
+        haveTierlistNamesFailed = haveFailed
+    }
+
+    /**
+     * The user is signed in to the app, and the site has answered, but has named none of the 18+ tierlists: it no longer knows
+     * the user's login there. All of them, not one: a topic can move to another page between the two requests.
+     */
+    private fun checkSiteLogin(page: Int, cards: List<TopicCardViewModel>) {
+        if (forum != ForumType.TIERLISTS) return
+        if (page == 1) {
+            hasCensoredTierlists = false
+            hasCensoredNames = false
+        }
+        if (!haveTierlistNamesFailed) {
+            val censored = cards.filter { it.isCensored }
+            hasCensoredTierlists = hasCensoredTierlists || censored.isNotEmpty()
+            hasCensoredNames = hasCensoredNames || censored.any { it.id in tierlistCards.orEmpty() }
+        }
+        showSiteLogin()
+    }
+
+    private fun showSiteLogin() =
+            viewState.showSiteLogin(!isGuest && hasCensoredTierlists && !hasCensoredNames && !isSiteLoginClosed)
+
+    fun onSiteLoginClosed() {
+        isSiteLoginClosed = true
+        showSiteLogin()
+    }
+
+    override fun onSiteSignIn() {
+        isSigningInOnSite = true
+        super.onSiteSignIn()
+    }
+
+    private fun getTierlistPages(topics: List<Topic>, cards: List<TopicCardViewModel>): Map<Long, TierlistNavigationData> {
+        if (forum != ForumType.TIERLISTS) return emptyMap()
+        return topics.zip(cards).mapNotNull { (topic, card) ->
+            topic.linkedId?.let { topic.id to TierlistNavigationData(it, topic.user.id, card.isCensored) }
+        }.toMap()
+    }
+
+    //the tierlist itself, which has a way to its topic; other lists open the topic
+    override fun onTopicClicked(id: Long) {
+        val tierlist = tierlistPages[id]
+        if (tierlist != null) router.navigateTo(Screens.TIERLIST, tierlist) else super.onTopicClicked(id)
     }
 
     //the list comes whole, so its first page is the last one too. The paginator can still ask for the second: after a
@@ -115,18 +216,7 @@ class TopicListPresenter @Inject constructor(
     fun onOpenSite() = onOpenWeb(forum?.siteUrl)
 
     fun onSiteFormClicked() {
-        val form = forum?.siteForm ?: return
-
-        //the app has signed the user out since the list was loaded
-        if (isGuest) {
-            viewState.showErrorMessage(commonResources.needAuth)
-            loadAnew()
-            return
-        }
-
-        userInteractor.getMyUserId()
-                .subscribe({ onOpenWeb(form.path(it).appendHostIfNeed()) }, this::showErrorOverContent)
-                .addToDisposables()
+        forum?.siteForm?.let { openSiteForm(it, userInteractor, ::loadAnew) }
     }
 
     private companion object {

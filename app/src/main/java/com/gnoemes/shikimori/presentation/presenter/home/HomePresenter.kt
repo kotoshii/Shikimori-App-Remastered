@@ -441,6 +441,7 @@ class HomePresenter @Inject constructor(
         HomeTile.COLLECTIONS -> openTopics(ForumType.COLLECTIONS)
         HomeTile.CRITIQUES -> openTopics(ForumType.CRITIQUES)
         HomeTile.ARTICLES -> openTopics(ForumType.ARTICLES)
+        HomeTile.TIERLISTS -> router.navigateTo(Screens.TIERLISTS)
         HomeTile.RECOMMENDATIONS, HomeTile.TOP_ANIME -> onOpenWeb(tile.sitePath?.appendHostIfNeed())
     }
 
@@ -455,18 +456,7 @@ class HomePresenter @Inject constructor(
     }
 
     fun onSiteFormClicked() {
-        val form = ForumType.NEWS.siteForm ?: return
-
-        //the app has signed the user out since the page was loaded
-        if (isGuest) {
-            viewState.showErrorMessage(commonResources.needAuth)
-            loadAnew()
-            return
-        }
-
-        userInteractor.getMyUserId()
-                .subscribe({ onOpenWeb(form.path(it).appendHostIfNeed()) }, this::showErrorText)
-                .addToDisposables()
+        ForumType.NEWS.siteForm?.let { openSiteForm(it, userInteractor, ::loadAnew) }
     }
 
     private fun openMyHistory() = userInteractor.getMyUserId()

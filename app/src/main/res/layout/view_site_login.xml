@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--SiteLoginView: the look of the filter sheet's hint (fragment_filter), with bigger text-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/colorSecondary"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/messageView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:textColor="?attr/colorOnSecondary"
+            android:textSize="14sp"
+            tools:text="@string/tierlists_site_login" />
+
+        <!--its cross is in line with the text's first line-->
+        <ImageButton
+            android:id="@+id/closeView"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/common_close"
+            android:scaleType="center"
+            android:tint="?attr/colorOnSecondary"
+            app:srcCompat="@drawable/ic_close" />
+
+    </LinearLayout>
+
+    <!--each has 12 dp at its text's sides, so the last one's text ends 16 dp from the edge-->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="end"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <TextView
+            android:id="@+id/siteView"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/common_open_in_browser"
+            android:textAllCaps="true"
+            android:textColor="?attr/colorOnSecondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/signInView"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/common_sign_in"
+            android:textAllCaps="true"
+            android:textColor="?attr/colorOnSecondary"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+
+</LinearLayout>

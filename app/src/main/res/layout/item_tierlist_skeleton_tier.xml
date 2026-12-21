@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a tier with one line of posters while it loads. How many posters it has depends on the screen (BoardSkeletonAdapterDelegate)-->
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="97dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="76dp"
+            android:layout_height="match_parent"
+            android:background="@color/colorShimmer" />
+
+        <LinearLayout
+            android:id="@+id/skeletonTilesView"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:paddingTop="6dp" />
+    </LinearLayout>
+</com.facebook.shimmer.ShimmerFrameLayout>

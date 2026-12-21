@@ -308,6 +308,20 @@ class HtmlContentParserTest {
     }
 
     @Test
+    fun `a tierlist opens its page, with the board of the user in the address`() {
+        fun target(href: String) = parse("<a class=\"b-link\" href=\"$href\">tl</a>").textWith("tl").style.link
+
+        assertEquals(LinkTarget.Tierlist(2266, null), target("https://shikimori.io/tierlists/2266-samoe-uzhasnoe-anime-po-mneniyu-obschestva"))
+        assertEquals(LinkTarget.Tierlist(2266, null), target("/tierlists/2266"))
+        //as a comment under tierlist 2266 has it (14310615)
+        assertEquals(LinkTarget.Tierlist(2266, 1711190), target("/tierlists/2266-samoe-uzhasnoe-anime-po-mneniyu-obschestva/1711190"))
+        //the other pages have no screen
+        listOf("/tierlists", "/tierlists/create", "/tierlists/2266-x/fillers", "/Arigoat/tierlists").forEach {
+            assertEquals(LinkTarget.Web("https://shikimori.io$it"), target(it))
+        }
+    }
+
+    @Test
     fun `a studio's page opens the catalog filtered by it, named by the link`() {
         assertEquals(LinkTarget.Studio(56, "A-1 Pictures"), fixture("topic_649866_body").textWith("A-1 Pictures").style.link)
         //a bare address is its own text, which names nothing

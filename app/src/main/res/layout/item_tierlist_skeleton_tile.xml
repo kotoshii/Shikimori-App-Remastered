@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--item_tierlist_tile while it loads, 4 dp after the one before it-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="48dp"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="4dp"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:background="@drawable/bg_skeleton_block" />
+
+    <View
+        android:layout_width="38dp"
+        android:layout_height="9dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_skeleton_line" />
+</LinearLayout>

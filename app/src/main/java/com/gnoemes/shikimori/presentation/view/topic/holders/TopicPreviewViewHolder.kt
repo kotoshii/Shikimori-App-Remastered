@@ -124,7 +124,7 @@ class TopicPreviewViewHolder(
                     //a short row keeps its posters' size
                     else -> View.INVISIBLE
                 }
-                if (index < urls.size) imageLoader.setImageListItem(place.posterView, urls[index], preview.isSpoiler)
+                if (index < urls.size) imageLoader.setImageListItem(place.posterView, urls[index], preview.isSpoiler || preview.isCensored)
             }
             binding.postersMoreView.visibleIf { hasMore }
             binding.postersMoreView.text = "+${preview.more + preview.urls.size - urls.size}"

@@ -12,7 +12,7 @@ import com.gnoemes.shikimori.utils.dimenAttr
 import com.gnoemes.shikimori.utils.withArgs
 
 /**
- * The catalog's filter sheet and its genre and season panels: what they are opened with, how their
+ * The filter sheet of the catalog and of the tierlists, and the catalog's genre and season panels: what they are opened with, how their
  * presenter starts, and handing the chosen filters back. Each keeps its own layout and adapters.
  */
 abstract class BaseFilterDialogFragment<P : BaseFilterPresenter<V>, V : BaseFilterView>
@@ -33,7 +33,7 @@ abstract class BaseFilterDialogFragment<P : BaseFilterPresenter<V>, V : BaseFilt
                 }
     }
 
-    /** The catalog type it was opened for: anime, manga or ranobe. */
+    /** What it was opened for: anime, manga or ranobe of the catalog, or tierlists. */
     protected val catalogType: Type
         get() = arguments?.getSerializable(TYPE_KEY) as? Type ?: Type.ANIME
 

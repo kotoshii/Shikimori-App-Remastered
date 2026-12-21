@@ -8,7 +8,7 @@ import com.gnoemes.shikimori.utils.inflate
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /** [row] is only its layout, with nothing to bind: a skeleton, a text that is always the same. */
-class LayoutRowAdapterDelegate(
+open class LayoutRowAdapterDelegate(
         private val row: Any,
         @LayoutRes private val layout: Int
 ) : AbsListItemAdapterDelegate<Any, Any, LayoutRowAdapterDelegate.ViewHolder>() {

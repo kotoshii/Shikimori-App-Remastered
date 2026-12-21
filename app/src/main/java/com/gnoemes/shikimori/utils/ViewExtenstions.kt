@@ -17,6 +17,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.iterator
 import androidx.fragment.app.Fragment
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -25,6 +26,8 @@ import com.gnoemes.shikimori.databinding.LayoutSwitchRowBinding
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.utils.widgets.DebouncedOnClickListener
 import com.gnoemes.shikimori.utils.widgets.DebouncedOnMenuClickListener
+import com.gnoemes.shikimori.utils.widgets.OverlapHeaderScrollingBehavior
+import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 
 fun View.visible() {
@@ -49,6 +52,17 @@ inline fun View.visibleIf(block: () -> Boolean) {
 fun View.setUsable(usable: Boolean) {
     isEnabled = usable
     alpha = if (usable) 1f else 0.5f
+}
+
+/**
+ * The tap on a chip with a ↗ at its end (SiteChipStyle, ExternalChipStyle): the ↗ is the chip's close icon, which has a
+ * listener of its own. After the chip has its text.
+ */
+fun Chip.onSiteClick(action: () -> Unit) {
+    onClick { action() }
+    setOnCloseIconClickListener { performClick() }
+    //TalkBack reads the close icon as «Remove …» otherwise
+    closeIconContentDescription = text
 }
 
 inline fun View.onClick(mills: Long = Constants.DEFAULT_DEBOUNCE_INTERVAL, crossinline l: (v: View) -> Unit) {
@@ -151,6 +165,43 @@ fun SearchView.applyAppStyle(startPaddingDp: Int = 0, closeButton: Boolean = tru
             tint(context.colorAttr(R.attr.colorOnPrimary))
         }
     }
+}
+
+/**
+ * The field of a `TypedSearch`: the app's look, and its text for the presenter. The keyboard goes with its own search key, as
+ * [screen]'s other fields do it.
+ */
+fun SearchView.setUpTypedSearch(screen: Fragment, onTextChanged: (String) -> Unit, onSubmitted: (String?) -> Unit) {
+    setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+        override fun onQueryTextSubmit(query: String?): Boolean {
+            onSubmitted(query)
+            screen.hideSoftInput()
+            return true
+        }
+
+        override fun onQueryTextChange(newText: String?): Boolean {
+            onTextChanged(newText.orEmpty())
+            return true
+        }
+    })
+    applyAppStyle()
+}
+
+/**
+ * The text a `TypedSearch` sends back with every change of the field: set only when it differs, as setting the field's own
+ * text again moves the cursor to the end.
+ */
+fun SearchView.showTypedText(text: String) {
+    if (query.toString() != text) setQuery(text, false)
+}
+
+/**
+ * A list under a floating search bar (layout_floating_search_bar): it lies behind the bar, and a pull's circle starts there
+ * too and stops below it. The list's own top padding or spacing keeps its first row clear of the bar.
+ */
+fun SwipeRefreshLayout.placeUnderSearchBar() {
+    layoutParams = (layoutParams as? CoordinatorLayout.LayoutParams)?.apply { behavior = OverlapHeaderScrollingBehavior() }
+    setProgressViewOffset(false, context.dp(24), context.dp(96))
 }
 
 

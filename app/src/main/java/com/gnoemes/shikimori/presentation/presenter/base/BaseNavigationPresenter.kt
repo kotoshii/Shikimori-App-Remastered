@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.presenter.base
 
+import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
@@ -65,6 +66,9 @@ abstract class BaseNavigationPresenter<View : BaseView> : BasePresenter<View>() 
     open fun onOpenWeb(url: String?) {
         router.navigateTo(Screens.WEB, url)
     }
+
+    /** «Войти» for the site alone: a user of the app whose login on the site has ended. */
+    open fun onSiteSignIn() = router.navigateTo(Screens.AUTHORIZATION, AuthType.SITE_SIGN_IN)
 
     fun onContentClicked(type: Type, id: Long) {
         when (type) {

@@ -14,6 +14,7 @@ import com.gnoemes.shikimori.presentation.presenter.topic.list.TopicListPresente
 import com.gnoemes.shikimori.presentation.view.base.adapter.BasePaginationAdapter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BasePaginationFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.presentation.view.common.widget.SiteLoginView
 import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicListAdapter
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.colorAttr
@@ -21,6 +22,7 @@ import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.ifNotNull
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.showMenuIcons
+import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
 import com.gnoemes.shikimori.utils.withArgs
 import javax.inject.Inject
@@ -72,6 +74,8 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
             }
         }
 
+        siteLoginView?.bind(R.string.tierlist_topics_site_login, topicPresenter::onOpenSite, topicPresenter::onSiteSignIn, topicPresenter::onSiteLoginClosed)
+
         //the cards lie on their own colour, told apart by their rings
         defaultList.refreshLayout.setBackgroundColor(view.context.colorAttr(R.attr.colorSurface))
         with(defaultList.recyclerView) {
@@ -95,11 +99,18 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
 
     override fun getFragmentLayout(): Int = R.layout.fragment_topic_list
 
+    private val siteLoginView: SiteLoginView?
+        get() = screenView(R.id.siteLoginView)
+
     ///////////////////////////////////////////////////////////////////////////
     // MVP
     ///////////////////////////////////////////////////////////////////////////
 
     override fun setEmptyText(text: Int) {
         screenEmptyView?.setText(text)
+    }
+
+    override fun showSiteLogin(show: Boolean) {
+        siteLoginView?.visibleIf { show }
     }
 }

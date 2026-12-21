@@ -42,6 +42,7 @@ class TopicResponseConverterImpl @Inject constructor(
                 userConverter.convertResponse(it.user)!!,
                 type,
                 it.linkedType,
+                it.linkedId,
                 critique?.target ?: linkedConverter.convertResponse(it.linked, it.linkedType),
                 critique,
                 it.isViewed,

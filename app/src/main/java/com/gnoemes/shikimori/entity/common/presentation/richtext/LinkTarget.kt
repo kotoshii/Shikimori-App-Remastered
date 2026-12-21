@@ -29,6 +29,9 @@ sealed class LinkTarget {
      */
     data class EntryTopic(val entry: TopicEntry, val id: Long, val url: String) : LinkTarget()
 
+    /** A tierlist's page (`/tierlists/<id>`), with the board of the user [userId] when the address names one. */
+    data class Tierlist(val id: Long, val userId: Long?) : LinkTarget()
+
     /** Any other page, opened outside the app. */
     data class Web(val url: String) : LinkTarget()
 }

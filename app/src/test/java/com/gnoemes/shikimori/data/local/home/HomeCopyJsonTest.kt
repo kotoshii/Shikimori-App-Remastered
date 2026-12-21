@@ -66,7 +66,7 @@ class HomeCopyJsonTest {
 
     private fun topic(type: TopicType, linked: LinkedContent?, critique: Critique? = null) = Topic(
             7, "Тема «R&D»", "text", "<b>text</b>", "<div></div>", now, 15, "Новости", "https://shikimori.io/forum/news/7", user, type,
-            linked?.linkedType ?: Type.UNKNOWN, linked, critique, true, TopicEvent.NONE, null)
+            linked?.linkedType ?: Type.UNKNOWN, linked?.linkedId, linked, critique, true, TopicEvent.NONE, null)
 
     private fun reread(copy: HomeCopy): HomeCopy = gson.fromJson(gson.toJson(copy), HomeCopy::class.java)
 

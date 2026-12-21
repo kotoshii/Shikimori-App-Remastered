@@ -10,14 +10,16 @@ interface FilterInteractor {
     fun getAnimeFilters(): Single<List<FilterCategory>>
     fun getMangaFilters(): Single<List<FilterCategory>>
     fun getRanobeFilters(): Single<List<FilterCategory>>
+    fun getTierlistFilters(): Single<List<FilterCategory>>
 
     fun getAnimeSortFilters() : Single<List<FilterItem>>
     fun getMangaSortFilters() : Single<List<FilterItem>>
+    fun getTierlistSortFilters(): Single<List<FilterItem>>
 
-    /** The filter categories of [type]: anime, manga and ranobe each have their own. */
+    /** The filter categories of [type]: anime, manga, ranobe and tierlists each have their own. */
     fun getFilters(type: Type): Single<List<FilterCategory>>
 
-    /** The sorts of [type]. */
+    /** The sorts of [type], the default one first. */
     fun getSortFilters(type: Type): Single<List<FilterItem>>
 
     /** The studios ([FilterType.STUDIO]) or publishers ([FilterType.PUBLISHER]) to pick from, by name. */

@@ -236,6 +236,50 @@
         <item name="chipEndPadding">8dp</item>
     </style>
 
+    <!--the design system's plain chip (SPEC §5.2): an action that is not the main one, with its icon in grey-->
+    <style name="PlainChipStyle" parent="Widget.MaterialComponents.Chip.Action">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="chipBackgroundColor">?attr/colorChipBackground</item>
+        <item name="chipStrokeColor">?attr/colorChipBorder</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+        <item name="chipIconSize">18dp</item>
+        <item name="chipIconTint">?attr/colorOnPrimarySecondary</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="iconStartPadding">4dp</item>
+        <item name="iconEndPadding">0dp</item>
+        <item name="textStartPadding">4dp</item>
+        <item name="textEndPadding">8dp</item>
+        <item name="chipEndPadding">4dp</item>
+    </style>
+
+    <!--a plain chip that opens the site: SiteChipStyle's ↗ and gaps, in the text's colour-->
+    <style name="ExternalChipStyle" parent="PlainChipStyle">
+        <item name="closeIcon">@drawable/ic_open_site</item>
+        <item name="closeIconVisible">true</item>
+        <item name="closeIconSize">14dp</item>
+        <item name="closeIconTint">?attr/colorOnSurface</item>
+        <item name="textStartPadding">8dp</item>
+        <item name="textEndPadding">2dp</item>
+        <item name="closeIconStartPadding">2dp</item>
+        <item name="closeIconEndPadding">2dp</item>
+        <item name="chipEndPadding">8dp</item>
+    </style>
+
+    <!--the design system's `switch` chip (SPEC §5.2): one of two or three that change what the page shows. The chosen one is
+    `isSelected`. Its corners tell it from a filter-->
+    <style name="SwitchChipStyle" parent="Widget.MaterialComponents.Chip.Action">
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/selector_switch_chip_text_color</item>
+        <item name="chipBackgroundColor">@color/selector_filter_chip_background_color</item>
+        <item name="chipCornerRadius">6dp</item>
+        <item name="chipStrokeColor">@color/selector_switch_chip_stroke_color</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="rippleColor">?attr/colorSecondaryTransparent</item>
+    </style>
+
     <!--the design system's chip with a `tone` (SPEC §5.2): its colours are set in code, from the one colour. They are
     see-through, so no surface under them and no shadow when pressed-->
     <style name="ToneChipStyle" parent="Widget.MaterialComponents.Chip.Action">
@@ -364,6 +408,16 @@
         <item name="android:paddingRight">8dp</item>
         <item name="rippleColor">?attr/colorSecondaryTransparent</item>
         <item name="android:letterSpacing" tools:targetApi="lollipop">0</item>
+    </style>
+
+    <!--a button as wide as its block that shows more of it: the soft fill, the accent text-->
+    <style name="FillButtonStyle" parent="TextButtonStyle">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">?attr/colorFill</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="strokeColor">?attr/colorFillBorder</item>
+        <item name="strokeWidth">1dp</item>
     </style>
 
     <!--the design system's Count (SPEC §5.2): a 14 dp icon, 4 dp, a 12 sp number, both in the secondary text colour

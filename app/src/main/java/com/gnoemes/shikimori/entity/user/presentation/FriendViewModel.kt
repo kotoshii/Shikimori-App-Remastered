@@ -1,10 +1,10 @@
 package com.gnoemes.shikimori.entity.user.presentation
 
-import com.gnoemes.shikimori.entity.user.domain.UserImage
-
+/** A user in a list of users: a friend, or one who has filled a tierlist. */
 data class FriendViewModel(
         val id: Long,
-        val image: UserImage,
+        val avatarUrl: String?,
         val name: String,
-        val lastOnline: String
+        /** Null where it is not known. */
+        val lastOnline: String?
 )

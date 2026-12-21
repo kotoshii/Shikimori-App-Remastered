@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.entity.user.presentation.FriendViewModel
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.onClick
+import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 class FriendAdapterDelegate(
@@ -41,9 +42,10 @@ class FriendAdapterDelegate(
             this.item = item
 
             with(itemView) {
-                imageLoader.setCircleImage(binding.avatarView, item.image.x160)
+                imageLoader.setCircleImage(binding.avatarView, item.avatarUrl)
                 binding.nameView.text = item.name
                 binding.lastOnlineView.text = item.lastOnline
+                binding.lastOnlineView.visibleIf { item.lastOnline != null }
             }
         }
 
