@@ -28,7 +28,7 @@ class ContentLinesTest {
     private fun topic(id: Long, month: Int, day: Int) = Topic(
             id, "", null, null, null, DateTime(2026, month, day, 0, 0, DateTimeZone.UTC), 0, "", "",
             UserBrief(1, "", null, UserImage(null, null, null, null, null, null, null), now, null, null, null, null, null),
-            TopicType.DEFAULT, Type.UNKNOWN, null, null, false, TopicEvent.NONE, null)
+            TopicType.DEFAULT, Type.UNKNOWN, null, null, null, false, TopicEvent.NONE, null)
 
     private fun ids(lines: ContentLines) = lines.all.map { it.id }
 
