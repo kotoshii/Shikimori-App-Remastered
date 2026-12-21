@@ -9,6 +9,9 @@ None of it is an api: the site can change it at any time.
 2. The page of a tierlist, `/tierlists/<id>`, the same page with a user's board, `/tierlists/<id>/<user id>`, and the list of
    those who have filled it, `/tierlists/<id>/fillers` (TierlistPageConverter.kt). This looks at two tierlists, one of anime and
    one of characters, for every value that the app needs, and checks that a tierlist that does not exist still answers 404.
+3. The list of all tierlists, `/tierlists/catalog_page` (TierlistCardsConverter.kt, `convertList`): every value of the cards of
+   its first page, and that the search, the sorts and the types still work, each seen by what it finds, because the site ignores
+   a parameter that it does not know. (`filled` needs a login: not checked.)
 
 Usage:
     python tools/check_tierlists.py
@@ -17,11 +20,13 @@ Exit 1 when something is missing. Shikimori unreachable is a warning, not a fail
 requests; the site's pages are asked with OkHttp's own User-Agent, as the app asks for them, so a site that begins to refuse it
 fails here too.
 """
+import html
 import json
 import re
 import socket
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from refresh_graphql_schema import Unreachable, request_json
@@ -65,6 +70,24 @@ RESULT = re.compile(r'<a class="tl-topitem" href="/[a-z]+/[a-z]?(\d+)[^"]*"(.*?)
 COUNT = re.compile(r'class="tl-badge"[^>]*\bdata-tier="([^"]+)"[^>]*>\s*(\d+)\s*<')
 #on a tierlist's page and in the list of its users: the address ends with the user's id, the nickname, the picture
 USER = re.compile(r'<a class="avatar" href="/tierlists/[^/"]+/(\d+)" title="([^"]+)">\s*<img[^>]*?\bsrc="[^"]*/x\d+[/.][^"]*"', re.S)
+
+
+LIST = HOST + "/tierlists/catalog_page"
+CARDS_ON_PAGE = 20
+#what a card of the list must have
+LIST_VALUES = {
+    "name": VALUES["name"],
+    "votes for": VALUES["votes for"],
+    "votes against": VALUES["votes against"],
+    "author": re.compile(r'itemprop="author".*?<meta itemprop="name" content="([^"]+)"', re.S),
+    "author's picture": re.compile(r'<header>\s*<a class="poster"[^>]*>\s*<img[^>]*?\bsrc="([^"]+)"', re.S),
+    "comments": re.compile(r'class="comments"[^>]*>\s*(\d+)\s*<'),
+    "date": re.compile(r'class="[^"]*\bcreated_at\b[^"]*"[^>]*>\s*<time[^>]*\bdatetime="(\d{4}-[^"]+)"'),
+    "posters": re.compile(r'class="collection-row\b[^"]*"(.*)', re.S),
+}
+AUTHOR_ID = re.compile(r"/users/x\d+/\d+\.")
+POSTER = re.compile(r'<a class="cover\b[^>]*?\bhref="/([a-z]+)/')
+NOTHING = "щщъъщщ"
 
 
 def request_site(url):
@@ -183,12 +206,74 @@ def check_tierlist(tierlist, kind):
     return problems
 
 
+def read_list(**query):
+    """The cards of the first page of the list by their ids, in its order, what is wrong with them, and what loads page 2."""
+    page = json.loads(request_site(LIST + "?" + urllib.parse.urlencode(dict(query, page=1)))[1] or "{}")
+    cards, problems = {}, []
+    for article in re.split(r'(?=<article[^>]*\bb-collection-topic\b)', page.get("content") or "")[1:]:
+        tierlist = re.match(r'<article[^>]*\sid="(\d+)"', article)
+        if not tierlist:
+            problems.append("a card has no id")
+            continue
+        values = {name: pattern.search(article) for name, pattern in LIST_VALUES.items()}
+        problems += ["the card %s has no %s" % (tierlist.group(1), name) for name, found in values.items() if not found]
+        cards[int(tierlist.group(1))] = {name: found.group(1) for name, found in values.items() if found}
+    return cards, problems, page.get("postloader") or ""
+
+
+def poster_kinds(cards):
+    """What the posters of the cards lead to: «animes», «characters»…"""
+    return {kind for card in cards.values() for kind in POSTER.findall(card.get("posters", ""))}
+
+
+def check_list():
+    """What is wrong with the list of all tierlists."""
+    cards, problems, postloader = read_list()
+    if len(cards) != CARDS_ON_PAGE:
+        problems.append("%d cards on the first page, not %d" % (len(cards), CARDS_ON_PAGE))
+    if "page=2" not in postloader:
+        problems.append("nothing loads the second page")
+    if problems:
+        return problems
+
+    if not poster_kinds(cards):
+        problems.append("no posters")
+    if not any(AUTHOR_ID.search(card["author's picture"]) for card in cards.values()):
+        problems.append("no author's picture has an id in its address")
+
+    filled = read_list(order="filled")[0]
+    if not filled or list(filled) == list(cards):
+        problems.append("order=filled gives the same list as no order")
+    #not strictly by the date on the card: four of twenty stood a day off (2026-12-21)
+    new = read_list(order="new")[0]
+    if not new or min(card["date"] for card in new.values()) <= sorted(card["date"] for card in filled.values())[len(filled) // 2]:
+        problems.append("order=new does not give the newest")
+
+    kinds = poster_kinds(read_list(type="character")[0])
+    if kinds != {"characters"}:
+        problems.append("type=character gives tierlists of %s" % sorted(kinds))
+    kinds = poster_kinds(read_list(type="!character")[0])
+    if not kinds or "characters" in kinds:
+        problems.append("type=!character gives tierlists of %s" % sorted(kinds))
+
+    tierlist, card = next(iter(cards.items()))
+    name = html.unescape(card["name"])
+    if tierlist not in read_list(search=name)[0]:
+        problems.append("the search does not find «%s»" % name)
+    found, _, postloader = read_list(search=NOTHING)
+    if found or postloader.strip():
+        problems.append("a search for nonsense finds %d tierlists, or has a next page" % len(found))
+    return problems
+
+
 def main():
     try:
         problems, forum = check_forum()
         problems = {SITE_PAGE: problems}
         for tierlist, kind in TIERLISTS.items():
             problems.update(check_tierlist(tierlist, kind))
+        pages = len(problems) - 1
+        problems[LIST] = check_list()
         gone = "%s/tierlists/%d" % (HOST, NO_TIERLIST)
         problems[gone] = [] if request_site(gone)[0] == 404 else ["a tierlist that does not exist does not answer 404"]
     except Unreachable as e:
@@ -200,7 +285,7 @@ def main():
             print("::error::%s: %s" % (url, problem))
     if any(problems.values()):
         sys.exit(1)
-    print("tierlists: ok, %s in the forum, %d pages of %d tierlists" % (forum, len(problems) - 2, len(TIERLISTS)))
+    print("tierlists: ok, %s in the forum, %d pages of %d tierlists, the list of all" % (forum, pages, len(TIERLISTS)))
 
 
 if __name__ == "__main__":
