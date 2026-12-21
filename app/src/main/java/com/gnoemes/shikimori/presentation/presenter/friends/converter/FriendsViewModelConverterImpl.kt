@@ -27,7 +27,7 @@ class FriendsViewModelConverterImpl @Inject constructor(
 
         return FriendViewModel(
                 it.id,
-                it.image,
+                it.image.x160,
                 it.nickname,
                 lastOnline
         )
