@@ -56,8 +56,11 @@
     <string name="common_cancel">Отмена</string>
     <string name="common_cancel_variant">Отменить</string>
     <string name="common_sign_in">Войти</string>
+    <string name="common_yes">Да</string>
+    <string name="common_no">Нет</string>
     <string name="auth_sign_in_failed">Не удалось войти. Попробуйте ещё раз</string>
     <string name="common_characters">Персонажи</string>
+    <string name="common_people">Люди</string>
     <string name="common_character">Персонаж</string>
     <string name="common_chronology">Хронология</string>
     <string name="common_similar">Похожие</string>
@@ -472,6 +475,12 @@
     <string name="topic_hot_empty">Сейчас нет обсуждаемых тем</string>
     <string name="tierlist_censored">Тирлист 18+</string>
     <string name="tierlist_names_failed">Не удалось загрузить названия тирлистов.</string>
+
+    <!--the site's list of tierlists, in its words-->
+    <string name="filter_tierlist_filled">Заполнен</string>
+    <string name="tierlist_sort_popular">Популярные</string>
+    <string name="tierlist_sort_new">Новые</string>
+    <string name="tierlist_sort_filled">По числу заполнивших</string>
 
     <!--a tierlist's page-->
     <string name="tierlist">Тирлист</string>

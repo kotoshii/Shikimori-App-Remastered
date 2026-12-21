@@ -8,7 +8,9 @@ interface FilterSource {
     fun getAnimeFilters(): List<FilterCategory>
     fun getMangaFilters(): List<FilterCategory>
     fun getRanobeFilters(): List<FilterCategory>
+    fun getTierlistFilters(): List<FilterCategory>
 
     fun getAnimeSortFilters() : List<FilterItem>
     fun getMangaSortFilters() : List<FilterItem>
+    fun getTierlistSortFilters(): List<FilterItem>
 }

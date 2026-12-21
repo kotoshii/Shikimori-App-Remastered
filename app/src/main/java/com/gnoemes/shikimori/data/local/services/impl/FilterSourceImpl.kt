@@ -73,6 +73,21 @@ class FilterSourceImpl @Inject constructor(
             scoreCategory()
     )
 
+    /** The site's own words, in its order (`/tierlists`, 2026-12-21). It offers «Заполнен» to a signed-in user only. */
+    override fun getTierlistFilters(): List<FilterCategory> = listOfNotNull(
+            FilterCategory(FilterType.TIERLIST_CONTENT, getTypeString(), mutableListOf(
+                    convert(FilterType.TIERLIST_CONTENT.value, "anime", context.getString(R.string.common_anime)),
+                    convert(FilterType.TIERLIST_CONTENT.value, "manga", context.getString(R.string.common_manga)),
+                    convert(FilterType.TIERLIST_CONTENT.value, "ranobe", context.getString(R.string.common_ranobe)),
+                    convert(FilterType.TIERLIST_CONTENT.value, "character", context.getString(R.string.common_characters)),
+                    convert(FilterType.TIERLIST_CONTENT.value, "person", context.getString(R.string.common_people))
+            )),
+            FilterCategory(FilterType.TIERLIST_FILLED, context.getString(R.string.filter_tierlist_filled), mutableListOf(
+                    convert(FilterType.TIERLIST_FILLED.value, "yes", context.getString(R.string.common_yes)),
+                    convert(FilterType.TIERLIST_FILLED.value, "no", context.getString(R.string.common_no))
+            )).takeIf { userSource.isSignedIn() }
+    )
+
     /**
      * «Студия» for anime, «Издатель» for manga and ranobe, after «Сезон», with the other rows that open a
      * panel: no chips of its own, as the list (some 1900 names) is loaded by its panel
@@ -122,6 +137,12 @@ class FilterSourceImpl @Inject constructor(
             getList(R.array.manga_search_sort)
                     .zip(getList(R.array.manga_search_sort_values))
                     .map { (name, value) -> FilterItem(SearchConstants.ORDER, value, name) }
+
+    override fun getTierlistSortFilters(): List<FilterItem> = listOf(
+            FilterItem(SearchConstants.ORDER, "popular", context.getString(R.string.tierlist_sort_popular)),
+            FilterItem(SearchConstants.ORDER, "new", context.getString(R.string.tierlist_sort_new)),
+            FilterItem(SearchConstants.ORDER, "filled", context.getString(R.string.tierlist_sort_filled))
+    )
 
     //the chips of one row for one catalog type; manga and ranobe differ only in «Тип»
     private fun getFilters(filter: FilterType, type: Type): MutableList<FilterItem> {

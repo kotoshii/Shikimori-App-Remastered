@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.view.search.filter
 
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -57,6 +58,12 @@ class FilterFragment : BaseFilterDialogFragment<FilterPresenter, FilterView>(), 
                 }
     }
 
+    //as high as its rows for the tierlists, which have two; the catalog's fill the screen
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        if (catalogType == Type.TIERLIST) peekHeight = context.dimenAttr(android.R.attr.actionBarSize)
+    }
+
     private val binding by viewBinding(FragmentFilterBinding::bind)
 
     private val adapter by lazy { FilterAdapter(presenter::onFilterAction, presenter::onFilterSelected, presenter::onFilterInverted) }
@@ -68,7 +75,7 @@ class FilterFragment : BaseFilterDialogFragment<FilterPresenter, FilterView>(), 
         else {
             binding.hintContainer.onClick {
                 putSetting(HINT_KEY, true)
-                TransitionManager.beginDelayedTransition(binding.appBarLayout, ChangeBounds())
+                TransitionManager.beginDelayedTransition(binding.headerView, ChangeBounds())
                 binding.hintContainer.gone()
             }
         }

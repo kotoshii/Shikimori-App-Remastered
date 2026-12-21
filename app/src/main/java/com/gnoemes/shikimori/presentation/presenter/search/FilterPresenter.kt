@@ -4,6 +4,7 @@ import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.domain.search.filter.FilterInteractor
 import com.gnoemes.shikimori.entity.common.domain.FilterItem
 import com.gnoemes.shikimori.entity.common.domain.SearchConstants
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.search.domain.FilterType
 import com.gnoemes.shikimori.entity.search.presentation.FilterAction
 import com.gnoemes.shikimori.entity.search.presentation.FilterViewModel
@@ -37,7 +38,8 @@ open class FilterPresenter @Inject constructor(
         loadSortFilters()
         val handed = categories != null
         onFiltersChanged()
-        if (handed) refreshCategories()
+        //a tierlist's rows depend on whether the site knows the user's login, which only their list asks
+        if (handed && type != Type.TIERLIST) refreshCategories()
     }
 
     //the catalog read them ahead, maybe before a setting that changes them (the 18+ ratings): shown at
@@ -68,17 +70,20 @@ open class FilterPresenter @Inject constructor(
     }
 
     fun onSortClicked() {
-        viewState.showSortFilters(sortItems, chosenSort())
+        viewState.showSortFilters(sortItems, chosenSort().orEmpty())
     }
 
     fun onSortPicked(value: String) {
         sortItems.find { it.value == value }?.let { onSortChanged(it) }
     }
 
+    //the first of the type's sorts (SearchConstants.DEFAULT_ORDER for the catalog)
+    private val defaultSort: String?
+        get() = sortItems.firstOrNull()?.value
+
     //the sort chosen, else the default. Only a chosen sort is in the filters: the default stored there
     //counted as a filter for «Сбросить» and the catalog's filter button (BUGS #16a)
-    private fun chosenSort(): String =
-            appliedFilters[SearchConstants.ORDER]?.firstOrNull()?.value ?: SearchConstants.DEFAULT_ORDER.toString()
+    private fun chosenSort(): String? = appliedFilters[SearchConstants.ORDER]?.firstOrNull()?.value ?: defaultSort
 
     private fun showSort() {
         if (searching) return viewState.showSortBySearch()
@@ -88,7 +93,7 @@ open class FilterPresenter @Inject constructor(
     }
 
     fun onSortChanged(newSort: FilterItem) {
-        if (newSort.value == SearchConstants.DEFAULT_ORDER.toString()) appliedFilters.remove(SearchConstants.ORDER)
+        if (newSort.value == defaultSort) appliedFilters.remove(SearchConstants.ORDER)
         else appliedFilters[SearchConstants.ORDER] = mutableListOf(newSort)
         showSort()
         onFiltersChanged()

@@ -27,6 +27,8 @@ enum class Type {
     COSPLAY,
     @SerializedName("Contest")
     CONTEST,
+    @SerializedName("Tierlist")
+    TIERLIST,
 
     ////////////////////////////////////////////////////////////////////////
     // Only in App
