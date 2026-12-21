@@ -15,7 +15,8 @@ import org.junit.Test
 
 /**
  * The card previews on real api answers: `topic_<id>_footer` and `_body` are fields of `/api/topics` rows
- * (`_list_body`: a collection's, which the list cuts to six titles; its own page has them all), 2026-12-18.
+ * (`_list_body`: a collection's, which the list cuts to six titles; its own page has them all), 2026-12-18; the
+ * tierlist's 2026-12-21.
  */
 class TopicPreviewConverterTest {
 
@@ -64,6 +65,15 @@ class TopicPreviewConverterTest {
         assertEquals(6, posters.urls.size)
         assertEquals(119, posters.more)
         assertTrue(posters.isSpoiler)
+    }
+
+    @Test
+    fun `a tierlist's topic shows its first six posters, as a collection`() {
+        val posters = postersPreview(fixture("topic_642610_list_body"))!!
+        assertEquals(6, posters.urls.size)
+        assertTrue(posters.urls.all { it!!.startsWith("https://") })
+        assertEquals(43, posters.more)
+        assertEquals(false, posters.isSpoiler)
     }
 
     @Test

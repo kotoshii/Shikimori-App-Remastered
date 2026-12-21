@@ -443,6 +443,7 @@
 
     <string name="topic_tag_news">новость</string>
     <string name="topic_tag_collection">коллекция</string>
+    <string name="topic_tag_tierlist">тирлист</string>
     <string name="topic_tag_review">рецензия</string>
     <string name="topic_tag_cosplay">косплей</string>
     <string name="topic_tag_episode">эпизод</string>
@@ -471,6 +472,7 @@
     <string name="topic_write_critique">Написать рецензию</string>
     <string name="topic_write_article">Написать статью</string>
     <string name="topic_create_collection">Создать коллекцию</string>
+    <string name="topic_create_tierlist">Создать тирлист</string>
 
     <!--a critique's scores-->
     <string name="critique_storyline">Сюжет</string>

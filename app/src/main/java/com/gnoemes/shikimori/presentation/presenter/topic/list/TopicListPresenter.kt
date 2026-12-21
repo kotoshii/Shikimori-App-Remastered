@@ -60,6 +60,8 @@ class TopicListPresenter @Inject constructor(
         get() = when (forum) {
             ForumType.CRITIQUES -> 5
             ForumType.ARTICLES -> 10
+            //as many as the site has on a page
+            ForumType.TIERLISTS -> 8
             else -> Constants.DEFAULT_LIMIT
         }
 

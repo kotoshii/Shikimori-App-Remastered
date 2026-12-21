@@ -9,7 +9,7 @@ sealed class TopicPreview {
     data class Picture(val url: String, val videoHost: String?) : TopicPreview()
 
     /**
-     * A collection's first titles and how many [more] it has. A poster is null when the site hides it.
+     * A collection's or a tierlist's first titles and how many [more] it has. A poster is null when the site hides it.
      * [isSpoiler]: the author marked the collection as spoilers, so the posters are blurred.
      */
     data class Posters(val urls: List<String?>, val more: Int, val isSpoiler: Boolean) : TopicPreview()

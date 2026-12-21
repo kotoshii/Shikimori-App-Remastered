@@ -441,6 +441,7 @@ class HomePresenter @Inject constructor(
         HomeTile.COLLECTIONS -> openTopics(ForumType.COLLECTIONS)
         HomeTile.CRITIQUES -> openTopics(ForumType.CRITIQUES)
         HomeTile.ARTICLES -> openTopics(ForumType.ARTICLES)
+        HomeTile.TIERLISTS -> openTopics(ForumType.TIERLISTS)
         HomeTile.RECOMMENDATIONS, HomeTile.TOP_ANIME -> onOpenWeb(tile.sitePath?.appendHostIfNeed())
     }
 

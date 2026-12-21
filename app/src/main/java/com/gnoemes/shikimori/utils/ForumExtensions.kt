@@ -62,6 +62,8 @@ val ForumType.siteForm: SiteForm?
         }
         ForumType.ARTICLES -> SiteForm(R.string.topic_write_article) { "/articles/new?article%5Buser_id%5D=$it" }
         ForumType.COLLECTIONS -> SiteForm(R.string.topic_create_collection) { "/collections/new?collection%5Buser_id%5D=$it" }
+        //the form takes the user from the site's own login
+        ForumType.TIERLISTS -> SiteForm(R.string.topic_create_tierlist) { "/tierlists/create" }
         else -> null
     }
 
@@ -84,6 +86,7 @@ val TopicType.tag: TopicTag?
     get() = when (this) {
         TopicType.NEWS, TopicType.NEWS_LINK_ONLY -> TopicTag(R.string.topic_tag_news, R.color.topic_news)
         TopicType.COLLECTION -> TopicTag(R.string.topic_tag_collection, R.color.topic_collection)
+        TopicType.TIERLIST -> TopicTag(R.string.topic_tag_tierlist, R.color.topic_collection)
         TopicType.COSPLAY -> TopicTag(R.string.topic_tag_cosplay, R.color.topic_cosplay)
         //the site's words: a critique is a «рецензия», a review an «отзыв»
         TopicType.CRITIQUE -> TopicTag(R.string.topic_tag_review, R.color.topic_review)

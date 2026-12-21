@@ -21,7 +21,7 @@ class TopicPreviewConverter @Inject constructor(
 
     fun convert(topic: Topic): TopicPreview? = when (topic.type) {
         TopicType.NEWS, TopicType.ARTICLE -> picturePreview(parser.parse(topic.footer))
-        TopicType.COLLECTION -> postersPreview(parser.parse(topic.descriptionHtml))
+        TopicType.COLLECTION, TopicType.TIERLIST -> postersPreview(parser.parse(topic.descriptionHtml))
         TopicType.CONTEST_STATUS -> contestPreview(parser.parse(topic.descriptionHtml))
         TopicType.CRITIQUE -> scoresPreview(topic.critique)
         else -> null
