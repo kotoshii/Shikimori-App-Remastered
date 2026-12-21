@@ -70,6 +70,10 @@ interface UserApi {
     @GET("/api/users/{nickname}?is_nickname=1")
     fun getUserByNickname(@Path("nickname") nickname: String): Single<UserBriefResponse>
 
+    //the comment input's @ list; `search` declared first, so it goes first in the address, as the site sends it
+    @GET("/api/users")
+    fun searchUsers(@Query("search") search: String, @Query("limit") limit: Int): Single<List<UserBriefResponse>>
+
     @POST("/api/friends/{id}")
     fun addToFriends(@Path("id") id: Long): Completable
 
