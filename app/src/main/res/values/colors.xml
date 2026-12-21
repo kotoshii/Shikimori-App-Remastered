@@ -221,5 +221,13 @@
     <color name="catalog_anime">#fc555d</color>
     <color name="catalog_manga">#66c5e5</color>
     <color name="catalog_ranobe">#6bc41c</color>
+    <!--a tierlist's tiers and their names, the site's (tierlist.css), the same on every theme-->
+    <color name="tier_s">#ff7f7f</color>
+    <color name="tier_a">#ffbf7f</color>
+    <color name="tier_b">#ffdf7f</color>
+    <color name="tier_c">#ffff7f</color>
+    <color name="tier_d">#bfff7f</color>
+    <color name="tier_other">#cfcfcf</color>
+    <color name="tier_name">#1a1a1a</color>
 
 </resources>

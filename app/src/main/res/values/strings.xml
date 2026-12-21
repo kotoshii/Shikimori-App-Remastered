@@ -78,6 +78,9 @@
     <string name="common_open_in_browser">Открыть на сайте</string>
     <string name="common_source">Источник</string>
     <string name="common_person">Человек</string>
+    <string name="common_rate_on_site">Оценить на сайте</string>
+    <string name="common_show_all">Показать все (%d)</string>
+    <string name="common_collapse">Свернуть</string>
     <string name="common_repeat">Повторить</string>
     <string name="common_accept">Принять</string>
     <string name="common_age_rating">Возрастной рейтинг</string>
@@ -469,6 +472,32 @@
     <string name="topic_hot_empty">Сейчас нет обсуждаемых тем</string>
     <string name="tierlist_censored">Тирлист 18+</string>
     <string name="tierlist_names_failed">Не удалось загрузить названия тирлистов.</string>
+
+    <!--a tierlist's page-->
+    <string name="tierlist">Тирлист</string>
+    <string name="tierlist_entries">Всего</string>
+    <string name="tierlist_edited">изменён %s</string>
+    <string name="tierlist_board_mine">Ваш тирлист</string>
+    <string name="tierlist_board_author">Тирлист автора</string>
+    <string name="tierlist_board_user">Тирлист %s</string>
+    <string name="tierlist_switch_mine">Ваш</string>
+    <string name="tierlist_switch_author">Автора</string>
+    <string name="tierlist_board_failed">Не удалось загрузить тирлист.</string>
+    <string name="tierlist_fill">Заполнить на сайте</string>
+    <string name="tierlist_change">Изменить на сайте</string>
+    <string name="tierlist_guest_author">Это тирлист автора. Войдите, чтобы увидеть свой.</string>
+    <string name="tierlist_guest_user">Войдите, чтобы заполнить свой тирлист.</string>
+    <string name="tierlist_not_filled">Этот тирлист пока не заполнен.</string>
+    <string name="tierlist_pool">Не распределено</string>
+    <string name="tierlist_author_lists">Тирлисты автора</string>
+    <string name="tierlist_unavailable">Тирлист недоступен</string>
+    <string name="tierlist_unavailable_description">Возможно, его удалили.</string>
+    <string name="tierlist_censored_description">Сайт показывает его только после входа. Попробуйте войти ещё раз или откройте тирлист на сайте.</string>
+    <string name="tierlist_titles_failed">Не удалось загрузить тайтлы.</string>
+    <string name="tierlist_characters_failed">Не удалось загрузить персонажей.</string>
+    <string name="tierlist_people_failed">Не удалось загрузить людей.</string>
+    <string name="tierlist_description_failed">Не удалось загрузить описание.</string>
+    <string name="tierlist_refresh_failed">Не удалось обновить тирлист</string>
 
     <!--the site's forms, opened from the top of a topic list-->
     <string name="topic_write_news">Написать новость</string>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a tierlist page's tag, name, facts and buttons (TierlistAdapter), under its author-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="16dp">
+
+    <TextView
+        android:id="@+id/tierlistTagView"
+        style="@style/TypeTagStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:backgroundTint="@color/topic_collection"
+        tools:text="тирлист" />
+
+    <TextView
+        android:id="@+id/tierlistNameView"
+        style="@style/TextHeadlineStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textColor="?attr/colorOnPrimary"
+        app:lineHeight="24sp"
+        tools:text="Самое ужасное аниме (по мнению общества)" />
+
+    <!--8 dp over the first line and 4 between two: the rest of the gap is above each fact-->
+    <com.google.android.flexbox.FlexboxLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        app:alignItems="center"
+        app:flexWrap="wrap">
+
+        <include
+            android:id="@+id/tierlistVotesView"
+            layout="@layout/layout_vote_counts"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                style="@style/CountIconStyle"
+                android:contentDescription="@string/tierlist_entries"
+                app:srcCompat="@drawable/ic_title_grid" />
+
+            <TextView
+                android:id="@+id/entriesCountView"
+                style="@style/CountTextStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                tools:text="49" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/editedView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="?attr/colorOnPrimarySecondary"
+            android:textSize="13sp"
+            tools:text="изменён 3 дек., 00:22" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <!--a chip's view has 8 dp above and below what it draws: 12 dp are seen over the chips-->
+    <com.google.android.material.chip.ChipGroup
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="0dp">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/discussionView"
+            style="@style/PlainChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipIcon="@drawable/ic_comment"
+            tools:text="Обсуждение 20" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/rateOnSiteView"
+            style="@style/ExternalChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/common_rate_on_site" />
+    </com.google.android.material.chip.ChipGroup>
+</LinearLayout>

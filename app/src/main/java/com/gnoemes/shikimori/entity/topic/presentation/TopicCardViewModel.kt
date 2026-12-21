@@ -23,7 +23,11 @@ data class TopicCardViewModel(
         val createdDate: String,
         val commentsCount: Long,
         val titleLines: Int = 2
-)
+) {
+    /** Only a collection or a tierlist says so. */
+    val isCensored: Boolean
+        get() = (preview as? TopicPreview.Posters)?.isCensored == true
+}
 
 /** «новость», «12 эпизод», «спойлеры»… */
 data class TopicTagViewModel(val text: String, @ColorRes val color: Int)

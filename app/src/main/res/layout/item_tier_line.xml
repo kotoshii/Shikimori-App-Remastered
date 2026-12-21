@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--one line of a tier. The board's ring, the tier's colour and its name are drawn around it (TierlistBoardDecoration): 9 dp at the
+sides are 8 to the edge of the screen and the ring-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:paddingStart="9dp"
+    android:paddingEnd="9dp"
+    tools:ignore="UnusedNamespace">
+
+    <View
+        android:id="@+id/tierNameColumn"
+        android:layout_width="76dp"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/tierTilesView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="0dp" />
+</LinearLayout>

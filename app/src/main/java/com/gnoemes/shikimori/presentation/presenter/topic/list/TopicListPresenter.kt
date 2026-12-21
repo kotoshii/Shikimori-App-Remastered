@@ -8,8 +8,11 @@ import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
@@ -20,7 +23,6 @@ import com.gnoemes.shikimori.presentation.presenter.base.BasePaginationPresenter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListView
-import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.gnoemes.shikimori.utils.siteForm
 import com.gnoemes.shikimori.utils.siteUrl
@@ -54,6 +56,9 @@ class TopicListPresenter @Inject constructor(
     //than there
     private var tierlistCards: Map<Long, TierlistCard>? = null
     private var haveTierlistNamesFailed = false
+
+    //what a card of «Тирлисты» opens, by the ids of the topics
+    private val tierlistPages = HashMap<Long, TierlistNavigationData>()
 
     private val isGuest: Boolean
         get() = !userInteractor.isSignedIn()
@@ -109,9 +114,12 @@ class TopicListPresenter @Inject constructor(
             getTopics(page)
                     .observeOn(Schedulers.computation())
                     .map { page ->
-                        page.map { converter.convertCards(it, withForum = forum == ForumType.ALL || type is TopicListType.Hot, tierlistCards) }
+                        val cards = page.map { converter.convertCards(it, withForum = forum == ForumType.ALL || type is TopicListType.Hot, tierlistCards) }
+                        cards to getTierlistPages(page.items, cards.items)
                     }
                     .observeOn(AndroidSchedulers.mainThread())
+                    .doOnSuccess { (_, pages) -> tierlistPages += pages }
+                    .map { (cards, _) -> cards }
         }
     }
 
@@ -142,6 +150,19 @@ class TopicListPresenter @Inject constructor(
         //once, not again with every page of the list
         if (haveFailed && (page == 1 || !haveTierlistNamesFailed)) viewState.showErrorMessage(topicResourceProvider.tierlistNamesFailed)
         haveTierlistNamesFailed = haveFailed
+    }
+
+    private fun getTierlistPages(topics: List<Topic>, cards: List<TopicCardViewModel>): Map<Long, TierlistNavigationData> {
+        if (forum != ForumType.TIERLISTS) return emptyMap()
+        return topics.zip(cards).mapNotNull { (topic, card) ->
+            topic.linkedId?.let { topic.id to TierlistNavigationData(it, topic.id, topic.user.id, card.isCensored) }
+        }.toMap()
+    }
+
+    //the tierlist itself, which has a way to its topic; other lists open the topic
+    override fun onTopicClicked(id: Long) {
+        val tierlist = tierlistPages[id]
+        if (tierlist != null) router.navigateTo(Screens.TIERLIST, tierlist) else super.onTopicClicked(id)
     }
 
     //the list comes whole, so its first page is the last one too. The paginator can still ask for the second: after a

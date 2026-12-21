@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--in the place of a tierlist's board while another one loads-->
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="9dp"
+    android:paddingEnd="9dp">
+
+    <include layout="@layout/layout_tierlist_board_skeleton" />
+</com.facebook.shimmer.ShimmerFrameLayout>

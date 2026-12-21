@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/item_share"
+        android:icon="@drawable/ic_sharing"
+        android:title="@string/common_share"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/item_open_in_browser"
+        android:icon="@drawable/ic_open_site"
+        android:title="@string/common_open_in_browser"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/item_author_tierlists"
+        android:icon="@drawable/ic_tierlist"
+        android:title="@string/tierlist_author_lists"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+</menu>

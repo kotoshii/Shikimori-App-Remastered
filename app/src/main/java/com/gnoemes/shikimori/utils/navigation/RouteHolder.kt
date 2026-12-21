@@ -19,6 +19,7 @@ import com.gnoemes.shikimori.entity.series.presentation.ExternalPlayerData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment
 import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
 import com.gnoemes.shikimori.presentation.view.calendar.CalendarFragment
@@ -39,6 +40,7 @@ import com.gnoemes.shikimori.presentation.view.search.SearchFragment
 import com.gnoemes.shikimori.presentation.view.series.SeriesFragment
 import com.gnoemes.shikimori.presentation.view.settings.SettingsActivity
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
+import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
 import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment
@@ -63,6 +65,7 @@ object RouteHolder {
             Screens.USER_DETAILS -> UserFragment.newInstance(data as Long)
             Screens.FORUM -> ForumFragment.newInstance()
             Screens.TOPICS -> TopicListFragment.newInstance(data as TopicListType)
+            Screens.TIERLIST -> TierlistFragment.newInstance(data as TierlistNavigationData)
             Screens.ANIME_UPDATES -> AnimeUpdatesFragment.newInstance()
             Screens.SERIES -> SeriesFragment.newInstance(data as SeriesNavigationData)
             Screens.USER_FRIENDS -> FriendsFragment.newInstance(data as Long)

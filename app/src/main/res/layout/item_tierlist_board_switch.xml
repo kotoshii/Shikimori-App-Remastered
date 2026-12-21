@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the chips are as high as they are drawn: the title above has an empty 17 dp under its letters-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="16dp">
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/myBoardView"
+        style="@style/SwitchChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/tierlist_switch_mine" />
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/authorBoardView"
+        style="@style/SwitchChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="@string/tierlist_switch_author" />
+</LinearLayout>

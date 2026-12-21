@@ -27,6 +27,7 @@ object Screens {
     ////////////////////////////////////////////////////////////////////////
     const val FORUM = "FORUM"
     const val TOPICS = "TOPICS"
+    const val TIERLIST = "TIERLIST"
     const val ANIME_UPDATES = "ANIME_UPDATES"
     const val SERIES = "SERIES"
     const val USER_HISTORY = "USER_HISTORY"

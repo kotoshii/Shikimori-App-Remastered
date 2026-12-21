@@ -71,7 +71,7 @@ class TopicViewModelConverterImpl @Inject constructor(
     private fun nameTierlist(card: TopicCardViewModel, tierlist: TierlistCard?): TopicCardViewModel = when {
         tierlist != null -> card.copy(title = tierlist.name, votes = TopicVotesViewModel(tierlist.votesFor, tierlist.votesAgainst))
         //the site names an 18+ one only to its signed-in users
-        (card.preview as? TopicPreview.Posters)?.isCensored == true -> card.copy(title = context.getString(R.string.tierlist_censored))
+        card.isCensored -> card.copy(title = context.getString(R.string.tierlist_censored))
         else -> card
     }
 

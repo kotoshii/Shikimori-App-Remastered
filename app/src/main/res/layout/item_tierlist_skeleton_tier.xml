@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a tier with one line of posters while it loads-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <View
+        android:layout_width="76dp"
+        android:layout_height="95dp"
+        android:background="@color/colorShimmer" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="6dp">
+
+        <include
+            layout="@layout/item_tierlist_skeleton_tile"
+            android:layout_width="48dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" />
+
+        <include
+            layout="@layout/item_tierlist_skeleton_tile"
+            android:layout_width="48dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" />
+
+        <include
+            layout="@layout/item_tierlist_skeleton_tile"
+            android:layout_width="48dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" />
+
+        <include
+            layout="@layout/item_tierlist_skeleton_tile"
+            android:layout_width="48dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" />
+
+        <include
+            layout="@layout/item_tierlist_skeleton_tile"
+            android:layout_width="48dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--cut at 120 dp, so that the board shows on the first screen. 12 dp are seen over it: 8 are under the chips above-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="4dp">
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
+        android:id="@+id/descriptionView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:content_margin_left="16dp"
+        app:content_margin_right="16dp"
+        app:cut_height="120dp"
+        tools:shikimori_content="Здесь собраны анимки, которые вызывали негатив" />
+</FrameLayout>
