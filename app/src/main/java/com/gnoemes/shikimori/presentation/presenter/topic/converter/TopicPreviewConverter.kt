@@ -21,7 +21,9 @@ class TopicPreviewConverter @Inject constructor(
 
     fun convert(topic: Topic): TopicPreview? = when (topic.type) {
         TopicType.NEWS, TopicType.ARTICLE -> picturePreview(parser.parse(topic.footer))
-        TopicType.COLLECTION, TopicType.TIERLIST -> postersPreview(parser.parse(topic.descriptionHtml))
+        //an 18+ collection has the mark too, and is not shown as one
+        TopicType.COLLECTION -> postersPreview(parser.parse(topic.descriptionHtml))?.copy(isCensored = false)
+        TopicType.TIERLIST -> postersPreview(parser.parse(topic.descriptionHtml))
         TopicType.CONTEST_STATUS -> contestPreview(parser.parse(topic.descriptionHtml))
         TopicType.CRITIQUE -> scoresPreview(topic.critique)
         else -> null
@@ -48,7 +50,7 @@ internal fun postersPreview(body: RichText): TopicPreview.Posters? {
     val cards = body.blocks.filterIsInstance<Block.Cards>().firstOrNull { it.cards.isNotEmpty() } ?: return null
     //«ещё +119»
     val more = cards.more?.text?.let { NUMBER.find(it) }?.value?.toIntOrNull() ?: 0
-    return TopicPreview.Posters(cards.cards.map { it.poster }, more, cards.isSpoiler)
+    return TopicPreview.Posters(cards.cards.map { it.poster }, more, cards.isSpoiler, cards.isCensored)
 }
 
 /**

@@ -455,6 +455,7 @@
     <string name="topic_tag_offtopic">оффтопик</string>
     <string name="topic_tag_summary">отзыв</string>
     <string name="topic_tag_spoilers">спойлеры</string>
+    <string name="topic_tag_censored">18+</string>
 
     <!--a topic's card: the line about its club, the box of a contest that finished, what TalkBack reads for the icons-->
     <string name="topic_linked_club">Клуб</string>
@@ -466,6 +467,7 @@
 
     <string name="topic_list_empty">Здесь пока нет топиков</string>
     <string name="topic_hot_empty">Сейчас нет обсуждаемых тем</string>
+    <string name="tierlist_censored">Тирлист 18+</string>
     <string name="tierlist_names_failed">Не удалось загрузить названия тирлистов.</string>
 
     <!--the site's forms, opened from the top of a topic list-->

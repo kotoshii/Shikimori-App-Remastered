@@ -16,7 +16,7 @@ import org.junit.Test
 /**
  * The card previews on real api answers: `topic_<id>_footer` and `_body` are fields of `/api/topics` rows
  * (`_list_body`: a collection's, which the list cuts to six titles; its own page has them all), 2026-12-18; the
- * tierlist's 2026-12-21.
+ * tierlists' 2026-12-21.
  */
 class TopicPreviewConverterTest {
 
@@ -74,6 +74,25 @@ class TopicPreviewConverterTest {
         assertTrue(posters.urls.all { it!!.startsWith("https://") })
         assertEquals(43, posters.more)
         assertEquals(false, posters.isSpoiler)
+        assertEquals(false, posters.isCensored)
+    }
+
+    @Test
+    fun `an 18+ tierlist has its mark, apart from the spoilers' one`() {
+        val posters = postersPreview(fixture("topic_653506_list_body"))!!
+        assertEquals(6, posters.urls.size)
+        assertTrue(posters.more > 0)
+        assertEquals(false, posters.isSpoiler)
+        assertTrue(posters.isCensored)
+    }
+
+    @Test
+    fun `a tierlist can have both marks`() {
+        val stream = javaClass.getResourceAsStream("/richtext/topic_653506_list_body.html")!!
+        val html = stream.bufferedReader(Charsets.UTF_8).readText().replace("is-censored", "is-spoilers is-censored")
+        val posters = postersPreview(parse(html))!!
+        assertTrue(posters.isSpoiler)
+        assertTrue(posters.isCensored)
     }
 
     @Test

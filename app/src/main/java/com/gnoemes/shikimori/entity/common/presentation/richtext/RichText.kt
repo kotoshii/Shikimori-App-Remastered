@@ -61,9 +61,15 @@ sealed class Block {
 
     /**
      * Poster cards of titles (`[animes ids=…]`, collections), and the «ещё +N» tile of a shortened list.
-     * [isSpoiler]: a collection its author marked as spoilers; the site blurs its posters.
+     * [isSpoiler]: a collection its author marked as spoilers; the site blurs its posters. [isCensored]: an 18+ one. A
+     * tierlist's topic has the same cards and marks.
      */
-    data class Cards(val cards: List<Card>, val more: MoreLink?, val isSpoiler: Boolean = false) : Block()
+    data class Cards(
+            val cards: List<Card>,
+            val more: MoreLink?,
+            val isSpoiler: Boolean = false,
+            val isCensored: Boolean = false
+    ) : Block()
 
     /** A critique's ratings: «Сюжет — 10, Эпик вин!». */
     data class Ratings(val lines: List<Rating>) : Block()

@@ -13,9 +13,10 @@ interface TopicViewModelConverter {
 
     /**
      * A list's cards. [withForum]: the list mixes forums, so a topic without a tag shows its forum. [tierlists]: what the
-     * tierlists among the topics are called, by the topics' ids; one that is not there keeps the topic's own title.
+     * tierlists among the topics are called, by the topics' ids, for a list that knows it. One that is not there keeps the
+     * topic's own title, an 18+ one is «Тирлист 18+».
      */
-    fun convertCards(topics: List<Topic>, withForum: Boolean, tierlists: Map<Long, TierlistCard> = emptyMap()): List<TopicCardViewModel>
+    fun convertCards(topics: List<Topic>, withForum: Boolean, tierlists: Map<Long, TierlistCard>? = null): List<TopicCardViewModel>
 
     /** Compact cards for a block of a page: a title of one line, no preview, and what the topic is about in one line. */
     fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel>

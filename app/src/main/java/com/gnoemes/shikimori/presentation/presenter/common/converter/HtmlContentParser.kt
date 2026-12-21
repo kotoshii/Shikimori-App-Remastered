@@ -122,7 +122,7 @@ internal class HtmlContentReader(
             el.hasClass("b-image") -> image(el, style)?.let { sink.image(it) }
             el.hasClass("b-video") -> video(el)?.let { sink.block(Block.VideoCard(it)) }
             el.hasClass("b-shiki_wall") -> wall(el)?.let { sink.block(it) }
-            el.hasClass("collection-row") && el.hasClass("is-spoilers") -> spoilerCards(el, sink, style)
+            el.hasClass("collection-row") && (el.hasClass("is-spoilers") || el.hasClass("is-censored")) -> markedCards(el, sink, style)
             tag == "article" && el.hasClass("b-catalog_entry") -> sink.block(Block.Cards(listOf(card(el)), null))
             tag == "a" && el.hasClass("see-more") -> more(el)?.let { sink.block(Block.Cards(emptyList(), it)) }
             el.hasClass("critique-stars") -> ratings(el)?.let { sink.block(it) }
@@ -410,9 +410,10 @@ internal class HtmlContentReader(
         return Block.Code(code.wholeText().removeSuffix("\n"), el.attr("data-language").ifBlank { null })
     }
 
-    /** A collection marked as spoilers, as a topic list shows it: its first cards and the «ещё +N» tile. */
-    private fun spoilerCards(el: Element, sink: Sink, style: Style) =
-            blocks(el, style).forEach { sink.block(if (it is Block.Cards) it.copy(isSpoiler = true) else it) }
+    /** A collection or a tierlist marked as spoilers or as 18+, as a topic list shows it: its first cards and the «ещё +N» tile. */
+    private fun markedCards(el: Element, sink: Sink, style: Style) = blocks(el, style).forEach {
+        sink.block(if (it is Block.Cards) it.copy(isSpoiler = el.hasClass("is-spoilers"), isCensored = el.hasClass("is-censored")) else it)
+    }
 
     private fun card(el: Element): Card {
         val id = el.id().toLongOrNull() ?: el.attr("data-track_user_rate").substringAfterLast(':').toLongOrNull()
@@ -578,7 +579,8 @@ internal class HtmlContentReader(
             val last = blocks.lastOrNull()
             when {
                 joins && block is Block.Cards && last is Block.Cards ->
-                    blocks[blocks.lastIndex] = Block.Cards(last.cards + block.cards, block.more ?: last.more, last.isSpoiler || block.isSpoiler)
+                    blocks[blocks.lastIndex] = Block.Cards(last.cards + block.cards, block.more ?: last.more,
+                            last.isSpoiler || block.isSpoiler, last.isCensored || block.isCensored)
                 else -> blocks += block
             }
         }

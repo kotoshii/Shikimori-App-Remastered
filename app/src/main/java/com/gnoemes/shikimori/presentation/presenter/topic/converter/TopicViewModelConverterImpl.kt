@@ -62,8 +62,18 @@ class TopicViewModelConverterImpl @Inject constructor(
         )
     }
 
-    override fun convertCards(topics: List<Topic>, withForum: Boolean, tierlists: Map<Long, TierlistCard>): List<TopicCardViewModel> =
-            topics.map { convertCard(it, withForum, tierlist = tierlists[it.id]) }
+    override fun convertCards(topics: List<Topic>, withForum: Boolean, tierlists: Map<Long, TierlistCard>?): List<TopicCardViewModel> =
+            topics.map { topic ->
+                val card = convertCard(topic, withForum)
+                if (tierlists == null) card else nameTierlist(card, tierlists[topic.id])
+            }
+
+    private fun nameTierlist(card: TopicCardViewModel, tierlist: TierlistCard?): TopicCardViewModel = when {
+        tierlist != null -> card.copy(title = tierlist.name, votes = TopicVotesViewModel(tierlist.votesFor, tierlist.votesAgainst))
+        //the site names an 18+ one only to its signed-in users
+        (card.preview as? TopicPreview.Posters)?.isCensored == true -> card.copy(title = context.getString(R.string.tierlist_censored))
+        else -> card
+    }
 
     override fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel> =
             topics.map { convertCard(it, withForum = true, isCompact = true) }
@@ -83,24 +93,25 @@ class TopicViewModelConverterImpl @Inject constructor(
         )
     }
 
-    private fun convertCard(topic: Topic, withForum: Boolean, isCompact: Boolean = false, tierlist: TierlistCard? = null): TopicCardViewModel {
-        //a compact card needs it too: only the preview knows that a collection has spoilers
+    private fun convertCard(topic: Topic, withForum: Boolean, isCompact: Boolean = false): TopicCardViewModel {
+        //a compact card needs it too: only the preview knows that a collection has spoilers or a tierlist is 18+
         val preview = previews.convert(topic)
+        val posters = preview as? TopicPreview.Posters
         val spoilers = TopicTagViewModel(context.getString(R.string.topic_tag_spoilers), R.color.topic_spoilers)
-                .takeIf { (preview as? TopicPreview.Posters)?.isSpoiler == true }
-        val tags = listOfNotNull(convertTag(topic), spoilers)
+                .takeIf { posters?.isSpoiler == true }
+        val censored = TopicTagViewModel(context.getString(R.string.topic_tag_censored), R.color.topic_censored)
+                .takeIf { posters?.isCensored == true }
+        val tags = listOfNotNull(convertTag(topic), spoilers, censored)
         val isNamedByLinked = topic.linked != null && topic.type in NAMED_BY_LINKED
-        val votes = topic.critique?.let { TopicVotesViewModel(it.votesFor, it.votesAgainst) }
-                ?: tierlist?.let { TopicVotesViewModel(it.votesFor, it.votesAgainst) }
 
         return TopicCardViewModel(
                 topic.id,
                 tags,
                 topic.forumName.takeIf { withForum && tags.isEmpty() },
-                (tierlist?.name ?: topic.title).takeUnless { isNamedByLinked },
+                topic.title.takeUnless { isNamedByLinked },
                 topic.linked?.let { convertCardLinked(it, isNamedByLinked, isCompact) },
                 preview.takeUnless { isCompact },
-                votes,
+                topic.critique?.let { TopicVotesViewModel(it.votesFor, it.votesAgainst) },
                 topic.user,
                 dateTimeConverter.convertDateAgoToString(topic.dateCreated),
                 topic.commentsCount,

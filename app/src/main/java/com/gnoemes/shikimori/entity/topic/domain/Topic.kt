@@ -34,8 +34,11 @@ data class Topic(
 
     /**
      * Without the texts that a compact card does not show: a critique's alone can be 190 thousand characters. A collection
-     * keeps its own, as nothing else says that it has spoilers.
+     * and a tierlist keep their own, as nothing else says that they have spoilers or are 18+.
      */
-    fun withoutText(): Topic =
-            copy(description = null, descriptionHtml = descriptionHtml.takeIf { type == TopicType.COLLECTION }, footer = null)
+    fun withoutText(): Topic = copy(
+            description = null,
+            descriptionHtml = descriptionHtml.takeIf { type == TopicType.COLLECTION || type == TopicType.TIERLIST },
+            footer = null
+    )
 }

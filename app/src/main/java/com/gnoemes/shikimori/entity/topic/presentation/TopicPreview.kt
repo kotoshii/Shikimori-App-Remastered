@@ -10,9 +10,9 @@ sealed class TopicPreview {
 
     /**
      * A collection's or a tierlist's first titles and how many [more] it has. A poster is null when the site hides it.
-     * [isSpoiler]: the author marked the collection as spoilers, so the posters are blurred.
+     * [isSpoiler]: the author marked it as spoilers; [isCensored]: it is 18+. Either one blurs the posters.
      */
-    data class Posters(val urls: List<String?>, val more: Int, val isSpoiler: Boolean) : TopicPreview()
+    data class Posters(val urls: List<String?>, val more: Int, val isSpoiler: Boolean, val isCensored: Boolean) : TopicPreview()
 
     /** A contest that started or finished: its name, its facts («Число раундов: 8») and every winner in order. */
     data class Contest(val name: String, val facts: List<String>, val winners: List<String>) : TopicPreview()
