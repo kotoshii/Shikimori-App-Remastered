@@ -122,10 +122,11 @@ class TierlistFragment : BaseFragment<TierlistPresenter, TierlistView>(), Tierli
         super<BaseFragment>.showNetworkView()
     }
 
-    override fun showUnavailable(isCensored: Boolean) {
+    override fun showUnavailable(isCensored: Boolean, canSignIn: Boolean) {
         screenErrorView?.showUnavailable(
                 if (isCensored) R.string.tierlist_censored else R.string.tierlist_unavailable,
-                if (isCensored) R.string.tierlist_censored_description else R.string.tierlist_unavailable_description
+                if (isCensored) R.string.tierlist_censored_description else R.string.tierlist_unavailable_description,
+                onSignIn = if (canSignIn) getPresenter()::onSiteSignIn else null
         ) { getPresenter().onOpenSite() }
         super<BaseFragment>.showNetworkView()
     }

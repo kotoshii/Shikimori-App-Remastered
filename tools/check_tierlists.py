@@ -12,6 +12,8 @@ None of it is an api: the site can change it at any time.
 3. The list of all tierlists, `/tierlists/catalog_page` (TierlistCardsConverter.kt, `convertList`): every value of the cards of
    its first page, and that the search, the sorts and the types still work, each seen by what it finds, because the site ignores
    a parameter that it does not know. (`filled` needs a login: not checked.)
+4. `/api/users/whoami` with no login still answers `null`: by that the app tells that the site no longer knows the user's login
+   (UserRepositoryImpl.kt, `isSignedInOnSite`).
 
 Usage:
     python tools/check_tierlists.py
@@ -274,6 +276,9 @@ def main():
             problems.update(check_tierlist(tierlist, kind))
         pages = len(problems) - 1
         problems[LIST] = check_list()
+        whoami = HOST + "/api/users/whoami"
+        answer = request_site(whoami)[1].strip()
+        problems[whoami] = [] if answer == "null" else ["nobody is not null but %s" % answer[:80]]
         gone = "%s/tierlists/%d" % (HOST, NO_TIERLIST)
         problems[gone] = [] if request_site(gone)[0] == 404 else ["a tierlist that does not exist does not answer 404"]
     except Unreachable as e:

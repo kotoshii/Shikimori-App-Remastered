@@ -154,8 +154,10 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
             super.onPageStarted(view, url, favicon)
             binding.progressBar.visible()
+            //where the site goes once the user has signed in
             if (url == BuildConfig.ShikimoriBaseUrl) {
-                view?.loadUrl(Constants.AUTH_URL)
+                if (presenter.authType == AuthType.SITE_SIGN_IN) onBackPressed()
+                else view?.loadUrl(Constants.AUTH_URL)
             }
         }
 

@@ -17,6 +17,13 @@ import retrofit2.http.QueryMap
 interface SiteApi {
 
     /**
+     * Whom the site knows by the [cookies]: the user, or `null` for nobody. The api's own address, but asked without the app's
+     * token, which would name the app's user. tools/check_tierlists.py
+     */
+    @GET("/api/users/whoami")
+    fun whoami(@Header("Cookie") cookies: String): Single<Response<ResponseBody>>
+
+    /**
      * A page of the forum «Тирлисты», 8 cards; past the last one it has no content. The 18+ ones are there only with the
      * [cookies] of a user signed in on the site; null asks as a guest. tools/check_tierlists.py
      */

@@ -247,7 +247,7 @@ class TierlistPresenter @Inject constructor(
                 //nothing to go back to
                 clearPages()
                 viewState.showContent(false)
-                viewState.showUnavailable(isRefused)
+                viewState.showUnavailable(isRefused, canSignIn = isRefused && loadedFor != null)
             }
             tierlist != null -> showRefreshError(throwable)
             else -> {

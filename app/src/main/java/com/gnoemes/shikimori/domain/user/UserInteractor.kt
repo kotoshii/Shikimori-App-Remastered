@@ -33,6 +33,9 @@ interface UserInteractor {
     /** Known without a request; null for a guest. */
     fun getSignedInUserId(): Long?
 
+    /** Whether the site itself still knows the user (`UserRepository.isSignedInOnSite`). */
+    fun isSignedInOnSite(): Single<Boolean>
+
     /** Signs out: the login on the phone and shikimori's session in the in-app browser. */
     fun signOut(): Completable
 }

@@ -56,6 +56,7 @@
     <string name="common_cancel">Отмена</string>
     <string name="common_cancel_variant">Отменить</string>
     <string name="common_sign_in">Войти</string>
+    <string name="common_close">Закрыть</string>
     <string name="common_yes">Да</string>
     <string name="common_no">Нет</string>
     <string name="auth_sign_in_failed">Не удалось войти. Попробуйте ещё раз</string>
@@ -474,9 +475,11 @@
     <string name="topic_list_empty">Здесь пока нет топиков</string>
     <string name="topic_hot_empty">Сейчас нет обсуждаемых тем</string>
     <string name="tierlist_censored">Тирлист 18+</string>
+    <string name="tierlist_topics_site_login">Сессия истекла, поэтому у тирлистов 18+ нет названий и оценок. Войдите снова или откройте страницу на сайте.</string>
     <string name="tierlist_names_failed">Не удалось загрузить названия тирлистов.</string>
 
     <!--the site's list of tierlists, in its words-->
+    <string name="tierlists_site_login">Сессия истекла, поэтому здесь нет тирлистов 18+ и фильтра «Заполнен». Войдите снова или откройте страницу на сайте.</string>
     <string name="tierlist_search_hint">Название тирлиста</string>
     <string name="filter_tierlist_filled">Заполнен</string>
     <string name="tierlist_sort_popular">Популярные</string>

@@ -15,8 +15,11 @@ interface TierlistView : BaseFragmentView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showAuthorLists(show: Boolean)
 
-    /** In the place of the page: the tierlist is gone, or it is 18+ and the site does not show it to this user. */
-    fun showUnavailable(isCensored: Boolean)
+    /**
+     * In the place of the page: the tierlist is gone, or it is 18+ and the site does not show it to this user. [canSignIn]: the
+     * user is signed in to the app, and a new sign-in on the site can open it.
+     */
+    fun showUnavailable(isCensored: Boolean, canSignIn: Boolean)
 
     @StateStrategyType(SkipStrategy::class)
     fun showRefreshFailed()

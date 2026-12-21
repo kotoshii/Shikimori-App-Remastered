@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ViewNetworkErrorBinding
 import com.gnoemes.shikimori.presentation.view.base.widget.BaseView
 import com.gnoemes.shikimori.utils.gone
+import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.onSiteClick
 import com.gnoemes.shikimori.utils.visible
 import com.gnoemes.shikimori.utils.visibleIf
@@ -43,14 +44,16 @@ class NetworkErrorView @JvmOverloads constructor(context: Context,
     }
 
     /**
-     * The page is not there for this user: a lock with [title] and [text], and the page on the site in place of «Повторить».
-     * [showFailed] brings the view back to what it is otherwise.
+     * The page is not there for this user: a lock with [title] and [text], and the page on the site in place of «Повторить»;
+     * «Войти» too when a sign-in can help. [showFailed] brings the view back to what it is otherwise.
      */
-    fun showUnavailable(@StringRes title: Int, @StringRes text: Int, onSite: () -> Unit) {
+    fun showUnavailable(@StringRes title: Int, @StringRes text: Int, onSignIn: (() -> Unit)? = null, onSite: () -> Unit) {
         showsUnavailable(true)
         binding.titleTextView.setText(title)
         binding.unavailableTextView.setText(text)
         binding.siteView.onSiteClick(onSite)
+        binding.signInView.visibleIf { onSignIn != null }
+        binding.signInView.onClick { onSignIn?.invoke() }
     }
 
     fun showFailed() = showsUnavailable(false)

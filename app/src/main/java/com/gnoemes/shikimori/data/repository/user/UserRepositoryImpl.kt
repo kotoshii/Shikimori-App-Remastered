@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.data.repository.user
 
 import com.gnoemes.shikimori.data.local.preference.UserSource
+import com.gnoemes.shikimori.data.network.SiteApi
 import com.gnoemes.shikimori.data.network.UserApi
 import com.gnoemes.shikimori.data.repository.club.ClubResponseConverter
 import com.gnoemes.shikimori.data.repository.user.converter.*
@@ -8,9 +9,12 @@ import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.club.domain.Club
 import com.gnoemes.shikimori.entity.user.domain.*
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.utils.network.ShikimoriSiteCookies
+import com.google.gson.JsonParser
 import io.reactivex.Completable
 import io.reactivex.Maybe
 import io.reactivex.Single
+import retrofit2.HttpException
 import javax.inject.Inject
 
 class UserRepositoryImpl @Inject constructor(
@@ -20,7 +24,9 @@ class UserRepositoryImpl @Inject constructor(
         private val detailsConverter: UserDetailsResponseConverter,
         private val historyConverter: UserHistoryConverter,
         private val favoriteConverter: FavoriteListResponseConverter,
-        private val clubConverter: ClubResponseConverter
+        private val clubConverter: ClubResponseConverter,
+        private val siteApi: SiteApi,
+        private val siteCookies: ShikimoriSiteCookies
 ) : UserRepository {
 
     override fun getMyUserId(): Single<Long> =
@@ -75,6 +81,17 @@ class UserRepositoryImpl @Inject constructor(
     override fun isSignedIn(): Boolean = userSource.isSignedIn()
 
     override fun getSignedInUserId(): Long? = if (isSignedIn()) userSource.getUserId() else null
+
+    override fun isSignedInOnSite(): Single<Boolean> = Single.defer {
+        val cookies = siteCookies.header()
+        if (cookies == null) Single.just(false)
+        else siteApi.whoami(cookies).map { response ->
+            val user = response.body()?.takeIf { response.isSuccessful }?.string() ?: throw HttpException(response)
+            val json = JsonParser().parse(user)
+            check(json.isJsonObject || json.isJsonNull) { "whoami is no user and no null" }
+            json.isJsonObject
+        }
+    }
 
     override fun setUserStatus(status: UserStatus) = userSource.setUserStatus(status)
 }

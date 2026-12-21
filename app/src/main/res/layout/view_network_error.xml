@@ -96,14 +96,31 @@
             app:lineHeight="20sp"
             tools:text="Возможно, его удалили." />
 
-        <!--its view has 8 dp above what it draws: 16 are seen-->
-        <com.google.android.material.chip.Chip
-            android:id="@+id/siteView"
-            style="@style/SiteChipStyle"
+        <!--the chips' views have 8 dp above what they draw: 16 are seen-->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/common_open_in_browser" />
+            android:orientation="horizontal">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/signInView"
+                style="@style/ActionChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="@string/common_sign_in"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/siteView"
+                style="@style/SiteChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/common_open_in_browser" />
+
+        </LinearLayout>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -56,6 +56,12 @@ class TopicListPresenter @Inject constructor(
     private var tierlistCards: Map<Long, TierlistCard>? = null
     private var haveTierlistNamesFailed = false
 
+    //the 18+ tierlists of the pages on screen: the site names them only to a user signed in there
+    private var hasCensoredTierlists = false
+    private var hasCensoredNames = false
+    private var isSiteLoginClosed = false
+    private var isSigningInOnSite = false
+
     //what a card of «Тирлисты» opens, by the ids of the topics
     private val tierlistPages = HashMap<Long, TierlistNavigationData>()
 
@@ -98,13 +104,16 @@ class TopicListPresenter @Inject constructor(
 
     override fun loadData() {
         loadedForGuest = isGuest
+        if (isGuest) showSiteLogin()
         super.loadData()
     }
 
     //the user signed in or out meanwhile: the site's form is for a signed-in user, and so is the site's 18+ setting,
     //which decides the topics the api sends
     override fun onViewReattached() {
-        if (loadedForGuest != null && loadedForGuest != isGuest) loadAnew()
+        val wasSigningIn = isSigningInOnSite
+        isSigningInOnSite = false
+        if (loadedForGuest != null && (loadedForGuest != isGuest || wasSigningIn)) loadAnew()
     }
 
     //the cards' previews are read from the topics' HTML, which takes a while on a long post: off the main thread
@@ -117,7 +126,10 @@ class TopicListPresenter @Inject constructor(
                         cards to getTierlistPages(page.items, cards.items)
                     }
                     .observeOn(AndroidSchedulers.mainThread())
-                    .doOnSuccess { (_, pages) -> tierlistPages += pages }
+                    .doOnSuccess { (cards, pages) ->
+                        tierlistPages += pages
+                        checkSiteLogin(page, cards.items)
+                    }
                     .map { (cards, _) -> cards }
         }
     }
@@ -149,6 +161,37 @@ class TopicListPresenter @Inject constructor(
         //once, not again with every page of the list
         if (haveFailed && (page == 1 || !haveTierlistNamesFailed)) viewState.showErrorMessage(topicResourceProvider.tierlistNamesFailed)
         haveTierlistNamesFailed = haveFailed
+    }
+
+    /**
+     * The user is signed in to the app, and the site has answered, but has named none of the 18+ tierlists: it no longer knows
+     * the user's login there. All of them, not one: a topic can move to another page between the two requests.
+     */
+    private fun checkSiteLogin(page: Int, cards: List<TopicCardViewModel>) {
+        if (forum != ForumType.TIERLISTS) return
+        if (page == 1) {
+            hasCensoredTierlists = false
+            hasCensoredNames = false
+        }
+        if (!haveTierlistNamesFailed) {
+            val censored = cards.filter { it.isCensored }
+            hasCensoredTierlists = hasCensoredTierlists || censored.isNotEmpty()
+            hasCensoredNames = hasCensoredNames || censored.any { it.id in tierlistCards.orEmpty() }
+        }
+        showSiteLogin()
+    }
+
+    private fun showSiteLogin() =
+            viewState.showSiteLogin(!isGuest && hasCensoredTierlists && !hasCensoredNames && !isSiteLoginClosed)
+
+    fun onSiteLoginClosed() {
+        isSiteLoginClosed = true
+        showSiteLogin()
+    }
+
+    override fun onSiteSignIn() {
+        isSigningInOnSite = true
+        super.onSiteSignIn()
     }
 
     private fun getTierlistPages(topics: List<Topic>, cards: List<TopicCardViewModel>): Map<Long, TierlistNavigationData> {

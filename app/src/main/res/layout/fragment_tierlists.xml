@@ -9,6 +9,12 @@ screen, whose search bar slides away. A column, and no fragment_base: the catalo
 
     <include layout="@layout/layout_toolbar" />
 
+    <com.gnoemes.shikimori.presentation.view.common.widget.SiteLoginView
+        android:id="@+id/siteLoginView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
     <include
         android:id="@+id/listView"
         layout="@layout/fragment_search"

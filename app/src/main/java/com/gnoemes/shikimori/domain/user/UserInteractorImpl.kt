@@ -51,6 +51,8 @@ class UserInteractorImpl @Inject constructor(
 
     override fun getSignedInUserId(): Long? = repository.getSignedInUserId()
 
+    override fun isSignedInOnSite(): Single<Boolean> = repository.isSignedInOnSite().applyErrorHandlerAndSchedulers()
+
     override fun signOut(): Completable =
             Completable.fromAction { authHolder.signOut() }
                     .applyErrorHandlerAndSchedulers()

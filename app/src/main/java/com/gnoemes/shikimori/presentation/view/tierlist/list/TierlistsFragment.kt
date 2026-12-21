@@ -29,6 +29,7 @@ import com.gnoemes.shikimori.utils.placeUnderSearchBar
 import com.gnoemes.shikimori.utils.setUpTypedSearch
 import com.gnoemes.shikimori.utils.showMenuIcons
 import com.gnoemes.shikimori.utils.showTypedText
+import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
 import javax.inject.Inject
 
@@ -82,6 +83,8 @@ class TierlistsFragment : BasePaginationFragment<TopicCardViewModel, TierlistsPr
             }
         }
 
+        binding.siteLoginView.bind(R.string.tierlists_site_login, getPresenter()::onOpenSite, getPresenter()::onSiteSignIn, getPresenter()::onSiteLoginClosed)
+
         with(binding.listView.toolbarCard) {
             toolbar.title = null
             toolbar.setNavigationIcon(R.drawable.ic_search)
@@ -132,6 +135,8 @@ class TierlistsFragment : BasePaginationFragment<TopicCardViewModel, TierlistsPr
     override fun updateFilterIcon(empty: Boolean) {
         binding.listView.fab.setImageResource(if (empty) R.drawable.ic_filter else R.drawable.ic_filter_edit)
     }
+
+    override fun showSiteLogin(show: Boolean) = binding.siteLoginView.visibleIf { show }
 
     //the empty and the error view do not scroll, so a bar that had slid away could not come back over them (P10-T3 Q23)
     override fun showEmptyView() {

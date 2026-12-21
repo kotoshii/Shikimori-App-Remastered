@@ -19,7 +19,7 @@ class AuthPresenter @Inject constructor(
 
     override fun initData() {
         when (authType) {
-            AuthType.SIGN_IN -> viewState.onSignIn()
+            AuthType.SIGN_IN, AuthType.SITE_SIGN_IN -> viewState.onSignIn()
             AuthType.SIGN_UP -> viewState.onSignUp()
             else -> viewState.onAnime365()
         }
