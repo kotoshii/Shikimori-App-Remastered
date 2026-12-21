@@ -49,9 +49,10 @@ class TopicListPresenter @Inject constructor(
     //whether the list on screen was loaded for a guest; null before the first load
     private var loadedForGuest: Boolean? = null
 
-    //the tierlists of every page read so far, by their topics' ids. Without the site's own login its list has no 18+ ones,
-    //which the api's list for a signed-in user has, and then the rest stand further down here than there
-    private var tierlistCards: Map<Long, TierlistCard> = emptyMap()
+    //the tierlists of every page read so far, by their topics' ids; null in every other list. Without the site's own login
+    //its list has no 18+ ones, which the api's list for a signed-in user has, and then the rest stand further down here
+    //than there
+    private var tierlistCards: Map<Long, TierlistCard>? = null
     private var haveTierlistNamesFailed = false
 
     private val isGuest: Boolean
@@ -134,9 +135,10 @@ class TopicListPresenter @Inject constructor(
     )
 
     private fun addTierlistCards(page: Int, topics: List<Topic>, cards: Map<Long, TierlistCard>) {
-        tierlistCards = tierlistCards + cards
+        val allCards = tierlistCards.orEmpty() + cards
+        tierlistCards = allCards
 
-        val haveFailed = cards.isEmpty() && topics.any { it.id !in tierlistCards }
+        val haveFailed = cards.isEmpty() && topics.any { it.id !in allCards }
         //once, not again with every page of the list
         if (haveFailed && (page == 1 || !haveTierlistNamesFailed)) viewState.showErrorMessage(topicResourceProvider.tierlistNamesFailed)
         haveTierlistNamesFailed = haveFailed
