@@ -14,15 +14,13 @@ import com.gnoemes.shikimori.entity.search.domain.CatalogSettings
 import com.gnoemes.shikimori.entity.search.presentation.FilterCategory
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.presentation.presenter.base.BasePaginationPresenter
+import com.gnoemes.shikimori.presentation.presenter.common.TypedSearch
 import com.gnoemes.shikimori.presentation.presenter.search.converter.SearchViewModelConverter
 import com.gnoemes.shikimori.presentation.view.search.SearchView
 import com.gnoemes.shikimori.presentation.presenter.base.appendLoadingLogic
 import com.gnoemes.shikimori.entity.common.domain.Page
-import io.reactivex.Completable
 import io.reactivex.Single
-import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.functions.BiFunction
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 //TODO studios
@@ -41,9 +39,6 @@ class SearchPresenter @Inject constructor(
 
     companion object {
         private const val TAG = "CatalogSearch"
-        //search as you type: the pause after the last letter (P10-T3 Q7 b; the site waits 250 ms, but on a
-        //phone the gap between letters is often longer, so the list would change under the typing)
-        private const val TYPED_SEARCH_DELAY_MS = 500L
     }
 
     //the filter sheet's lists, read ahead, so the sheet opens with them (P7-T5 Test 81)
@@ -55,12 +50,9 @@ class SearchPresenter @Inject constructor(
     var type: Type = Type.ANIME
     var filters = HashMap<String, MutableList<FilterItem>>()
 
-    //the text the list is searched for. Not one of the sheet's filters: «Сбросить» and the filter icon
-    //leave it alone, the field shows it and its ✕ clears it (P10-T2 Q1)
-    private var query: String? = null
-    //what the field shows, sent or not: a rebuilt screen (a rotation) shows it again (P10-T2 Q18), and a
-    //type switch or «Применить» searches it (Q14)
-    private var fieldText = ""
+    //the text is not one of the sheet's filters: «Сбросить» and the filter icon leave it alone, the field
+    //shows it and its ✕ clears it (P10-T2 Q1)
+    private val typedSearch = TypedSearch(loadSlot(), { viewState.showQuery(it) }, ::newList, { settings.searchAsYouType })
 
     private var settings: CatalogSettings = settingsSource.catalogSettings
 
@@ -77,15 +69,11 @@ class SearchPresenter @Inject constructor(
     //does for the titles
     private val simpleLoad = loadSlot()
     private val statusLoad = loadSlot()
-    //the pause before a search as you type; the next letter starts it again
-    private val typedSearch = loadSlot()
 
     private val supportsPagination = listOf(Type.ANIME, Type.MANGA, Type.RANOBE)
 
     override fun initData() {
-        //a text the field brought back after Android killed the app, reported before this: the field is
-        //emptied below, so its search must not run
-        typedSearch.cancel()
+        typedSearch.reset()
         viewState.showSettings(settings)
 
         if (searchPayload != null) {
@@ -97,10 +85,6 @@ class SearchPresenter @Inject constructor(
         readFilterSheetAhead()
         viewState.selectType(getTypePos(type))
         viewState.setDefaultEmptyText()
-        //an empty field, sent all the same: after Android killed the app the field brings its old text back
-        //(and reports it, before this), while the list, made by this new presenter, has no search
-        fieldText = ""
-        viewState.showQuery(fieldText)
     }
 
     //back from a title page, where the user may have changed a status; and back to the app. The stored
@@ -230,7 +214,7 @@ class SearchPresenter @Inject constructor(
 
     //«Применить» searches the field's text (takeFieldText), so a text there means the sort will not apply
     fun onFilterClicked() {
-        viewState.showFilter(type, filters, sheetCategories, sheetSorts, fieldText.isNotBlank())
+        viewState.showFilter(type, filters, sheetCategories, sheetSorts, typedSearch.hasText)
     }
 
     //for the type shown; a sheet opened before they come loads them itself
@@ -272,7 +256,7 @@ class SearchPresenter @Inject constructor(
     //builder sends as `search`
     private fun requestFilters(): HashMap<String, MutableList<FilterItem>> =
             HashMap(filters).apply {
-                query?.let { put(SearchConstants.SEARCH, mutableListOf(FilterItem(SearchConstants.SEARCH, it, null))) }
+                typedSearch.query?.let { put(SearchConstants.SEARCH, mutableListOf(FilterItem(SearchConstants.SEARCH, it, null))) }
             }
 
     private fun isPagination(): Boolean = supportsPagination.contains(type)
@@ -303,7 +287,7 @@ class SearchPresenter @Inject constructor(
 
         //the sheet's filters are the old type's; the field's text stays, searched in the new type (P10-T2 Q2)
         filters.clear()
-        takeFieldText()
+        typedSearch.takeFieldText()
         newList()
         loadStatuses()
         readFilterSheetAhead()
@@ -334,17 +318,9 @@ class SearchPresenter @Inject constructor(
 
     fun onFilterSelected(appliedFilters: HashMap<String, MutableList<FilterItem>>) {
         filters = appliedFilters
-        takeFieldText()
+        typedSearch.takeFieldText()
         newList()
         showFilterIcon()
-    }
-
-    //a list reloaded by the user's choice (a type, «Применить») searches what the field shows, sent with
-    //the keyboard's key or not: a text typed and not sent stayed in the field while the list ignored it
-    //(P10-T2 Q14). A search still waiting for a pause in typing is this one
-    private fun takeFieldText() {
-        typedSearch.cancel()
-        query = fieldText.takeIf { it.isNotBlank() }
     }
 
     //whether the sheet's filters narrow the list, after every change (BUGS #16a). The search text does not
@@ -361,38 +337,9 @@ class SearchPresenter @Inject constructor(
         showFilterIcon()
     }
 
-    //the keyboard's search key, at once, whatever the pause; the field's text came already (onQueryTextChanged)
-    fun onQuerySearch(query: String?) {
-        typedSearch.cancel()
-        this.query = query
-        newList()
-    }
+    fun onQuerySearch(query: String?) = typedSearch.onSubmitted(query)
 
-    //every change of the field's text, sent back so a rebuilt screen (a rotation) shows it, sent or not
-    //(P10-T2 Q18). The same text again (a restored field, or one set by showQuery) changes nothing. An
-    //empty or blank field (its ✕, or the text deleted) drops the search at once: the keyboard's search key
-    //does nothing on it, so this is how a search is dropped. Any other text is searched after a pause in
-    //typing, unless «Искать при вводе» is off or the list already shows it (P10-T3 Q7 b; the site searches
-    //as you type too, any length). Each letter starts the pause again
-    fun onQueryTextChanged(text: String) {
-        if (text == fieldText) return
-        fieldText = text
-        viewState.showQuery(text)
-        typedSearch.cancel()
-        when {
-            text.isBlank() -> if (query != null) {
-                query = null
-                newList()
-            }
-            settings.searchAsYouType && text.trim() != query?.trim() -> typedSearch.start {
-                Completable.timer(TYPED_SEARCH_DELAY_MS, TimeUnit.MILLISECONDS, AndroidSchedulers.mainThread())
-                        .subscribe {
-                            query = text
-                            newList()
-                        }
-            }
-        }
-    }
+    fun onQueryTextChanged(text: String) = typedSearch.onTextChanged(text)
 
     fun onSettingsClicked() = viewState.showSettingsSheet(settings, interactor.isSignedIn())
 
@@ -410,7 +357,7 @@ class SearchPresenter @Inject constructor(
     private fun applySettings(newSettings: CatalogSettings) {
         settings = newSettings
         viewState.showSettings(newSettings)
-        if (!newSettings.searchAsYouType) typedSearch.cancel()
+        if (!newSettings.searchAsYouType) typedSearch.cancelPause()
         redraw()
     }
 

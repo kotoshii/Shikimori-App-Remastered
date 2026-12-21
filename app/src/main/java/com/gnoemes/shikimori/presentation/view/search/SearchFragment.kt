@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
@@ -31,7 +30,6 @@ import com.gnoemes.shikimori.presentation.view.search.filter.FilterFragment
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.GridItemDecorator
-import com.gnoemes.shikimori.utils.widgets.OverlapHeaderScrollingBehavior
 import dagger.android.AndroidInjector
 import dagger.android.DispatchingAndroidInjector
 import dagger.android.support.HasSupportFragmentInjector
@@ -113,10 +111,7 @@ class SearchFragment : BasePaginationFragment<Any, SearchPresenter, SearchView>(
             }
         }
 
-        with(binding.toolbarCard.searchView) {
-            setOnQueryTextListener(searchViewQueryListener)
-            applyAppStyle()
-        }
+        binding.toolbarCard.searchView.setUpTypedSearch(this, getPresenter()::onQueryTextChanged, getPresenter()::onQuerySearch)
 
         with(defaultList.recyclerView) {
             adapter = this@SearchFragment.adapter
@@ -148,11 +143,7 @@ class SearchFragment : BasePaginationFragment<Any, SearchPresenter, SearchView>(
             addOnScrollListener(nextPageListener)
         }
 
-        defaultList.refreshLayout.layoutParams = (defaultList.refreshLayout.layoutParams as? CoordinatorLayout.LayoutParams)?.apply {
-            behavior = OverlapHeaderScrollingBehavior()
-        }
-        //the pull's circle starts behind the bar and stops below it
-        defaultList.refreshLayout.setProgressViewOffset(false, context!!.dp(24), context!!.dp(96))
+        defaultList.refreshLayout.placeUnderSearchBar()
 
         binding.fab.setOnClickListener { getPresenter().onFilterClicked() }
     }
@@ -163,21 +154,6 @@ class SearchFragment : BasePaginationFragment<Any, SearchPresenter, SearchView>(
         binding.appBarLayout.setExpanded(true)
         val field = binding.toolbarCard.searchView.findViewById<View>(R.id.search_src_text) ?: return
         if (field.requestFocus()) context?.inputMethodManager()?.showSoftInput(field, 0)
-    }
-
-    private val searchViewQueryListener = object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
-        override fun onQueryTextSubmit(query: String?): Boolean {
-            getPresenter().onQuerySearch(query)
-            hideSoftInput()
-            return true
-        }
-
-        //every change: the presenter keeps what the field shows (P10-T2 Q18); an empty or blank field drops
-        //the search
-        override fun onQueryTextChange(newText: String?): Boolean {
-            getPresenter().onQueryTextChanged(newText.orEmpty())
-            return true
-        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -270,12 +246,7 @@ class SearchFragment : BasePaginationFragment<Any, SearchPresenter, SearchView>(
         binding.toolbarCard.searchView.queryHint = resources.getStringArray(R.array.search_types)[newTypePos]
     }
 
-    //comes again with every change of the field's text: set only when it differs, as setting the field's
-    //own text again moves the cursor to the end
-    override fun showQuery(query: String) {
-        val field = binding.toolbarCard.searchView
-        if (field.query.toString() != query) field.setQuery(query, false)
-    }
+    override fun showQuery(query: String) = binding.toolbarCard.searchView.showTypedText(query)
 
     //a catalog opened with a genre or studio: its type came with it, so the back arrow takes the type
     //picker's place (P10-T2 Q4)
