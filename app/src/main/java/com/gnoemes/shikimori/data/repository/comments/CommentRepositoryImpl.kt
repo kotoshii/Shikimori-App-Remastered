@@ -1,15 +1,26 @@
 package com.gnoemes.shikimori.data.repository.comments
 
 import com.gnoemes.shikimori.data.network.CommentApi
+import com.gnoemes.shikimori.data.network.CommentWriteApi
+import com.gnoemes.shikimori.data.repository.common.WriteAnswerReader
 import com.gnoemes.shikimori.data.repository.comments.converter.CommentResponseConverter
+import com.gnoemes.shikimori.entity.comment.data.CommentCreateBody
+import com.gnoemes.shikimori.entity.comment.data.CommentCreateRequest
+import com.gnoemes.shikimori.entity.comment.data.CommentUpdateBody
+import com.gnoemes.shikimori.entity.comment.data.CommentUpdateRequest
 import com.gnoemes.shikimori.entity.comment.domain.Comment
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import io.reactivex.Single
+import okhttp3.ResponseBody
+import retrofit2.Response
 import javax.inject.Inject
 
 class CommentRepositoryImpl @Inject constructor(
         private val api: CommentApi,
+        private val writeApi: CommentWriteApi,
+        private val reader: WriteAnswerReader,
         private val converter: CommentResponseConverter
 ) : CommentRepository {
 
@@ -21,4 +32,17 @@ class CommentRepositoryImpl @Inject constructor(
     override fun getComment(id: Long): Single<Comment> =
             api.getComment(id)
                     .map(converter::convertResponse)
+
+    override fun create(commentableId: Long, type: CommentableType, body: String, isOfftopic: Boolean): Single<WriteResult<Comment>> =
+            writeApi.create(CommentCreateRequest(CommentCreateBody(body, commentableId, type, isOfftopic)))
+                    .map(::readComment)
+                    .onErrorReturn(reader::failed)
+
+    override fun update(id: Long, body: String): Single<WriteResult<Comment>> =
+            writeApi.update(id, CommentUpdateRequest(CommentUpdateBody(body)))
+                    .map(::readComment)
+                    .onErrorReturn(reader::failed)
+
+    private fun readComment(response: Response<ResponseBody>): WriteResult<Comment> =
+            reader.read(response) { json -> reader.comment(json)?.let(converter::convertResponse) }
 }
