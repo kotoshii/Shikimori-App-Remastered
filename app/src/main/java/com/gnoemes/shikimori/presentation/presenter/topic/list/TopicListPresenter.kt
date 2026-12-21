@@ -1,13 +1,16 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.list
 
+import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.domain.tierlist.TierlistInteractor
 import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardSkeleton
@@ -23,6 +26,7 @@ import com.gnoemes.shikimori.utils.siteForm
 import com.gnoemes.shikimori.utils.siteUrl
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.functions.BiFunction
 import io.reactivex.schedulers.Schedulers
 import javax.inject.Inject
 
@@ -30,6 +34,7 @@ import javax.inject.Inject
 class TopicListPresenter @Inject constructor(
         private val interactor: TopicInteractor,
         private val contentInteractor: ContentTopicsInteractor,
+        private val tierlistInteractor: TierlistInteractor,
         private val userInteractor: UserInteractor,
         private val converter: TopicViewModelConverter,
         private val topicResourceProvider: TopicResourceProvider
@@ -43,6 +48,11 @@ class TopicListPresenter @Inject constructor(
 
     //whether the list on screen was loaded for a guest; null before the first load
     private var loadedForGuest: Boolean? = null
+
+    //the tierlists of every page read so far, by their topics' ids. The site is asked as a guest: a signed-in user can see
+    //tierlists that are not there, and then the rest stand further down here than on the site
+    private var tierlistCards: Map<Long, TierlistCard> = emptyMap()
+    private var haveTierlistNamesFailed = false
 
     private val isGuest: Boolean
         get() = !userInteractor.isSignedIn()
@@ -97,15 +107,39 @@ class TopicListPresenter @Inject constructor(
         return { page: Int ->
             getTopics(page)
                     .observeOn(Schedulers.computation())
-                    .map { page -> page.map { converter.convertCards(it, withForum = forum == ForumType.ALL || type is TopicListType.Hot) } }
+                    .map { page ->
+                        page.map { converter.convertCards(it, withForum = forum == ForumType.ALL || type is TopicListType.Hot, tierlistCards) }
+                    }
                     .observeOn(AndroidSchedulers.mainThread())
         }
     }
 
     private fun getTopics(page: Int): Single<Page<Topic>> = when (val type = type) {
-        is TopicListType.Forum -> interactor.getList(type.type, page, pageSize)
+        is TopicListType.Forum ->
+            if (type.type == ForumType.TIERLISTS) getTierlists(page) else interactor.getList(type.type, page, pageSize)
         is TopicListType.Hot -> wholeList(page) { interactor.getHotTopics() }
         is TopicListType.Content -> wholeList(page) { contentInteractor.getAll() }
+    }
+
+    /**
+     * The api's topics lack the tierlists' names and votes, so the same page of the site's own list is read next to them.
+     * When only that one fails, the list opens all the same, without them.
+     */
+    private fun getTierlists(page: Int): Single<Page<Topic>> = Single.zip(
+            interactor.getList(ForumType.TIERLISTS, page, pageSize),
+            tierlistInteractor.getCards(page)
+                    .doOnError { Log.e("Tierlists", "the names on page $page: $it") }
+                    .onErrorReturnItem(emptyMap()),
+            BiFunction { topics, cards -> topics.also { addTierlistCards(page, it.items, cards) } }
+    )
+
+    private fun addTierlistCards(page: Int, topics: List<Topic>, cards: Map<Long, TierlistCard>) {
+        tierlistCards = tierlistCards + cards
+
+        val haveFailed = cards.isEmpty() && topics.any { it.id !in tierlistCards }
+        //once, not again with every page of the list
+        if (haveFailed && (page == 1 || !haveTierlistNamesFailed)) viewState.showErrorMessage(topicResourceProvider.tierlistNamesFailed)
+        haveTierlistNamesFailed = haveFailed
     }
 
     //the list comes whole, so its first page is the last one too. The paginator can still ask for the second: after a

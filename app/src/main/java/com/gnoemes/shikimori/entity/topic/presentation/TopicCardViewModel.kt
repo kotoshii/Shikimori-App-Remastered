@@ -17,7 +17,7 @@ data class TopicCardViewModel(
         val title: String?,
         val linked: TopicCardLinkedViewModel?,
         val preview: TopicPreview?,
-        /** Only of a critique. */
+        /** Only of a critique, and of a tierlist in its own forum. */
         val votes: TopicVotesViewModel?,
         val user: UserBrief,
         val createdDate: String,

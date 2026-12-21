@@ -1,5 +1,7 @@
 package com.gnoemes.shikimori.di.topic
 
+import com.gnoemes.shikimori.domain.tierlist.TierlistInteractor
+import com.gnoemes.shikimori.domain.tierlist.TierlistInteractorImpl
 import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractorImpl
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
@@ -15,4 +17,7 @@ interface TopicInteractorModule {
 
     @Binds
     fun bindContentInteractor(interactor: ContentTopicsInteractorImpl): ContentTopicsInteractor
+
+    @Binds
+    fun bindTierlistInteractor(interactor: TierlistInteractorImpl): TierlistInteractor
 }

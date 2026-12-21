@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.entity.common.domain.LinkedContent
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.manga.domain.Manga
+import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardLinkedViewModel
@@ -61,8 +62,8 @@ class TopicViewModelConverterImpl @Inject constructor(
         )
     }
 
-    override fun convertCards(topics: List<Topic>, withForum: Boolean): List<TopicCardViewModel> =
-            topics.map { convertCard(it, withForum) }
+    override fun convertCards(topics: List<Topic>, withForum: Boolean, tierlists: Map<Long, TierlistCard>): List<TopicCardViewModel> =
+            topics.map { convertCard(it, withForum, tierlist = tierlists[it.id]) }
 
     override fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel> =
             topics.map { convertCard(it, withForum = true, isCompact = true) }
@@ -82,22 +83,24 @@ class TopicViewModelConverterImpl @Inject constructor(
         )
     }
 
-    private fun convertCard(topic: Topic, withForum: Boolean, isCompact: Boolean = false): TopicCardViewModel {
+    private fun convertCard(topic: Topic, withForum: Boolean, isCompact: Boolean = false, tierlist: TierlistCard? = null): TopicCardViewModel {
         //a compact card needs it too: only the preview knows that a collection has spoilers
         val preview = previews.convert(topic)
         val spoilers = TopicTagViewModel(context.getString(R.string.topic_tag_spoilers), R.color.topic_spoilers)
                 .takeIf { (preview as? TopicPreview.Posters)?.isSpoiler == true }
         val tags = listOfNotNull(convertTag(topic), spoilers)
         val isNamedByLinked = topic.linked != null && topic.type in NAMED_BY_LINKED
+        val votes = topic.critique?.let { TopicVotesViewModel(it.votesFor, it.votesAgainst) }
+                ?: tierlist?.let { TopicVotesViewModel(it.votesFor, it.votesAgainst) }
 
         return TopicCardViewModel(
                 topic.id,
                 tags,
                 topic.forumName.takeIf { withForum && tags.isEmpty() },
-                topic.title.takeUnless { isNamedByLinked },
+                (tierlist?.name ?: topic.title).takeUnless { isNamedByLinked },
                 topic.linked?.let { convertCardLinked(it, isNamedByLinked, isCompact) },
                 preview.takeUnless { isCompact },
-                topic.critique?.let { TopicVotesViewModel(it.votesFor, it.votesAgainst) },
+                votes,
                 topic.user,
                 dateTimeConverter.convertDateAgoToString(topic.dateCreated),
                 topic.commentsCount,

@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.converter
 
+import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
@@ -10,8 +11,11 @@ interface TopicViewModelConverter {
     /** The topic page's post, with the wall the api sends apart (`html_footer`). */
     fun convertTopic(it: Topic): TopicViewModel
 
-    /** A list's cards. [withForum]: the list mixes forums, so a topic without a tag shows its forum. */
-    fun convertCards(topics: List<Topic>, withForum: Boolean): List<TopicCardViewModel>
+    /**
+     * A list's cards. [withForum]: the list mixes forums, so a topic without a tag shows its forum. [tierlists]: what the
+     * tierlists among the topics are called, by the topics' ids; one that is not there keeps the topic's own title.
+     */
+    fun convertCards(topics: List<Topic>, withForum: Boolean, tierlists: Map<Long, TierlistCard> = emptyMap()): List<TopicCardViewModel>
 
     /** Compact cards for a block of a page: a title of one line, no preview, and what the topic is about in one line. */
     fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel>

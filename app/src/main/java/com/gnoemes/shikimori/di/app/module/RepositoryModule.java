@@ -18,6 +18,8 @@ import com.gnoemes.shikimori.data.repository.rates.RatesRepository;
 import com.gnoemes.shikimori.data.repository.rates.RatesRepositoryImpl;
 import com.gnoemes.shikimori.data.repository.series.smotretanime.Anime365TokenSource;
 import com.gnoemes.shikimori.data.repository.series.smotretanime.Anime365TokenSourceImpl;
+import com.gnoemes.shikimori.data.repository.tierlist.TierlistRepository;
+import com.gnoemes.shikimori.data.repository.tierlist.TierlistRepositoryImpl;
 import com.gnoemes.shikimori.data.repository.topic.AnimeUpdateRepository;
 import com.gnoemes.shikimori.data.repository.topic.AnimeUpdateRepositoryImpl;
 import com.gnoemes.shikimori.data.repository.topic.TopicRepository;
@@ -63,6 +65,10 @@ public interface RepositoryModule {
     @Binds
     @Reusable
     ContestRepository bindContestRepository(ContestRepositoryImpl repository);
+
+    @Binds
+    @Reusable
+    TierlistRepository bindTierlistRepository(TierlistRepositoryImpl repository);
 
     @Binds
     @Reusable

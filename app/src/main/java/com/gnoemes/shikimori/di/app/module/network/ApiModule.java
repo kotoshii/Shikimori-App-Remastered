@@ -20,7 +20,7 @@ import retrofit2.Retrofit;
 
 @Module(includes = {RetrofitModule.class, CommonNetworkModule.class, VideoNetworkModule.class,
         AuthCommonNetworkModule.class, GraphqlNetworkModule.class,
-        GithubNetworkModule.class})
+        GithubNetworkModule.class, SiteNetworkModule.class})
 public interface ApiModule {
 
     @Singleton

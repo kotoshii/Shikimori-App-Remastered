@@ -466,6 +466,7 @@
 
     <string name="topic_list_empty">Здесь пока нет топиков</string>
     <string name="topic_hot_empty">Сейчас нет обсуждаемых тем</string>
+    <string name="tierlist_names_failed">Не удалось загрузить названия тирлистов.</string>
 
     <!--the site's forms, opened from the top of a topic list-->
     <string name="topic_write_news">Написать новость</string>
