@@ -186,14 +186,7 @@ class SearchFragment : BasePaginationFragment<Any, SearchPresenter, SearchView>(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun showFilter(type: Type, filters: HashMap<String, MutableList<FilterItem>>, categories: List<FilterCategory>?, sorts: List<FilterItem>?, searching: Boolean) {
-        hideSoftInput()
-        val tag = "filterDialog"
-        val fragment = fragmentManager?.findFragmentByTag(tag)
-        if (fragment == null) {
-            val filter = FilterFragment.newInstance(type, filters, categories, sorts, searching)
-            filter.setTargetFragment(this, 42)
-            postViewAction { filter.show(fragmentManager!!, tag) }
-        }
+        FilterFragment.open(this, type, filters, categories, sorts, searching)
     }
 
     override fun showTypeSheet(currentPos: Int) {

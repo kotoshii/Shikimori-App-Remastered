@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.converter
 
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
@@ -17,6 +18,9 @@ interface TopicViewModelConverter {
      * topic's own title, an 18+ one is «Тирлист 18+».
      */
     fun convertCards(topics: List<Topic>, withForum: Boolean, tierlists: Map<Long, TierlistCard>? = null): List<TopicCardViewModel>
+
+    /** The site's list of tierlists: the same cards, with the tierlists' own ids. */
+    fun convertTierlists(tierlists: List<TierlistPreview>): List<TopicCardViewModel>
 
     /** Compact cards for a block of a page: a title of one line, no preview, and what the topic is about in one line. */
     fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel>

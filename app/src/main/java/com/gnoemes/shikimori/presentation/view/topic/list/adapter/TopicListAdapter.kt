@@ -11,15 +11,17 @@ class TopicListAdapter(
         imageLoader: ImageLoader,
         navigationCallback: (Type, Long) -> Unit,
         siteFormCallback: () -> Unit,
-        hasPictures: Boolean
+        hasPictures: Boolean,
+        siteFormPlace: TopicSiteFormAdapterDelegate.Place = TopicSiteFormAdapterDelegate.Place.LIST,
+        nicknameCallback: (String) -> Unit = {}
 ) : BasePaginationAdapter() {
 
     override val pageLoadingRow: Any = PageSkeletonItem
 
     init {
         delegatesManager.apply {
-            addDelegate(TopicSiteFormAdapterDelegate(siteFormCallback))
-            addDelegate(TopicCardAdapterDelegate(imageLoader, navigationCallback))
+            addDelegate(TopicSiteFormAdapterDelegate(siteFormCallback, siteFormPlace))
+            addDelegate(TopicCardAdapterDelegate(imageLoader, navigationCallback, nicknameCallback = nicknameCallback))
             addDelegate(TopicCardSkeletonAdapterDelegate())
             addDelegate(TopicPageSkeletonAdapterDelegate(hasPictures))
         }

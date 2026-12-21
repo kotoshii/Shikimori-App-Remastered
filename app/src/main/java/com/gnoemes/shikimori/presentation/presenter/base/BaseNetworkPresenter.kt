@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.base
 
 import android.util.Log
 import com.gnoemes.shikimori.domain.common.LinkLookup
+import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.anime.domain.Screenshot
 import com.gnoemes.shikimori.entity.anime.domain.ScreenshotsNavigationData
 import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
@@ -14,6 +15,8 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListene
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.presentation.view.base.activity.BaseNetworkView
+import com.gnoemes.shikimori.utils.SiteForm
+import com.gnoemes.shikimori.utils.appendHostIfNeed
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.disposables.Disposable
 import javax.inject.Inject
@@ -81,6 +84,22 @@ abstract class BaseNetworkPresenter<View : BaseNetworkView> : BaseNavigationPres
 
     /** A [LoadSlot] for the loads that replace each other on this screen; it closes with the screen. */
     protected fun loadSlot(): LoadSlot = LoadSlot().also { it.addToDisposables() }
+
+    /**
+     * Opens a [form] of the site, which lets only a signed-in user fill it in. When the app has signed the user out since the
+     * page was loaded, it says so, and [reload] loads the page as a guest's.
+     */
+    protected fun openSiteForm(form: SiteForm, userInteractor: UserInteractor, reload: () -> Unit) {
+        if (!userInteractor.isSignedIn()) {
+            viewState.showErrorMessage(commonResources.needAuth)
+            reload()
+            return
+        }
+
+        userInteractor.getMyUserId()
+                .subscribe({ onOpenWeb(form.path(it).appendHostIfNeed()) }, this::showErrorText)
+                .addToDisposables()
+    }
 
     protected open fun processErrors(throwable: Throwable) {
         val message = errorMessage(throwable)

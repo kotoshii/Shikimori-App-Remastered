@@ -20,13 +20,15 @@ import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /**
- * A topic of any kind. A tap opens it, but for a tap on what it is about or on its author, which opens that.
+ * A topic of any kind. A tap opens it, but for a tap on what it is about or on its author, which opens that. An author
+ * without an id goes to [nicknameCallback]: only the site's list of tierlists has them.
  * [isCompact]: the lower card of a block of a page (`TopicViewModelConverter.convertCompactCards`).
  */
 class TopicCardAdapterDelegate(
         private val imageLoader: ImageLoader,
         private val navigationCallback: (Type, Long) -> Unit,
-        private val isCompact: Boolean = false
+        private val isCompact: Boolean = false,
+        private val nicknameCallback: (String) -> Unit = {}
 ) : AbsListItemAdapterDelegate<TopicCardViewModel, Any, TopicCardAdapterDelegate.ViewHolder>() {
 
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicCardViewModel
@@ -44,7 +46,7 @@ class TopicCardAdapterDelegate(
         private val linkedTitle = LinkedTitleViewHolder(binding.linkedTitleView, imageLoader, navigationCallback)
         private val linkedCompact = LinkedTitleViewHolder(binding.linkedCompactView, imageLoader, navigationCallback)
         private val preview = TopicPreviewViewHolder(binding.previewView, imageLoader)
-        private val author = AuthorLineViewHolder(binding.authorView, imageLoader, navigationCallback)
+        private val author = AuthorLineViewHolder(binding.authorView, imageLoader, navigationCallback, nicknameCallback)
 
         private lateinit var item: TopicCardViewModel
 
@@ -85,7 +87,7 @@ class TopicCardAdapterDelegate(
 
             preview.bind(item.preview)
 
-            author.bind(item.user, item.createdDate)
+            author.bind(item.author, item.createdDate)
             binding.votesView.root.visibleIf { item.votes != null }
             binding.votesView.votesUpView.text = item.votes?.up?.toString()
             binding.votesView.votesDownView.text = item.votes?.down?.toString()

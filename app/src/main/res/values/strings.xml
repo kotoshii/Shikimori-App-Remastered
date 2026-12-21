@@ -477,6 +477,7 @@
     <string name="tierlist_names_failed">Не удалось загрузить названия тирлистов.</string>
 
     <!--the site's list of tierlists, in its words-->
+    <string name="tierlist_search_hint">Название тирлиста</string>
     <string name="filter_tierlist_filled">Заполнен</string>
     <string name="tierlist_sort_popular">Популярные</string>
     <string name="tierlist_sort_new">Новые</string>

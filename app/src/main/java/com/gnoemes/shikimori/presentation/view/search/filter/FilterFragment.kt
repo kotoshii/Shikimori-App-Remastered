@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.view.search.filter
 import android.content.Context
 import android.os.Bundle
 import android.view.View
+import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.transition.ChangeBounds
@@ -45,17 +46,24 @@ class FilterFragment : BaseFilterDialogFragment<FilterPresenter, FilterView>(), 
         private const val SORTS_KEY = "SORTS_KEY"
         private const val SEARCHING_KEY = "SEARCHING_KEY"
         private const val SORT_REQUEST = "SORT_REQUEST"
+        private const val TAG = "filterDialog"
 
         /**
-         * The sheet; with the [categories] and [sorts] when the catalog has them, so it opens filled.
-         * [searching]: «Применить» will search a text, so the sort does not apply.
+         * Opens the sheet over [screen], which gets the chosen filters; with the [categories] and [sorts] when the screen
+         * has them, so it opens filled. [searching]: «Применить» will search a text, so the sort does not apply.
          */
-        fun newInstance(type: Type, filters: HashMap<String, MutableList<FilterItem>>?,
-                        categories: List<FilterCategory>?, sorts: List<FilterItem>?, searching: Boolean) =
-                withFilters(FilterFragment(), type, filters, categories).apply {
-                    arguments?.putParcelableArrayList(SORTS_KEY, sorts?.let { ArrayList(it) })
-                    arguments?.putBoolean(SEARCHING_KEY, searching)
-                }
+        fun <S> open(screen: S, type: Type, filters: HashMap<String, MutableList<FilterItem>>?,
+                     categories: List<FilterCategory>?, sorts: List<FilterItem>?, searching: Boolean) where S : Fragment, S : FilterCallback {
+            val manager = screen.fragmentManager ?: return
+            if (manager.findFragmentByTag(TAG) != null) return
+            screen.hideSoftInput()
+
+            val sheet = withFilters(FilterFragment(), type, filters, categories)
+            sheet.arguments?.putParcelableArrayList(SORTS_KEY, sorts?.let { ArrayList(it) })
+            sheet.arguments?.putBoolean(SEARCHING_KEY, searching)
+            sheet.setTargetFragment(screen, 42)
+            sheet.show(manager, TAG)
+        }
     }
 
     //as high as its rows for the tierlists, which have two; the catalog's fill the screen

@@ -23,7 +23,6 @@ import com.gnoemes.shikimori.presentation.presenter.base.BasePaginationPresenter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListView
-import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.gnoemes.shikimori.utils.siteForm
 import com.gnoemes.shikimori.utils.siteUrl
 import io.reactivex.Single
@@ -174,18 +173,7 @@ class TopicListPresenter @Inject constructor(
     fun onOpenSite() = onOpenWeb(forum?.siteUrl)
 
     fun onSiteFormClicked() {
-        val form = forum?.siteForm ?: return
-
-        //the app has signed the user out since the list was loaded
-        if (isGuest) {
-            viewState.showErrorMessage(commonResources.needAuth)
-            loadAnew()
-            return
-        }
-
-        userInteractor.getMyUserId()
-                .subscribe({ onOpenWeb(form.path(it).appendHostIfNeed()) }, this::showErrorOverContent)
-                .addToDisposables()
+        forum?.siteForm?.let { openSiteForm(it, userInteractor, ::loadAnew) }
     }
 
     private companion object {
