@@ -8,10 +8,12 @@ import com.gnoemes.shikimori.data.repository.tierlist.converter.TierlistPageConv
 import com.gnoemes.shikimori.data.repository.user.UserRepository
 import com.gnoemes.shikimori.entity.app.domain.exceptions.CensoredPageException
 import com.gnoemes.shikimori.entity.common.data.graphql.GraphqlRequest
+import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFillers
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.utils.network.ShikimoriSiteCookies
 import io.reactivex.Observable
@@ -34,6 +36,10 @@ class TierlistRepositoryImpl @Inject constructor(
     override fun getCards(page: Int): Single<Map<Long, TierlistCard>> =
             Single.defer { api.getForumTierlists(page, cookies()) }
                     .map { cardsConverter.convert(it.content) }
+
+    override fun getTierlists(query: Map<String, String>, page: Int): Single<Page<TierlistPreview>> =
+            Single.defer { api.getTierlists(page, query, cookies()) }
+                    .map { Page(cardsConverter.convertList(it.content), isLast = it.postloader.isNullOrBlank()) }
 
     override fun getTierlist(id: Long, userId: Long?, isCensored: Boolean): Single<Tierlist> =
             getPage(isCensored) { cookies -> if (userId == null) api.getTierlist(id, cookies) else api.getTierlist(id, userId, cookies) }

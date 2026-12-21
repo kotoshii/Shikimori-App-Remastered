@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.converter
 
+import com.gnoemes.shikimori.data.repository.tierlist.converter.TierlistCardsConverter
 import com.gnoemes.shikimori.entity.common.domain.LinkedContent
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
@@ -93,6 +94,18 @@ class TopicPreviewConverterTest {
         val posters = postersPreview(parse(html))!!
         assertTrue(posters.isSpoiler)
         assertTrue(posters.isCensored)
+    }
+
+    @Test
+    fun `the cards of the site's list of tierlists have the same posters`() {
+        val stream = javaClass.getResourceAsStream("/tierlist/catalog_page.html")!!
+        val posters = TierlistCardsConverter().convertList(stream.bufferedReader(Charsets.UTF_8).readText())
+                .map { postersPreview(parse(it.postersHtml))!! }
+
+        assertTrue(posters.all { preview -> preview.urls.size == 6 && preview.urls.all { it!!.startsWith("https://") } })
+        assertEquals(137, posters.first().more)
+        assertEquals(listOf(false, false, true, false), posters.map { it.isSpoiler })
+        assertEquals(listOf(false, false, false, true), posters.map { it.isCensored })
     }
 
     @Test

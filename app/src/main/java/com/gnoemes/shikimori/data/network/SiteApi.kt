@@ -8,6 +8,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.QueryMap
 
 /**
  * What the site's own pages load, for data that the api does not have. No api: shikimori can change it at any time, so
@@ -21,6 +22,19 @@ interface SiteApi {
      */
     @GET("/forum/tierlists/p-{page}.json")
     fun getForumTierlists(@Path("page") page: Int, @Header("Cookie") cookies: String?): Single<SitePageResponse>
+
+    /**
+     * A page of the site's list of all tierlists (`/tierlists`), 20 cards; past the last one it is the last one again.
+     * [query]: `search`, `order`, `type` and `filled`, as the page's own address takes them; a value that the site does not
+     * know is ignored. The 18+ ones, and `filled`, need the [cookies] of a user signed in on the site.
+     * tools/check_tierlists.py
+     */
+    @GET("/tierlists/catalog_page")
+    fun getTierlists(
+            @Query("page") page: Int,
+            @QueryMap query: Map<String, String>,
+            @Header("Cookie") cookies: String?
+    ): Single<SitePageResponse>
 
     /**
      * The page of a tierlist with one user's board, empty when that user has not filled it. The site sends it on to the

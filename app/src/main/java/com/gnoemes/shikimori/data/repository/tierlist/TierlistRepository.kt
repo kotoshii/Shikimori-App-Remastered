@@ -1,9 +1,11 @@
 package com.gnoemes.shikimori.data.repository.tierlist
 
+import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFillers
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import io.reactivex.Single
 
@@ -11,6 +13,9 @@ interface TierlistRepository {
 
     /** A page of the site's forum «Тирлисты», by the ids of the tierlists' topics; empty past the last page. */
     fun getCards(page: Int): Single<Map<Long, TierlistCard>>
+
+    /** A page of the site's list of all tierlists. [query]: `SearchQueryBuilder.createTierlistsQuery`. */
+    fun getTierlists(query: Map<String, String>, page: Int): Single<Page<TierlistPreview>>
 
     /**
      * A tierlist with the board of the user [userId]; null for its own page, with an empty board. An 18+ one that the site

@@ -123,7 +123,8 @@ internal class HtmlContentReader(
             el.hasClass("b-video") -> video(el)?.let { sink.block(Block.VideoCard(it)) }
             el.hasClass("b-shiki_wall") -> wall(el)?.let { sink.block(it) }
             el.hasClass("collection-row") && (el.hasClass("is-spoilers") || el.hasClass("is-censored")) -> markedCards(el, sink, style)
-            tag == "article" && el.hasClass("b-catalog_entry") -> sink.block(Block.Cards(listOf(card(el)), null))
+            //the site's list of tierlists puts its «ещё +N» tile into a card of its own: there it is read below
+            tag == "article" && el.hasClass("b-catalog_entry") && el.selectFirst("a.see-more") == null -> sink.block(Block.Cards(listOf(card(el)), null))
             tag == "a" && el.hasClass("see-more") -> more(el)?.let { sink.block(Block.Cards(emptyList(), it)) }
             el.hasClass("critique-stars") -> ratings(el)?.let { sink.block(it) }
             el.hasClass("poll-placeholder") -> poll(el)?.let { sink.block(it) }
