@@ -29,6 +29,18 @@ class ShikimoriSiteCookies @Inject constructor() {
         private val OLD_HOSTS = listOf("shikimori.one", "shikimori.me", "shikimori.org")
     }
 
+    /**
+     * The cookies as a request to the site sends them, for what it shows only to its signed-in users; null when there are
+     * none. The login among them can be too old: the site then answers as to a guest.
+     */
+    fun header(): String? = try {
+        CookieManager.getInstance().getCookie(BuildConfig.ShikimoriBaseUrl)
+    } catch (e: Exception) {
+        //a phone whose WebView is turned off or is being updated
+        Log.w(TAG, "no cookies: $e")
+        null
+    }
+
     fun forget() {
         val cookies = CookieManager.getInstance()
         val hosts = listOfNotNull(BuildConfig.ShikimoriBaseUrl.toUri().host) + OLD_HOSTS

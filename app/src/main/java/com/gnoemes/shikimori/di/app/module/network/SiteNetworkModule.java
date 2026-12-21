@@ -15,8 +15,9 @@ import retrofit2.Converter;
 import retrofit2.Retrofit;
 
 /**
- * The site's own pages, for the little that the api lacks. Asked as a guest: no token and no cookies. The User-Agent is
- * OkHttp's own, without the app's name: only the api asks for that one.
+ * The site's own pages, for the little that the api lacks. No token, as the pages do not know it; a call that needs the
+ * site's own login sends its cookies itself (ShikimoriSiteCookies). The User-Agent is OkHttp's own, without the app's
+ * name: only the api asks for that one.
  */
 @Module
 public interface SiteNetworkModule {

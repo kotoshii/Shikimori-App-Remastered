@@ -49,8 +49,8 @@ class TopicListPresenter @Inject constructor(
     //whether the list on screen was loaded for a guest; null before the first load
     private var loadedForGuest: Boolean? = null
 
-    //the tierlists of every page read so far, by their topics' ids. The site is asked as a guest: a signed-in user can see
-    //tierlists that are not there, and then the rest stand further down here than on the site
+    //the tierlists of every page read so far, by their topics' ids. Without the site's own login its list has no 18+ ones,
+    //which the api's list for a signed-in user has, and then the rest stand further down here than there
     private var tierlistCards: Map<Long, TierlistCard> = emptyMap()
     private var haveTierlistNamesFailed = false
 

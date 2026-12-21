@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.data.network
 import com.gnoemes.shikimori.entity.common.data.SitePageResponse
 import io.reactivex.Single
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Path
 
 /**
@@ -11,7 +12,10 @@ import retrofit2.http.Path
  */
 interface SiteApi {
 
-    /** A page of the forum «Тирлисты», 8 cards; past the last one it has no content. tools/check_tierlists.py */
+    /**
+     * A page of the forum «Тирлисты», 8 cards; past the last one it has no content. The 18+ ones are there only with the
+     * [cookies] of a user signed in on the site; null asks as a guest. tools/check_tierlists.py
+     */
     @GET("/forum/tierlists/p-{page}.json")
-    fun getForumTierlists(@Path("page") page: Int): Single<SitePageResponse>
+    fun getForumTierlists(@Path("page") page: Int, @Header("Cookie") cookies: String?): Single<SitePageResponse>
 }
