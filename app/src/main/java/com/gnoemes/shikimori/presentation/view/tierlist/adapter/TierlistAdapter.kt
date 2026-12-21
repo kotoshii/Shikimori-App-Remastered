@@ -34,14 +34,14 @@ class TierlistAdapter(
 
     init {
         delegatesManager.apply {
-            addDelegate(LayoutRowAdapterDelegate(TierlistSkeletonRow, R.layout.item_tierlist_skeleton))
+            addDelegate(BoardSkeletonAdapterDelegate(TierlistSkeletonRow, R.layout.item_tierlist_skeleton))
             addDelegate(TopicAuthorAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(TierlistHeadAdapterDelegate(discussionCallback, rateCallback))
             addDelegate(TierlistDescriptionAdapterDelegate(imageLoader, textListener))
             addDelegate(BlockErrorAdapterDelegate<TierlistBlock> { retryCallback() })
             addDelegate(BlockHeaderAdapterDelegate<TierlistBlock>({}, { fillCallback() }))
             addDelegate(BoardSwitchAdapterDelegate(boardCallback))
-            addDelegate(LayoutRowAdapterDelegate(BoardSkeletonRow, R.layout.item_tierlist_board_skeleton))
+            addDelegate(BoardSkeletonAdapterDelegate(BoardSkeletonRow, R.layout.item_tierlist_board_skeleton))
             addDelegate(TierlistGuestAdapterDelegate())
             addDelegate(LayoutRowAdapterDelegate(TierlistNotFilledRow, R.layout.item_tierlist_not_filled))
             addDelegate(TierLineAdapterDelegate(imageLoader, navigationCallback))

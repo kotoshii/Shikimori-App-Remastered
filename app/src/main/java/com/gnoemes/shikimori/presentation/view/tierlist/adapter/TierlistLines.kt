@@ -10,7 +10,7 @@ import com.gnoemes.shikimori.entity.tierlist.presentation.TierRow
  * Cuts the page's tiers and its pool into lines as long as the screen lets them be, one row of the list each: a tierlist can
  * have hundreds of posters, and only the lines on screen are built.
  */
-class TierlistLines(private val tierColumns: Int, private val poolColumns: Int) {
+class TierlistLines(val tierColumns: Int, private val poolColumns: Int) {
 
     fun cut(rows: List<Any>): List<Any> {
         val tiers = rows.filterIsInstance<TierRow>()

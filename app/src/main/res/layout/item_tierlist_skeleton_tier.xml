@@ -1,50 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--a tier with one line of posters while it loads-->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--a tier with one line of posters while it loads. How many posters it has depends on the screen (BoardSkeletonAdapterDelegate)-->
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:baselineAligned="false"
-    android:orientation="horizontal">
-
-    <View
-        android:layout_width="76dp"
-        android:layout_height="95dp"
-        android:background="@color/colorShimmer" />
+    android:layout_height="wrap_content">
 
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingTop="6dp">
+        android:layout_width="match_parent"
+        android:layout_height="97dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
-        <include
-            layout="@layout/item_tierlist_skeleton_tile"
-            android:layout_width="48dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp" />
+        <View
+            android:layout_width="76dp"
+            android:layout_height="match_parent"
+            android:background="@color/colorShimmer" />
 
-        <include
-            layout="@layout/item_tierlist_skeleton_tile"
-            android:layout_width="48dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp" />
-
-        <include
-            layout="@layout/item_tierlist_skeleton_tile"
-            android:layout_width="48dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp" />
-
-        <include
-            layout="@layout/item_tierlist_skeleton_tile"
-            android:layout_width="48dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp" />
-
-        <include
-            layout="@layout/item_tierlist_skeleton_tile"
-            android:layout_width="48dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp" />
+        <LinearLayout
+            android:id="@+id/skeletonTilesView"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:paddingTop="6dp" />
     </LinearLayout>
-</LinearLayout>
+</com.facebook.shimmer.ShimmerFrameLayout>

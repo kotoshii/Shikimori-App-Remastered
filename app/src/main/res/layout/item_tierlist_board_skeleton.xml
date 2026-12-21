@@ -1,10 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--in the place of a tierlist's board while another one loads-->
-<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--a tierlist's board while it loads: its ring, corners and lines are the real ones (TierlistBoardDecoration), only what is
+inside them shimmers-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/OutlinedCardStyle"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingStart="9dp"
-    android:paddingEnd="9dp">
+    android:layout_marginStart="8dp"
+    android:layout_marginEnd="8dp">
 
-    <include layout="@layout/layout_tierlist_board_skeleton" />
-</com.facebook.shimmer.ShimmerFrameLayout>
+    <!--1 dp: inside the ring-->
+    <LinearLayout
+        android:id="@+id/boardSkeletonView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="1dp">
+
+        <include layout="@layout/item_tierlist_skeleton_tier" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorTileBorder" />
+
+        <include layout="@layout/item_tierlist_skeleton_tier" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorTileBorder" />
+
+        <include layout="@layout/item_tierlist_skeleton_tier" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

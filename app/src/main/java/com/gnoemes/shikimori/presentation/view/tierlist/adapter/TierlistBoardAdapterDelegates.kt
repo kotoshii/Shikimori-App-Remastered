@@ -3,6 +3,8 @@ package com.gnoemes.shikimori.presentation.view.tierlist.adapter
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import androidx.annotation.LayoutRes
+import androidx.core.view.children
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
@@ -12,6 +14,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.presentation.PoolButtonRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.PoolLineRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierLineRow
+import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDelegate
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
@@ -20,7 +23,7 @@ import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /*
  * The rows of a tierlist's page (TierlistAdapter) with its posters: the lines of the tiers, the lines of «Не распределено»
- * and its button.
+ * and its button; the board's skeleton.
  */
 
 /** Only the posters: what a tier has around all of its lines is drawn by [TierlistBoardDecoration]. */
@@ -81,6 +84,18 @@ class TierLineAdapterDelegate(
 
     private companion object {
         const val MIN_TIER_DP = 56
+    }
+}
+
+/** A skeleton with a board in it: each of its tiers gets as many posters as a line of the real one has. */
+class BoardSkeletonAdapterDelegate(row: Any, @LayoutRes layout: Int) : LayoutRowAdapterDelegate(row, layout) {
+
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = super.onCreateViewHolder(parent).also { holder ->
+        val columns = TierlistLines.of(parent.resources.configuration.screenWidthDp).tierColumns
+        holder.itemView.findViewById<ViewGroup>(R.id.boardSkeletonView).children
+                //the lines between the tiers have none
+                .mapNotNull { it.findViewById<ViewGroup>(R.id.skeletonTilesView) }
+                .forEach { tiles -> repeat(columns) { tiles.addView(tiles.inflate(R.layout.item_tierlist_skeleton_tile)) } }
     }
 }
 
