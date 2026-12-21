@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.data.network
 
 import com.gnoemes.shikimori.entity.common.data.graphql.AnimeFactsQueryResponse
+import com.gnoemes.shikimori.entity.common.data.graphql.EntryQueryResponse
 import com.gnoemes.shikimori.entity.common.data.graphql.GenreQueryResponse
 import com.gnoemes.shikimori.entity.common.data.graphql.GenreVocabularyResponse
 import com.gnoemes.shikimori.entity.common.data.graphql.GraphqlRequest
@@ -37,6 +38,10 @@ interface GraphqlApi {
     /** The ratings and v2 genres of several anime at once. */
     @POST("/api/graphql")
     fun getAnimeFacts(@Body request: GraphqlRequest): Single<AnimeFactsQueryResponse>
+
+    /** The names and posters of titles, characters or people that are known only by their ids. */
+    @POST("/api/graphql")
+    fun getEntries(@Body request: GraphqlRequest): Single<EntryQueryResponse>
 
     /** Contests are only here: the rest api has none. */
     @POST("/api/graphql")

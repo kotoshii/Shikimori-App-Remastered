@@ -1,21 +1,72 @@
 package com.gnoemes.shikimori.data.repository.tierlist
 
+import com.gnoemes.shikimori.data.local.preference.SettingsSource
+import com.gnoemes.shikimori.data.network.GraphqlApi
 import com.gnoemes.shikimori.data.network.SiteApi
 import com.gnoemes.shikimori.data.repository.tierlist.converter.TierlistCardsConverter
+import com.gnoemes.shikimori.data.repository.tierlist.converter.TierlistPageConverter
 import com.gnoemes.shikimori.data.repository.user.UserRepository
+import com.gnoemes.shikimori.entity.app.domain.exceptions.CensoredPageException
+import com.gnoemes.shikimori.entity.common.data.graphql.GraphqlRequest
+import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.utils.network.ShikimoriSiteCookies
+import io.reactivex.Observable
 import io.reactivex.Single
+import okhttp3.ResponseBody
+import retrofit2.HttpException
+import retrofit2.Response
 import javax.inject.Inject
 
 class TierlistRepositoryImpl @Inject constructor(
         private val api: SiteApi,
+        private val graphqlApi: GraphqlApi,
         private val cardsConverter: TierlistCardsConverter,
+        private val pageConverter: TierlistPageConverter,
         private val userRepository: UserRepository,
-        private val siteCookies: ShikimoriSiteCookies
+        private val siteCookies: ShikimoriSiteCookies,
+        private val settingsSource: SettingsSource
 ) : TierlistRepository {
 
     override fun getCards(page: Int): Single<Map<Long, TierlistCard>> =
-            Single.defer { api.getForumTierlists(page, if (userRepository.isSignedIn()) siteCookies.header() else null) }
+            Single.defer { api.getForumTierlists(page, cookies()) }
                     .map { cardsConverter.convert(it.content) }
+
+    //the site's cookies go only where a guest is refused: a tierlist that is not 18+ is asked for without them
+    override fun getTierlist(id: Long, userId: Long, isCensored: Boolean): Single<Tierlist> = Single.defer {
+        val cookies = cookies()
+        if (isCensored || cookies == null) getPage(id, userId, cookies)
+        else getPage(id, userId, null)
+                .onErrorResumeNext { e: Throwable -> if (e is CensoredPageException) getPage(id, userId, cookies) else Single.error(e) }
+    }
+
+    private fun getPage(id: Long, userId: Long, cookies: String?): Single<Tierlist> =
+            api.getTierlist(id, userId, cookies).map { response ->
+                val body = response.body()
+                if (!response.isSuccessful || body == null) throw pageError(response)
+                pageConverter.convert(body.string(), response.raw().request().url().toString())
+            }
+
+    //only the site's own page about it means 18+: what stands before the site can answer 403 too
+    private fun pageError(response: Response<ResponseBody>): Exception =
+            if (response.code() == HTTP_FORBIDDEN && response.errorBody()?.string()?.contains(CENSORED_PAGE_CLASS) == true) CensoredPageException()
+            else HttpException(response)
+
+    override fun getEntries(type: Type, ids: List<Long>): Single<Map<Long, TierlistEntry>> = Single.defer {
+        val queries = ids.chunked(TierlistEntriesQuery.MAX_ENTRIES).map { TierlistEntriesQuery(type, it, settingsSource.allowR18Content) }
+        Observable.fromIterable(queries)
+                .concatMapSingle { query -> graphqlApi.getEntries(GraphqlRequest(query.text)).map { query.read(it.data) } }
+                .collectInto(LinkedHashMap<Long, TierlistEntry>()) { all, entries -> entries.associateByTo(all) { it.id } }
+                .map<Map<Long, TierlistEntry>> { it }
+    }
+
+    //null for a guest of the app too, who can still have a login in the in-app browser
+    private fun cookies(): String? = if (userRepository.isSignedIn()) siteCookies.header() else null
+
+    private companion object {
+        const val HTTP_FORBIDDEN = 403
+        const val CENSORED_PAGE_CLASS = "b-age_restricted"
+    }
 }

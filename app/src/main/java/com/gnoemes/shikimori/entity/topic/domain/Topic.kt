@@ -23,6 +23,8 @@ data class Topic(
         @field:SerializedName("user") val user: UserBrief,
         @field:SerializedName("type") val type: TopicType,
         @field:SerializedName("linkedType") val linkedType: Type,
+        /** Of what the topic is about, also when the app has no [linked] for it: a tierlist. */
+        @field:SerializedName("linkedId") val linkedId: Long?,
         /** What the topic is about; a critique's title too, which the api keeps inside the critique. */
         @field:SerializedName("linked") val linked: LinkedContent?,
         /** Only of a critique's topic. */

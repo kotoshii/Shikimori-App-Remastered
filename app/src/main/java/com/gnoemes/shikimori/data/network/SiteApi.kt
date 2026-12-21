@@ -2,6 +2,8 @@ package com.gnoemes.shikimori.data.network
 
 import com.gnoemes.shikimori.entity.common.data.SitePageResponse
 import io.reactivex.Single
+import okhttp3.ResponseBody
+import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Path
@@ -18,4 +20,15 @@ interface SiteApi {
      */
     @GET("/forum/tierlists/p-{page}.json")
     fun getForumTierlists(@Path("page") page: Int, @Header("Cookie") cookies: String?): Single<SitePageResponse>
+
+    /**
+     * The page of a tierlist with one user's board, empty when that user has not filled it. The site sends it on to the
+     * page's full address. An 18+ one answers 403 without the [cookies] of a user signed in on the site.
+     */
+    @GET("/tierlists/{id}/{userId}")
+    fun getTierlist(
+            @Path("id") id: Long,
+            @Path("userId") userId: Long,
+            @Header("Cookie") cookies: String?
+    ): Single<Response<ResponseBody>>
 }

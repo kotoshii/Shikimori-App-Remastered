@@ -25,6 +25,7 @@ data class TopicResponse(
         @field:SerializedName("user") val user: UserBriefResponse,
         @field:SerializedName("type") val type: String?,
         @field:SerializedName("linked_type") private val _linkedType: Type?,
+        @field:SerializedName("linked_id") val linkedId: Long?,
         @field:SerializedName("linked") val linked: JsonElement?,
         @field:SerializedName("viewed") val isViewed: Boolean,
         @field:SerializedName("event") private val _event: TopicEvent?,
