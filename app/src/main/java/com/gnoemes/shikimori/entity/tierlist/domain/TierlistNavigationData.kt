@@ -7,9 +7,9 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class TierlistNavigationData(
         val id: Long,
-        val topicId: Long,
-        val authorId: Long,
+        /** Null when only the tierlist is known, as from a link. */
+        val authorId: Long? = null,
         /** Known to be 18+. */
-        val isCensored: Boolean,
+        val isCensored: Boolean = false,
         val userId: Long? = null
 ) : Parcelable

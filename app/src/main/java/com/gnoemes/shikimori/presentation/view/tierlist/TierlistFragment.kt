@@ -48,7 +48,7 @@ class TierlistFragment : BaseFragment<TierlistPresenter, TierlistView>(), Tierli
     private val tierlistAdapter by lazy {
         TierlistAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter(), getPresenter()::onDiscussionClicked,
                 getPresenter()::onRateClicked, getPresenter()::onFillClicked, getPresenter()::onBoardChosen,
-                getPresenter()::onPoolClicked, getPresenter()::onRetryMissing)
+                getPresenter()::onPoolClicked, getPresenter()::onBlockOpened, getPresenter()::onFillerClicked, getPresenter()::onRetryMissing)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

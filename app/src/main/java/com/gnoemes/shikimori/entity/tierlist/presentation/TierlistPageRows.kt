@@ -1,11 +1,14 @@
 package com.gnoemes.shikimori.entity.tierlist.presentation
 
+import android.os.Parcelable
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.common.presentation.AvatarTileViewModel
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesViewModel
+import kotlinx.parcelize.Parcelize
 
 /*
  * The rows of a tierlist's page (TierlistAdapter), next to its author's (TopicUserViewModel) and the shared ones of a page
@@ -15,7 +18,9 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesViewModel
 /** The parts of the page that load again by themselves, or have a button in their title. */
 enum class TierlistBlock {
     DESCRIPTION,
-    BOARD
+    BOARD,
+    RESULTS,
+    FILLERS
 }
 
 /** The whole page until it loads. */
@@ -82,6 +87,24 @@ data class TierLineRow(
 }
 
 data class PoolLineRow(val index: Int, val tiles: List<TierlistTile>)
+
+/** A row of «Топ участников»: an entry, and how many users have put it in each tier. */
+@Parcelize
+data class TierlistResultRow(
+        val id: Long,
+        val type: Type,
+        /** Null when the api does not know it. */
+        val name: String?,
+        val posterUrl: String?,
+        val counts: List<TierCountViewModel>
+) : Parcelable
+
+/** [key] gives the colour, [tier] is the tier's name. */
+@Parcelize
+data class TierCountViewModel(val key: String, val tier: String, val count: Int) : Parcelable
+
+/** Some of those who have filled the tierlist, in one line. */
+data class TierlistFillersRow(val users: List<AvatarTileViewModel>)
 
 /** «Показать все (49)», or «Свернуть» when all of them are shown. */
 data class PoolButtonRow(val count: Int, val isOpen: Boolean)

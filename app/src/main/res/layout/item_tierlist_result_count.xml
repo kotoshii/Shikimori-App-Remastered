@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--how many users have put an entry in a tier, on the tier's colour-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:layout_marginEnd="4dp"
+    android:background="@drawable/bg_type_tag"
+    android:fontFamily="sans-serif-medium"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:minWidth="28dp"
+    android:minHeight="18dp"
+    android:paddingStart="6dp"
+    android:paddingEnd="6dp"
+    android:textColor="@color/tier_name"
+    android:textSize="12sp"
+    tools:backgroundTint="@color/tier_s"
+    tools:text="167" />

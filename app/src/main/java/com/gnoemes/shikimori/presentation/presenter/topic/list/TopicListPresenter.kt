@@ -155,7 +155,7 @@ class TopicListPresenter @Inject constructor(
     private fun getTierlistPages(topics: List<Topic>, cards: List<TopicCardViewModel>): Map<Long, TierlistNavigationData> {
         if (forum != ForumType.TIERLISTS) return emptyMap()
         return topics.zip(cards).mapNotNull { (topic, card) ->
-            topic.linkedId?.let { topic.id to TierlistNavigationData(it, topic.id, topic.user.id, card.isCensored) }
+            topic.linkedId?.let { topic.id to TierlistNavigationData(it, topic.user.id, card.isCensored) }
         }.toMap()
     }
 

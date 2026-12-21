@@ -489,6 +489,11 @@
     <string name="tierlist_guest_user">Войдите, чтобы заполнить свой тирлист.</string>
     <string name="tierlist_not_filled">Этот тирлист пока не заполнен.</string>
     <string name="tierlist_pool">Не распределено</string>
+    <string name="tierlist_results">Топ участников</string>
+    <string name="tierlist_results_failed">Не удалось загрузить топ участников.</string>
+    <!--«Да, это ужас!: 167»: read aloud in place of a number on a tier's colour-->
+    <string name="tierlist_tier_count">%1$s: %2$d</string>
+    <string name="tierlist_fillers">Заполнили</string>
     <string name="tierlist_author_lists">Тирлисты автора</string>
     <string name="tierlist_unavailable">Тирлист недоступен</string>
     <string name="tierlist_unavailable_description">Возможно, его удалили.</string>

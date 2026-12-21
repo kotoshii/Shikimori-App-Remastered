@@ -6,7 +6,6 @@ import com.gnoemes.shikimori.domain.search.SearchInteractor
 import com.gnoemes.shikimori.domain.tierlist.TierlistInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
-import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.exceptions.CensoredPageException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.common.domain.Screens
@@ -16,7 +15,9 @@ import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.tierlist.presentation.BoardOwner
+import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistBlock
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistContent
+import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistResultsNavigationData
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistSkeletonRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistTopicViewModel
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
@@ -31,9 +32,10 @@ import java.net.URLEncoder
 import javax.inject.Inject
 
 /**
- * A tierlist with one user's board. The site's page has the board, the api the names and the posters of its entries and the
- * tierlist's topic. The page shows once all three have answered: without the site's page there is nothing to show, while the
- * other two have a line in their place when they fail.
+ * A tierlist with one user's board. The site's page has the board, where all the users have put the entries, who they are and
+ * which topic is the tierlist's; the api has that topic and the names and the posters of the entries. The page shows once all
+ * three have answered: without the site's page there is nothing to show, while the other two have a line in their place when
+ * they fail.
  *
  * A signed-in user can switch between their own board and the author's: each is a page of the site of its own, loaded when it
  * is first asked for.
@@ -54,8 +56,12 @@ class TierlistPresenter @Inject constructor(
 
     //the pages by the users whose boards they have
     private val boards = HashMap<Long, Tierlist>()
-    private var boardUserId = Constants.NO_ID
+    //null until the author is known, for a guest who comes from a link
+    private var boardUserId: Long? = null
     private var hasBoardFailed = false
+
+    //null until the topic has loaded, for anyone who comes from a link
+    private var authorId: Long? = null
 
     private var entries: Map<Long, TierlistEntry>? = null
     //the ids that the names were asked for
@@ -80,18 +86,18 @@ class TierlistPresenter @Inject constructor(
     private val statusLoad = loadSlot()
 
     private val board: Tierlist?
-        get() = boards[boardUserId]
+        get() = boardUserId?.let { boards[it] }
 
     private val owner: BoardOwner
         get() = when (boardUserId) {
             loadedFor -> BoardOwner.ME
-            data.authorId -> BoardOwner.AUTHOR
+            authorId -> BoardOwner.AUTHOR
             else -> BoardOwner.OTHER
         }
 
     //the page of a user from «Заполнили» shows only that user's board
     private val hasSwitch: Boolean
-        get() = data.userId == null && loadedFor != null && loadedFor != data.authorId
+        get() = data.userId == null && loadedFor != null && authorId != null && loadedFor != authorId
 
     /** The tierlist on the site with the board of the site's own user: the one to fill and to vote on. */
     private val siteUrl: String
@@ -107,7 +113,8 @@ class TierlistPresenter @Inject constructor(
     /** The whole page from its skeleton: also «Повторить» on the error view, and for another user. */
     override fun initData() {
         loadedFor = userInteractor.getSignedInUserId()
-        boardUserId = data.userId ?: loadedFor ?: data.authorId
+        authorId = authorId ?: data.authorId
+        boardUserId = data.userId ?: loadedFor ?: authorId
         clearPages()
         entries = null
         topic = null
@@ -150,27 +157,41 @@ class TierlistPresenter @Inject constructor(
         showPage()
         pageLoad.start {
             if (board != null) viewState.onShowLoading()
-            Single.zip(getBoard(), getTopic(), BiFunction { page, topic -> page to topic })
-                    .subscribe({ (page, topic) -> onLoaded(page.first, page.second, topic) }, this::onFailed)
+            findBoardUser()
+                    .flatMap(this::getBoard)
+                    .flatMap { page ->
+                        Single.zip(getEntries(page), getTopic(page), BiFunction { entries, topic -> Triple(page, entries, topic) })
+                    }
+                    .subscribe({ (page, entries, topic) -> onLoaded(page, entries, topic) }, this::onFailed)
         }
     }
 
-    private fun getBoard(): Single<Pair<Tierlist, Result<Map<Long, TierlistEntry>>>> =
-            (board.takeUnless { isRefreshing }?.let { Single.just(it) } ?: interactor.getTierlist(data.id, boardUserId, data.isCensored))
-                    .flatMap { page -> getEntries(page).map { page to it } }
+    //a guest gets the author's board, and a link does not name the author: only the topic does, and only the tierlist's own
+    //page names the topic
+    private fun findBoardUser(): Single<Long> = boardUserId?.let { Single.just(it) }
+            ?: interactor.getTierlist(data.id, null, data.isCensored)
+                    .flatMap { loadTopic(it.topicId) }
+                    .map { loaded ->
+                        topic = loaded
+                        loaded.author.user.id.also { boardUserId = it }
+                    }
+
+    private fun getBoard(userId: Long): Single<Tierlist> =
+            board.takeUnless { isRefreshing }?.let { Single.just(it) } ?: interactor.getTierlist(data.id, userId, data.isCensored)
 
     //every board has the same entries, unless the author has changed the tierlist in between
     private fun getEntries(page: Tierlist): Single<Result<Map<Long, TierlistEntry>>> =
             entries.takeUnless { isRefreshing || namedIds != page.entries.toSet() }?.let { Single.just(Result.success(it)) }
                     ?: interactor.getEntries(page.type, page.entries).toResult()
 
-    private fun getTopic(): Single<Result<TierlistTopicViewModel>> =
-            topic.takeUnless { isRefreshing }?.let { Single.just(Result.success(it)) }
-                    ?: topicInteractor.getDetails(data.topicId)
-                            .observeOn(Schedulers.computation())
-                            .map(converter::convertTopic)
-                            .observeOn(AndroidSchedulers.mainThread())
-                            .toResult()
+    private fun getTopic(page: Tierlist): Single<Result<TierlistTopicViewModel>> =
+            topic.takeUnless { isRefreshing }?.let { Single.just(Result.success(it)) } ?: loadTopic(page.topicId).toResult()
+
+    private fun loadTopic(id: Long): Single<TierlistTopicViewModel> =
+            topicInteractor.getDetails(id)
+                    .observeOn(Schedulers.computation())
+                    .map(converter::convertTopic)
+                    .observeOn(AndroidSchedulers.mainThread())
 
     private fun <T : Any> Single<T>.toResult(): Single<Result<T>> = map { Result.success(it) }.onErrorReturn { Result.failure(it) }
 
@@ -187,7 +208,7 @@ class TierlistPresenter @Inject constructor(
         //the other board is as old as what the refresh has replaced
         if (isRefreshing) boards.clear()
         isRefreshing = false
-        boards[boardUserId] = tierlist
+        boardUserId?.let { boards[it] = tierlist }
         this.tierlist = tierlist
         //a refresh that failed in part leaves what was there
         entries.onSuccess {
@@ -195,6 +216,7 @@ class TierlistPresenter @Inject constructor(
             namedIds = tierlist.entries.toSet()
         }
         this.topic = topic.getOrNull() ?: this.topic
+        authorId = authorId ?: this.topic?.author?.user?.id
         logFailure("the names", entries)
         logFailure("the topic", topic)
 
@@ -259,7 +281,7 @@ class TierlistPresenter @Inject constructor(
     /** «Ваш» or «Автора». */
     fun onBoardChosen(owner: BoardOwner) {
         if (owner == this.owner) return
-        boardUserId = if (owner == BoardOwner.AUTHOR) data.authorId else loadedFor ?: return
+        boardUserId = (if (owner == BoardOwner.AUTHOR) authorId else loadedFor) ?: return
         when {
             //it goes on, for the board that is chosen now
             isRefreshing -> load(isRefresh = true)
@@ -300,7 +322,26 @@ class TierlistPresenter @Inject constructor(
         showPage()
     }
 
-    fun onDiscussionClicked() = onTopicClicked(data.topicId)
+    /** The › of «Топ участников» and of «Заполнили». */
+    fun onBlockOpened(block: TierlistBlock) {
+        when (block) {
+            TierlistBlock.RESULTS -> openResults()
+            TierlistBlock.FILLERS -> router.navigateTo(Screens.TIERLIST_FILLERS, data.copy(authorId = authorId))
+            else -> Unit
+        }
+    }
+
+    private fun openResults() {
+        val results = converter.convertResults(tierlist ?: return, entries ?: return)
+        router.navigateTo(Screens.TIERLIST_RESULTS, TierlistResultsNavigationData(results, board?.url ?: siteUrl))
+    }
+
+    /** That user's board. */
+    fun onFillerClicked(userId: Long) = router.navigateTo(Screens.TIERLIST, data.copy(userId = userId, authorId = authorId))
+
+    fun onDiscussionClicked() {
+        tierlist?.let { onTopicClicked(it.topicId) }
+    }
 
     fun onRateClicked() = onOpenWeb(siteUrl)
 
