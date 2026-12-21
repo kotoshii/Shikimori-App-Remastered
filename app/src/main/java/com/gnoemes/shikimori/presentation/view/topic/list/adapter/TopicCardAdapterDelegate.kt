@@ -64,6 +64,7 @@ class TopicCardAdapterDelegate(
 
             binding.tagView.bindTag(item.tags.getOrNull(0))
             binding.secondTagView.bindTag(item.tags.getOrNull(1))
+            binding.thirdTagView.bindTag(item.tags.getOrNull(2))
             binding.forumView.text = item.forum
             binding.forumView.visibleIf { item.forum != null }
             binding.firstLineView.visibleIf { item.tags.isNotEmpty() || item.forum != null }

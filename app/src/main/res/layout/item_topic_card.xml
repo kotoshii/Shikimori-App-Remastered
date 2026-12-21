@@ -48,6 +48,14 @@ preview; the author, the time, the votes and the comments-->
                 tools:text="спойлеры" />
 
             <TextView
+                android:id="@+id/thirdTagView"
+                style="@style/TypeTagStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                tools:text="18+" />
+
+            <TextView
                 android:id="@+id/forumView"
                 style="@style/TextSecondaryStyle"
                 android:layout_width="wrap_content"
