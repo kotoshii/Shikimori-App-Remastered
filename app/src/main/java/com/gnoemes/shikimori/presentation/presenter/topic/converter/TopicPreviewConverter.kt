@@ -21,9 +21,7 @@ class TopicPreviewConverter @Inject constructor(
 
     fun convert(topic: Topic): TopicPreview? = when (topic.type) {
         TopicType.NEWS, TopicType.ARTICLE -> picturePreview(parser.parse(topic.footer))
-        //an 18+ collection has the mark too, and is not shown as one
-        TopicType.COLLECTION -> postersPreview(parser.parse(topic.descriptionHtml))?.copy(isCensored = false)
-        TopicType.TIERLIST -> postersPreview(parser.parse(topic.descriptionHtml))
+        TopicType.COLLECTION, TopicType.TIERLIST -> postersPreview(parser.parse(topic.descriptionHtml))
         TopicType.CONTEST_STATUS -> contestPreview(parser.parse(topic.descriptionHtml))
         TopicType.CRITIQUE -> scoresPreview(topic.critique)
         else -> null

@@ -94,7 +94,7 @@ class TopicViewModelConverterImpl @Inject constructor(
     }
 
     private fun convertCard(topic: Topic, withForum: Boolean, isCompact: Boolean = false): TopicCardViewModel {
-        //a compact card needs it too: only the preview knows that a collection has spoilers or a tierlist is 18+
+        //a compact card needs it too: only the preview knows that a collection or a tierlist has spoilers or is 18+
         val preview = previews.convert(topic)
         val posters = preview as? TopicPreview.Posters
         val spoilers = TopicTagViewModel(context.getString(R.string.topic_tag_spoilers), R.color.topic_spoilers)
