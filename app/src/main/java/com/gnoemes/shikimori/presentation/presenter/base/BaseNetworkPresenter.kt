@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Image
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.presentation.presenter.common.provider.CommonResourceProvider
 import com.gnoemes.shikimori.presentation.view.base.activity.BaseNetworkView
 import io.reactivex.disposables.CompositeDisposable
@@ -33,7 +34,7 @@ abstract class BaseNetworkPresenter<View : BaseNetworkView> : BaseNavigationPres
     override fun initData() {}
 
     /**
-     * A tap on a link in user text (P8-T4): a title, a character, a person, a user or a topic opens its
+     * A tap on a link in user text (P8-T4): a title, a character, a person, a user, a topic or a tierlist opens its
      * screen; a comment opens in a sheet over this screen; a studio opens the catalog filtered by it; a
      * collection, an article, a critique or a review opens its topic, looked up first, or the browser when the
      * api has none; any other page opens outside the app, through the navigator, which says so when nothing
@@ -53,6 +54,7 @@ abstract class BaseNetworkPresenter<View : BaseNetworkView> : BaseNavigationPres
                     .subscribe({ onLinkClicked(LinkTarget.Screen(Type.TOPIC, it)) }, this::showErrorText, { onOpenWeb(target.url) })
                     .addToDisposables()
             is LinkTarget.Studio -> onStudioClicked(target.id, target.name)
+            is LinkTarget.Tierlist -> router.navigateTo(Screens.TIERLIST, TierlistNavigationData(target.id, userId = target.userId))
             is LinkTarget.Web -> onOpenWeb(target.url)
         }
     }

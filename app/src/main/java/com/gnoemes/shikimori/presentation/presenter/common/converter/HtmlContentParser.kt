@@ -243,6 +243,9 @@ internal class HtmlContentReader(
                 match.groupValues[1].toLongOrNull()?.let { return LinkTarget.EntryTopic(entry, it, url) }
             }
         }
+        TIERLIST_PATH.matchEntire(path)?.let { match ->
+            match.groupValues[1].toLongOrNull()?.let { return LinkTarget.Tierlist(it, match.groupValues[2].toLongOrNull()) }
+        }
         COMMENT_PATH.matchEntire(path)?.let { match ->
             match.groupValues[1].toLongOrNull()?.let { return LinkTarget.Screen(Type.COMMENT, it) }
         }
@@ -717,6 +720,8 @@ internal class HtmlContentReader(
                 Regex("/(?:animes|mangas|ranobe)/[a-z]?\\d+(?:-[^/]*)?/critiques/(\\d+)/?") to TopicEntry.CRITIQUE,
                 Regex("/(?:animes|mangas|ranobe)/[a-z]?\\d+(?:-[^/]*)?/reviews/(\\d+)/?") to TopicEntry.REVIEW
         )
+        //its own page, or one with the board of a user, whose id comes last
+        val TIERLIST_PATH = Regex("/tierlists/(\\d+)(?:-[^/]*)?(?:/(\\d+))?/?")
         val COMMENT_PATH = Regex("/comments/(\\d+)/?")
         val STUDIO_PATH = Regex("/animes/studio/(\\d+)(-[^/]*)?/?")
 

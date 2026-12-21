@@ -72,7 +72,8 @@ class CommentFragment : BaseBottomSheetInjectionDialogFragment<CommentPresenter,
             host?.onLinkClicked(target)
             //a page opens in the tab under the sheet, which would stay over it; a comment opens one more
             //sheet, and a web page leaves the app
-            val opensPage = (target is LinkTarget.Screen && target.type != Type.COMMENT) || target is LinkTarget.UserByNickname
+            val opensPage = (target is LinkTarget.Screen && target.type != Type.COMMENT) || target is LinkTarget.UserByNickname ||
+                    target is LinkTarget.Tierlist
             if (opensPage) dismiss()
         }
 
