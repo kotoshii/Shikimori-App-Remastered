@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.data.repository.tierlist.converter
 
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tier
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFiller
 import org.joda.time.DateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,8 +12,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * On a real page: `tierlist_2266_1918413` is `/tierlists/2266/1918413`, 2026-12-20, one user's board, without the
- * description, the comments and most of the results and the users.
+ * On real pages: `tierlist_2266_1918413` is `/tierlists/2266/1918413`, 2026-12-20, one user's board, without the
+ * description, the comments and most of the results and the users; `tierlist_552_fillers` is `/tierlists/552/fillers`,
+ * 2026-12-21, two of its users, the second without a picture.
  */
 class TierlistPageConverterTest {
 
@@ -20,9 +22,11 @@ class TierlistPageConverterTest {
 
     private val url = "https://shikimori.io/tierlists/2266-samoe-uzhasnoe-anime-po-mneniyu-obschestva/1918413"
 
-    private val page: String =
-            (javaClass.getResourceAsStream("/tierlist/tierlist_2266_1918413.html") ?: error("no test file"))
-                    .bufferedReader(Charsets.UTF_8).readText()
+    private val page = read("tierlist_2266_1918413")
+    private val fillers = read("tierlist_552_fillers")
+
+    private fun read(name: String): String =
+            (javaClass.getResourceAsStream("/tierlist/$name.html") ?: error("no test file")).bufferedReader(Charsets.UTF_8).readText()
 
     private val saved = Regex("""(<script id="tl-saved-data"[^>]*>).*?(</script>)""")
 
@@ -38,6 +42,46 @@ class TierlistPageConverterTest {
         assertEquals(49, tierlist.entriesCount)
         assertEquals(Type.ANIME, tierlist.type)
         assertEquals(DateTime("2026-12-03T00:22:30.933+03:00").millis, tierlist.editedAt?.millis)
+    }
+
+    @Test
+    fun `the topic, the results and those who have filled it`() {
+        val tierlist = converter.convert(page, url)
+
+        assertEquals(642610L, tierlist.topicId)
+        assertEquals(listOf(52299L, 40839L, 22319L), tierlist.results.map { it.id })
+        assertEquals(listOf("s" to 167, "a" to 89, "b" to 115, "c" to 83, "d" to 60), tierlist.results.first().counts.toList())
+        assertEquals(675, tierlist.fillersCount)
+        assertEquals(3, tierlist.fillers.size)
+        assertEquals(TierlistFiller(1918413, "Kissumosh", "https://img.shikiimg.com/system/users/x160/1918413.png?1797778639"),
+                tierlist.fillers.first())
+    }
+
+    @Test
+    fun `a letter before the id of a result is not a part of it`() {
+        assertEquals(52299L, converter.convert(page.replace("/animes/52299\"", "/animes/z52299-solo\""), url).results.first().id)
+    }
+
+    @Test
+    fun `a tierlist that nobody has filled has no results and no users`() {
+        val tierlist = converter.convert(page.replace("tl-topitem\"", "x\"").replace("tl-fillers", "x"), url)
+
+        assertTrue(tierlist.results.isEmpty())
+        assertTrue(tierlist.fillers.isEmpty())
+        assertEquals(0, tierlist.fillersCount)
+    }
+
+    @Test
+    fun `a page of all the users who have filled it`() {
+        val list = converter.convertFillers(fillers)
+
+        assertEquals(1294, list.count)
+        assertFalse(list.page.isLast)
+        assertEquals(listOf(
+                TierlistFiller(1574486, "K.F", "https://img.shikiimg.com/system/users/x160/1574486.png?1736524690"),
+                TierlistFiller(1915854, "Chtotoktoto_ask", "https://img.shikiimg.com/assets/globals/missing_avatar/x160.png")
+        ), list.page.items)
+        assertTrue(converter.convertFillers(fillers.replace("rel=\"next\"", "")).page.isLast)
     }
 
     @Test
@@ -77,7 +121,7 @@ class TierlistPageConverterTest {
 
     @Test
     fun `a page without a value the app needs fails whole`() {
-        listOf("votes-for", "collection-size", "tl-row", "tl-label", "CONTENT_TYPE", "ITEM_IDS", "tl-saved-data").forEach {
+        listOf("votes-for", "collection-size", "tl-row", "tl-label", "CONTENT_TYPE", "ITEM_IDS", "tl-saved-data", "data-faye").forEach {
             assertThrows(it, IllegalStateException::class.java) { converter.convert(page.replace(it, "x"), url) }
         }
     }

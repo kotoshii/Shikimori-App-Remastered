@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.common.data.graphql.GraphqlRequest
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFillers
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.utils.network.ShikimoriSiteCookies
 import io.reactivex.Observable
@@ -34,20 +35,29 @@ class TierlistRepositoryImpl @Inject constructor(
             Single.defer { api.getForumTierlists(page, cookies()) }
                     .map { cardsConverter.convert(it.content) }
 
+    override fun getTierlist(id: Long, userId: Long?, isCensored: Boolean): Single<Tierlist> =
+            getPage(isCensored) { cookies -> if (userId == null) api.getTierlist(id, cookies) else api.getTierlist(id, userId, cookies) }
+                    .map { page -> pageConverter.convert(page.html, page.url) }
+
+    override fun getFillers(id: Long, page: Int, isCensored: Boolean): Single<TierlistFillers> =
+            getPage(isCensored) { cookies -> api.getTierlistFillers(id, page, cookies) }
+                    .map { pageConverter.convertFillers(it.html) }
+
+    private class SitePage(val html: String, val url: String)
+
     //the site's cookies go only where a guest is refused: a tierlist that is not 18+ is asked for without them
-    override fun getTierlist(id: Long, userId: Long, isCensored: Boolean): Single<Tierlist> = Single.defer {
+    private fun getPage(isCensored: Boolean, request: (cookies: String?) -> Single<Response<ResponseBody>>): Single<SitePage> = Single.defer {
         val cookies = cookies()
-        if (isCensored || cookies == null) getPage(id, userId, cookies)
-        else getPage(id, userId, null)
-                .onErrorResumeNext { e: Throwable -> if (e is CensoredPageException) getPage(id, userId, cookies) else Single.error(e) }
+        if (isCensored || cookies == null) request(cookies).map(this::readPage)
+        else request(null).map(this::readPage)
+                .onErrorResumeNext { e: Throwable -> if (e is CensoredPageException) request(cookies).map(this::readPage) else Single.error(e) }
     }
 
-    private fun getPage(id: Long, userId: Long, cookies: String?): Single<Tierlist> =
-            api.getTierlist(id, userId, cookies).map { response ->
-                val body = response.body()
-                if (!response.isSuccessful || body == null) throw pageError(response)
-                pageConverter.convert(body.string(), response.raw().request().url().toString())
-            }
+    private fun readPage(response: Response<ResponseBody>): SitePage {
+        val body = response.body()
+        if (!response.isSuccessful || body == null) throw pageError(response)
+        return SitePage(body.string(), response.raw().request().url().toString())
+    }
 
     //only the site's own page about it means 18+: what stands before the site can answer 403 too
     private fun pageError(response: Response<ResponseBody>): Exception =

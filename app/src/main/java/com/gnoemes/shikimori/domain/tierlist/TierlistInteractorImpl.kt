@@ -4,6 +4,7 @@ import com.gnoemes.shikimori.data.repository.tierlist.TierlistRepository
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFillers
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
 import io.reactivex.Single
@@ -17,8 +18,12 @@ class TierlistInteractorImpl @Inject constructor(
             repository.getCards(page)
                     .applyErrorHandlerAndSchedulers()
 
-    override fun getTierlist(id: Long, userId: Long, isCensored: Boolean): Single<Tierlist> =
+    override fun getTierlist(id: Long, userId: Long?, isCensored: Boolean): Single<Tierlist> =
             repository.getTierlist(id, userId, isCensored)
+                    .applyErrorHandlerAndSchedulers()
+
+    override fun getFillers(id: Long, page: Int, isCensored: Boolean): Single<TierlistFillers> =
+            repository.getFillers(id, page, isCensored)
                     .applyErrorHandlerAndSchedulers()
 
     override fun getEntries(type: Type, ids: List<Long>): Single<Map<Long, TierlistEntry>> =

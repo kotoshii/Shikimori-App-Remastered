@@ -7,6 +7,7 @@ import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /**
  * What the site's own pages load, for data that the api does not have. No api: shikimori can change it at any time, so
@@ -29,6 +30,18 @@ interface SiteApi {
     fun getTierlist(
             @Path("id") id: Long,
             @Path("userId") userId: Long,
+            @Header("Cookie") cookies: String?
+    ): Single<Response<ResponseBody>>
+
+    /** The tierlist's own page: a guest's board, an empty one. The rest is as in the page with a user's board. */
+    @GET("/tierlists/{id}")
+    fun getTierlist(@Path("id") id: Long, @Header("Cookie") cookies: String?): Single<Response<ResponseBody>>
+
+    /** Those who have filled a tierlist, 60 a page; past the last page it is the last one again. */
+    @GET("/tierlists/{id}/fillers")
+    fun getTierlistFillers(
+            @Path("id") id: Long,
+            @Query("page") page: Int,
             @Header("Cookie") cookies: String?
     ): Single<Response<ResponseBody>>
 }

@@ -7,6 +7,8 @@ import org.joda.time.DateTime
 data class Tierlist(
         /** The page of this board on the site. */
         val url: String,
+        /** Where it is discussed. */
+        val topicId: Long,
         val name: String,
         val votesFor: Int,
         val votesAgainst: Int,
@@ -19,7 +21,12 @@ data class Tierlist(
         val nickname: String,
         val tiers: List<Tier>,
         /** The entries that are in no tier. */
-        val pool: List<Long>
+        val pool: List<Long>,
+        /** Where all the users have put its entries: 30 of them at most, in the site's order. */
+        val results: List<TierlistResult>,
+        val fillersCount: Int,
+        /** Some of those who have filled it: 18 at most. */
+        val fillers: List<TierlistFiller>
 ) {
 
     val isFilled: Boolean
@@ -36,3 +43,6 @@ data class Tier(
         val name: String,
         val entries: List<Long>
 )
+
+/** [counts]: how many users have put the entry in a tier, by the tiers' keys and in their order; a tier with nobody is missing. */
+data class TierlistResult(val id: Long, val counts: Map<String, Int>)

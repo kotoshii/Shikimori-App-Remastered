@@ -1,8 +1,12 @@
 package com.gnoemes.shikimori.data.repository.tierlist.converter
 
+import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tier
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFiller
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFillers
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistResult
 import com.google.gson.JsonParser
 import org.joda.time.DateTime
 import org.jsoup.Jsoup
@@ -11,9 +15,10 @@ import org.jsoup.nodes.Element
 import javax.inject.Inject
 
 /**
- * Reads a tierlist's page on the site, one with a user's board (`/tierlists/<id>/<user id>`). A value that is not there
- * means that the site has changed its HTML: the whole page fails, never half of it. Only the date of the last edit can be
- * missing on a good page.
+ * Reads a tierlist's page on the site, its own (`/tierlists/<id>`) or one with a user's board (`/tierlists/<id>/<user id>`),
+ * and the list of those who have filled it. A value that is not there means that the site has changed its HTML: the whole
+ * page fails, never half of it. Only the date of the last edit, the results and the users can be missing on a good page.
+ * tools/check_tierlists.py looks for the same places.
  */
 class TierlistPageConverter @Inject constructor() {
 
@@ -27,6 +32,7 @@ class TierlistPageConverter @Inject constructor() {
 
         return Tierlist(
                 url,
+                page.first("[data-faye*=/topic-]").attr("data-faye").id(TOPIC_ID),
                 readName(page),
                 card.first(".votes-for").text().toInt(),
                 card.first(".votes-against").text().toInt(),
@@ -35,9 +41,32 @@ class TierlistPageConverter @Inject constructor() {
                 readType(page),
                 card.first("header a.name").attr("title").orFail("the board's user"),
                 board.tiers,
-                board.pool
+                board.pool,
+                page.select("a.tl-topitem").map(this::readResult),
+                fillersCount = if (page.select(PAGE_FILLERS).isEmpty()) 0 else page.first(".tl-fillers .count").text().toInt(),
+                fillers = page.select(PAGE_FILLERS).map(this::readFiller)
         )
     }
+
+    /** A page of all the users who have filled a tierlist (`/tierlists/<id>/fillers`). */
+    fun convertFillers(html: String): TierlistFillers {
+        val list = Jsoup.parse(html).first(".tl-fillers-page")
+        val fillers = list.select(".b-user a.avatar").map(this::readFiller)
+        return TierlistFillers(list.first(".count").text().toInt(), Page(fillers, isLast = list.select(".pagination a[rel=next]").isEmpty()))
+    }
+
+    //the names and the posters here are the site's own: the api has both
+    private fun readResult(row: Element) = TierlistResult(
+            row.attr("href").id(ENTRY_ID),
+            row.select(".tl-badge[data-tier]").associate { it.attr("data-tier") to it.text().toInt() }
+    )
+
+    //the page has small pictures. The one for a user without a picture is missing_avatar/x48.png
+    private fun readFiller(link: Element) = TierlistFiller(
+            link.attr("href").id(BOARD_USER_ID),
+            link.attr("title").orFail("a user's name"),
+            link.first("img").attr("src").replace(AVATAR_SIZE, "/x160")
+    )
 
     //the heading of a page with a user's board is «Тирлист пользователя … «…»»: there the name is in the link to the tierlist
     //itself, which the tierlist's own page does not have
@@ -72,6 +101,8 @@ class TierlistPageConverter @Inject constructor() {
 
     private fun Element.first(query: String): Element = checkNotNull(select(query).first()) { "no $query on the tierlist's page" }
 
+    private fun String.id(place: Regex): Long = place.find(this)?.groupValues?.get(1).orFail("$place").toLong()
+
     private fun String?.orFail(what: String): String {
         check(!isNullOrBlank()) { "no $what on the tierlist's page" }
         return trim()
@@ -80,6 +111,12 @@ class TierlistPageConverter @Inject constructor() {
     private companion object {
         val CONTENT_TYPE = Regex("""var CONTENT_TYPE = "(\w+)"""")
         val ENTRY_IDS = Regex("""var ITEM_IDS = \[([^\]]*)\]""")
+        val TOPIC_ID = Regex("""/topic-(\d+)""")
+        //a letter can stand before the id: /animes/z38000
+        val ENTRY_ID = Regex("""^/[a-z]+/[a-z]?(\d+)""")
+        val BOARD_USER_ID = Regex("""^/tierlists/[^/]+/(\d+)$""")
+        val AVATAR_SIZE = Regex("""/x\d+(?=[/.])""")
+        const val PAGE_FILLERS = ".tl-fillers .b-user a.avatar"
     }
 }
 
