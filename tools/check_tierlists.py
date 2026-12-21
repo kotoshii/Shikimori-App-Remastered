@@ -1,16 +1,20 @@
-r"""Check that the names and votes of tierlists can still be read from the site's forum «Тирлисты».
+r"""Check that what the app reads from the site's tierlist pages can still be read there.
 
-`/api/topics?forum=tierlists` lists the tierlists' topics without the tierlists' names and votes, so the app reads those from
-the site's own answer for the same page, `/forum/tierlists/p-N.json` (`{"content": "<the cards' HTML>", …}`), and joins the
-two by the topic's id (TierlistCardsConverter.kt). It is no api: the site can change it at any time. This check looks on
-page 1 for what the app looks for, and fails when a card has no topic id, name or votes, or when the site's page and the
-api's hold different topics.
+None of it is an api: the site can change it at any time.
+
+1. The forum «Тирлисты». `/api/topics?forum=tierlists` lists the tierlists' topics without the tierlists' names and votes, so
+   the app reads those from the site's own answer for the same page, `/forum/tierlists/p-N.json` (`{"content": "<the cards'
+   HTML>", …}`), and joins the two by the topic's id (TierlistCardsConverter.kt). This fails when a card has no topic id, name
+   or votes, or when the site's page and the api's hold different topics.
+2. The page of a tierlist, `/tierlists/<id>`, the same page with a user's board, `/tierlists/<id>/<user id>`, and the list of
+   those who have filled it, `/tierlists/<id>/fillers` (TierlistPageConverter.kt). This looks at two tierlists, one of anime and
+   one of characters, for every value that the app needs, and checks that a tierlist that does not exist still answers 404.
 
 Usage:
     python tools/check_tierlists.py
 
 Exit 1 when something is missing. Shikimori unreachable is a warning, not a failure, as in check_enums.py. Anonymous
-requests; the site's page is asked with OkHttp's own User-Agent, as the app asks for it, so a site that begins to refuse it
+requests; the site's pages are asked with OkHttp's own User-Agent, as the app asks for them, so a site that begins to refuse it
 fails here too.
 """
 import json
@@ -37,13 +41,41 @@ VALUES = {
     "votes against": re.compile(r'class="votes-against"[^>]*>\s*(\d+)\s*<'),
 }
 
+#tierlists with hundreds of users, both edited: «Самое ужасное аниме», «Самый бесячий персонаж»
+TIERLISTS = {2266: "anime", 552: "character"}
+NO_TIERLIST = 999999
+USERS_ON_PAGE = 18
+USERS_ON_LIST = 60
+
+#what a tierlist's page must have, once
+PAGE_VALUES = {
+    "votes for": VALUES["votes for"],
+    "votes against": VALUES["votes against"],
+    "number of entries": re.compile(r'class="collection-size"[^>]*>\s*(\d+)\s*<'),
+    "date of the edit": re.compile(r'class="[^"]*\bchanged_at\b[^"]*"[^>]*>\s*<time[^>]*\bdatetime="(\d{4}-[^"]+)"'),
+    "topic": re.compile(r"""data-faye=(?:'|")[^>]*?/topic-(\d+)"""),
+    "kind": re.compile(r'var CONTENT_TYPE = "(\w+)"'),
+    "entries": re.compile(r"var ITEM_IDS = \[([\d,\s]+)\]"),
+    "board": re.compile(r'<script[^>]*\bid="tl-saved-data"[^>]*>(.*?)</script>', re.S),
+    "board's user": re.compile(r'<header>.*?<a class="name"[^>]*\btitle="([^"]+)"', re.S),
+    "number of users": re.compile(r'class="[^"]*\btl-fillers\b.*?class="count"[^>]*>\s*(\d+)\s*<', re.S),
+}
+TIER = re.compile(r'<\w+ class="tl-row"[^>]*\bdata-tier="([^"]+)".*?class="tl-label\b[^"]*"[^>]*>\s*([^<]+?)\s*<', re.S)
+RESULT = re.compile(r'<a class="tl-topitem" href="/[a-z]+/[a-z]?(\d+)[^"]*"(.*?)</a>', re.S)
+COUNT = re.compile(r'class="tl-badge"[^>]*\bdata-tier="([^"]+)"[^>]*>\s*(\d+)\s*<')
+#on a tierlist's page and in the list of its users: the address ends with the user's id, the nickname, the picture
+USER = re.compile(r'<a class="avatar" href="/tierlists/[^/"]+/(\d+)" title="([^"]+)">\s*<img[^>]*?\bsrc="[^"]*/x\d+[/.][^"]*"', re.S)
+
 
 def request_site(url):
+    """The text of a page of the site, with its status; every answer that is not a page or a 404 stops the check."""
     request = urllib.request.Request(url, headers={"User-Agent": APP_USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
-            return json.loads(response.read().decode("utf-8"))
+            return response.status, response.read().decode("utf-8")
     except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return 404, ""
         #a 4xx means the request itself no longer works - that must fail, not pass as an outage
         if e.code >= 500:
             raise Unreachable("%s answered %d" % (url, e.code))
@@ -67,14 +99,13 @@ def read_cards(content):
     return cards, problems
 
 
-def main():
-    try:
-        cards, problems = read_cards(request_site(SITE_PAGE).get("content") or "")
-        topics = [topic["id"] for topic in request_json(API_PAGE)][:8]
-    except Unreachable as e:
-        print("::warning::shikimori unreachable, the tierlists were not checked: %s" % e)
-        return
-
+def check_forum():
+    """What is wrong with the forum, and what was found."""
+    status, text = request_site(SITE_PAGE)
+    if status == 404:
+        return ["answered 404"], ""
+    cards, problems = read_cards(json.loads(text).get("content") or "")
+    topics = [topic["id"] for topic in request_json(API_PAGE)][:8]
     if not cards:
         problems.append("the site's page has no cards")
     if not topics:
@@ -83,12 +114,93 @@ def main():
     unnamed = [topic for topic in topics if topic not in cards]
     if cards and len(unnamed) > 2:
         problems.append("%d of the api's %d topics are not on the site's page: %s" % (len(unnamed), len(topics), unnamed))
+    return problems, "%d cards" % len(cards)
 
-    for problem in problems:
-        print("::error::%s: %s" % (SITE_PAGE, problem))
+
+def check_page(text, kind, has_board):
+    """What is wrong with a tierlist's page; [has_board]: it is the page of a user who has filled the tierlist."""
+    found = {name: pattern.search(text) for name, pattern in PAGE_VALUES.items()}
+    problems = ["no %s" % name for name, match in found.items() if not match]
     if problems:
+        return problems
+
+    if found["kind"].group(1) != kind:
+        problems.append("the kind is %s, not %s" % (found["kind"].group(1), kind))
+    entries = {int(entry) for entry in found["entries"].group(1).split(",") if entry.strip()}
+
+    tiers = [key for key, _ in TIER.findall(text)]
+    if not tiers:
+        problems.append("no tiers")
+    try:
+        board = json.loads(found["board"].group(1))
+        placed = {entry for key in tiers for entry in board.get(key, [])}
+        if has_board and not (placed & entries):
+            problems.append("a filled board has no entries in its tiers")
+    except (ValueError, AttributeError, TypeError):
+        problems.append("the board is not an object of lists: %s" % found["board"].group(1)[:80])
+
+    results = RESULT.findall(text)
+    if not results or len(results) != text.count('class="tl-topitem"'):
+        problems.append("%d results can be read, of %d" % (len(results), text.count('class="tl-topitem"')))
+    counts = {int(entry): COUNT.findall(rest) for entry, rest in results}
+    odd = [entry for entry, found in counts.items() if entry not in entries or not found or any(tier not in tiers for tier, _ in found)]
+    if odd:
+        problems.append("results with no counts of the tiers, or not in the tierlist: %s" % odd)
+
+    users = USER.findall(text)
+    if len(users) != USERS_ON_PAGE:
+        problems.append("%d users can be read, not %d" % (len(users), USERS_ON_PAGE))
+    return problems
+
+
+def check_users(text):
+    """What is wrong with the first page of the list of those who have filled a tierlist."""
+    problems = []
+    if not re.search(r'class="[^"]*\btl-fillers-page\b.*?class="[^"]*\bcount\b[^"]*"[^>]*>\s*\d+\s*<', text, re.S):
+        problems.append("no number of users")
+    users = USER.findall(text)
+    if len(users) != USERS_ON_LIST:
+        problems.append("%d users can be read, not %d" % (len(users), USERS_ON_LIST))
+    if not re.search(r'class="pagination".*?<a[^>]*href="\?page=2"[^>]*\brel="next"', text, re.S):
+        problems.append("no link to the next page")
+    return problems
+
+
+def check_tierlist(tierlist, kind):
+    """What is wrong with a tierlist's pages, by their addresses."""
+    own = "%s/tierlists/%d" % (HOST, tierlist)
+    status, text = request_site(own)
+    if status == 404:
+        return {own: ["this tierlist is gone: choose another one for this check"]}
+    problems = {own: check_page(text, kind, has_board=False)}
+
+    user = USER.search(text)
+    if user:
+        board = "%s/%s" % (own, user.group(1))
+        problems[board] = check_page(request_site(board)[1], kind, has_board=True)
+    users = own + "/fillers?page=1"
+    problems[users] = check_users(request_site(users)[1])
+    return problems
+
+
+def main():
+    try:
+        problems, forum = check_forum()
+        problems = {SITE_PAGE: problems}
+        for tierlist, kind in TIERLISTS.items():
+            problems.update(check_tierlist(tierlist, kind))
+        gone = "%s/tierlists/%d" % (HOST, NO_TIERLIST)
+        problems[gone] = [] if request_site(gone)[0] == 404 else ["a tierlist that does not exist does not answer 404"]
+    except Unreachable as e:
+        print("::warning::shikimori unreachable, the tierlists were not checked: %s" % e)
+        return
+
+    for url, found in problems.items():
+        for problem in found:
+            print("::error::%s: %s" % (url, problem))
+    if any(problems.values()):
         sys.exit(1)
-    print("tierlists: ok, %d cards, the first «%s»" % (len(cards), next(iter(cards.values()))["name"]))
+    print("tierlists: ok, %s in the forum, %d pages of %d tierlists" % (forum, len(problems) - 2, len(TIERLISTS)))
 
 
 if __name__ == "__main__":
