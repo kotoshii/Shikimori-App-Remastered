@@ -57,9 +57,17 @@
         <attr name="text" format="string" />
     </declare-styleable>
 
+    <declare-styleable name="EmptyContentView">
+        <attr name="text" />
+        <!--drawn at 72dp in place of the picture-->
+        <attr name="empty_icon" format="reference" />
+    </declare-styleable>
+
     <declare-styleable name="ShikimoriContentView">
         <attr name="shikimori_content" format="string" />
         <attr name="expandable" format="boolean" />
+        <!--how much of a longer text shows until it is opened; 80dp without it-->
+        <attr name="cut_height" format="dimension" />
         <attr name="content_margin" format="dimension" />
         <attr name="content_margin_top" format="dimension" />
         <attr name="content_margin_left" format="dimension" />

@@ -22,7 +22,7 @@ import com.gnoemes.shikimori.utils.widgets.UniqueStateLinearLayout
 
 /**
  * User-written text (a description, a post, a comment), built by [RichTextRenderer]. When [expandable],
- * text taller than 80dp is cut there, with the chevron to open it in full. Whether it is cut is decided
+ * text taller than 80dp (`app:cut_height`) is cut there, with the chevron to open it in full. Whether it is cut is decided
  * once, at its first layout: what grows later — a spoiler the user opens, an image that loads — never cuts
  * a text that was shown whole (the user, 2026-11-09, P8-T4 Q22: a short comment was cut, its opened
  * spoiler hidden, the moment the spoiler opened). While cut and closed, a tap anywhere on it opens it; the
@@ -42,7 +42,7 @@ class ShikimoriContentView @JvmOverloads constructor(
         defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
-    private val collapsedHeight = (resources.displayMetrics.density * 80).toInt()
+    private var collapsedHeight = (resources.displayMetrics.density * 80).toInt()
     private val chevronHeight = (resources.displayMetrics.density * 32).toInt()
 
     private val binding = ViewShikimoriCollapsedBinding.inflate(LayoutInflater.from(context), this, true)
@@ -71,6 +71,7 @@ class ShikimoriContentView @JvmOverloads constructor(
         var margins = IntArray(4)
         if (attrs != null) {
             val ta = context.obtainStyledAttributes(attrs, R.styleable.ShikimoriContentView)
+            collapsedHeight = ta.getDimension(R.styleable.ShikimoriContentView_cut_height, collapsedHeight.toFloat()).toInt()
             expandable = ta.getBoolean(R.styleable.ShikimoriContentView_expandable, true)
             val all = ta.getDimension(R.styleable.ShikimoriContentView_content_margin, 0f).toInt()
             margins = if (all != 0) intArrayOf(all, all, all, all) else intArrayOf(
@@ -155,7 +156,7 @@ class ShikimoriContentView @JvmOverloads constructor(
     }
 
     /**
-     * Shows its content whole, or its top 80dp while cut and closed; open, it leaves room for the chevron.
+     * Shows its content whole, or only its top while cut and closed; open, it leaves room for the chevron.
      * Cut and closed, or not decided yet, it builds the text's parts one by one until they pass the cut: views
      * added while measuring, then measured in the same pass, so the layout runs once.
      */

@@ -25,6 +25,7 @@ import com.gnoemes.shikimori.databinding.LayoutSwitchRowBinding
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.utils.widgets.DebouncedOnClickListener
 import com.gnoemes.shikimori.utils.widgets.DebouncedOnMenuClickListener
+import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 
 fun View.visible() {
@@ -49,6 +50,17 @@ inline fun View.visibleIf(block: () -> Boolean) {
 fun View.setUsable(usable: Boolean) {
     isEnabled = usable
     alpha = if (usable) 1f else 0.5f
+}
+
+/**
+ * The tap on a chip with a ↗ at its end (SiteChipStyle, ExternalChipStyle): the ↗ is the chip's close icon, which has a
+ * listener of its own. After the chip has its text.
+ */
+fun Chip.onSiteClick(action: () -> Unit) {
+    onClick { action() }
+    setOnCloseIconClickListener { performClick() }
+    //TalkBack reads the close icon as «Remove …» otherwise
+    closeIconContentDescription = text
 }
 
 inline fun View.onClick(mills: Long = Constants.DEFAULT_DEBOUNCE_INTERVAL, crossinline l: (v: View) -> Unit) {

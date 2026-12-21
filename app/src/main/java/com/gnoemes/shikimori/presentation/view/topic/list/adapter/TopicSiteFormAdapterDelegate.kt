@@ -10,7 +10,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.inflate
-import com.gnoemes.shikimori.utils.onClick
+import com.gnoemes.shikimori.utils.onSiteClick
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /** «Написать новость ↗», at the top of a list, or under the title of a block of a page ([isInBlock]). */
@@ -39,15 +39,11 @@ class TopicSiteFormAdapterDelegate(
                 chip.setEnsureMinTouchTargetSize(false)
                 itemView.updatePadding(top = 0, bottom = itemView.dp(16))
             }
-            chip.onClick { callback() }
-            //the ↗ is the chip's close icon, which has a listener of its own
-            chip.setOnCloseIconClickListener { chip.performClick() }
         }
 
         fun bind(item: TopicSiteFormRow) {
             chip.setText(item.name)
-            //TalkBack reads the close icon as «Remove …» otherwise
-            chip.closeIconContentDescription = chip.text
+            chip.onSiteClick(callback)
         }
     }
 }
