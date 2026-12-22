@@ -125,6 +125,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
             onSelectionChange = { start, end -> if (reporting) presenter.onSelectionChanged(start, end) }
             setOnFocusChangeListener { _, hasFocus -> showFormatRow(hasFocus) }
             onWindowFocus = { if (isPicking) backToBox() }
+            menuAnchor = binding.root
         }
         //a sheet that Android brought back with the screen
         isPicking = childFragmentManager.fragments.any { it is DialogFragment }
