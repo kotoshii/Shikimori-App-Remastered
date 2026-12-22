@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A button of the comment input's format row (S9 §3.3): 40 dp wide, as high as the row, its icon 22 dp.
+     src_in: the colour is see-through, see CountIconStyle -->
+<ImageButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="40dp"
+    android:layout_height="44dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:paddingLeft="9dp"
+    android:paddingTop="11dp"
+    android:paddingRight="9dp"
+    android:paddingBottom="11dp"
+    android:scaleType="fitCenter"
+    app:tint="?attr/colorOnPrimarySecondary"
+    app:tintMode="src_in"
+    tools:ignore="ContentDescription"
+    tools:src="@drawable/ic_bold" />

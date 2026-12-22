@@ -10,12 +10,15 @@ import androidx.appcompat.widget.AppCompatEditText
  * The comment input's box: raw BB text, what it shows is what is sent (S9 §3.5, P15-T1 spec §6.4).
  * - The menu's «Вставить» pastes plain text, so styles from other apps never enter the text.
  * - `\r\n` and `\r` become `\n`, so the length counted here is the one the server counts after its clean-up.
- * - It reports selection changes, which a `TextWatcher` does not.
+ * - It reports selection changes, which a `TextWatcher` does not, and its window getting the focus back.
  */
 class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(context, attrs) {
 
     /** Null during the constructor: `TextView` sets its first selection before this class's fields exist. */
     var onSelectionChange: ((start: Int, end: Int) -> Unit)? = null
+
+    /** The screen is on top again: a sheet or a dialog over it has closed. */
+    var onWindowFocus: (() -> Unit)? = null
 
     init {
         filters = arrayOf(LineBreaks)
@@ -24,6 +27,11 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
     override fun onSelectionChanged(selStart: Int, selEnd: Int) {
         super.onSelectionChanged(selStart, selEnd)
         onSelectionChange?.invoke(selStart, selEnd)
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus) onWindowFocus?.invoke()
     }
 
     override fun onTextContextMenuItem(id: Int): Boolean =

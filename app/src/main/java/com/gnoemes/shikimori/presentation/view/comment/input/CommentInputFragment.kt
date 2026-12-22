@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.comment.input
 
 import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.Spanned
@@ -12,14 +13,22 @@ import android.text.style.UpdateAppearance
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.BaseInputConnection
 import android.widget.Toast
 import androidx.core.view.updatePadding
+import androidx.fragment.app.DialogFragment
+import com.afollestad.materialdialogs.MaterialDialog
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.FragmentCommentInputBinding
+import com.gnoemes.shikimori.databinding.ItemFormatButtonBinding
+import com.gnoemes.shikimori.entity.comment.presentation.input.BbColor
+import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
+import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
+import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
@@ -27,10 +36,12 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.presentation.presenter.comment.input.CommentInputPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.MvpFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.ViewBindings
+import com.gnoemes.shikimori.presentation.view.common.fragment.ChoiceDialog
 import com.gnoemes.shikimori.presentation.view.main.KeyboardHost
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.hideSoftInput
+import com.gnoemes.shikimori.utils.inputMethodManager
 import com.gnoemes.shikimori.utils.isVisible
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.setUsable
@@ -45,11 +56,18 @@ import javax.inject.Provider
  * (`InputTarget`). It writes the comments itself and tells the screen what came of them (`CommentInputHost`, its
  * parent fragment). The draft is the presenter's; this view reports the user's edits to it.
  */
-class CommentInputFragment : MvpFragment(), CommentInputView {
+class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callback, ChoiceDialog.ChoiceCallback {
 
     companion object {
         private const val ARGUMENT_TARGET = "ARGUMENT_TARGET"
         private const val KEY_DRAFT = "KEY_DRAFT"
+
+        private const val FORMAT_SHEET_TAG = "FORMAT_SHEET"
+        private const val COLOR_SHEET_TAG = "COLOR_SHEET"
+        private const val COLOR_REQUEST = "COLOR_REQUEST"
+
+        //how long the keyboard may still be going down and up again after a dialog closed
+        private const val KEYBOARD_SETTLES_MILLIS = 600L
 
         fun newInstance(target: InputTarget) = CommentInputFragment().withArgs { putParcelable(ARGUMENT_TARGET, target) }
     }
@@ -77,6 +95,13 @@ class CommentInputFragment : MvpFragment(), CommentInputView {
     private var changeStart = 0
     private var changeEnd = 0
 
+    //a sheet or a dialog of the format row is over the screen, or has just closed. The keyboard that went down for it
+    //is not "done with the box" (S9 §6.1 #3): that would take the focus off the box, and the format row away
+    private var isPicking = false
+    private val pickingEnds = Runnable { if (binding.box.hasWindowFocus()) isPicking = false }
+
+    private var askDialog: MaterialDialog? = null
+
     private val host: CommentInputHost?
         get() = parentFragment as? CommentInputHost
 
@@ -99,6 +124,16 @@ class CommentInputFragment : MvpFragment(), CommentInputView {
             addTextChangedListener(watcher)
             onSelectionChange = { start, end -> if (reporting) presenter.onSelectionChanged(start, end) }
             setOnFocusChangeListener { _, hasFocus -> showFormatRow(hasFocus) }
+            onWindowFocus = { if (isPicking) backToBox() }
+        }
+        //a sheet that Android brought back with the screen
+        isPicking = childFragmentManager.fragments.any { it is DialogFragment }
+        FormatButton.values().forEach { button ->
+            ItemFormatButtonBinding.inflate(layoutInflater, binding.formatButtons, true).root.apply {
+                setImageResource(button.icon)
+                contentDescription = getString(button.label)
+                onClick { presenter.onFormatClicked(button) }
+            }
         }
         binding.sendButton.onClick { presenter.onSendClicked() }
         binding.offtopicChip.onClick { presenter.onOfftopicClicked() }
@@ -108,7 +143,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView {
     //put down by back is "done with the box": the focus goes too, and the format row with it (S9 §6.1 #3)
     override fun onResume() {
         super.onResume()
-        (activity as? KeyboardHost)?.followKeyboard { if (binding.box.hasFocus()) hideSoftInput() }
+        (activity as? KeyboardHost)?.followKeyboard { if (!isPicking && binding.box.hasFocus()) hideSoftInput() }
     }
 
     override fun onPause() {
@@ -128,7 +163,11 @@ class CommentInputFragment : MvpFragment(), CommentInputView {
             removeTextChangedListener(watcher)
             onFocusChangeListener = null
             onSelectionChange = null
+            onWindowFocus = null
+            removeCallbacks(pickingEnds)
         }
+        askDialog?.takeIf { it.isShowing }?.dismiss()
+        askDialog = null
         super.onDestroyView()
         bindings.clear()
     }
@@ -175,6 +214,51 @@ class CommentInputFragment : MvpFragment(), CommentInputView {
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // THE FORMAT ROW'S SHEETS AND DIALOGS: the box keeps its focus and its selection under them, only the keyboard goes
+    // down, and comes back when the last of them closes
+    ///////////////////////////////////////////////////////////////////////////
+
+    private fun startPicking() {
+        isPicking = true
+        binding.box.removeCallbacks(pickingEnds)
+        context?.inputMethodManager()?.hideSoftInputFromWindow(binding.box.windowToken, 0)
+    }
+
+    //posted: the keyboard is given to a window only after its views heard of the focus
+    private fun backToBox() {
+        val box = binding.box
+        box.requestFocus()
+        box.post { box.context.inputMethodManager()?.showSoftInput(box, 0) }
+        box.removeCallbacks(pickingEnds)
+        box.postDelayed(pickingEnds, KEYBOARD_SETTLES_MILLIS)
+    }
+
+    override fun showFormatSheet(button: FormatButton) {
+        if (childFragmentManager.findFragmentByTag(FORMAT_SHEET_TAG) != null) return
+        startPicking()
+        FormatSheet.newInstance(button).show(childFragmentManager, FORMAT_SHEET_TAG)
+    }
+
+    override fun showColors(current: String?) {
+        if (childFragmentManager.findFragmentByTag(COLOR_SHEET_TAG) != null) return
+        startPicking()
+        val choices = BbColor.values().map {
+            ChoiceDialog.Choice(it.hex, getString(it.label), it.hex.equals(current, ignoreCase = true), Color.parseColor(it.hex))
+        }
+        ChoiceDialog.newInstance(COLOR_REQUEST, getString(FormatButton.COLOR.label), choices, canBeEmpty = true)
+                .show(childFragmentManager, COLOR_SHEET_TAG)
+    }
+
+    override fun askFor(kind: FormatKind, values: List<String>) {
+        startPicking()
+        askDialog = requireContext().formatDialog(kind, values) { presenter.onFormatAsked(kind, it) }
+    }
+
+    override fun onKindClicked(kind: FormatKind) = presenter.onFormatKindPicked(kind)
+
+    override fun onChoiceClicked(requestKey: String, key: String) = presenter.onColorPicked(key)
+
+    ///////////////////////////////////////////////////////////////////////////
     // MVP
     ///////////////////////////////////////////////////////////////////////////
 
@@ -183,6 +267,17 @@ class CommentInputFragment : MvpFragment(), CommentInputView {
         reporting = false
         if (box.text?.toString() != text) box.setText(text)
         box.setSelection(selectionStart.coerceIn(0, text.length), selectionEnd.coerceIn(0, text.length))
+        reporting = true
+    }
+
+    //the keyboard's word being typed ends first: some keyboards write it again over the change (P15-T1 spec §6.1)
+    override fun replaceText(edit: BbEdit) {
+        val box = binding.box
+        val text = box.text ?: return
+        reporting = false
+        BaseInputConnection.removeComposingSpans(text)
+        text.replace(edit.start, edit.end, edit.replacement)
+        box.setSelection(edit.selectionStart, edit.selectionEnd)
         reporting = true
     }
 

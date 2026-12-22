@@ -6,8 +6,11 @@ import com.gnoemes.shikimori.domain.comment.CommentInputInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.comment.domain.Comment
+import com.gnoemes.shikimori.entity.comment.presentation.input.BbFormat
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
+import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
+import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
@@ -107,9 +110,10 @@ class CommentInputPresenter @Inject constructor(
         showState()
     }
 
+    //dragged by its start handle past its end, a selection comes with its ends swapped
     fun onSelectionChanged(start: Int, end: Int) {
-        selectionStart = start
-        selectionEnd = end
+        selectionStart = minOf(start, end)
+        selectionEnd = maxOf(start, end)
         if (sending == null) keepDraft()
     }
 
@@ -124,6 +128,79 @@ class CommentInputPresenter @Inject constructor(
     private fun keepDraft() {
         if (text.isEmpty()) drafts.remove(target.draftKey)
         else drafts.put(target.draftKey, CommentDraft(text, selectionStart, selectionEnd, isOfftopic))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE FORMAT BUTTONS (P15-T1 spec §3). A sheet or a dialog leaves the box its selection, so its answer goes to the
+    // words that were selected when it opened
+    ///////////////////////////////////////////////////////////////////////////
+
+    fun onFormatClicked(button: FormatButton) {
+        if (sending != null) return
+        when (button) {
+            FormatButton.BOLD -> format(BbFormat.Bold)
+            FormatButton.ITALIC -> format(BbFormat.Italic)
+            FormatButton.UNDERLINE -> format(BbFormat.Underline)
+            FormatButton.STRIKE -> format(BbFormat.Strike)
+            FormatButton.QUOTE -> format(BbFormat.Quote)
+            FormatButton.LIST -> format(BbFormat.BulletList)
+            FormatButton.COLOR -> viewState.showColors(BbTextEdits.colorAt(text, selectionStart, selectionEnd))
+            FormatButton.SPOILER, FormatButton.CODE, FormatButton.LINK, FormatButton.PICTURE, FormatButton.HEADING,
+            FormatButton.MORE -> viewState.showFormatSheet(button)
+        }
+    }
+
+    fun onColorPicked(hex: String) = format(BbFormat.Color(hex))
+
+    fun onFormatKindPicked(kind: FormatKind) {
+        when (kind) {
+            FormatKind.SPOILER_INLINE -> format(BbFormat.Spoiler)
+            FormatKind.SPOILER_BLOCK -> format(BbFormat.SpoilerBlock(null))
+            FormatKind.CODE_INLINE -> format(BbFormat.Code)
+            FormatKind.CODE_BLOCK -> format(BbFormat.CodeBlock)
+            FormatKind.HEADING_1, FormatKind.HEADING_2, FormatKind.HEADING_3, FormatKind.HEADING_4,
+            FormatKind.HEADING_5 -> format(BbFormat.Heading(kind.headingLevel))
+            FormatKind.CENTER -> format(BbFormat.Center)
+            FormatKind.RIGHT -> format(BbFormat.Right)
+            FormatKind.LINE -> format(BbFormat.Line)
+            FormatKind.LINK_ADDRESS -> {
+                val link = BbTextEdits.linkAt(text, selectionStart, selectionEnd)
+                viewState.askFor(kind, listOf(link.address, link.text))
+            }
+            FormatKind.SPOILER_LABELLED -> ask(kind, BbTextEdits.spoilerLabelAt(text, selectionStart, selectionEnd))
+            FormatKind.SPOILER_BLOCK_LABELLED -> ask(kind, BbTextEdits.blockLabelAt(text, selectionStart, selectionEnd))
+            FormatKind.SIZE -> ask(kind, BbTextEdits.sizeAt(text, selectionStart, selectionEnd))
+            FormatKind.PICTURE_ADDRESS, FormatKind.VIDEO, FormatKind.POSTER -> ask(kind, null)
+        }
+    }
+
+    /** The dialog of [kind] was confirmed with [values], which its boxes checked with the same [FormatValues]. */
+    fun onFormatAsked(kind: FormatKind, values: List<String>) {
+        val value = values.first()
+        val format = when (kind) {
+            FormatKind.LINK_ADDRESS -> FormatValues.address(value)?.let { BbFormat.Link(it, values[1].trim()) }
+            FormatKind.PICTURE_ADDRESS -> FormatValues.address(value)?.let { BbFormat.Picture(it) }
+            FormatKind.VIDEO -> FormatValues.address(value)?.let { BbFormat.Video(it) }
+            FormatKind.POSTER -> FormatValues.address(value)?.let { BbFormat.Poster(it) }
+            FormatKind.SIZE -> FormatValues.size(value)?.let { BbFormat.Size(it) }
+            FormatKind.SPOILER_LABELLED -> FormatValues.label(value)?.let { BbFormat.LabelledSpoiler(it) }
+            FormatKind.SPOILER_BLOCK_LABELLED -> FormatValues.label(value)?.let { BbFormat.SpoilerBlock(it) }
+            else -> null
+        }
+        format?.let { format(it) }
+    }
+
+    private fun ask(kind: FormatKind, value: String?) = viewState.askFor(kind, listOf(value.orEmpty()))
+
+    private fun format(format: BbFormat) {
+        if (sending != null) return
+        val edit = BbTextEdits.apply(text, selectionStart, selectionEnd, format) ?: return
+        text = text.replaceRange(edit.start, edit.end, edit.replacement)
+        selectionStart = edit.selectionStart
+        selectionEnd = edit.selectionEnd
+        keepDraft()
+        showState()
+        viewState.replaceText(edit)
     }
 
     ///////////////////////////////////////////////////////////////////////////

@@ -2,8 +2,12 @@ package com.gnoemes.shikimori.presentation.view.comment.input
 
 import com.arellomobile.mvp.viewstate.strategy.AddToEndSingleStrategy
 import com.arellomobile.mvp.viewstate.strategy.OneExecutionStateStrategy
+import com.arellomobile.mvp.viewstate.strategy.SkipStrategy
 import com.arellomobile.mvp.viewstate.strategy.StateStrategyType
+import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
+import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
+import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
@@ -19,6 +23,26 @@ interface CommentInputView : BaseNetworkView {
      */
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showText(text: String, selectionStart: Int, selectionEnd: Int)
+
+    /**
+     * A format button's change (P15-T1 spec §6.1): put into the text the box has, so what stands around it keeps its
+     * marks. Once: a view that comes later gets it after the kept text it belongs to.
+     */
+    @StateStrategyType(OneExecutionStateStrategy::class)
+    fun replaceText(edit: BbEdit)
+
+    //what the format buttons open. Dropped without a view: they answer a tap
+
+    @StateStrategyType(SkipStrategy::class)
+    fun showFormatSheet(button: FormatButton)
+
+    /** «Цвет», with [current], as it is written in the text, marked; none when null or not one of the ten. */
+    @StateStrategyType(SkipStrategy::class)
+    fun showColors(current: String?)
+
+    /** The dialog of a [kind] that asks for something, its boxes filled with [values]. */
+    @StateStrategyType(SkipStrategy::class)
+    fun askFor(kind: FormatKind, values: List<String>)
 
     /**
      * The input is there for a signed-in user only (S9 §1), checked each time its view comes back, so a screen left
