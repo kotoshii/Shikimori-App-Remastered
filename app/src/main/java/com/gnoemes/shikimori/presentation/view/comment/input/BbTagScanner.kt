@@ -31,6 +31,14 @@ object BbTagScanner {
                 .map { (it.range.first + from)..(it.range.last + from) }
     }
 
+    /** The bracket tag that [position] stands inside, between its brackets; null outside one, and at its edges. */
+    fun tagAround(text: CharSequence, position: Int): IntRange? {
+        val from = lineStart(text, position)
+        return TAG.findAll(text.subSequence(from, lineEnd(text, position)))
+                .map { (it.range.first + from)..(it.range.last + from) }
+                .firstOrNull { it.first < position && position <= it.last }
+    }
+
     fun lineStart(text: CharSequence, position: Int): Int {
         var i = position
         while (i > 0 && text[i - 1] != '\n') i--
