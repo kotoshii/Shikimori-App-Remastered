@@ -9,17 +9,26 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.FragmentTopicBinding
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
+import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
+import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
+import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.presentation.presenter.topic.details.TopicPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment
+import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputHost
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAdapter
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.NoAutoScrollLayoutManager
 import javax.inject.Inject
 
-/** A topic: its post and its comments, as one list (TopicAdapter, rows from TopicPresenter). */
-class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView {
+/**
+ * A topic: its post and its comments, as one list (TopicAdapter, rows from TopicPresenter), and under it the comment
+ * input for a signed-in user (P15-T1; P15-T5 reworks the page around it).
+ */
+class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, CommentInputHost {
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -100,6 +109,46 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView {
 
     override fun showContent(show: Boolean) {
         binding.recyclerView.visibleIf { show }
+        binding.commentInputContainer.visibleIf { show && commentInput != null }
     }
+
+    private val commentInput: CommentInputFragment?
+        get() = childFragmentManager.findFragmentById(R.id.commentInputContainer) as? CommentInputFragment
+
+    //once: the fragment manager brings the input back by itself after a rotation or with the page from the back stack
+    override fun showCommentInput(target: InputTarget) {
+        if (commentInput == null) {
+            childFragmentManager.beginTransaction()
+                    .add(R.id.commentInputContainer, CommentInputFragment.newInstance(target))
+                    .commitNow()
+        }
+        binding.commentInputContainer.visible()
+    }
+
+    //after the rows are laid out; from far up a jump to near the end first, as scrollToTop does
+    override fun scrollToEnd() {
+        val list = binding.recyclerView
+        list.post {
+            val last = (list.adapter?.itemCount ?: 0) - 1
+            if (last < 0) return@post
+            val shown = (list.layoutManager as LinearLayoutManager).findLastVisibleItemPosition()
+            if (last - shown > NEAR_TOP) list.scrollToPosition(last - NEAR_TOP)
+            list.post { list.smoothScrollToPosition(last) }
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE COMMENT INPUT
+    ///////////////////////////////////////////////////////////////////////////
+
+    //no «отправляется…» row on this page: the input locks while it sends (P15-T1 Q26 a)
+    override fun onPostPending(post: PendingPost) = Unit
+
+    override fun onPostDone(result: PostResult) {
+        if (result is PostResult.Comment) getPresenter().onCommentPosted(result.comment)
+    }
+
+    //the input shows why
+    override fun onPostFailed(failure: PostFailure) = Unit
 
 }

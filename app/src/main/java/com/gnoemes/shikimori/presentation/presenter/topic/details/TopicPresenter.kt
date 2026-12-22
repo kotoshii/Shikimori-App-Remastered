@@ -4,8 +4,10 @@ import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.comment.domain.Comment
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.PlaceholderItem
@@ -62,6 +64,9 @@ class TopicPresenter @Inject constructor(
     private var isPageLoading = false
     private var hasNoComments = false
 
+    //comments the input posted here, oldest first: shown after the loaded ones until a load brings them too
+    private var posted: List<CommentViewModel> = emptyList()
+
     private val progressRow = ProgressItem()
     private val placeholderRow = PlaceholderItem()
 
@@ -95,7 +100,24 @@ class TopicPresenter @Inject constructor(
                 .appendLoadingLogic(viewState)
                 .doOnSuccess { (loaded, _) -> topic = loaded }
                 .doOnSuccess { (loaded, _) -> viewState.setTitle(loaded.forumName) }
-                .subscribe({ (_, item) -> post = item; showRows() }, this::processErrors)
+                .subscribe({ (_, item) -> post = item; showRows(); showCommentInput() }, this::processErrors)
+    }
+
+    //the input shows itself only while the user is signed in (P15-T1 Q29 a)
+    private fun showCommentInput() {
+        viewState.showCommentInput(InputTarget.Comments(CommentableType.TOPIC, id))
+    }
+
+    /**
+     * A comment the input posted: the newest, so last on the page, which shows the oldest first (P15-T1 Q24 a). Its
+     * HTML is read off the main thread, as the loaded ones are.
+     */
+    fun onCommentPosted(comment: Comment) {
+        Single.fromCallable { commentConverter.convertComment(comment) }
+                .subscribeOn(Schedulers.computation())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe({ posted = posted + it; showRows(); viewState.scrollToEnd() }, this::showErrorText)
+                .addToDisposables()
     }
 
     //the comments' HTML is read on a background thread (P8-T4 plan §3.2)
@@ -142,8 +164,10 @@ class TopicPresenter @Inject constructor(
             isFirstPageLoading || isPageLoading -> rows.add(progressRow)
             comments.isNotEmpty() -> moreText(post.commentsCount)?.let { rows.add(CommentsMoreRow(it)) }
         }
-        if (hasNoComments) rows.add(placeholderRow)
+        if (hasNoComments && posted.isEmpty()) rows.add(placeholderRow)
         rows.addAll(comments.asReversed())
+        val loaded = comments.mapTo(HashSet()) { it.id }
+        posted.filterNotTo(rows) { it.id in loaded }
         viewState.showRows(rows)
     }
 
