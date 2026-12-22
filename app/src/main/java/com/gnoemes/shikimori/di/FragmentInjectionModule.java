@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.di;
 
 import com.gnoemes.shikimori.di.anime.AnimeModule;
 import com.gnoemes.shikimori.di.base.scopes.BottomChildScope;
+import com.gnoemes.shikimori.di.comment.input.CommentInputModule;
 import com.gnoemes.shikimori.di.calendar.CalendarModule;
 import com.gnoemes.shikimori.di.character.CharacterModule;
 import com.gnoemes.shikimori.di.chronology.ChronologyModule;
@@ -54,6 +55,7 @@ import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersF
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.results.TierlistResultsFragment;
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment;
+import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment;
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment;
 import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment;
 import com.gnoemes.shikimori.presentation.view.user.UserFragment;
@@ -108,6 +110,11 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = TopicModule.class)
     TopicFragment topicFragment();
+
+    //the comment input, a child fragment of the screens that show it (P15-T1)
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = CommentInputModule.class)
+    CommentInputFragment commentInputFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = TierlistsModule.class)

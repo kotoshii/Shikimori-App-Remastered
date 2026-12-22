@@ -1,0 +1,22 @@
+package com.gnoemes.shikimori.entity.comment.presentation.input
+
+import android.os.Parcelable
+import com.gnoemes.shikimori.entity.comment.domain.CommentableType
+import kotlinx.parcelize.Parcelize
+
+/**
+ * What the comment input writes to, given by the screen that shows it (P15-T1 spec §2). Only comments for now: a
+ * dialog's messages and a form's body are added by their first screen (P15-T1 Q22 a).
+ */
+sealed class InputTarget : Parcelable {
+
+    /** The draft kept for this target while the app runs (spec §6.3). */
+    abstract val draftKey: String
+
+    /** A topic's comments (`TOPIC`, the topic's id) or a profile's wall (`USER`, the owner's id). */
+    @Parcelize
+    data class Comments(val type: CommentableType, val id: Long) : InputTarget() {
+        override val draftKey: String
+            get() = if (type == CommentableType.USER) "wall:$id" else "topic:$id"
+    }
+}

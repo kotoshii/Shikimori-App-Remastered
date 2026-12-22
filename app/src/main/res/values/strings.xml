@@ -553,6 +553,13 @@
     <string name="comment_more_format_message">Загрузить еще %d из</string>
     <string name="comment_more_format_message_last">Загрузить еще</string>
     <string name="comment_empty">Комментарии не найдены.</string>
+    <!--the comment input (P15-T1, S9 §11)-->
+    <string name="comment_input_hint">Написать комментарий…</string>
+    <string name="comment_input_send">Отправить</string>
+    <string name="comment_input_offtopic">Оффтоп</string>
+    <string name="comment_input_counter">%1$s / %2$s</string>
+    <string name="comment_input_refused">Нельзя оставить комментарий: аккаунт зарегистрирован меньше суток назад или забанен</string>
+    <string name="comment_input_not_taken">Не удалось отправить комментарий</string>
     <!--the sheet a tap on a mention of a comment opens (P8-T4)-->
     <string name="comment_title">Комментарий</string>
     <string name="comment_deleted">Комментарий удалён.</string>

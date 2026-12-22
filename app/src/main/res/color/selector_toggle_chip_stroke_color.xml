@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain chip that toggles (ToggleChipStyle): the plain ring while off, the 12% accent while on (SPEC.md, Chip) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorSecondaryTransparent" android:state_selected="true" />
+    <item android:color="?attr/colorChipBorder" />
+</selector>
