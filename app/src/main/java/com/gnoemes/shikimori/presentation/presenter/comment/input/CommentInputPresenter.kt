@@ -232,12 +232,15 @@ class CommentInputPresenter @Inject constructor(
             FormatButton.QUOTE -> format(BbFormat.Quote)
             FormatButton.LIST -> format(BbFormat.BulletList)
             FormatButton.COLOR -> viewState.showColors(BbTextEdits.colorAt(text, selectionStart, selectionEnd))
+            FormatButton.SMILEYS -> viewState.showSmileys()
             FormatButton.SPOILER, FormatButton.CODE, FormatButton.LINK, FormatButton.PICTURE, FormatButton.HEADING,
             FormatButton.MORE -> viewState.showFormatSheet(button)
         }
     }
 
     fun onColorPicked(hex: String) = format(BbFormat.Color(hex))
+
+    fun onSmileyPicked(code: String) = format(BbFormat.Smiley(code))
 
     fun onEntryPicked(type: Type, id: Long, name: String) = format(BbFormat.EntryLink(type, id, name))
 

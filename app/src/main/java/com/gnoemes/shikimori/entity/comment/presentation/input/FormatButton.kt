@@ -6,7 +6,7 @@ import com.gnoemes.shikimori.R
 
 /**
  * The comment input's format buttons, in the user's order (S9 §3.3). A button whose family has several kinds opens a
- * sheet of them ([FormatKind]). «Смайлики» comes with its sheet (P15-T1 stage 4).
+ * sheet of them ([FormatKind]).
  */
 enum class FormatButton(@StringRes val label: Int, @DrawableRes val icon: Int) {
     BOLD(R.string.comment_format_bold, R.drawable.ic_bold),
@@ -17,6 +17,7 @@ enum class FormatButton(@StringRes val label: Int, @DrawableRes val icon: Int) {
     SPOILER(R.string.comment_format_spoiler, R.drawable.ic_spoiler),
     CODE(R.string.comment_format_code, R.drawable.ic_code),
     LINK(R.string.comment_format_link, R.drawable.ic_links),
+    SMILEYS(R.string.comment_format_smileys, R.drawable.ic_mood),
     PICTURE(R.string.comment_format_picture, R.drawable.ic_image),
     HEADING(R.string.comment_format_heading, R.drawable.ic_heading),
     QUOTE(R.string.comment_format_quote, R.drawable.ic_quote),

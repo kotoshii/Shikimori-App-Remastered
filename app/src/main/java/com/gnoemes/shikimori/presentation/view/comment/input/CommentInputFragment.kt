@@ -61,7 +61,7 @@ import javax.inject.Provider
  * parent fragment). The draft is the presenter's; this view reports the user's edits to it.
  */
 class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callback, ChoiceDialog.ChoiceCallback,
-        LinkSheet.Callback {
+        SmileySheet.Callback, LinkSheet.Callback {
 
     companion object {
         private const val ARGUMENT_TARGET = "ARGUMENT_TARGET"
@@ -70,6 +70,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         private const val FORMAT_SHEET_TAG = "FORMAT_SHEET"
         private const val COLOR_SHEET_TAG = "COLOR_SHEET"
         private const val COLOR_REQUEST = "COLOR_REQUEST"
+        private const val SMILEY_SHEET_TAG = "SMILEY_SHEET"
         private const val LINK_SHEET_TAG = "LINK_SHEET"
 
         //how long the keyboard may still be going down and up again after a dialog closed
@@ -279,6 +280,12 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         askDialog?.showNote(0, note, isError)
     }
 
+    override fun showSmileys() {
+        if (childFragmentManager.findFragmentByTag(SMILEY_SHEET_TAG) != null) return
+        startPicking()
+        SmileySheet.newInstance().show(childFragmentManager, SMILEY_SHEET_TAG)
+    }
+
     override fun showLinkSheet(isGrid: Boolean) {
         if (childFragmentManager.findFragmentByTag(LINK_SHEET_TAG) != null) return
         startPicking()
@@ -288,6 +295,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     override fun onKindClicked(kind: FormatKind) = presenter.onFormatKindPicked(kind)
 
     override fun onChoiceClicked(requestKey: String, key: String) = presenter.onColorPicked(key)
+
+    override fun onSmileyClicked(code: String) = presenter.onSmileyPicked(code)
 
     override fun onEntryPicked(type: Type, id: Long, name: String) = presenter.onEntryPicked(type, id, name)
 

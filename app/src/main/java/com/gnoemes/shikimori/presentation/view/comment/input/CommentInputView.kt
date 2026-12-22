@@ -53,6 +53,9 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(SkipStrategy::class)
     fun showLinkSheet(isGrid: Boolean)
 
+    @StateStrategyType(SkipStrategy::class)
+    fun showSmileys()
+
     //the @ list (P15-T1 spec §3.7), a card over the screen. Dropped without a view: it belongs to the word being typed
 
     @StateStrategyType(SkipStrategy::class)

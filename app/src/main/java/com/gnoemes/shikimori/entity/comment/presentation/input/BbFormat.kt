@@ -48,6 +48,8 @@ sealed class BbFormat {
     data class EntryGrid(val type: Type, val ids: List<Long>) : BbFormat()
     /** A link to a comment or a topic; the site shows its author's nickname. */
     data class Post(val isComment: Boolean, val id: Long) : BbFormat()
+    /** [code] as the server knows it: `:lol:`. */
+    data class Smiley(val code: String) : BbFormat()
     /** The `@` that opens the list of users once a letter follows it. */
     object At : BbFormat()
 }

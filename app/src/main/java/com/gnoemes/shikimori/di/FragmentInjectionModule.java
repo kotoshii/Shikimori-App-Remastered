@@ -57,6 +57,7 @@ import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.results.TierlistResultsFragment;
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment;
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment;
+import com.gnoemes.shikimori.presentation.view.comment.input.SmileySheet;
 import com.gnoemes.shikimori.presentation.view.link.LinkSheet;
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment;
 import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment;
@@ -117,6 +118,10 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = CommentInputModule.class)
     CommentInputFragment commentInputFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector
+    SmileySheet smileySheet();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = LinkSheetModule.class)

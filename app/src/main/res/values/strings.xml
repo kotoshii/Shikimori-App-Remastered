@@ -570,6 +570,7 @@
     <string name="comment_format_spoiler">Спойлер</string>
     <string name="comment_format_code">Код</string>
     <string name="comment_format_link">Ссылка</string>
+    <string name="comment_format_smileys">Смайлики</string>
     <string name="comment_format_picture">Картинка</string>
     <string name="comment_format_heading">Заголовок</string>
     <string name="comment_format_quote">Цитата</string>
