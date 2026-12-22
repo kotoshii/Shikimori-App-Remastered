@@ -10,7 +10,7 @@ object BbTagScanner {
 
     private const val NAMES = "b|i|u|s|url|img|image|poster|list|right|center|solid|quote|spoiler|spoiler_block|" +
             "spoiler_v1|code|color|size|div|span|hr|br|p|h3|user|mention|comment|topic|message|entry|review|anime|" +
-            "manga|ranobe|character|person|video|wall|poll|replies|ban|broadcast"
+            "manga|ranobe|character|person|animes|mangas|characters|people|video|wall|poll|replies|ban|broadcast"
 
     private val TAG = Regex("""\[/?(?:$NAMES)(?:]|[ =][^\]\n]*])|\[\*]""", RegexOption.IGNORE_CASE)
     private val AUTHOR_LINE = Regex("""^>\?[^\n]*""", RegexOption.MULTILINE)

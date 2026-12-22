@@ -57,6 +57,7 @@
     <string name="common_cancel_variant">Отменить</string>
     <string name="common_sign_in">Войти</string>
     <string name="common_close">Закрыть</string>
+    <string name="common_clear">Очистить</string>
     <string name="common_yes">Да</string>
     <string name="common_no">Нет</string>
     <string name="auth_sign_in_failed">Не удалось войти. Попробуйте ещё раз</string>
@@ -589,6 +590,8 @@
     <string name="comment_code_block_hint">несколько строк кода как есть</string>
     <string name="comment_link_address">Внешняя ссылка</string>
     <string name="comment_link_address_hint">ссылка на любой сайт</string>
+    <string name="comment_link_entry">Тайтл, персонаж, человек</string>
+    <string name="comment_link_entry_hint">страница Шикимори с карточкой</string>
     <string name="comment_link_user">Пользователь</string>
     <string name="comment_link_user_hint">ссылка на профиль, как @ник</string>
     <string name="comment_picture_address">По ссылке</string>
@@ -615,6 +618,8 @@
     <string name="comment_video_hint">плеер YouTube, VK и других сайтов</string>
     <string name="comment_poster">Постер</string>
     <string name="comment_poster_hint">картинка на всю ширину, без увеличения</string>
+    <string name="comment_entry_grid">Сетка тайтлов</string>
+    <string name="comment_entry_grid_hint">тайтлы карточками с постерами</string>
     <!--what some of them ask for-->
     <string name="comment_ask_insert">Вставить</string>
     <string name="comment_ask_spoiler_label">Название спойлера</string>
@@ -634,6 +639,11 @@
     <string name="comment_ask_poster_text">Картинка на всю ширину, без увеличения</string>
     <string name="comment_ask_size_text">В пикселях, до 35 (обычный текст: 13)</string>
     <string name="comment_ask_size_error">Введите число от 1 до 35</string>
+    <!--the sheet that finds a title, a character or a person-->
+    <string name="link_sheet_title">Вставить ссылку</string>
+    <!--%s: «аниме», «персонаж»-->
+    <string name="link_sheet_grid_hint">Сетка будет создана для выбранного типа: %s</string>
+    <string name="link_sheet_failed">Не удалось выполнить поиск.</string>
     <!--the site's colours-->
     <string name="comment_color_yellow">Жёлтый</string>
     <string name="comment_color_orange">Оранжевый</string>

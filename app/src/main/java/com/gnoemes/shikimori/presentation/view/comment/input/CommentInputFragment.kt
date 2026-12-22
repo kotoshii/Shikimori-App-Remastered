@@ -33,11 +33,13 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.comment.input.CommentInputPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.MvpFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.ViewBindings
 import com.gnoemes.shikimori.presentation.view.common.fragment.ChoiceDialog
+import com.gnoemes.shikimori.presentation.view.link.LinkSheet
 import com.gnoemes.shikimori.presentation.view.main.KeyboardHost
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
@@ -58,7 +60,8 @@ import javax.inject.Provider
  * (`InputTarget`). It writes the comments itself and tells the screen what came of them (`CommentInputHost`, its
  * parent fragment). The draft is the presenter's; this view reports the user's edits to it.
  */
-class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callback, ChoiceDialog.ChoiceCallback {
+class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callback, ChoiceDialog.ChoiceCallback,
+        LinkSheet.Callback {
 
     companion object {
         private const val ARGUMENT_TARGET = "ARGUMENT_TARGET"
@@ -67,6 +70,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         private const val FORMAT_SHEET_TAG = "FORMAT_SHEET"
         private const val COLOR_SHEET_TAG = "COLOR_SHEET"
         private const val COLOR_REQUEST = "COLOR_REQUEST"
+        private const val LINK_SHEET_TAG = "LINK_SHEET"
 
         //how long the keyboard may still be going down and up again after a dialog closed
         private const val KEYBOARD_SETTLES_MILLIS = 600L
@@ -271,9 +275,19 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         askDialog = requireContext().formatDialog(kind, values) { presenter.onFormatAsked(kind, it) }
     }
 
+    override fun showLinkSheet(isGrid: Boolean) {
+        if (childFragmentManager.findFragmentByTag(LINK_SHEET_TAG) != null) return
+        startPicking()
+        LinkSheet.newInstance(isGrid).show(childFragmentManager, LINK_SHEET_TAG)
+    }
+
     override fun onKindClicked(kind: FormatKind) = presenter.onFormatKindPicked(kind)
 
     override fun onChoiceClicked(requestKey: String, key: String) = presenter.onColorPicked(key)
+
+    override fun onEntryPicked(type: Type, id: Long, name: String) = presenter.onEntryPicked(type, id, name)
+
+    override fun onEntriesPicked(type: Type, ids: List<Long>) = presenter.onEntriesPicked(type, ids)
 
     ///////////////////////////////////////////////////////////////////////////
     // THE @ LIST

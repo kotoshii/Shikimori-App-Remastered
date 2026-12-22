@@ -17,6 +17,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
@@ -234,6 +235,10 @@ class CommentInputPresenter @Inject constructor(
 
     fun onColorPicked(hex: String) = format(BbFormat.Color(hex))
 
+    fun onEntryPicked(type: Type, id: Long, name: String) = format(BbFormat.EntryLink(type, id, name))
+
+    fun onEntriesPicked(type: Type, ids: List<Long>) = format(BbFormat.EntryGrid(type, ids))
+
     fun onFormatKindPicked(kind: FormatKind) {
         when (kind) {
             FormatKind.SPOILER_INLINE -> format(BbFormat.Spoiler)
@@ -253,6 +258,8 @@ class CommentInputPresenter @Inject constructor(
             FormatKind.SPOILER_BLOCK_LABELLED -> ask(kind, BbTextEdits.blockLabelAt(text, selectionStart, selectionEnd))
             FormatKind.SIZE -> ask(kind, BbTextEdits.sizeAt(text, selectionStart, selectionEnd))
             FormatKind.PICTURE_ADDRESS, FormatKind.VIDEO, FormatKind.POSTER -> ask(kind, null)
+            FormatKind.LINK_ENTRY -> viewState.showLinkSheet(isGrid = false)
+            FormatKind.ENTRY_GRID -> viewState.showLinkSheet(isGrid = true)
             FormatKind.LINK_USER -> format(BbFormat.At)
         }
     }

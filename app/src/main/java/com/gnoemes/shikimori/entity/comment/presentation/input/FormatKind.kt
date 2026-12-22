@@ -25,6 +25,7 @@ enum class FormatKind(
     CODE_BLOCK(FormatButton.CODE, R.string.comment_code_block, R.string.comment_code_block_hint, R.drawable.ic_code_block),
 
     LINK_ADDRESS(FormatButton.LINK, R.string.comment_link_address, R.string.comment_link_address_hint, R.drawable.ic_links),
+    LINK_ENTRY(FormatButton.LINK, R.string.comment_link_entry, R.string.comment_link_entry_hint, R.drawable.ic_entry),
     LINK_USER(FormatButton.LINK, R.string.comment_link_user, R.string.comment_link_user_hint, R.drawable.ic_at),
 
     PICTURE_ADDRESS(FormatButton.PICTURE, R.string.comment_picture_address, R.string.comment_picture_address_hint, R.drawable.ic_global),
@@ -40,5 +41,6 @@ enum class FormatKind(
     SIZE(FormatButton.MORE, R.string.comment_size, R.string.comment_size_hint, R.drawable.ic_text_size),
     LINE(FormatButton.MORE, R.string.comment_line, R.string.comment_line_hint, R.drawable.ic_line),
     VIDEO(FormatButton.MORE, R.string.comment_video, R.string.comment_video_hint, R.drawable.ic_video),
-    POSTER(FormatButton.MORE, R.string.comment_poster, R.string.comment_poster_hint, R.drawable.ic_poster)
+    POSTER(FormatButton.MORE, R.string.comment_poster, R.string.comment_poster_hint, R.drawable.ic_poster),
+    ENTRY_GRID(FormatButton.MORE, R.string.comment_entry_grid, R.string.comment_entry_grid_hint, R.drawable.ic_title_grid)
 }

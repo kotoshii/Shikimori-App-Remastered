@@ -1,5 +1,7 @@
 package com.gnoemes.shikimori.entity.comment.presentation.input
 
+import com.gnoemes.shikimori.entity.common.domain.Type
+
 /**
  * What a format button of the comment input, or a row of its sheet, does to the text (P15-T1 spec §3, S9 §3.3).
  * The forms written are the ones the site's own editor writes; `BbTextEdits` applies them.
@@ -40,6 +42,10 @@ sealed class BbFormat {
     data class Poster(val address: String) : BbFormat()
     /** An empty [text]: the site shows the address itself. */
     data class Link(val address: String, val text: String) : BbFormat()
+    /** A title, a character or a person; the link's text is the selected words, or the [name] with none. */
+    data class EntryLink(val type: Type, val id: Long, val name: String) : BbFormat()
+    /** Cards with posters: titles, characters or people, all of one [type]. */
+    data class EntryGrid(val type: Type, val ids: List<Long>) : BbFormat()
     /** The `@` that opens the list of users once a letter follows it. */
     object At : BbFormat()
 }

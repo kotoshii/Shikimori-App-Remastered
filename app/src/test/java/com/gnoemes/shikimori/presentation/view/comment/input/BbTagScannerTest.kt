@@ -1,5 +1,9 @@
 package com.gnoemes.shikimori.presentation.view.comment.input
 
+import com.gnoemes.shikimori.entity.comment.presentation.input.BbFormat
+import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.presentation.presenter.comment.input.BbTextEdits
+import com.gnoemes.shikimori.presentation.presenter.comment.input.MentionWord
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -20,6 +24,23 @@ class BbTagScannerTest {
     fun `tag names are read in any case, with a value or attributes`() {
         assertEquals(listOf("[URL=https://a.b]", "[/url]", "[quote=c1;2;nick]"), tinted("[URL=https://a.b]x[/url] [quote=c1;2;nick]"))
         assertEquals(listOf("[spoiler_block]", "[image=1 w=100]"), tinted("[spoiler_block] [image=1 w=100]"))
+    }
+
+    @Test
+    fun `every tag the format buttons write is tinted`() {
+        val types = listOf(Type.ANIME, Type.MANGA, Type.RANOBE, Type.CHARACTER, Type.PERSON)
+        val formats = types.flatMap { listOf(BbFormat.EntryLink(it, 1, "Имя"), BbFormat.EntryGrid(it, listOf(1, 2))) } + listOf(
+                BbFormat.Bold, BbFormat.Italic, BbFormat.Underline, BbFormat.Strike, BbFormat.Color("#d30000"), BbFormat.Size(20),
+                BbFormat.Center, BbFormat.Right, BbFormat.LabelledSpoiler("Финал"), BbFormat.SpoilerBlock(null),
+                BbFormat.SpoilerBlock("Финал"), BbFormat.Quote, BbFormat.Line, BbFormat.Picture("https://a.b/c.png"),
+                BbFormat.Video("https://a.b"), BbFormat.Poster("https://a.b/c.png"), BbFormat.Link("https://a.b", "сайт"),
+                BbFormat.Link("https://a.b", ""))
+        formats.forEach { format ->
+            val written = BbTextEdits.apply("раз", 0, 3, format)!!.replacement
+            val tags = Regex("""\[[^]]+]""").findAll(written).map { it.value }.toList()
+            assertEquals("$format", tags, tinted(written))
+        }
+        assertEquals(listOf("[user=7]"), tinted(BbTextEdits.mention("@ki", MentionWord(0, 3, "ki"), 7).replacement))
     }
 
     @Test

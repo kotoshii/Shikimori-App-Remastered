@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.comment.input
 
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbFormat
+import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.presentation.view.comment.input.BbTagScanner
 
 /**
@@ -41,6 +42,8 @@ object BbTextEdits {
             is BbFormat.Video -> insert(at.end, "[video]${format.address}[/video]")
             is BbFormat.Poster -> insert(at.end, "[poster]${format.address}[/poster]")
             is BbFormat.Link -> link(text, at, format)
+            is BbFormat.EntryLink -> entryLink(text, at, format)
+            is BbFormat.EntryGrid -> insert(at.end, "[${GRIDS.getValue(format.type)} ids=${format.ids.joinToString(",")}]")
             BbFormat.At -> at(text, at.end)
         }
     }
@@ -416,6 +419,31 @@ object BbTextEdits {
         return replace(Selection(from, replaced.end), written)
     }
 
+    //the selected words become the link's text, without the spaces around them: the server does not take a text that
+    //starts with one, goes over a line or holds a link (§3.8). Such words stay, and the link goes after them with the
+    //name. Inside a link to an entry that link is changed
+    private fun entryLink(text: String, at: Selection, link: BbFormat.EntryLink): BbEdit {
+        val tag = ENTRIES.getValue(link.type)
+        val name = link.name.trim().replace('\n', ' ')
+        fun written(words: String) = "[$tag=${link.id}]$words[/$tag]"
+
+        val entries = entryLinks(text)
+        around(entries, at)?.let { return replace(Selection(it.openStart, it.closeEnd), written(name)) }
+
+        val links = entries + LINK.pairs(text)
+        val words = trimmed(text, at)
+        val chosen = text.substring(words.start, words.end)
+        val canHold = chosen.isNotEmpty() && '\n' !in chosen && !ENTRY_TAG.containsMatchIn(chosen) &&
+                links.none { it.holds(at) || it.touches(at) }
+        if (canHold) return replace(words, written(chosen))
+        return insert(around(links, at)?.closeEnd ?: grown(links, at).end, written(name))
+    }
+
+    private fun entryLinks(text: String): List<TagPair> = ENTRY_LINK.findAll(text).map {
+        val words = it.groups[2]!!.range
+        TagPair(it.range.first, words.first, words.last + 1, it.range.last + 1)
+    }.toList()
+
     private fun linkOf(text: String, pair: TagPair): BbFormat.Link {
         val content = text.substring(pair.start, pair.end)
         val address = pair.value ?: return BbFormat.Link(content, "")
@@ -508,6 +536,19 @@ object BbTextEdits {
     private const val SPOILER_BLOCK = "spoiler_block"
     private const val QUOTE = "quote"
     private const val FENCE = "```"
+
+    private val ENTRIES = mapOf(
+            Type.ANIME to "anime", Type.MANGA to "manga", Type.RANOBE to "ranobe",
+            Type.CHARACTER to "character", Type.PERSON to "person"
+    )
+    private val GRIDS = mapOf(
+            Type.ANIME to "animes", Type.MANGA to "mangas", Type.RANOBE to "ranobe",
+            Type.CHARACTER to "characters", Type.PERSON to "people"
+    )
+
+    //an entry's tag also stands alone, `[anime=1]`, so a closing one belongs to the last opening one before it
+    private val ENTRY_LINK = Regex("""\[(anime|manga|ranobe|character|person)=\d+[^\]\n]*]((?:(?!\[\1).)*?)\[/\1]""", RegexOption.IGNORE_CASE)
+    private val ENTRY_TAG = Regex("""\[(?:anime|manga|ranobe|character|person)\b""", RegexOption.IGNORE_CASE)
 
     private val LINK = Tag("url")
     private val LINK_TAGS = Regex("""\[/?url(?:=[^\]\n]*)?]""", RegexOption.IGNORE_CASE)

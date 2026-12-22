@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.presenter.comment.input
 
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbFormat
+import com.gnoemes.shikimori.entity.common.domain.Type
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -249,6 +250,36 @@ class BbTextEditsTest {
         listOf("", " ", "а]", "[а").forEach { assertNull(it, FormatValues.label(it)) }
         assertEquals(35, FormatValues.size("35"))
         listOf("", "0", "36", "а").forEach { assertNull(it, FormatValues.size(it)) }
+    }
+
+    private val naruto = BbFormat.EntryLink(Type.ANIME, 20, "Наруто")
+
+    @Test
+    fun `an entry's link takes the selected words, without the spaces around them, or the name`() {
+        check("раз ¦", naruto, "раз [anime=20]Наруто[/anime]¦")
+        check("смотри‹ это › два", naruto, "смотри [anime=20]это[/anime]¦  два")
+        check("¦", BbFormat.EntryLink(Type.PERSON, 1, "Миура"), "[person=1]Миура[/person]¦")
+    }
+
+    @Test
+    fun `words an entry's link cannot hold stay before it`() {
+        check("‹раз\nдва› три", naruto, "раз\nдва[anime=20]Наруто[/anime]¦ три")
+        check("‹раз [manga=1]› три", naruto, "раз [manga=1][anime=20]Наруто[/anime]¦ три")
+        check("‹раз [url]a.b[/url]› три", naruto, "раз [url]a.b[/url][anime=20]Наруто[/anime]¦ три")
+    }
+
+    @Test
+    fun `inside a link to an entry that link is changed, inside another link nothing is lost`() {
+        check("раз [manga=1]Бер¦серк[/manga] два", naruto, "раз [anime=20]Наруто[/anime]¦ два")
+        check("[url=a.b]са¦йт[/url] два", naruto, "[url=a.b]сайт[/url][anime=20]Наруто[/anime]¦ два")
+        //a tag that stands alone does not reach to the next closing one
+        check("[anime=1] ра¦з [anime=2]два[/anime]", naruto, "[anime=1] ра[anime=20]Наруто[/anime]¦з [anime=2]два[/anime]")
+    }
+
+    @Test
+    fun `a grid goes after the selection`() {
+        check("‹раз› два", BbFormat.EntryGrid(Type.ANIME, listOf(30, 32)), "раз[animes ids=30,32]¦ два")
+        check("¦", BbFormat.EntryGrid(Type.PERSON, listOf(1)), "[people ids=1]¦")
     }
 
     @Test

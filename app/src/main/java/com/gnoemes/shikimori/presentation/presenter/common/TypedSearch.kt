@@ -16,7 +16,8 @@ class TypedSearch(
         private val pause: LoadSlot,
         private val showText: (String) -> Unit,
         private val search: () -> Unit,
-        private val isAsYouType: () -> Boolean = { true }
+        private val isAsYouType: () -> Boolean = { true },
+        private val delayMs: Long = DELAY_MS
 ) {
 
     /** Null when the list is not searched. */
@@ -55,7 +56,7 @@ class TypedSearch(
         when {
             text.isBlank() -> if (query != null) searchFor(null)
             isAsYouType() && text.trim() != query?.trim() -> pause.start {
-                Completable.timer(DELAY_MS, TimeUnit.MILLISECONDS, AndroidSchedulers.mainThread())
+                Completable.timer(delayMs, TimeUnit.MILLISECONDS, AndroidSchedulers.mainThread())
                         .subscribe { searchFor(text) }
             }
         }

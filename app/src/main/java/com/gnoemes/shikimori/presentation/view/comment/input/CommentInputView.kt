@@ -45,6 +45,10 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(SkipStrategy::class)
     fun askFor(kind: FormatKind, values: List<String>)
 
+    /** The sheet that finds a title, a character or a person; [isGrid]: several of them, for «Сетка тайтлов». */
+    @StateStrategyType(SkipStrategy::class)
+    fun showLinkSheet(isGrid: Boolean)
+
     //the @ list (P15-T1 spec §3.7), a card over the screen. Dropped without a view: it belongs to the word being typed
 
     @StateStrategyType(SkipStrategy::class)
