@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A dialog's text boxes (fieldsDialog), under a line of text when it has one -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/fields"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/margin_biggest"
+    android:paddingRight="@dimen/margin_biggest">
+
+    <TextView
+        android:id="@+id/fieldsText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="16sp"
+        tools:text="В пикселях, до 35" />
+
+</LinearLayout>

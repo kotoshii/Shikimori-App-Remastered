@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The design system's Field, one line of text (SPEC §5.6): a label over a box in the comment input's ring, a line
+     under it that turns into the error. A dialog shows it through fieldsDialog -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+
+    <TextView
+        android:id="@+id/fieldLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="12sp"
+        tools:text="Адрес" />
+
+    <EditText
+        android:id="@+id/fieldBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_text_input_box"
+        android:minHeight="44dp"
+        android:paddingStart="12dp"
+        android:paddingTop="11dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="11dp"
+        android:saveEnabled="false"
+        android:singleLine="true"
+        android:textColor="?attr/colorOnSurface"
+        android:textColorHint="?attr/colorOnPrimarySecondary"
+        android:textSize="14sp"
+        tools:ignore="Autofill,LabelFor" />
+
+    <TextView
+        android:id="@+id/fieldNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textSize="12sp"
+        tools:text="Без текста ссылкой станет сам адрес" />
+
+</LinearLayout>
