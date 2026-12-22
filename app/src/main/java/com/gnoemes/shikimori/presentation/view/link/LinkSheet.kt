@@ -24,7 +24,6 @@ import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inputMethodManager
 import com.gnoemes.shikimori.utils.onClick
-import com.gnoemes.shikimori.utils.setUsable
 import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.withArgs
 import javax.inject.Inject
@@ -177,7 +176,7 @@ class LinkSheet : BaseBottomSheetInjectionDialogFragment<LinkSheetPresenter, Lin
     }
 
     override fun setCanInsert(canInsert: Boolean) {
-        insertButton?.setUsable(canInsert)
+        insertButton?.isEnabled = canInsert
     }
 
     override fun answerEntry(row: LinkRow) {
