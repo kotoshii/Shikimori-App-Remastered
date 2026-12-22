@@ -38,7 +38,7 @@ class WriteAnswerReader @Inject constructor(
 
     fun <T : Any> read(code: Int, body: String?, parse: (JsonElement) -> T?): WriteResult<T> = when {
         code in 200..299 -> json(body)?.let { safely(it, parse) }?.let { WriteResult.Done(it) } ?: WriteResult.Refused(null)
-        code == HTTP_UNPROCESSABLE -> WriteResult.Refused(errorLines(json(body)))
+        code == HTTP_UNPROCESSABLE -> refusal(errorLines(json(body)))
         code == HTTP_FORBIDDEN -> WriteResult.Refused(forbiddenMessage(json(body)))
         code == HTTP_NOT_FOUND -> WriteResult.TargetGone
         else -> WriteResult.Failed(ServiceCodeException(code))
@@ -82,16 +82,22 @@ class WriteAnswerReader @Inject constructor(
                 null
             }
 
-    private fun errorLines(json: JsonElement?): String? {
+    private fun errorLines(json: JsonElement?): List<String> {
         val list = when {
             json == null -> null
             json.isJsonArray -> json.asJsonArray
             json.isJsonObject -> json.asJsonObject.get("errors")?.takeIf { it.isJsonArray }?.asJsonArray
             else -> null
-        } ?: return null
-        return list.mapNotNull { line -> line.takeIf { it.isJsonPrimitive }?.asString?.let(::usable) }
-                .joinToString("\n")
-                .ifEmpty { null }
+        } ?: return emptyList()
+        return list.mapNotNull { line -> line.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() } }
+    }
+
+    //the lines the user can read, one per line; none but the live server's «Invalid parameters» means the text was
+    //refused, not the user (P15-T1 Q25)
+    private fun refusal(lines: List<String>): WriteResult.Refused {
+        val shown = lines.mapNotNull(::usable)
+        return WriteResult.Refused(shown.joinToString("\n").ifEmpty { null },
+                byParameters = shown.isEmpty() && INVALID_PARAMETERS in lines)
     }
 
     private fun forbiddenMessage(json: JsonElement?): String? =
@@ -103,11 +109,12 @@ class WriteAnswerReader @Inject constructor(
         const val HTTP_FORBIDDEN = 403
         const val HTTP_NOT_FOUND = 404
         const val HTTP_UNPROCESSABLE = 422
+        const val INVALID_PARAMETERS = "Invalid parameters"
 
         /**
          * The server's English stock lines, which tell the user nothing: CanCan's 403, and the 422 the live
          * (Django) server sends for a text too short (P15-T1 Q23 a).
          */
-        val STOCK_LINES = setOf("You are not authorized to access this page.", "Invalid parameters")
+        val STOCK_LINES = setOf("You are not authorized to access this page.", INVALID_PARAMETERS)
     }
 }

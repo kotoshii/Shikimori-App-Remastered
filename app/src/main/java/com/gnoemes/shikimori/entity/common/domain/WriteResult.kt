@@ -13,8 +13,11 @@ sealed class WriteResult<out T> {
     /**
      * The server refused. [message] is its own words; null when the app shows its own text for the
      * action: the answer was empty or could not be read, or held no message the user can use.
+     * [byParameters]: that text is for a refused request, not a refused user - the live server's only line
+     * was «Invalid parameters» (P15-T1 Q25); otherwise a refusal with no words is the archived server's
+     * answer to a ban or missing rights.
      */
-    data class Refused(val message: String?) : WriteResult<Nothing>()
+    data class Refused(val message: String?, val byParameters: Boolean = false) : WriteResult<Nothing>()
 
     /** 404: what was written to is gone, a deleted topic or comment. */
     object TargetGone : WriteResult<Nothing>()

@@ -69,8 +69,13 @@ class WriteAnswerReaderTest {
     }
 
     @Test
-    fun `the live server's stock English refusal takes the app's text`() {
-        assertEquals(WriteResult.Refused(null), comment(422, fixture("comment_create_too_short")))
+    fun `the live server's stock English refusal takes the app's text for a refused request`() {
+        assertEquals(WriteResult.Refused(null, byParameters = true), comment(422, fixture("comment_create_too_short")))
+    }
+
+    @Test
+    fun `a stock line next to a readable one gives the readable one`() {
+        assertEquals(WriteResult.Refused("Защита от спама"), comment(422, """{"errors": ["Invalid parameters", "Защита от спама"]}"""))
     }
 
     @Test
