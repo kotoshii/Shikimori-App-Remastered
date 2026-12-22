@@ -33,6 +33,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
+import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.comment.input.CommentInputPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.MvpFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.ViewBindings
@@ -41,6 +42,7 @@ import com.gnoemes.shikimori.presentation.view.main.KeyboardHost
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.hideSoftInput
+import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inputMethodManager
 import com.gnoemes.shikimori.utils.isVisible
 import com.gnoemes.shikimori.utils.onClick
@@ -75,6 +77,9 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     @Inject
     lateinit var presenterProvider: Provider<CommentInputPresenter>
 
+    @Inject
+    lateinit var imageLoader: ImageLoader
+
     @InjectPresenter
     lateinit var presenter: CommentInputPresenter
 
@@ -102,6 +107,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
 
     private var askDialog: MaterialDialog? = null
 
+    private var mentionCard: MentionCard? = null
+
     private val host: CommentInputHost?
         get() = parentFragment as? CommentInputHost
 
@@ -120,10 +127,15 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        mentionCard = MentionCard(binding.root, imageLoader, ::onMentionClicked)
         with(binding.box) {
             addTextChangedListener(watcher)
             onSelectionChange = { start, end -> if (reporting) presenter.onSelectionChanged(start, end) }
-            setOnFocusChangeListener { _, hasFocus -> showFormatRow(hasFocus) }
+            setOnFocusChangeListener { _, hasFocus ->
+                showFormatRow(hasFocus)
+                if (!hasFocus) presenter.onBoxLeft()
+            }
+            onBackOverKeyboard = { released -> closeMentions(released) }
             onWindowFocus = { if (isPicking) backToBox() }
             menuAnchor = binding.root
         }
@@ -148,6 +160,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     }
 
     override fun onPause() {
+        presenter.onBoxLeft()
         (activity as? KeyboardHost)?.stopFollowingKeyboard()
         super.onPause()
     }
@@ -165,10 +178,13 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
             onFocusChangeListener = null
             onSelectionChange = null
             onWindowFocus = null
+            onBackOverKeyboard = null
             removeCallbacks(pickingEnds)
         }
         askDialog?.takeIf { it.isShowing }?.dismiss()
         askDialog = null
+        mentionCard?.close()
+        mentionCard = null
         super.onDestroyView()
         bindings.clear()
     }
@@ -258,6 +274,35 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     override fun onKindClicked(kind: FormatKind) = presenter.onFormatKindPicked(kind)
 
     override fun onChoiceClicked(requestKey: String, key: String) = presenter.onColorPicked(key)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE @ LIST
+    ///////////////////////////////////////////////////////////////////////////
+
+    //the keyboard starts anew on the changed text: it still holds the word that was typed, and would write it back
+    private fun onMentionClicked(user: UserBrief) {
+        presenter.onMentionPicked(user)
+        context?.inputMethodManager()?.restartInput(binding.box)
+    }
+
+    //the first back closes the list alone, the next one the keyboard
+    private fun closeMentions(released: Boolean): Boolean {
+        if (mentionCard?.isOpen != true) return false
+        if (released) presenter.onMentionsClosed()
+        return true
+    }
+
+    override fun showMentionsLoading() {
+        mentionCard?.showLoading()
+    }
+
+    override fun showMentions(users: List<UserBrief>) {
+        mentionCard?.show(users)
+    }
+
+    override fun hideMentions() {
+        mentionCard?.close()
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // MVP

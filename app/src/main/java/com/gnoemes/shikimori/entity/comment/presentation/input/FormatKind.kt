@@ -25,6 +25,7 @@ enum class FormatKind(
     CODE_BLOCK(FormatButton.CODE, R.string.comment_code_block, R.string.comment_code_block_hint, R.drawable.ic_code_block),
 
     LINK_ADDRESS(FormatButton.LINK, R.string.comment_link_address, R.string.comment_link_address_hint, R.drawable.ic_links),
+    LINK_USER(FormatButton.LINK, R.string.comment_link_user, R.string.comment_link_user_hint, R.drawable.ic_at),
 
     PICTURE_ADDRESS(FormatButton.PICTURE, R.string.comment_picture_address, R.string.comment_picture_address_hint, R.drawable.ic_global),
 

@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
+import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.view.base.activity.BaseNetworkView
 
 interface CommentInputView : BaseNetworkView {
@@ -43,6 +44,17 @@ interface CommentInputView : BaseNetworkView {
     /** The dialog of a [kind] that asks for something, its boxes filled with [values]. */
     @StateStrategyType(SkipStrategy::class)
     fun askFor(kind: FormatKind, values: List<String>)
+
+    //the @ list (P15-T1 spec §3.7), a card over the screen. Dropped without a view: it belongs to the word being typed
+
+    @StateStrategyType(SkipStrategy::class)
+    fun showMentionsLoading()
+
+    @StateStrategyType(SkipStrategy::class)
+    fun showMentions(users: List<UserBrief>)
+
+    @StateStrategyType(SkipStrategy::class)
+    fun hideMentions()
 
     /**
      * The input is there for a signed-in user only (S9 §1), checked each time its view comes back, so a screen left

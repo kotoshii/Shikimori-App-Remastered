@@ -250,4 +250,35 @@ class BbTextEditsTest {
         assertEquals(35, FormatValues.size("35"))
         listOf("", "0", "36", "а").forEach { assertNull(it, FormatValues.size(it)) }
     }
+
+    @Test
+    fun `an @ stands apart from the words around it`() {
+        check("¦", BbFormat.At, "@¦")
+        check("раз ¦", BbFormat.At, "раз @¦")
+        check("раз¦", BbFormat.At, "раз @¦")
+        check("(¦)", BbFormat.At, "(@¦)")
+        check("¦раз", BbFormat.At, "@¦ раз")
+        check("ра¦з", BbFormat.At, "ра @¦ з")
+        check("[b]¦[/b]", BbFormat.At, "[b] @¦[/b]")
+        check("раз ¦, два", BbFormat.At, "раз @¦, два")
+        check("раз!¦", BbFormat.At, "раз! @¦")
+    }
+
+    private fun pick(before: String): String {
+        val (text, caret) = before.parsed()
+        val edit = BbTextEdits.mention(text, MentionWord.at(text, caret)!!, 7)
+        assertEquals(edit.selectionStart, edit.selectionEnd)
+        return StringBuilder(text.replaceRange(edit.start, edit.end, edit.replacement)).insert(edit.selectionStart, "¦").toString()
+    }
+
+    @Test
+    fun `a picked user takes the place of the word, with a space after it at the text's end only`() {
+        assertEquals("раз [user=7] ¦", pick("раз @ki¦"))
+        assertEquals("раз [user=7]¦ два", pick("раз @ki¦ два"))
+        assertEquals("([user=7]¦)", pick("(@ki¦)"))
+        assertEquals("раз [user=7]¦, два", pick("раз @k¦i, два"))
+        assertEquals("[b][user=7]¦[/b]", pick("[b]@ki¦[/b]"))
+        assertEquals("раз [user=7]¦\nдва", pick("раз @ki¦\nдва"))
+        assertEquals("раз [user=7]¦ два", pick("раз @k¦ira два"))
+    }
 }

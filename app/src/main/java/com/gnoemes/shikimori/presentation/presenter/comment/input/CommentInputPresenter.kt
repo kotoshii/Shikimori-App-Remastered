@@ -1,11 +1,13 @@
 package com.gnoemes.shikimori.presentation.presenter.comment.input
 
+import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.data.local.draft.CommentDraftStore
 import com.gnoemes.shikimori.domain.comment.CommentInputInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.comment.domain.Comment
+import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbFormat
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
@@ -16,8 +18,13 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputView
+import io.reactivex.Completable
+import io.reactivex.Single
+import io.reactivex.android.schedulers.AndroidSchedulers
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
@@ -51,6 +58,13 @@ class CommentInputPresenter @Inject constructor(
     private var sending: String? = null
     private var error: String? = null
 
+    //the word the @ list is for; kept after back closed the list, so it stays closed until the word changes
+    private var mention: MentionWord? = null
+    private val mentionSearch = loadSlot()
+
+    //what the server answered to each word, as long as the screen lives
+    private val foundUsers = HashMap<String, List<UserBrief>>()
+
     //the store's clears when this draft was read: another one since means a sign-out (CommentDraftStore.clears)
     private var draftsClears = 0
 
@@ -71,6 +85,7 @@ class CommentInputPresenter @Inject constructor(
     //the kept text is brought up to date as the view goes, so the next view (a rotation, back from another
     //screen) gets the text the user typed; sent with no view attached, it only replaces the kept command
     override fun detachView(view: CommentInputView) {
+        forgetMention()
         super.detachView(view)
         viewState.showText(text, selectionStart, selectionEnd)
     }
@@ -108,13 +123,17 @@ class CommentInputPresenter @Inject constructor(
         text = text.withChange(start, before, changed)
         keepDraft()
         showState()
+        //the box reports the caret's new place after the text
+        findMention(start + changed.length)
     }
 
     //dragged by its start handle past its end, a selection comes with its ends swapped
     fun onSelectionChanged(start: Int, end: Int) {
         selectionStart = minOf(start, end)
         selectionEnd = maxOf(start, end)
-        if (sending == null) keepDraft()
+        if (sending != null) return
+        keepDraft()
+        findMention(if (start == end) end else null)
     }
 
     fun onOfftopicClicked() {
@@ -131,12 +150,75 @@ class CommentInputPresenter @Inject constructor(
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // THE @ LIST (P15-T1 spec §3.7)
+    ///////////////////////////////////////////////////////////////////////////
+
+    //the list for the word the caret stands in; with words selected, or no such word, it closes
+    private fun findMention(caret: Int?) {
+        val word = caret?.takeIf { it <= text.length }?.let { MentionWord.at(text, it) }
+        if (word == mention) return
+        //another word than the one the list is open for: its users go at once, not when the new ones come
+        if (word?.start != mention?.start) viewState.hideMentions()
+        mention = word
+        mentionSearch.cancel()
+        if (word == null) return
+
+        val query = word.query.lowercase()
+        foundUsers[query]?.let {
+            showMentions(it)
+            return
+        }
+        mentionSearch.start {
+            pause()
+                    .andThen(Single.defer {
+                        viewState.showMentionsLoading()
+                        interactor.searchUsers(word.query)
+                    })
+                    .subscribe({
+                        foundUsers[query] = it
+                        showMentions(it)
+                    }, {
+                        //the list only helps: the nickname can still be typed
+                        Log.w(TAG, "the search for users failed", it)
+                        viewState.hideMentions()
+                    })
+        }
+    }
+
+    private fun showMentions(users: List<UserBrief>) {
+        if (users.isEmpty()) viewState.hideMentions() else viewState.showMentions(users)
+    }
+
+    fun onMentionPicked(user: UserBrief) {
+        val word = mention ?: return
+        change(BbTextEdits.mention(text, word, user.id))
+    }
+
+    /** Back closed the list: it stays closed for this word. */
+    fun onMentionsClosed() {
+        mentionSearch.cancel()
+        viewState.hideMentions()
+    }
+
+    /** The box lost its focus, or its screen goes. */
+    fun onBoxLeft() = forgetMention()
+
+    private fun forgetMention() {
+        mention = null
+        onMentionsClosed()
+    }
+
+    //after the last letter (S9 §3.8)
+    private fun pause(): Completable = Completable.timer(PAUSE_MILLIS, TimeUnit.MILLISECONDS, AndroidSchedulers.mainThread())
+
+    ///////////////////////////////////////////////////////////////////////////
     // THE FORMAT BUTTONS (P15-T1 spec §3). A sheet or a dialog leaves the box its selection, so its answer goes to the
     // words that were selected when it opened
     ///////////////////////////////////////////////////////////////////////////
 
     fun onFormatClicked(button: FormatButton) {
         if (sending != null) return
+        forgetMention()
         when (button) {
             FormatButton.BOLD -> format(BbFormat.Bold)
             FormatButton.ITALIC -> format(BbFormat.Italic)
@@ -171,6 +253,7 @@ class CommentInputPresenter @Inject constructor(
             FormatKind.SPOILER_BLOCK_LABELLED -> ask(kind, BbTextEdits.blockLabelAt(text, selectionStart, selectionEnd))
             FormatKind.SIZE -> ask(kind, BbTextEdits.sizeAt(text, selectionStart, selectionEnd))
             FormatKind.PICTURE_ADDRESS, FormatKind.VIDEO, FormatKind.POSTER -> ask(kind, null)
+            FormatKind.LINK_USER -> format(BbFormat.At)
         }
     }
 
@@ -194,11 +277,16 @@ class CommentInputPresenter @Inject constructor(
 
     private fun format(format: BbFormat) {
         if (sending != null) return
-        val edit = BbTextEdits.apply(text, selectionStart, selectionEnd, format) ?: return
+        BbTextEdits.apply(text, selectionStart, selectionEnd, format)?.let { change(it) }
+    }
+
+    //a change of the app's own; the box does not report it back
+    private fun change(edit: BbEdit) {
         text = text.replaceRange(edit.start, edit.end, edit.replacement)
         selectionStart = edit.selectionStart
         selectionEnd = edit.selectionEnd
         keepDraft()
+        forgetMention()
         showState()
         viewState.replaceText(edit)
     }
@@ -212,6 +300,7 @@ class CommentInputPresenter @Inject constructor(
         val body = CommentLimits.body(text)
         if (sending != null || !CommentLimits.fits(CommentLimits.length(body))) return
 
+        forgetMention()
         sending = text
         error = null
         text = ""
@@ -277,6 +366,8 @@ class CommentInputPresenter @Inject constructor(
     override fun onBackPressed() = Unit
 
     private companion object {
+        const val TAG = "CommentInput"
         const val HTTP_NOT_FOUND = 404
+        const val PAUSE_MILLIS = 300L
     }
 }

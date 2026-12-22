@@ -589,6 +589,8 @@
     <string name="comment_code_block_hint">несколько строк кода как есть</string>
     <string name="comment_link_address">Внешняя ссылка</string>
     <string name="comment_link_address_hint">ссылка на любой сайт</string>
+    <string name="comment_link_user">Пользователь</string>
+    <string name="comment_link_user_hint">ссылка на профиль, как @ник</string>
     <string name="comment_picture_address">По ссылке</string>
     <string name="comment_picture_address_hint">картинка по адресу из интернета</string>
     <string name="comment_heading_1">Заголовок 1</string>

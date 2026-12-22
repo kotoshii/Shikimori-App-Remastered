@@ -41,7 +41,26 @@ object BbTextEdits {
             is BbFormat.Video -> insert(at.end, "[video]${format.address}[/video]")
             is BbFormat.Poster -> insert(at.end, "[poster]${format.address}[/poster]")
             is BbFormat.Link -> link(text, at, format)
+            BbFormat.At -> at(text, at.end)
         }
+    }
+
+    //apart from the words around it: they are no part of the nickname to come
+    private fun at(text: String, place: Int): BbEdit {
+        val isApart = place == 0 || text[place - 1].isWhitespace() || text[place - 1] in "(«\""
+        val written = if (isApart) "@" else " @"
+        val after = if (MentionWord.endOfWord(text, place) > place) " " else ""
+        val caret = place + written.length
+        return BbEdit(place, place, written + after, caret, caret)
+    }
+
+    /**
+     * The user picked for [word] goes in its place, with a space after it at the text's end (§3.7): in the text the word ends
+     * at a space, at punctuation or at a tag, which need none.
+     */
+    fun mention(text: String, word: MentionWord, userId: Long): BbEdit {
+        val space = if (word.end == text.length) " " else ""
+        return replace(Selection(word.start, word.end), "[user=$userId]$space")
     }
 
     /** The colour the selection stands in, as it is written there; null outside a colour. */
@@ -371,7 +390,11 @@ object BbTextEdits {
     // PUT IN
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun insert(at: Int, inserted: String) = BbEdit(at, at, inserted, at + inserted.length, at + inserted.length)
+    private fun insert(at: Int, inserted: String) = replace(Selection(at, at), inserted)
+
+    //the caret after what is put in
+    private fun replace(at: Selection, written: String) =
+            BbEdit(at.start, at.end, written, at.start + written.length, at.start + written.length)
 
     //on a line of its own, the caret on the line after it
     private fun ruleLine(text: String, at: Selection): BbEdit {
@@ -390,7 +413,7 @@ object BbTextEdits {
         val replaced = around(pairs, at)?.let { Selection(it.openStart, it.closeEnd) } ?: grown(pairs, at)
         val isOneLine = '\n' !in text.substring(replaced.start, replaced.end) || around(pairs, at) != null
         val from = if (isOneLine) replaced.start else replaced.end
-        return BbEdit(from, replaced.end, written, from + written.length, from + written.length)
+        return replace(Selection(from, replaced.end), written)
     }
 
     private fun linkOf(text: String, pair: TagPair): BbFormat.Link {

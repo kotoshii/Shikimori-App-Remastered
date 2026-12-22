@@ -7,6 +7,7 @@ import android.text.Spanned
 import android.util.AttributeSet
 import android.util.Log
 import android.view.ActionMode
+import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -19,6 +20,7 @@ import androidx.appcompat.widget.AppCompatEditText
  * - `\r\n` and `\r` become `\n`, so the length counted here is the one the server counts after its clean-up.
  * - It reports selection changes, which a `TextWatcher` does not, and its window getting the focus back.
  * - The menu of the selected text stands above [menuAnchor], not above the text.
+ * - Back goes to [onBackOverKeyboard] first, before the keyboard closes on it.
  */
 class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(context, attrs) {
 
@@ -34,6 +36,12 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
      */
     var menuAnchor: ViewGroup? = null
 
+    /**
+     * Back while the keyboard is open, as it is pressed and as it is let go ([released]): true when something over the
+     * screen takes it, and the keyboard stays.
+     */
+    var onBackOverKeyboard: ((released: Boolean) -> Boolean)? = null
+
     init {
         filters = arrayOf(LineBreaks)
     }
@@ -46,6 +54,13 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
         if (hasWindowFocus) onWindowFocus?.invoke()
+    }
+
+    //the last call that gets the key before the keyboard does
+    override fun onKeyPreIme(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && !event.isCanceled &&
+                onBackOverKeyboard?.invoke(event.action == KeyEvent.ACTION_UP) == true) return true
+        return super.onKeyPreIme(keyCode, event)
     }
 
     //Android keeps the menu within the view that starts it, so the anchor starts it. A phone's own menu may take only a

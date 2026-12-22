@@ -40,4 +40,6 @@ sealed class BbFormat {
     data class Poster(val address: String) : BbFormat()
     /** An empty [text]: the site shows the address itself. */
     data class Link(val address: String, val text: String) : BbFormat()
+    /** The `@` that opens the list of users once a letter follows it. */
+    object At : BbFormat()
 }
