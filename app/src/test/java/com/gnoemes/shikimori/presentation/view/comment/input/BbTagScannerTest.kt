@@ -34,7 +34,7 @@ class BbTagScannerTest {
                 BbFormat.Center, BbFormat.Right, BbFormat.LabelledSpoiler("Финал"), BbFormat.SpoilerBlock(null),
                 BbFormat.SpoilerBlock("Финал"), BbFormat.Quote, BbFormat.Line, BbFormat.Picture("https://a.b/c.png"),
                 BbFormat.Video("https://a.b"), BbFormat.Poster("https://a.b/c.png"), BbFormat.Link("https://a.b", "сайт"),
-                BbFormat.Link("https://a.b", ""))
+                BbFormat.Link("https://a.b", ""), BbFormat.Post(true, 1), BbFormat.Post(false, 1))
         formats.forEach { format ->
             val written = BbTextEdits.apply("раз", 0, 3, format)!!.replacement
             val tags = Regex("""\[[^]]+]""").findAll(written).map { it.value }.toList()

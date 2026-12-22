@@ -21,6 +21,13 @@ class CommentInputTexts @Inject constructor(
     val postNotTaken: String
         get() = context.getString(R.string.comment_input_not_taken)
 
+    /** What the lookup of a pasted address found: whose the comment or the topic is. */
+    fun postBy(isComment: Boolean, nickname: String): String =
+            context.getString(if (isComment) R.string.comment_ask_post_comment else R.string.comment_ask_post_topic, nickname)
+
+    fun noPost(isComment: Boolean): String =
+            context.getString(if (isComment) R.string.comment_ask_post_no_comment else R.string.comment_ask_post_no_topic)
+
     /** «9 412 / 10 000»: the thousands apart, as Russian writes them. */
     fun counter(length: Int, max: Int): String =
             context.getString(R.string.comment_input_counter, numbers.format(length), numbers.format(max))

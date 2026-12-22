@@ -2,18 +2,25 @@ package com.gnoemes.shikimori.presentation.view.comment.input
 
 import android.content.Context
 import android.text.InputType
-import com.afollestad.materialdialogs.MaterialDialog
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.presentation.presenter.comment.input.FormatValues
+import com.gnoemes.shikimori.presentation.presenter.comment.input.PostAddress
 import com.gnoemes.shikimori.utils.DialogField
+import com.gnoemes.shikimori.utils.FieldsDialog
 import com.gnoemes.shikimori.utils.fieldsDialog
 
 /**
  * Shows what a [kind] of format asks for before it is written (S9 §3.3, the canvas's `i-ask-…` frames), filled with
- * [values], one per box; null for a kind that asks for nothing. [onConfirm] gets the texts the boxes took.
+ * [values], one per box; null for a kind that asks for nothing. [onConfirm] gets the texts the boxes took,
+ * [onPostChanged] the address of a topic or a comment as it is typed.
  */
-fun Context.formatDialog(kind: FormatKind, values: List<String>, onConfirm: (List<String>) -> Unit): MaterialDialog? {
+fun Context.formatDialog(
+        kind: FormatKind,
+        values: List<String>,
+        onPostChanged: (String) -> Unit,
+        onConfirm: (List<String>) -> Unit
+): FieldsDialog? {
     fun value(index: Int) = values.getOrElse(index) { "" }
 
     fun address(label: Int? = null, placeholder: Int? = null) = DialogField(value(0), label, placeholder,
@@ -47,6 +54,17 @@ fun Context.formatDialog(kind: FormatKind, values: List<String>, onConfirm: (Lis
                             when {
                                 text.isBlank() -> R.string.comment_ask_spoiler_label_empty
                                 FormatValues.label(text) == null -> R.string.comment_ask_spoiler_label_error
+                                else -> null
+                            }
+                        }))
+        FormatKind.LINK_POST -> show(R.string.comment_link_post, R.string.comment_ask_post_text,
+                DialogField(value(0), placeholder = R.string.comment_ask_address,
+                        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
+                        onTextChanged = onPostChanged,
+                        error = { text ->
+                            when {
+                                text.isBlank() -> R.string.comment_ask_address_empty
+                                PostAddress.of(text) == null -> R.string.comment_ask_post_error
                                 else -> null
                             }
                         }))

@@ -277,9 +277,11 @@ class BbTextEditsTest {
     }
 
     @Test
-    fun `a grid goes after the selection`() {
+    fun `a grid and a post go after the selection`() {
         check("‹раз› два", BbFormat.EntryGrid(Type.ANIME, listOf(30, 32)), "раз[animes ids=30,32]¦ два")
         check("¦", BbFormat.EntryGrid(Type.PERSON, listOf(1)), "[people ids=1]¦")
+        check("¦", BbFormat.Post(isComment = true, id = 5), "[comment=5]¦")
+        check("¦", BbFormat.Post(isComment = false, id = 6), "[topic=6]¦")
     }
 
     @Test

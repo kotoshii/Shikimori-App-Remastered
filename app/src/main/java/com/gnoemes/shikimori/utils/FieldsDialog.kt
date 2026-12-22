@@ -16,6 +16,7 @@ import com.gnoemes.shikimori.databinding.LayoutFieldBinding
  * One box of [fieldsDialog].
  *
  * @param note a line under the box
+ * @param onTextChanged gets each text typed: for a check that takes time, which answers with [FieldsDialog.showNote]
  * @param error what is wrong with a text, null when the box takes it; stands there instead, in red, after a confirm
  */
 class DialogField(
@@ -24,8 +25,23 @@ class DialogField(
         @StringRes val placeholder: Int? = null,
         @StringRes val note: Int? = null,
         val inputType: Int = InputType.TYPE_CLASS_TEXT,
+        val onTextChanged: ((String) -> Unit)? = null,
         val error: (String) -> Int? = { null }
 )
+
+/** What [fieldsDialog] shows. */
+class FieldsDialog internal constructor(private val dialog: MaterialDialog, private val boxes: List<FieldBox>) {
+
+    /**
+     * What was found out about the text of the box number [index]: a line under it until the text changes. With [isError]
+     * the box does not take that text.
+     */
+    fun showNote(index: Int, note: String, isError: Boolean) = boxes[index].showFound(note, isError)
+
+    fun dismiss() {
+        if (dialog.isShowing) dialog.dismiss()
+    }
+}
 
 /**
  * Shows a dialog that asks for one or more short texts (SPEC §5.5, `Dialog` `fields`): the first box has the cursor,
@@ -40,12 +56,12 @@ fun Context.fieldsDialog(
         fields: List<DialogField>,
         @StringRes confirm: Int,
         onConfirm: (List<String>) -> Unit
-): MaterialDialog {
+): FieldsDialog {
     //this context, not the dialog's: the library's own theme has none of the app's colours
     val content = DialogFieldsBinding.inflate(LayoutInflater.from(this))
     content.fieldsText.visibleIf { text != null }
     text?.let { content.fieldsText.setText(it) }
-    val boxes = fields.map { field -> LayoutFieldBinding.inflate(LayoutInflater.from(this), content.fields, true).also { it.setUp(field) } }
+    val boxes = fields.map { FieldBox(LayoutFieldBinding.inflate(LayoutInflater.from(this), content.fields, true), it) }
 
     val dialog = materialDialog().show {
         title(title)
@@ -53,41 +69,70 @@ fun Context.fieldsDialog(
         noAutoDismiss()
         cancelButton { dismiss() }
         positiveButton(res = confirm) {
-            val texts = boxes.map { it.fieldBox.text.toString() }
-            val errors = fields.mapIndexed { index, field -> field.error(texts[index]) }
-            if (errors.all { it == null }) {
-                onConfirm(texts)
+            val refused = boxes.filterNot { it.check() }
+            if (refused.isEmpty()) {
+                onConfirm(boxes.map { it.text })
                 dismiss()
             } else {
-                boxes.forEachIndexed { index, box -> box.showNote(fields[index], errors[index]) }
-                boxes[errors.indexOfFirst { it != null }].fieldBox.requestFocus()
+                refused.first().focus()
             }
         }
     }
-    boxes.first().fieldBox.requestFocus()
+    boxes.first().focus()
     //after show(), which sets the window's mode itself
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-    return dialog
+    return FieldsDialog(dialog, boxes)
 }
 
-private fun LayoutFieldBinding.setUp(field: DialogField) {
-    fieldLabel.visibleIf { field.label != null }
-    field.label?.let { fieldLabel.setText(it) }
-    with(fieldBox) {
-        inputType = field.inputType
-        field.placeholder?.let { setHint(it) }
-        setText(field.value)
-        setSelection(length())
-        doAfterTextChanged { showNote(field, error = null) }
+/** A [field] on screen. */
+internal class FieldBox(private val binding: LayoutFieldBinding, private val field: DialogField) {
+
+    //what was found wrong with the text after it was typed
+    private var foundError: String? = null
+
+    val text: String
+        get() = binding.fieldBox.text.toString()
+
+    init {
+        binding.fieldLabel.visibleIf { field.label != null }
+        field.label?.let { binding.fieldLabel.setText(it) }
+        with(binding.fieldBox) {
+            inputType = field.inputType
+            field.placeholder?.let { setHint(it) }
+            setText(field.value)
+            setSelection(length())
+            doAfterTextChanged {
+                foundError = null
+                showOwnNote()
+                field.onTextChanged?.invoke(it.toString())
+            }
+        }
+        showOwnNote()
     }
-    showNote(field, error = null)
-}
 
-private fun LayoutFieldBinding.showNote(field: DialogField, @StringRes error: Int?) {
-    val note = error ?: field.note
-    fieldBox.isActivated = error != null
-    fieldNote.visibleIf { note != null }
-    note?.let { fieldNote.setText(it) }
-    fieldNote.setTextColor(root.context.colorAttr(if (error != null) R.attr.colorError else R.attr.colorOnPrimarySecondary))
+    /** Whether the box takes its text; says why under it when not. */
+    fun check(): Boolean {
+        val error = field.error(text)?.let { binding.root.context.getString(it) } ?: foundError ?: return true
+        show(error, isError = true)
+        return false
+    }
+
+    fun showFound(note: String, isError: Boolean) {
+        foundError = note.takeIf { isError }
+        show(note, isError)
+    }
+
+    fun focus() {
+        binding.fieldBox.requestFocus()
+    }
+
+    private fun showOwnNote() = show(field.note?.let { binding.root.context.getString(it) }, isError = false)
+
+    private fun show(note: String?, isError: Boolean) {
+        binding.fieldBox.isActivated = isError
+        binding.fieldNote.visibleIf { note != null }
+        binding.fieldNote.text = note
+        binding.fieldNote.setTextColor(binding.root.context.colorAttr(if (isError) R.attr.colorError else R.attr.colorOnPrimarySecondary))
+    }
 }

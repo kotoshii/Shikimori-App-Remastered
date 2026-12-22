@@ -45,6 +45,10 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(SkipStrategy::class)
     fun askFor(kind: FormatKind, values: List<String>)
 
+    /** What was found out about the text in that dialog's first box; with [isError] the box does not take it. */
+    @StateStrategyType(SkipStrategy::class)
+    fun showAskNote(note: String, isError: Boolean)
+
     /** The sheet that finds a title, a character or a person; [isGrid]: several of them, for «Сетка тайтлов». */
     @StateStrategyType(SkipStrategy::class)
     fun showLinkSheet(isGrid: Boolean)

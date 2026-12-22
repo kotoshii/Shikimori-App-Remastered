@@ -44,6 +44,7 @@ object BbTextEdits {
             is BbFormat.Link -> link(text, at, format)
             is BbFormat.EntryLink -> entryLink(text, at, format)
             is BbFormat.EntryGrid -> insert(at.end, "[${GRIDS.getValue(format.type)} ids=${format.ids.joinToString(",")}]")
+            is BbFormat.Post -> insert(at.end, "[${if (format.isComment) "comment" else "topic"}=${format.id}]")
             BbFormat.At -> at(text, at.end)
         }
     }

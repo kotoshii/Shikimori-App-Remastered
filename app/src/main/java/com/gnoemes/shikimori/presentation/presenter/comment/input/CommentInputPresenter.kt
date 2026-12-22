@@ -23,6 +23,7 @@ import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputView
 import io.reactivex.Completable
+import io.reactivex.Maybe
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import java.util.concurrent.TimeUnit
@@ -66,6 +67,8 @@ class CommentInputPresenter @Inject constructor(
     //what the server answered to each word, as long as the screen lives
     private val foundUsers = HashMap<String, List<UserBrief>>()
 
+    private val postLookup = loadSlot()
+
     //the store's clears when this draft was read: another one since means a sign-out (CommentDraftStore.clears)
     private var draftsClears = 0
 
@@ -87,6 +90,7 @@ class CommentInputPresenter @Inject constructor(
     //screen) gets the text the user typed; sent with no view attached, it only replaces the kept command
     override fun detachView(view: CommentInputView) {
         forgetMention()
+        postLookup.cancel()
         super.detachView(view)
         viewState.showText(text, selectionStart, selectionEnd)
     }
@@ -252,12 +256,12 @@ class CommentInputPresenter @Inject constructor(
             FormatKind.LINE -> format(BbFormat.Line)
             FormatKind.LINK_ADDRESS -> {
                 val link = BbTextEdits.linkAt(text, selectionStart, selectionEnd)
-                viewState.askFor(kind, listOf(link.address, link.text))
+                ask(kind, link.address, link.text)
             }
             FormatKind.SPOILER_LABELLED -> ask(kind, BbTextEdits.spoilerLabelAt(text, selectionStart, selectionEnd))
             FormatKind.SPOILER_BLOCK_LABELLED -> ask(kind, BbTextEdits.blockLabelAt(text, selectionStart, selectionEnd))
             FormatKind.SIZE -> ask(kind, BbTextEdits.sizeAt(text, selectionStart, selectionEnd))
-            FormatKind.PICTURE_ADDRESS, FormatKind.VIDEO, FormatKind.POSTER -> ask(kind, null)
+            FormatKind.PICTURE_ADDRESS, FormatKind.VIDEO, FormatKind.POSTER, FormatKind.LINK_POST -> ask(kind, null)
             FormatKind.LINK_ENTRY -> viewState.showLinkSheet(isGrid = false)
             FormatKind.ENTRY_GRID -> viewState.showLinkSheet(isGrid = true)
             FormatKind.LINK_USER -> format(BbFormat.At)
@@ -266,6 +270,7 @@ class CommentInputPresenter @Inject constructor(
 
     /** The dialog of [kind] was confirmed with [values], which its boxes checked with the same [FormatValues]. */
     fun onFormatAsked(kind: FormatKind, values: List<String>) {
+        postLookup.cancel()
         val value = values.first()
         val format = when (kind) {
             FormatKind.LINK_ADDRESS -> FormatValues.address(value)?.let { BbFormat.Link(it, values[1].trim()) }
@@ -275,12 +280,35 @@ class CommentInputPresenter @Inject constructor(
             FormatKind.SIZE -> FormatValues.size(value)?.let { BbFormat.Size(it) }
             FormatKind.SPOILER_LABELLED -> FormatValues.label(value)?.let { BbFormat.LabelledSpoiler(it) }
             FormatKind.SPOILER_BLOCK_LABELLED -> FormatValues.label(value)?.let { BbFormat.SpoilerBlock(it) }
+            FormatKind.LINK_POST -> PostAddress.of(value)?.let { BbFormat.Post(it.isComment, it.id) }
             else -> null
         }
         format?.let { format(it) }
     }
 
-    private fun ask(kind: FormatKind, value: String?) = viewState.askFor(kind, listOf(value.orEmpty()))
+    /**
+     * The address typed into «Топик или комментарий»: whose post it is shows under the box, or that there is none, which
+     * the box does not take. While that is not known, or when it could not be asked, the box takes the address as it is.
+     */
+    fun onPostAddressChanged(input: String) {
+        postLookup.cancel()
+        val post = PostAddress.of(input) ?: return
+        postLookup.start {
+            pause()
+                    .andThen(Maybe.defer { if (post.isComment) interactor.lookupComment(post.id) else interactor.lookupTopic(post.id) })
+                    .subscribe(
+                            { viewState.showAskNote(texts.postBy(post.isComment, it.nickname), isError = false) },
+                            { Log.w(TAG, "the lookup of a post failed", it) },
+                            { viewState.showAskNote(texts.noPost(post.isComment), isError = true) }
+                    )
+        }
+    }
+
+    private fun ask(kind: FormatKind, vararg values: String?) {
+        //a lookup for a dialog that was closed must not answer into this one
+        postLookup.cancel()
+        viewState.askFor(kind, values.map { it.orEmpty() })
+    }
 
     private fun format(format: BbFormat) {
         if (sending != null) return

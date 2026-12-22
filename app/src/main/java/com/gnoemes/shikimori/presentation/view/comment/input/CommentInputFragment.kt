@@ -17,7 +17,6 @@ import android.view.inputmethod.BaseInputConnection
 import android.widget.Toast
 import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
-import com.afollestad.materialdialogs.MaterialDialog
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -41,6 +40,7 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.ViewBindings
 import com.gnoemes.shikimori.presentation.view.common.fragment.ChoiceDialog
 import com.gnoemes.shikimori.presentation.view.link.LinkSheet
 import com.gnoemes.shikimori.presentation.view.main.KeyboardHost
+import com.gnoemes.shikimori.utils.FieldsDialog
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.hideSoftInput
@@ -109,7 +109,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     private var isPicking = false
     private val pickingEnds = Runnable { if (binding.box.hasWindowFocus()) isPicking = false }
 
-    private var askDialog: MaterialDialog? = null
+    private var askDialog: FieldsDialog? = null
 
     private var mentionCard: MentionCard? = null
 
@@ -185,7 +185,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
             onBackOverKeyboard = null
             removeCallbacks(pickingEnds)
         }
-        askDialog?.takeIf { it.isShowing }?.dismiss()
+        askDialog?.dismiss()
         askDialog = null
         mentionCard?.close()
         mentionCard = null
@@ -272,7 +272,11 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
 
     override fun askFor(kind: FormatKind, values: List<String>) {
         startPicking()
-        askDialog = requireContext().formatDialog(kind, values) { presenter.onFormatAsked(kind, it) }
+        askDialog = requireContext().formatDialog(kind, values, presenter::onPostAddressChanged) { presenter.onFormatAsked(kind, it) }
+    }
+
+    override fun showAskNote(note: String, isError: Boolean) {
+        askDialog?.showNote(0, note, isError)
     }
 
     override fun showLinkSheet(isGrid: Boolean) {

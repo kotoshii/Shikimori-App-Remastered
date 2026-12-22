@@ -594,6 +594,8 @@
     <string name="comment_link_entry_hint">страница Шикимори с карточкой</string>
     <string name="comment_link_user">Пользователь</string>
     <string name="comment_link_user_hint">ссылка на профиль, как @ник</string>
+    <string name="comment_link_post">Топик или комментарий</string>
+    <string name="comment_link_post_hint">по адресу со страницы сайта</string>
     <string name="comment_picture_address">По ссылке</string>
     <string name="comment_picture_address_hint">картинка по адресу из интернета</string>
     <string name="comment_heading_1">Заголовок 1</string>
@@ -639,6 +641,13 @@
     <string name="comment_ask_poster_text">Картинка на всю ширину, без увеличения</string>
     <string name="comment_ask_size_text">В пикселях, до 35 (обычный текст: 13)</string>
     <string name="comment_ask_size_error">Введите число от 1 до 35</string>
+    <string name="comment_ask_post_text">Вставьте адрес топика или комментария с сайта</string>
+    <string name="comment_ask_post_error">Это не адрес топика или комментария</string>
+    <!--whose it is, or that the site has none-->
+    <string name="comment_ask_post_comment">Комментарий %s</string>
+    <string name="comment_ask_post_topic">Топик %s</string>
+    <string name="comment_ask_post_no_comment">Такого комментария нет</string>
+    <string name="comment_ask_post_no_topic">Такого топика нет</string>
     <!--the sheet that finds a title, a character or a person-->
     <string name="link_sheet_title">Вставить ссылку</string>
     <!--%s: «аниме», «персонаж»-->
