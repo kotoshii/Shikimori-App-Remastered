@@ -28,6 +28,7 @@ import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsHeaderRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsMoreRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicGroupsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
@@ -77,6 +78,9 @@ class TopicPresenter @Inject constructor(
 
     //what a review is about, which comes after the post
     private var reviewed: TopicLinkedRow? = null
+
+    //the tab of a collection's group
+    private var chosenGroup = 0
 
     //every comment loaded, newest first as the api sends them; the page shows them oldest first
     private var comments: List<CommentViewModel> = emptyList()
@@ -161,6 +165,12 @@ class TopicPresenter @Inject constructor(
     /** «Заметка» on a poster of a collection. */
     fun onNoteClicked(item: SearchItem) {
         item.note?.let { viewState.showNote(item.name, it.html) }
+    }
+
+    fun onGroupClicked(index: Int) {
+        if (index == chosenGroup) return
+        chosenGroup = index
+        showRows()
     }
 
     fun onTierlistClicked() {
@@ -298,7 +308,18 @@ class TopicPresenter @Inject constructor(
     private fun showRows() {
         val post = post ?: return
         val rows = ArrayList<Any>(post.rows.size + comments.size + 8)
-        post.rows.mapTo(rows) { if (it === TopicLinkedSkeletonRow) reviewed ?: it else it }
+        post.rows.forEach { row ->
+            when {
+                row === TopicLinkedSkeletonRow -> rows.add(reviewed ?: row)
+                row is TopicGroupsRow -> {
+                    //the topic loaded again can have fewer groups
+                    val chosen = chosenGroup.coerceAtMost(row.groups.lastIndex)
+                    rows.add(row.copy(chosen = chosen))
+                    rows.addAll(row.groups[chosen].rows)
+                }
+                else -> rows.add(row)
+            }
+        }
         rows.add(CommentsHeaderRow(post.commentsCount))
         when {
             isFirstPageLoading || isPageLoading -> rows.add(progressRow)

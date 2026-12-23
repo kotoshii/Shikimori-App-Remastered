@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListene
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextStates
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
+import com.gnoemes.shikimori.entity.topic.presentation.TopicGroupsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenSiteRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenTierlistRow
@@ -36,6 +37,7 @@ class TopicAdapter(
         textListener: RichTextListener,
         onOpenSite: () -> Unit,
         onTierlistClicked: () -> Unit,
+        onGroupClicked: (Int) -> Unit,
         onNoteClicked: (SearchItem) -> Unit,
         onMoreClicked: () -> Unit,
         onCommentClicked: (CommentViewModel) -> Unit,
@@ -66,6 +68,7 @@ class TopicAdapter(
             addDelegate(TopicScoresAdapterDelegate())
             addDelegate(TopicVotesAdapterDelegate(onOpenSite))
             addDelegate(TopicPostPartAdapterDelegate(imageLoader, textListener, TextQuoter(canQuote, onPostQuoted), ::postState))
+            addDelegate(TopicGroupsAdapterDelegate(onGroupClicked))
             addDelegate(posters)
             addDelegate(TopicPostEndAdapterDelegate())
             addDelegate(CommentsHeaderAdapterDelegate())
@@ -85,8 +88,9 @@ class TopicAdapter(
     /** A collection's poster takes one column, any other row the whole width. */
     fun isPoster(position: Int): Boolean = items.getOrNull(position) is SearchItem
 
-    /** Whether [position] is the text over the posters, not the name of their group. */
-    fun isText(position: Int): Boolean = items.getOrNull(position).let { it is TopicPostPartRow && !it.isHeading }
+    /** Whether posters stand further from the row at [position]: a text or the tabs, not the name of their group. */
+    fun isApartFromPosters(position: Int): Boolean =
+            items.getOrNull(position).let { (it is TopicPostPartRow && !it.isHeading) || it is TopicGroupsRow }
 
     override fun areItemsTheSame(oldItem: Any, newItem: Any): Boolean = when {
         oldItem is CommentViewModel && newItem is CommentViewModel -> oldItem.id == newItem.id

@@ -587,6 +587,18 @@ class HtmlContentParserTest {
     }
 
     @Test
+    fun `a collection's cards know their group, one without a name too`() {
+        val card = """<article class="b-catalog_entry c-anime" id="1"><span class="title">Имя</span></article>"""
+        val html = """<h3>Мои любимые</h3>$card<div class="collection-groups"><div class="subheadline m5">Первая &amp; я</div>""" +
+                """<div class="cc-collection-groups" data-index="0">$card$card</div><div class="cc-collection-groups" data-index="1">$card</div></div>"""
+
+        val cards = parse(html).blocks.filterIsInstance<Block.Cards>()
+
+        assertEquals(listOf(null, "Первая & я", ""), cards.map { it.group })
+        assertEquals(listOf(1, 2, 1), cards.map { it.cards.size })
+    }
+
+    @Test
     fun `a collection whose notes cannot be read keeps its cards`() {
         val html = """<div class="collection-groups" data-texts="not json"><div class="cc-collection-groups" data-index="0">""" +
                 """<article class="b-catalog_entry c-anime" id="1"><span class="title">Имя</span></article></div></div>"""

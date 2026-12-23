@@ -123,6 +123,7 @@ internal class HtmlContentReader(
             el.hasClass("b-shiki_wall") -> wall(el)?.let { sink.block(it) }
             el.hasClass("collection-row") && (el.hasClass("is-spoilers") || el.hasClass("is-censored")) -> markedCards(el, sink, style)
             el.hasClass("collection-groups") -> collection(el, sink, style)
+            el.hasClass("cc-collection-groups") -> collectionGroup(el, sink, style)
             //the site's list of tierlists puts its «ещё +N» tile into a card of its own: there it is read below
             tag == "article" && el.hasClass("b-catalog_entry") && el.selectFirst("a.see-more") == null -> sink.block(Block.Cards(listOf(card(el)), null))
             tag == "a" && el.hasClass("see-more") -> more(el)?.let { sink.block(Block.Cards(emptyList(), it)) }
@@ -386,6 +387,11 @@ internal class HtmlContentReader(
         children(el, sink, style)
     }
 
+    private fun collectionGroup(el: Element, sink: Sink, style: Style) {
+        val name = el.previousElementSibling()?.takeIf { it.hasClass("subheadline") }?.text().orEmpty()
+        blocks(el, style).forEach { sink.block(if (it is Block.Cards) it.copy(group = name) else it) }
+    }
+
     /**
      * The notes on a collection's titles come all together, apart from the cards: the site's script puts each on its card
      * (Rails `text_annotated.js`). A title can be in several groups, with a note in each; a note without a group is for all.
@@ -581,9 +587,9 @@ internal class HtmlContentReader(
             flush()
             val last = blocks.lastOrNull()
             when {
-                joins && block is Block.Cards && last is Block.Cards ->
+                joins && block is Block.Cards && last is Block.Cards && block.group == last.group ->
                     blocks[blocks.lastIndex] = Block.Cards(last.cards + block.cards, block.more ?: last.more,
-                            last.isSpoiler || block.isSpoiler, last.isCensored || block.isCensored)
+                            last.isSpoiler || block.isSpoiler, last.isCensored || block.isCensored, last.group)
                 else -> blocks += block
             }
         }

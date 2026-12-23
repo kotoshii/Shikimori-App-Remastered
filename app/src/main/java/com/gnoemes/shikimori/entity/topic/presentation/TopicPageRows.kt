@@ -54,6 +54,12 @@ data class TopicPostPartRow(
         get() = text.blocks[index] is Block.Heading
 }
 
+/** The tabs of a collection with two groups or more, with [gapDp] over them; the rows of the [chosen] one follow (TopicPresenter). */
+data class TopicGroupsRow(val groups: List<TopicGroup>, val chosen: Int, val gapDp: Int)
+
+/** [rows]: the group's whole name, when it has one, and its posters. */
+data class TopicGroup(val name: String, val rows: List<Any>)
+
 /** The line under the post, with [gapDp] over it. */
 data class TopicPostEndRow(val gapDp: Int)
 

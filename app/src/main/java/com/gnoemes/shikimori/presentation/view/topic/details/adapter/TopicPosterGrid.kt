@@ -42,8 +42,8 @@ class TopicPosterGrid(screenWidthDp: Int) {
             val taken = 2 * side + (columns - 1) * gap
             outRect.left = side + column * gap - column * taken / columns
             outRect.right = taken / columns - outRect.left
-            //with the 4 dp under each card, 12 between two lines; the first line under a text is further from it
-            outRect.top = if (adapter.isText(position - column - 1)) 2 * gap else gap
+            //with the 4 dp under each card, 12 between two lines; the first line under a text or the tabs is further from it
+            outRect.top = if (adapter.isApartFromPosters(position - column - 1)) 2 * gap else gap
         }
     }
 

@@ -25,6 +25,8 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardAuthor
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardLinkedViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicGroup
+import com.gnoemes.shikimori.entity.topic.presentation.TopicGroupsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenSiteRow
@@ -95,8 +97,17 @@ class TopicViewModelConverterImpl @Inject constructor(
                 .filterNot { hasScores && it is Block.Ratings }
         val text = RichText(body + parser.parse(topic.footer, topic.url).blocks)
         val isCollection = topic.type == TopicType.COLLECTION
+        //one group needs no tabs: its name stands over its posters
+        val groups = if (isCollection) collectionGroups(text.blocks).takeIf { it.size > 1 }.orEmpty() else emptyList()
+        val inTabs = groups.flatMapTo(HashSet()) { listOfNotNull(it.nameIndex, it.cardsIndex) }
 
         text.blocks.forEachIndexed { index, block ->
+            if (index in inTabs) {
+                if (rows.none { it is TopicGroupsRow }) {
+                    rows.add(TopicGroupsRow(groups.map { convertGroup(text, it) }, 0, gapUnder(rows.last(), TEXT_GAP_DP)))
+                }
+                return@forEachIndexed
+            }
             if (isCollection && block is Block.Cards) {
                 block.cards.mapNotNullTo(rows) { convertPoster(it) }
                 return@forEachIndexed
@@ -114,8 +125,18 @@ class TopicViewModelConverterImpl @Inject constructor(
     private fun gapUnder(row: Any, gapDp: Int): Int = when (row) {
         //a chip is drawn 32 dp high in its 48
         is TopicVotesRow, is TopicOpenSiteRow, is TopicOpenTierlistRow -> gapDp - 8
-        is SearchItem -> gapDp - 4
+        //the posters of a group follow its tabs
+        is SearchItem, is TopicGroupsRow -> gapDp - 4
         else -> gapDp
+    }
+
+    /** The tab cuts a long name, so the whole name stands over the posters. */
+    private fun convertGroup(text: RichText, group: CollectionGroup): TopicGroup {
+        val name = group.nameIndex?.let { TopicPostPartRow(text, it, TEXT_GAP_DP) }
+        return TopicGroup(
+                group.name.ifEmpty { context.getString(R.string.collection_no_group) },
+                listOfNotNull(name) + group.cards.mapNotNull { convertPoster(it) }
+        )
     }
 
     //the kind («Манга») is no longer in the site's cards (2,665 of 2,665 had none, 2026-12-23)

@@ -64,7 +64,7 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     private val topicAdapter by lazy {
         val presenter = getPresenter()
         TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onOpenSite, presenter::onTierlistClicked,
-                presenter::onNoteClicked, presenter::onMoreClicked, presenter::onCommentClicked, presenter::canWrite,
+                presenter::onGroupClicked, presenter::onNoteClicked, presenter::onMoreClicked, presenter::onCommentClicked, presenter::canWrite,
                 presenter::onCommentQuoted, presenter::onPostQuoted)
     }
 
