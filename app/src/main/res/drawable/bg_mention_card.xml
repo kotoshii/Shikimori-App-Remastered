@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The @ list's card (S9 §3.8, MentionCard): a dialog's surface; Amoled, where that is black on black, has a line -->
+<!-- The @ list's card (S9 §3.8, MentionCard): a dialog's surface. Its line is fg_mention_card: with a see-through line of its own
+     a shape casts no shadow -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="?attr/colorDialogSurface" />
     <corners android:radius="8dp" />
-    <stroke android:width="?attr/themeStrokeWidth" android:color="?attr/colorDivider" />
 </shape>

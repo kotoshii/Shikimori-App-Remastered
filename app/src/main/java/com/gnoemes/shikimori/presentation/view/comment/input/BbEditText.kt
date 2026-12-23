@@ -19,7 +19,7 @@ import androidx.appcompat.widget.AppCompatEditText
  * - The menu's «Вставить» pastes plain text, so styles from other apps never enter the text.
  * - `\r\n` and `\r` become `\n`, so the length counted here is the one the server counts after its clean-up.
  * - It reports selection changes, which a `TextWatcher` does not, and its window getting the focus back.
- * - The menu of the selected text stands above [menuAnchor], not above the text.
+ * - The menu of the selected text stands above [menuAnchor], when there is one, not above the text.
  * - Back goes to [onBackOverKeyboard] first, before the keyboard closes on it.
  */
 class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(context, attrs) {
@@ -75,6 +75,14 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
             Log.w(TAG, "the text's menu does not open above the input", e)
             super.startActionMode(callback, type)
         }
+    }
+
+    /** Where the caret's line stands, in this box's own pixels and within it. */
+    fun caretLine(): Rect {
+        val layout = layout ?: return Rect(0, 0, width, height)
+        val line = layout.getLineForOffset(selectionEnd.coerceAtLeast(0))
+        val shift = totalPaddingTop - scrollY
+        return Rect(0, (layout.getLineTop(line) + shift).coerceIn(0, height), width, (layout.getLineBottom(line) + shift).coerceIn(0, height))
     }
 
     override fun onTextContextMenuItem(id: Int): Boolean =

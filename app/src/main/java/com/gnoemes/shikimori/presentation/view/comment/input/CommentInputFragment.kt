@@ -93,6 +93,9 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         private const val PROGRESS_MILLIS = 150L
         private const val PREVIEW_FADE_MILLIS = 150L
 
+        //the space beside the @ list in the full screen, in dp: as the text has. Over the small box it is as wide as the box
+        private const val MENTIONS_SIDE_FULL = 16
+
         //how long the keyboard may still be going down and up again after a dialog closed
         private const val KEYBOARD_SETTLES_MILLIS = 600L
 
@@ -197,7 +200,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     private fun setUpMentions(views: CommentInputViews) {
         mentionCard?.close()
-        mentionCard = MentionCard(views.root, imageLoader, ::onMentionClicked)
+        mentionCard = MentionCard(views.box, if (views.isFull) MENTIONS_SIDE_FULL else 0, views::mentionArea, imageLoader, ::onMentionClicked)
     }
 
     //the box outlives this fragment's hold on it: the parent screen's onDestroyView runs after this one and takes the focus

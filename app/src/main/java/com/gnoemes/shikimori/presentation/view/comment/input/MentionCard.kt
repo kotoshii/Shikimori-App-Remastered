@@ -21,12 +21,17 @@ import com.gnoemes.shikimori.utils.onClick
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /**
- * The @ list (S9 §3.8): the found users on a card over the screen, its lower edge on the top of the comment [input]. A
- * window of its own, since the input's screen cuts whatever stands out of the input. It never takes the focus: the
- * keyboard and the box go on as they were.
+ * The @ list (S9 §3.8): the found users on a card over the screen. It stands right above the line being typed in the [box],
+ * or right under it when there is more room there, and stays inside [area], off its edges. A window of its own, since the
+ * input's screen cuts whatever stands out of the input. It never takes the focus: the keyboard and the box go on as they were.
+ *
+ * @param side the space between the box's sides and the list's, in dp
+ * @param area the part of the screen the list may cover: the page under its toolbar, or the full-screen box
  */
 class MentionCard(
-        private val input: View,
+        private val box: BbEditText,
+        private val side: Int,
+        private val area: () -> View,
         imageLoader: ImageLoader,
         onPicked: (UserBrief) -> Unit
 ) {
@@ -36,21 +41,26 @@ class MentionCard(
         private set
 
     private val adapter = MentionAdapter(imageLoader, onPicked)
-    private val list = PopupMentionsBinding.inflate(LayoutInflater.from(input.context)).root.also {
-        it.layoutManager = LinearLayoutManager(input.context)
+    private val list = PopupMentionsBinding.inflate(LayoutInflater.from(box.context)).root.also {
+        it.layoutManager = LinearLayoutManager(box.context)
         it.itemAnimator = null
         it.adapter = adapter
+        it.foreground = box.context.drawable(R.drawable.fg_mention_card)
     }
 
+    //no `inputMethodMode`: with INPUT_METHOD_NEEDED Android places the keyboard over this popup rather than over the window
+    //with the box, and on HyperOS it then went behind the full-screen window (P15-T1 Q50). The list keeps off the
+    //keyboard by itself (place)
     private val popup = PopupWindow(list).apply {
-        //beside the keyboard, not under it
-        inputMethodMode = PopupWindow.INPUT_METHOD_NEEDED
-        setBackgroundDrawable(input.context.drawable(R.drawable.bg_mention_card))
-        elevation = input.dp(ELEVATION).toFloat()
+        setBackgroundDrawable(box.context.drawable(R.drawable.bg_mention_card))
+        elevation = box.dp(ELEVATION).toFloat()
     }
 
-    //the box grows as it is typed into, and the keyboard changes its height
-    private val follow = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> input.post { place() } }
+    //what it stands in, while it is open
+    private var page: View? = null
+
+    //the box grows as it is typed into, and the keyboard changes the page's height
+    private val follow = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> box.post { place() } }
 
     /** Rows in the users' places: for the first search only, a later one leaves the users it had. */
     fun showLoading() {
@@ -62,7 +72,9 @@ class MentionCard(
     fun close() {
         if (!isOpen) return
         isOpen = false
-        input.removeOnLayoutChangeListener(follow)
+        box.removeOnLayoutChangeListener(follow)
+        page?.removeOnLayoutChangeListener(follow)
+        page = null
         popup.dismiss()
     }
 
@@ -71,46 +83,60 @@ class MentionCard(
         list.scrollToPosition(0)
         if (!isOpen) {
             isOpen = true
-            input.addOnLayoutChangeListener(follow)
+            box.addOnLayoutChangeListener(follow)
+            page = area().also { it.addOnLayoutChangeListener(follow) }
         }
         place()
     }
 
     private fun place() {
-        if (!isOpen || !input.isAttachedToWindow) return
-        val height = minOf(input.dp(ROW * adapter.itemCount + PADDING * 2), input.dp(MAX_HEIGHT), roomAbove())
-        val width = input.width - input.dp(START + END)
-        if (height < input.dp(ROW) || width <= 0) {
+        val page = page
+        if (page == null || !box.isAttachedToWindow) return
+        val clear = box.caretLine().apply { inset(0, -box.dp(LINE_GAP)) }
+        val row = box.dp(ROW)
+        val pageTop = page.topOnScreen() - box.topOnScreen()
+        val above = clear.top - pageTop
+        val below = pageTop + page.height - clear.bottom
+        val inside = maxOf(above, below) - box.dp(EDGE_GAP)
+        //no room there for even one row (a phone on its side): over the toolbar then
+        val fitsInside = inside >= row
+        val room = if (fitsInside) inside else roomAbove(clear.top)
+        val isBelow = fitsInside && below > above
+        val height = minOf(box.dp(ROW * adapter.itemCount + PADDING * 2), box.dp(MAX_HEIGHT), room)
+        val width = box.width - box.dp(side) * 2
+        if (height < row || width <= 0) {
             //no room for even one row (a phone on its side): it comes back with the room
             popup.dismiss()
             return
         }
-        val y = -(input.height + height)
+        //from the box's bottom, where a popup under a view starts
+        val y = (if (isBelow) clear.bottom else clear.top - height) - box.height
         if (popup.isShowing) {
-            popup.update(input, input.dp(START), y, width, height)
+            popup.update(box, box.dp(side), y, width, height)
         } else {
             popup.width = width
             popup.height = height
-            popup.showAsDropDown(input, input.dp(START), y)
+            popup.showAsDropDown(box, box.dp(side), y)
         }
     }
 
-    private fun roomAbove(): Int {
-        val place = IntArray(2)
-        input.getLocationOnScreen(place)
+    //from the top of the screen to [line] of the box
+    private fun roomAbove(line: Int): Int {
         val screen = Rect()
-        input.getWindowVisibleDisplayFrame(screen)
-        return place[1] - screen.top - input.dp(PADDING)
+        box.getWindowVisibleDisplayFrame(screen)
+        return box.topOnScreen() + line - screen.top - box.dp(PADDING)
     }
+
+    private fun View.topOnScreen(): Int = IntArray(2).also { getLocationOnScreen(it) }[1]
 
     private companion object {
         const val SKELETON_ROWS = 3
 
         //in dp
-        const val START = 16
-        const val END = 60
         const val ROW = 48
         const val PADDING = 8
+        const val LINE_GAP = 4
+        const val EDGE_GAP = 4
         const val MAX_HEIGHT = 272
         const val ELEVATION = 8
     }

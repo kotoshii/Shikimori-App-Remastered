@@ -97,4 +97,10 @@ class CommentInputViews private constructor(
             }
         }
     }
+
+    /**
+     * The part of the screen the @ list may cover (MentionCard): the full-screen box, or the page of the small input, from its
+     * toolbar down. The page is the layout around the input's container (CommentInputHost).
+     */
+    fun mentionArea(): View = if (isFull) box else (root.parent as? View)?.parent as? View ?: root
 }
