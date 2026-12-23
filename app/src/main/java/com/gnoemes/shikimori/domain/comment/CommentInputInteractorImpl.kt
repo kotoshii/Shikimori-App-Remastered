@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.domain.comment
 
+import com.gnoemes.shikimori.data.local.picture.UploadPictureStore
 import com.gnoemes.shikimori.data.repository.comments.CommentRepository
 import com.gnoemes.shikimori.data.repository.editor.EditorRepository
 import com.gnoemes.shikimori.data.repository.user.UserRepository
@@ -7,6 +8,7 @@ import com.gnoemes.shikimori.entity.comment.domain.Comment
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.editor.domain.PostAuthor
+import com.gnoemes.shikimori.entity.editor.domain.PreparedPicture
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
 import com.gnoemes.shikimori.utils.applySingleSchedulers
@@ -18,7 +20,8 @@ import javax.inject.Inject
 class CommentInputInteractorImpl @Inject constructor(
         private val comments: CommentRepository,
         private val editor: EditorRepository,
-        private val users: UserRepository
+        private val users: UserRepository,
+        private val pictures: UploadPictureStore
 ) : CommentInputInteractor {
 
     //the writes fold their errors into the result, so only the threads are set here
@@ -28,6 +31,10 @@ class CommentInputInteractorImpl @Inject constructor(
 
     override fun edit(id: Long, body: String): Single<WriteResult<Comment>> =
             comments.update(id, body)
+                    .applySingleSchedulers()
+
+    override fun preparePicture(address: String): Single<PreparedPicture> =
+            pictures.prepare(address)
                     .applySingleSchedulers()
 
     override fun upload(file: File, mediaType: String, onProgress: (sent: Long, total: Long) -> Unit): Single<WriteResult<String>> =
