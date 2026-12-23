@@ -42,6 +42,10 @@ interface TopicView : BaseFragmentView {
     @StateStrategyType(SkipStrategy::class)
     fun copyLink(address: String)
 
+    /** The note on a title of a collection, [html]. */
+    @StateStrategyType(SkipStrategy::class)
+    fun showNote(name: String?, html: String)
+
     /** Down to the last comment: the one just posted (P15-T1 Q24 a). */
     @StateStrategyType(SkipStrategy::class)
     fun scrollToEnd()

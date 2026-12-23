@@ -22,6 +22,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.PlaceholderItem
 import com.gnoemes.shikimori.entity.common.presentation.ProgressItem
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
+import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
@@ -154,8 +155,13 @@ class TopicPresenter @Inject constructor(
         showRows()
     }
 
-    /** «Оценить на сайте». */
+    /** «Открыть на сайте», «Оценить на сайте». */
     fun onOpenSite() = onOpenWeb(topic.url)
+
+    /** «Заметка» on a poster of a collection. */
+    fun onNoteClicked(item: SearchItem) {
+        item.note?.let { viewState.showNote(item.name, it.html) }
+    }
 
     fun onTierlistClicked() {
         topic.linkedId?.let { router.navigateTo(Screens.TIERLIST, TierlistNavigationData(it, topic.user.id)) }

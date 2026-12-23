@@ -42,7 +42,7 @@ import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /*
  * The post's rows on the topic page (TopicAdapter): its author, its tags, its title, what it is about, its buttons, a
- * critique's scores and votes, its parts and the line under it.
+ * critique's scores and votes, its parts and the line under it. A collection's titles are the catalog's cards.
  */
 
 class TopicAuthorAdapterDelegate(
@@ -158,7 +158,7 @@ class TopicLinkedAdapterDelegate(
     }
 }
 
-/** A row with one button, [row]: «Открыть тирлист». */
+/** A row with one button, [row]: «Открыть на сайте», «Открыть тирлист». */
 class TopicChipAdapterDelegate(
         private val row: Any,
         @LayoutRes private val layout: Int,

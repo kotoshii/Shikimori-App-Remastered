@@ -1,11 +1,13 @@
 package com.gnoemes.shikimori.entity.topic.presentation
 
+import com.gnoemes.shikimori.entity.common.presentation.richtext.Block
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 
 /*
  * The topic page is one list (P8-T4, the one-list step): TopicViewModelConverter makes the post's rows, TopicPresenter adds
- * the comments', TopicAdapter shows them. Besides these, the rows are the post's author (TopicUserViewModel), the comments (CommentViewModel), a spinner (ProgressItem) and «Комментарии не найдены.»
+ * the comments', TopicAdapter shows them. Besides these, the rows are the post's author (TopicUserViewModel), a collection's
+ * titles (SearchItem), the comments (CommentViewModel), a spinner (ProgressItem) and «Комментарии не найдены.»
  * (PlaceholderItem).
  */
 
@@ -20,6 +22,9 @@ data class TopicLinkedRow(val linked: TopicCardLinkedViewModel)
 
 /** The same while it loads: the api does not say which title a review is about, so that is asked for apart. */
 object TopicLinkedSkeletonRow
+
+/** «Открыть на сайте»: a collection. */
+object TopicOpenSiteRow
 
 /** «Открыть тирлист»: a tierlist's topic has nothing of the tierlist itself. */
 object TopicOpenTierlistRow
@@ -44,7 +49,10 @@ data class TopicPostPartRow(
         val index: Int,
         /** The space over it; null for the text's own between its parts. */
         val gapDp: Int?
-)
+) {
+    val isHeading: Boolean
+        get() = text.blocks[index] is Block.Heading
+}
 
 /** The line under the post, with [gapDp] over it. */
 data class TopicPostEndRow(val gapDp: Int)

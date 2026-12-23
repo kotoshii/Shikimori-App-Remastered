@@ -6,13 +6,17 @@ import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.data.local.preference.titleName
 import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.anime.domain.AnimeDetails
+import com.gnoemes.shikimori.entity.common.domain.Image
 import com.gnoemes.shikimori.entity.common.domain.LinkedContent
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Block
+import com.gnoemes.shikimori.entity.common.presentation.richtext.Card
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.manga.domain.Manga
 import com.gnoemes.shikimori.entity.manga.domain.MangaDetails
+import com.gnoemes.shikimori.entity.search.presentation.PosterNote
+import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
@@ -23,6 +27,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicCardLinkedViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenSiteRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenTierlistRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostEndRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
@@ -74,6 +79,7 @@ class TopicViewModelConverterImpl @Inject constructor(
             rows.add(TopicScoresRow(overall.firstOrNull()?.value, others))
         }
         topic.critique?.let { rows.add(TopicVotesRow(TopicVotesViewModel(it.votesFor, it.votesAgainst))) }
+        if (topic.type == TopicType.COLLECTION) rows.add(TopicOpenSiteRow)
         if (topic.type == TopicType.TIERLIST && topic.linkedId != null) rows.add(TopicOpenTierlistRow)
 
         addText(rows, topic, hasScores = scores.isNotEmpty())
@@ -88,11 +94,16 @@ class TopicViewModelConverterImpl @Inject constructor(
                 //the site puts a critique's scores into its text too
                 .filterNot { hasScores && it is Block.Ratings }
         val text = RichText(body + parser.parse(topic.footer, topic.url).blocks)
+        val isCollection = topic.type == TopicType.COLLECTION
 
-        text.blocks.indices.forEach { index ->
-            val gap = when (index) {
-                0 -> gapUnder(rows.last(), TEXT_GAP_DP)
-                body.size -> WALL_GAP_DP
+        text.blocks.forEachIndexed { index, block ->
+            if (isCollection && block is Block.Cards) {
+                block.cards.mapNotNullTo(rows) { convertPoster(it) }
+                return@forEachIndexed
+            }
+            val gap = when {
+                index == 0 || (isCollection && block is Block.Heading) -> gapUnder(rows.last(), TEXT_GAP_DP)
+                index == body.size -> WALL_GAP_DP
                 else -> null
             }
             rows.add(TopicPostPartRow(text, index, gap))
@@ -102,8 +113,26 @@ class TopicViewModelConverterImpl @Inject constructor(
     /** [gapDp] to what is drawn: some rows have empty space of their own at the bottom. */
     private fun gapUnder(row: Any, gapDp: Int): Int = when (row) {
         //a chip is drawn 32 dp high in its 48
-        is TopicVotesRow, is TopicOpenTierlistRow -> gapDp - 8
+        is TopicVotesRow, is TopicOpenSiteRow, is TopicOpenTierlistRow -> gapDp - 8
+        is SearchItem -> gapDp - 4
         else -> gapDp
+    }
+
+    //the kind («Манга») is no longer in the site's cards (2,665 of 2,665 had none, 2026-12-23)
+    private fun convertPoster(card: Card): SearchItem? {
+        val target = card.target as? LinkTarget.Screen ?: return null
+        return SearchItem(
+                target.id,
+                target.type,
+                Image(card.poster, null, null, null),
+                card.title,
+                typeText = null,
+                //an empty line keeps the cards of a row the same height; characters and people have no line
+                description = if (target.type == Type.CHARACTER || target.type == Type.PERSON) null else card.year?.toString().orEmpty(),
+                score = null,
+                status = null,
+                note = card.note?.let { PosterNote(it, hasPicture = it.contains(PICTURE_CLASS)) }
+        )
     }
 
     private fun reviewedTitle(topic: Topic): LinkTarget.Screen? =
@@ -241,5 +270,8 @@ class TopicViewModelConverterImpl @Inject constructor(
 
         const val TEXT_GAP_DP = 16
         const val WALL_GAP_DP = 12
+
+        /** In a note's HTML; a smiley is an `<img>` too, but no picture. */
+        const val PICTURE_CLASS = "b-image"
     }
 }

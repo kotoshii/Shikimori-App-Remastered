@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the whole note on a title of a collection (CollectionNoteSheet)-->
+<com.gnoemes.shikimori.utils.widgets.NoAutoScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
+        android:id="@+id/contentView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="8dp"
+        app:content_margin_left="16dp"
+        app:content_margin_right="16dp"
+        app:expandable="false" />
+
+</com.gnoemes.shikimori.utils.widgets.NoAutoScrollView>

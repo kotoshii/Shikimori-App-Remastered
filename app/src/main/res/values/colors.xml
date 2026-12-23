@@ -130,6 +130,8 @@
     <color name="colorTextProtector">#B8000000</color>
     <color name="colorTextProtectorVariant">#de000000</color>
     <color name="colorOnProtector">#DEffffff</color>
+    <!--a poster's score and the «Заметка» bar of a collection-->
+    <color name="poster_pill">#B810141A</color>
     <color name="colorOnProtectorVariant">#ffffff</color>
     <color name="colorShimmer">#8b8a8a</color>
 

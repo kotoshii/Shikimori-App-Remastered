@@ -180,7 +180,11 @@ data class Card(
         val title: String,
         val poster: String?,
         /** The site hides the poster of a title it censors, and so does the app. */
-        val isCensored: Boolean
+        val isCensored: Boolean,
+        /** The year an anime, a manga or a ranobe came out. */
+        val year: Int? = null,
+        /** What a collection's author wrote about it: HTML, read only when it is opened (a collection can have 500). */
+        val note: String? = null
 )
 
 data class MoreLink(val text: String, val target: LinkTarget)

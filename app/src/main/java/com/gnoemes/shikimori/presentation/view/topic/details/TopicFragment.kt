@@ -25,6 +25,7 @@ import com.gnoemes.shikimori.presentation.view.comment.CommentActionsSheet
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputHost
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAdapter
+import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicPosterGrid
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.NoAutoScrollLayoutManager
@@ -63,7 +64,7 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     private val topicAdapter by lazy {
         val presenter = getPresenter()
         TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onOpenSite, presenter::onTierlistClicked,
-                presenter::onMoreClicked, presenter::onCommentClicked, presenter::canWrite,
+                presenter::onNoteClicked, presenter::onMoreClicked, presenter::onCommentClicked, presenter::canWrite,
                 presenter::onCommentQuoted, presenter::onPostQuoted)
     }
 
@@ -77,9 +78,12 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         //the focused comment box, as on a rotation with the keyboard open, nothing brought it back (P15-T1 Q40)
         (screenToolbar?.layoutParams as? AppBarLayout.LayoutParams)?.scrollFlags = 0
 
+        val posters = TopicPosterGrid(resources.configuration.screenWidthDp)
+        topicAdapter.posterLook = posters.look
         with(binding.recyclerView) {
             adapter = topicAdapter
-            layoutManager = NoAutoScrollLayoutManager(context)
+            layoutManager = NoAutoScrollLayoutManager(context, posters.columns).apply { spanSizeLookup = posters.spans(topicAdapter) }
+            addItemDecoration(posters.decoration(context, topicAdapter))
             itemAnimator = null
             //off, as it was for the scroll view this list replaced
             isNestedScrollingEnabled = false
@@ -178,6 +182,12 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     override fun showComment(id: Long, shownTopicId: Long?) {
         commentInput?.makeWayForSheet()
         super<BaseFragment>.showComment(id, shownTopicId)
+    }
+
+    override fun showNote(name: String?, html: String) {
+        if (childFragmentManager.findFragmentByTag(CollectionNoteSheet.TAG) != null) return
+        commentInput?.makeWayForSheet()
+        CollectionNoteSheet.newInstance(name, html).show(childFragmentManager, CollectionNoteSheet.TAG)
     }
 
     override fun onCommentAction(action: CommentAction, commentId: Long) = getPresenter().onCommentAction(action, commentId)
