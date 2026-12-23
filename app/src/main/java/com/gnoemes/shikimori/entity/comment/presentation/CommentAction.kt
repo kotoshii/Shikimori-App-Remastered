@@ -1,0 +1,13 @@
+package com.gnoemes.shikimori.entity.comment.presentation
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.gnoemes.shikimori.R
+
+/** What the «Комментарий» sheet offers for a comment, in its rows' order (S7 §3.6); the screen's presenter picks the rows. */
+enum class CommentAction(@StringRes val label: Int, @DrawableRes val icon: Int) {
+    REPLY(R.string.comment_action_reply, R.drawable.ic_reply),
+    QUOTE(R.string.comment_action_quote, R.drawable.ic_quote),
+    EDIT(R.string.comment_action_edit, R.drawable.ic_edit_small),
+    COPY_LINK(R.string.comment_action_copy_link, R.drawable.ic_links)
+}

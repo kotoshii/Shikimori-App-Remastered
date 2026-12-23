@@ -4,12 +4,14 @@ import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 
+/** @param body the text as its author typed it, with its tags: what «Цитировать» quotes */
 data class CommentViewModel(
         val id: Long,
         val userId: Long,
         val commentableId: Long,
         val commentableType: CommentableType,
         val userData: TopicUserViewModel,
+        val body: String?,
         val content: RichText,
         val isOfftopic: Boolean,
         val isSummary: Boolean,
