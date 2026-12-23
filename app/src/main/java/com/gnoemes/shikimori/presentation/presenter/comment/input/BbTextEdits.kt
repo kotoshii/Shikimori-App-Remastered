@@ -68,6 +68,20 @@ object BbTextEdits {
         return replace(Selection(word.start, word.end), "[user=$userId]$space")
     }
 
+    /** Where a picture picked with `[start, end)` selected goes: after the selection, and in no tag (§4.1). */
+    fun placeAfter(text: String, start: Int, end: Int): Int = selection(text, start, end).end
+
+    /**
+     * An uploaded picture's [tag] at its [place], while the user may be typing anywhere: the same words stay selected, and
+     * a caret at the place goes after the tag.
+     */
+    fun picture(place: Int, tag: String, start: Int, end: Int): BbEdit {
+        val isCaret = start == end
+        return BbEdit(place, place, tag,
+                selectionStart = if (start >= place) start + tag.length else start,
+                selectionEnd = if (end > place || isCaret && end == place) end + tag.length else end)
+    }
+
     /** The colour the selection stands in, as it is written there; null outside a colour. */
     fun colorAt(text: String, start: Int, end: Int): String? = valueAt(text, start, end, Tag("color"))
 

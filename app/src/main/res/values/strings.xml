@@ -561,6 +561,18 @@
     <string name="comment_input_counter">%1$s / %2$s</string>
     <string name="comment_input_refused">Нельзя оставить комментарий: аккаунт зарегистрирован меньше суток назад или забанен</string>
     <string name="comment_input_not_taken">Не удалось отправить комментарий</string>
+    <!--the row about the pictures being uploaded-->
+    <string name="comment_upload_one">Загрузка картинки · %1$d%%</string>
+    <string name="comment_upload_several">Загрузка картинок · %1$d из %2$d · %3$d%%</string>
+    <string name="comment_upload_cancel">Отменить загрузку</string>
+    <string name="comment_upload_failed">Не удалось загрузить картинку</string>
+    <string name="comment_upload_failed_several">Не загружено картинок: %1$d</string>
+    <string name="comment_upload_remove">Убрать картинку</string>
+    <string name="comment_upload_remove_several">Убрать картинки</string>
+    <string name="comment_upload_unreadable">Не удалось открыть картинку</string>
+    <string name="comment_upload_shrunk">Картинка уменьшена до %1$d × %2$d</string>
+    <string name="comment_upload_shrunk_several">Уменьшено картинок: %1$d (до 1920 px по длинной стороне)</string>
+    <string name="comment_upload_limit">Можно загрузить не больше %1$d картинок за раз</string>
     <!--the format buttons and the titles of their sheets-->
     <string name="comment_format_bold">Жирный</string>
     <string name="comment_format_italic">Курсив</string>
@@ -597,6 +609,8 @@
     <string name="comment_link_user_hint">ссылка на профиль, как @ник</string>
     <string name="comment_link_post">Топик или комментарий</string>
     <string name="comment_link_post_hint">по адресу со страницы сайта</string>
+    <string name="comment_picture_upload">Загрузить с устройства</string>
+    <string name="comment_picture_upload_hint">картинка из памяти устройства</string>
     <string name="comment_picture_address">По ссылке</string>
     <string name="comment_picture_address_hint">картинка по адресу из интернета</string>
     <string name="comment_heading_1">Заголовок 1</string>

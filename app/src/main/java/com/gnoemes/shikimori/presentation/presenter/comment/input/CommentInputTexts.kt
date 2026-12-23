@@ -28,6 +28,30 @@ class CommentInputTexts @Inject constructor(
     fun noPost(isComment: Boolean): String =
             context.getString(if (isComment) R.string.comment_ask_post_no_comment else R.string.comment_ask_post_no_topic)
 
+    fun uploading(number: Int, total: Int, percent: Int): String =
+            if (total == 1) context.getString(R.string.comment_upload_one, percent)
+            else context.getString(R.string.comment_upload_several, number, total, percent)
+
+    val cancelUpload: String
+        get() = context.getString(R.string.comment_upload_cancel)
+
+    fun uploadFailed(count: Int): String =
+            if (count == 1) context.getString(R.string.comment_upload_failed)
+            else context.getString(R.string.comment_upload_failed_several, count)
+
+    fun removeFailed(count: Int): String =
+            context.getString(if (count == 1) R.string.comment_upload_remove else R.string.comment_upload_remove_several)
+
+    /** Why a picture was not even sent: its file cannot be read. */
+    val pictureUnreadable: String
+        get() = context.getString(R.string.comment_upload_unreadable)
+
+    fun pictureShrunk(width: Int, height: Int): String = context.getString(R.string.comment_upload_shrunk, width, height)
+
+    fun picturesShrunk(count: Int): String = context.getString(R.string.comment_upload_shrunk_several, count)
+
+    fun tooManyPictures(max: Int): String = context.getString(R.string.comment_upload_limit, max)
+
     /** «9 412 / 10 000»: the thousands apart, as Russian writes them. */
     fun counter(length: Int, max: Int): String =
             context.getString(R.string.comment_input_counter, numbers.format(length), numbers.format(max))

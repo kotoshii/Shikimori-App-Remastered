@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The comment input (S9 §3.1-§3.7, CommentInputFragment): pinned at the bottom of its screen, in the bars' colour,
-     with a line on its top edge. From the top: the format row, shown while the box has the focus (its buttons scroll
+     with a line on its top edge. From the top: the pictures being uploaded, the format row, shown while the box has the focus (its buttons scroll
      sideways, «Оффтоп» stays), the box with send, then the error line or the counter. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -13,6 +13,11 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="?attr/colorDivider" />
+
+    <include
+        android:id="@+id/pictureRow"
+        layout="@layout/layout_picture_row"
+        android:visibility="gone" />
 
     <!-- the chip is a 48 dp view around a 28 dp chip (SPEC.md, Chip): a fixed height lets it stand 2 dp past the
          44 dp row on each side, where only its see-through tap margin is -->

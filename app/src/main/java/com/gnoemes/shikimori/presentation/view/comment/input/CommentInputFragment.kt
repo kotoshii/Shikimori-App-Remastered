@@ -1,6 +1,10 @@
 package com.gnoemes.shikimori.presentation.view.comment.input
 
+import android.animation.ObjectAnimator
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
@@ -13,7 +17,10 @@ import android.text.style.UpdateAppearance
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.LinearInterpolator
 import android.view.inputmethod.BaseInputConnection
+import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
@@ -30,6 +37,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
+import com.gnoemes.shikimori.entity.comment.presentation.input.PictureRow
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.entity.common.domain.Type
@@ -52,6 +60,7 @@ import com.gnoemes.shikimori.utils.setUsable
 import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.android.support.AndroidSupportInjection
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -72,6 +81,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         private const val COLOR_REQUEST = "COLOR_REQUEST"
         private const val SMILEY_SHEET_TAG = "SMILEY_SHEET"
         private const val LINK_SHEET_TAG = "LINK_SHEET"
+        private const val PICTURES_REQUEST = 1
+        private const val PROGRESS_MILLIS = 150L
 
         //how long the keyboard may still be going down and up again after a dialog closed
         private const val KEYBOARD_SETTLES_MILLIS = 600L
@@ -110,7 +121,13 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     private var isPicking = false
     private val pickingEnds = Runnable { if (binding.box.hasWindowFocus()) isPicking = false }
 
+    //the phone's picker of pictures was asked for: the keyboard does not come back between the sheet and the picker,
+    //which can take a while to open
+    private var isPickerOpen = false
+
     private var askDialog: FieldsDialog? = null
+
+    private var progressAnimator: ObjectAnimator? = null
 
     private var mentionCard: MentionCard? = null
 
@@ -141,7 +158,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
                 if (!hasFocus) presenter.onBoxLeft()
             }
             onBackOverKeyboard = { released -> closeMentions(released) }
-            onWindowFocus = { if (isPicking) backToBox() }
+            onWindowFocus = { if (isPicking && !isPickerOpen) backToBox() }
             menuAnchor = binding.root
         }
         //a sheet that Android brought back with the screen
@@ -155,6 +172,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         }
         binding.sendButton.onClick { presenter.onSendClicked() }
         binding.offtopicChip.onClick { presenter.onOfftopicClicked() }
+        binding.pictureRow.pictureRetry.onClick { presenter.onPicturesRetried() }
+        binding.pictureRow.pictureRemove.onClick { presenter.onPicturesRemoved() }
     }
 
     //the window shrinks above the keyboard only while a screen with the input is on screen (S9 §6.6). The keyboard
@@ -188,6 +207,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         }
         askDialog?.dismiss()
         askDialog = null
+        progressAnimator?.cancel()
+        progressAnimator = null
         mentionCard?.close()
         mentionCard = null
         super.onDestroyView()
@@ -232,7 +253,12 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
 
     private fun showFormatRow(show: Boolean) {
         binding.formatRow.visibleIf { show }
-        binding.boxRow.updatePadding(top = binding.boxRow.dp(if (show) 2 else 8))
+        updateBoxGap()
+    }
+
+    //closer to a row above it than to the input's own edge (S9 §3.2)
+    private fun updateBoxGap() = with(binding) {
+        boxRow.updatePadding(top = boxRow.dp(if (formatRow.isVisible() || pictureRow.root.isVisible()) 2 else 8))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -301,6 +327,87 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     override fun onEntryPicked(type: Type, id: Long, name: String) = presenter.onEntryPicked(type, id, name)
 
     override fun onEntriesPicked(type: Type, ids: List<Long>) = presenter.onEntriesPicked(type, ids)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE PICTURES
+    ///////////////////////////////////////////////////////////////////////////
+
+    //it opens over the app, from the «Картинка» sheet; Android gives the app the right to read what the user picks there
+    override fun pickPictures() {
+        val picker = Intent(Intent.ACTION_GET_CONTENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("image/*")
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        try {
+            startActivityForResult(picker, PICTURES_REQUEST)
+            isPickerOpen = true
+        } catch (e: ActivityNotFoundException) {
+            showErrorMessage(getString(R.string.common_no_app_to_open))
+        }
+    }
+
+    //also with nothing picked, and also in a new fragment, when Android closed the app under the picker: back to the
+    //box, as after the format row's other sheets
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICTURES_REQUEST) return
+        isPickerOpen = false
+        isPicking = true
+        val picked = if (resultCode == Activity.RESULT_OK) data?.pictures().orEmpty() else emptyList()
+        if (picked.isNotEmpty()) presenter.onPicturesPicked(picked)
+    }
+
+    //several come as a "clip", one may come alone
+    private fun Intent.pictures(): List<String> {
+        val several = clipData?.let { clip -> (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } }.orEmpty()
+        return several.ifEmpty { listOfNotNull(data) }.map { it.toString() }
+    }
+
+    override fun showPictures(row: PictureRow?) {
+        with(binding.pictureRow) {
+            val wasSending = root.isVisible() && pictureProgress.isVisible()
+            root.visibleIf { row != null }
+            updateBoxGap()
+            if (row == null) return
+
+            val sending = row as? PictureRow.Sending
+            pictureThumb.visibleIf { sending != null }
+            pictureProgress.visibleIf { sending != null }
+            pictureErrorIcon.visibleIf { sending == null }
+            pictureRetry.visibleIf { sending == null }
+            pictureText.text = row.text
+            pictureText.setTextColor(root.context.colorAttr(if (sending != null) R.attr.colorOnPrimarySecondary else R.attr.colorError))
+            pictureRemove.contentDescription = row.remove
+            if (sending != null) {
+                showThumb(pictureThumb, sending.picture)
+                showProgress(pictureProgress, sending.percent, animated = wasSending)
+            }
+        }
+    }
+
+    //the row comes again for every percent, its picture is loaded once
+    private fun showThumb(view: ImageView, picture: File?) {
+        if (view.tag == picture) return
+        view.tag = picture
+        if (picture == null) imageLoader.clearImage(view) else imageLoader.setPreparedPicture(view, picture)
+    }
+
+    private fun showProgress(bar: ProgressBar, percent: Int, animated: Boolean) {
+        progressAnimator?.cancel()
+        if (!animated) {
+            bar.progress = percent
+            return
+        }
+        progressAnimator = ObjectAnimator.ofInt(bar, "progress", percent).apply {
+            duration = PROGRESS_MILLIS
+            interpolator = LinearInterpolator()
+            start()
+        }
+    }
+
+    override fun showHint(message: String) {
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // THE @ LIST

@@ -315,4 +315,24 @@ class BbTextEditsTest {
         assertEquals("раз [user=7]¦\nдва", pick("раз @ki¦\nдва"))
         assertEquals("раз [user=7]¦ два", pick("раз @k¦ira два"))
     }
+
+    private fun putPicture(before: String, place: Int): String {
+        val (text, start, end) = before.parsed()
+        val edit = BbTextEdits.picture(place, "[image=1]", start, end)
+        val result = StringBuilder(text.replaceRange(edit.start, edit.end, edit.replacement))
+        return if (edit.selectionStart == edit.selectionEnd) result.insert(edit.selectionStart, "¦").toString()
+        else result.insert(edit.selectionEnd, "›").insert(edit.selectionStart, "‹").toString()
+    }
+
+    @Test
+    fun `an uploaded picture leaves the selection on its words, a caret at its place goes after it`() {
+        assertEquals("раз [image=1]¦два", putPicture("раз ¦два", 4))
+        assertEquals("раз [image=1]два¦", putPicture("раз два¦", 4))
+        assertEquals("¦раз [image=1]два", putPicture("¦раз два", 4))
+        assertEquals("‹раз›[image=1] два", putPicture("‹раз› два", 3))
+        assertEquals("раз [image=1]‹два›", putPicture("раз ‹два›", 4))
+        assertEquals("‹раз [image=1]два›", putPicture("‹раз два›", 4))
+        assertEquals(3, BbTextEdits.placeAfter("раз два", 0, 3))
+        assertEquals("[b]раз".length, BbTextEdits.placeAfter("[b]раз[/b]", 7, 7))
+    }
 }

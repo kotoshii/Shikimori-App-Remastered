@@ -6,7 +6,7 @@ import com.gnoemes.shikimori.R
 
 /**
  * A row of a format button's sheet (S9 §3.3): what it is called, a line on what it gives, and its icon; a heading has
- * its [headingLevel] instead, and its row shows the level's size. The upload's row comes in P15-T1 stage 5.
+ * its [headingLevel] instead, and its row shows the level's size.
  */
 enum class FormatKind(
         val button: FormatButton,
@@ -28,6 +28,7 @@ enum class FormatKind(
     LINK_USER(FormatButton.LINK, R.string.comment_link_user, R.string.comment_link_user_hint, R.drawable.ic_at),
     LINK_POST(FormatButton.LINK, R.string.comment_link_post, R.string.comment_link_post_hint, R.drawable.ic_forum),
 
+    PICTURE_UPLOAD(FormatButton.PICTURE, R.string.comment_picture_upload, R.string.comment_picture_upload_hint, R.drawable.ic_upload),
     PICTURE_ADDRESS(FormatButton.PICTURE, R.string.comment_picture_address, R.string.comment_picture_address_hint, R.drawable.ic_global),
 
     HEADING_1(FormatButton.HEADING, R.string.comment_heading_1, R.string.comment_heading_1_hint, null, 1),

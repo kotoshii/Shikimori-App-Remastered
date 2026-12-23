@@ -15,10 +15,12 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
+import com.gnoemes.shikimori.entity.comment.presentation.input.PictureRow
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.editor.domain.PreparedPicture
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputView
@@ -30,9 +32,9 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
- * The comment input (P15-T1, S9): it owns the draft - the text, its selection, «Оффтоп» - and the whole send:
- * the lock, the answer, the refusal's words, the draft kept until the server took the text. The screen that shows
- * the input only hears what came of it (`CommentInputHost`).
+ * The comment input (P15-T1, S9): it owns the draft - the text, its selection, «Оффтоп» - the pictures on their way
+ * into it, and the whole send: the lock, the answer, the refusal's words, the draft kept until the server took the
+ * text. The screen that shows the input only hears what came of it (`CommentInputHost`).
  *
  * The box reports each change with the characters themselves, and this copy is the draft (P15-T1 spec §6.1); the
  * text goes back to the box only when it changes from outside (a restore, a send, a refusal).
@@ -68,6 +70,16 @@ class CommentInputPresenter @Inject constructor(
     private val foundUsers = HashMap<String, List<UserBrief>>()
 
     private val postLookup = loadSlot()
+
+    private val pictures = PictureQueue()
+    private val upload = loadSlot()
+
+    //how much of the picture being sent went out, of 100
+    private var sentPercent = 0
+
+    //what the user hears once the run of uploads ends: the pictures made smaller, and why the last failed one failed
+    private val shrunk = mutableListOf<PreparedPicture>()
+    private var uploadError: String? = null
 
     //the store's clears when this draft was read: another one since means a sign-out (CommentDraftStore.clears)
     private var draftsClears = 0
@@ -109,7 +121,12 @@ class CommentInputPresenter @Inject constructor(
         isOfftopic = false
         error = null
         viewState.showText(text, 0, 0)
-        showState()
+        dropPictures()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        deleteFiles(pictures.cancel() + pictures.dropFailed())
     }
 
     /** The draft as it stands, for the screen's saved state. */
@@ -125,6 +142,7 @@ class CommentInputPresenter @Inject constructor(
 
     fun onTextChanged(start: Int, before: Int, changed: String) {
         if (sending != null) return
+        pictures.onTextChanged(text, start, start + before, changed)
         text = text.withChange(start, before, changed)
         keepDraft()
         showState()
@@ -265,6 +283,7 @@ class CommentInputPresenter @Inject constructor(
             FormatKind.SPOILER_BLOCK_LABELLED -> ask(kind, BbTextEdits.blockLabelAt(text, selectionStart, selectionEnd))
             FormatKind.SIZE -> ask(kind, BbTextEdits.sizeAt(text, selectionStart, selectionEnd))
             FormatKind.PICTURE_ADDRESS, FormatKind.VIDEO, FormatKind.POSTER, FormatKind.LINK_POST -> ask(kind, null)
+            FormatKind.PICTURE_UPLOAD -> viewState.pickPictures()
             FormatKind.LINK_ENTRY -> viewState.showLinkSheet(isGrid = false)
             FormatKind.ENTRY_GRID -> viewState.showLinkSheet(isGrid = true)
             FormatKind.LINK_USER -> format(BbFormat.At)
@@ -318,8 +337,13 @@ class CommentInputPresenter @Inject constructor(
         BbTextEdits.apply(text, selectionStart, selectionEnd, format)?.let { change(it) }
     }
 
-    //a change of the app's own; the box does not report it back
     private fun change(edit: BbEdit) {
+        pictures.onTextChanged(text, edit.start, edit.end, edit.replacement)
+        put(edit)
+    }
+
+    //a change of the app's own; the box does not report it back
+    private fun put(edit: BbEdit) {
         text = text.replaceRange(edit.start, edit.end, edit.replacement)
         selectionStart = edit.selectionStart
         selectionEnd = edit.selectionEnd
@@ -330,13 +354,159 @@ class CommentInputPresenter @Inject constructor(
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // THE PICTURES (P15-T1 spec §4.1): one at a time, while the user goes on typing. Each is made ready right before its
+    // upload, so only it and the failed ones have a file
+    ///////////////////////////////////////////////////////////////////////////
+
+    /** The user picked the pictures at [addresses], for where the caret is. */
+    fun onPicturesPicked(addresses: List<String>) {
+        val wasRunning = pictures.isRunning
+        val tooMany = pictures.add(addresses, BbTextEdits.placeAfter(text, selectionStart, selectionEnd))
+        if (tooMany > 0) viewState.showErrorMessage(texts.tooManyPictures(PictureQueue.MAX))
+        if (wasRunning) showPictures() else sendNextPicture()
+    }
+
+    fun onPicturesRetried() {
+        pictures.retry()
+        sendNextPicture()
+    }
+
+    /** The row's ✕: stops the uploads, or drops the ones that failed. The tags in the text stay. */
+    fun onPicturesRemoved() {
+        if (pictures.isRunning) {
+            upload.cancel()
+            deleteFiles(pictures.cancel())
+            forgetRun()
+        } else deleteFiles(pictures.dropFailed())
+        showPictures()
+        showState()
+    }
+
+    private fun sendNextPicture() {
+        val picture = pictures.next()
+        sentPercent = 0
+        showPictures()
+        showState()
+        if (picture == null) {
+            tellAboutRun()
+            return
+        }
+        upload.start {
+            prepared(picture)
+                    .flatMap { interactor.upload(it.file, it.mediaType, progressOf(picture)) }
+                    .subscribe({ onPictureAnswer(picture, it) }, {
+                        //an upload's Single does not fail, so it is the picture itself
+                        Log.w(TAG, "a picked picture could not be read", it)
+                        onPictureFailed(texts.pictureUnreadable)
+                    })
+        }
+    }
+
+    //a failed one has its file already, unless Android emptied the cache meanwhile
+    private fun prepared(picture: PictureQueue.Picture): Single<PreparedPicture> =
+            picture.prepared?.takeIf { it.file.exists() }?.let { Single.just(it) }
+                    ?: interactor.preparePicture(picture.address).doOnSuccess {
+                        picture.prepared = it
+                        showPictures()
+                    }
+
+    //called on the thread that sends, for every few kilobytes
+    private fun progressOf(picture: PictureQueue.Picture): (Long, Long) -> Unit {
+        var last = -1
+        return { sent, total ->
+            val percent = if (total > 0) (sent * 100 / total).toInt() else 0
+            if (percent != last) {
+                last = percent
+                AndroidSchedulers.mainThread().scheduleDirect { onPictureProgress(picture, percent) }
+            }
+        }
+    }
+
+    private fun onPictureProgress(picture: PictureQueue.Picture, percent: Int) {
+        if (pictures.current !== picture) return
+        val shown = runPercent()
+        sentPercent = percent
+        if (runPercent() != shown) showPictures()
+    }
+
+    //by pictures, not bytes: a picture's size is known only once it is made ready
+    private fun runPercent(): Int = (pictures.finished * 100 + sentPercent) / pictures.total
+
+    private fun onPictureAnswer(picture: PictureQueue.Picture, result: WriteResult<String>) {
+        when (result) {
+            is WriteResult.Done -> onPictureSent(picture, result.value)
+            is WriteResult.Refused -> onPictureFailed(result.message)
+            is WriteResult.TargetGone -> onPictureFailed(errorMessage(ServiceCodeException(HTTP_NOT_FOUND)))
+            is WriteResult.Failed -> onPictureFailed(errorMessage(result.error))
+        }
+    }
+
+    private fun onPictureSent(picture: PictureQueue.Picture, tag: String) {
+        //signed out meanwhile, on a screen in another tab: the text was the other login's (onViewReattached)
+        if (drafts.clears != draftsClears) {
+            dropPictures()
+            return
+        }
+        deleteFiles(listOf(picture))
+        picture.prepared?.takeIf { it.isShrunk }?.let { shrunk += it }
+        val place = pictures.finish(tag.length)
+        put(BbTextEdits.picture(place, tag, selectionStart, selectionEnd))
+        sendNextPicture()
+    }
+
+    private fun onPictureFailed(reason: String?) {
+        uploadError = reason
+        pictures.fail()
+        sendNextPicture()
+    }
+
+    private fun tellAboutRun() {
+        when (shrunk.size) {
+            0 -> Unit
+            1 -> viewState.showHint(shrunk.first().let { texts.pictureShrunk(it.width, it.height) })
+            else -> viewState.showHint(texts.picturesShrunk(shrunk.size))
+        }
+        //the row says that it failed, this says why; without it a «Повторить» that fails at once looks like nothing
+        uploadError?.let { viewState.showErrorMessage(it) }
+        forgetRun()
+    }
+
+    private fun forgetRun() {
+        shrunk.clear()
+        uploadError = null
+    }
+
+    private fun dropPictures() {
+        upload.cancel()
+        deleteFiles(pictures.cancel() + pictures.dropFailed())
+        forgetRun()
+        showPictures()
+        showState()
+    }
+
+    private fun deleteFiles(pictures: List<PictureQueue.Picture>) = pictures.forEach { it.prepared?.file?.delete() }
+
+    private fun showPictures() {
+        val current = pictures.current
+        viewState.showPictures(when {
+            //the send took the text without them; a refusal brings both back
+            sending != null -> null
+            current != null -> runPercent().let {
+                PictureRow.Sending(texts.uploading(pictures.finished + 1, pictures.total, it), texts.cancelUpload, current.prepared?.file, it)
+            }
+            pictures.failedCount > 0 -> pictures.failedCount.let { PictureRow.Failed(texts.uploadFailed(it), texts.removeFailed(it)) }
+            else -> null
+        })
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // SENDING
     ///////////////////////////////////////////////////////////////////////////
 
     fun onSendClicked() {
         val comments = target as? InputTarget.Comments ?: return
         val body = CommentLimits.body(text)
-        if (sending != null || !CommentLimits.fits(CommentLimits.length(body))) return
+        if (sending != null || pictures.isRunning || !CommentLimits.fits(CommentLimits.length(body))) return
 
         forgetMention()
         sending = text
@@ -347,6 +517,7 @@ class CommentInputPresenter @Inject constructor(
         viewState.showText(text, 0, 0)
         viewState.hideKeyboard()
         showState()
+        showPictures()
         viewState.postPending(PendingPost(editOf = null, body = body))
 
         //a write's Single does not fail: what it came to is its result (CommentInputInteractor)
@@ -362,6 +533,8 @@ class CommentInputPresenter @Inject constructor(
             //the site's editor turns «Оффтоп» off after a send (P15-T1 spec §4)
             isOfftopic = false
             drafts.remove(target.draftKey)
+            //sent without the pictures that failed
+            deleteFiles(pictures.dropFailed())
             showState()
             viewState.postDone(PostResult.Comment(result.value, editOf = null))
             return
@@ -376,6 +549,7 @@ class CommentInputPresenter @Inject constructor(
         if (result is WriteResult.Failed) viewState.showErrorMessage(errorMessage(result.error) ?: texts.postNotTaken)
         viewState.showText(text, selectionStart, selectionEnd)
         showState()
+        showPictures()
         viewState.postFailed(PostFailure(editOf = null, targetGone = result is WriteResult.TargetGone))
     }
 
@@ -391,7 +565,7 @@ class CommentInputPresenter @Inject constructor(
         val isSending = sending != null
         viewState.showState(CommentInputState(
                 isSending = isSending,
-                canSend = !isSending && CommentLimits.fits(length),
+                canSend = !isSending && !pictures.isRunning && CommentLimits.fits(length),
                 error = error,
                 counter = if (!isSending && CommentLimits.showsCounter(length)) texts.counter(length, CommentLimits.COMMENT_MAX) else null,
                 isOverLimit = length > CommentLimits.COMMENT_MAX,

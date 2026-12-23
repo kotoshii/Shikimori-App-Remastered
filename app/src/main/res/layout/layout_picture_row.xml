@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The comment input's row about the pictures being uploaded (S9 §3.6, PictureRow): the picture being sent, how much of
+     them all went out, and ✕; after a failure, an error icon, «Повторить» and ✕ -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="2dp">
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/PictureCardStyle"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        app:cardCornerRadius="6dp">
+
+        <ImageView
+            android:id="@+id/pictureThumb"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <ImageView
+            android:id="@+id/pictureErrorIcon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_error"
+            android:visibility="gone"
+            app:tint="?attr/colorError"
+            app:tintMode="src_in" />
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/pictureText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorOnPrimarySecondary"
+            android:textSize="13sp"
+            app:lineHeight="18sp"
+            tools:text="@string/comment_upload_one" />
+
+        <ProgressBar
+            android:id="@+id/pictureProgress"
+            style="@style/ProgressBarStyle"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"
+            tools:progress="45" />
+
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/pictureRetry"
+        style="@style/TextButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginStart="4dp"
+        android:text="@string/common_repeat"
+        android:visibility="gone" />
+
+    <ImageButton
+        android:id="@+id/pictureRemove"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_close"
+        app:tint="?attr/colorOnPrimarySecondary"
+        app:tintMode="src_in"
+        tools:ignore="ContentDescription" />
+
+</LinearLayout>

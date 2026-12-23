@@ -9,6 +9,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
+import com.gnoemes.shikimori.entity.comment.presentation.input.PictureRow
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
@@ -55,6 +56,18 @@ interface CommentInputView : BaseNetworkView {
 
     @StateStrategyType(SkipStrategy::class)
     fun showSmileys()
+
+    /** The phone's own picker of pictures, one or several. */
+    @StateStrategyType(SkipStrategy::class)
+    fun pickPictures()
+
+    /** The row about the pictures being uploaded, or the ones that failed; null for none. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun showPictures(row: PictureRow?)
+
+    /** A short pop-up about something done; once, also when the screen was not there as it was done. */
+    @StateStrategyType(OneExecutionStateStrategy::class)
+    fun showHint(message: String)
 
     //the @ list (P15-T1 spec §3.7), a card over the screen. Dropped without a view: it belongs to the word being typed
 
