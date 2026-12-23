@@ -31,9 +31,9 @@ import com.gnoemes.shikimori.entity.topic.presentation.CommentsMoreRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicGroupsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
-import com.gnoemes.shikimori.presentation.presenter.base.appendLoadingLogic
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetPaginator
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.CommentViewModelConverter
@@ -108,15 +108,22 @@ class TopicPresenter @Inject constructor(
     private val topicLoad = loadSlot()
     private val reviewedLoad = loadSlot()
 
-    //also «Повторить» on the error view (onRetry): the topic again, and the comments from their first page
+    /** The whole page from its skeleton: also «Повторить» on the error view. */
     override fun initData() {
-        super.initData()
-
+        post = null
+        reviewed = null
+        comments = emptyList()
+        posted = emptyList()
         edited.clear()
         gone.clear()
+        hasNoComments = false
+
+        viewState.hideNetworkView()
+        viewState.showContent(true)
+        viewState.showRows(listOf(TopicSkeletonRow))
         loadTopic()
-        val paginator = paginator ?: PageOffsetPaginator(::loadComments, this).also { paginator = it }
-        paginator.refresh()
+        paginator?.release()
+        paginator = PageOffsetPaginator(::loadComments, this).apply { refresh() }
     }
 
     override fun onDestroy() {
@@ -125,23 +132,41 @@ class TopicPresenter @Inject constructor(
         paginator = null
     }
 
-    //reading a long post's HTML takes a while, so it runs off the main thread, and before the
-    //loading logic so the spinner stays up until the text is ready
     private fun loadTopic() = topicLoad.start {
-        interactor.getDetails(id)
-                .observeOn(Schedulers.computation())
-                .map { it to converter.convertTopic(it, data.title) }
-                .observeOn(AndroidSchedulers.mainThread())
-                .appendLoadingLogic(viewState)
-                .doOnSuccess { (loaded, _) -> topic = loaded }
-                .doOnSuccess { (loaded, _) -> viewState.setTitle(loaded.forumName) }
-                .subscribe({ (_, item) ->
-                    post = item
-                    showRows()
-                    showCommentInput()
-                    item.reviewed?.let { loadReviewed(it) }
-                }, this::processErrors)
+        getTopic().subscribe({ (loaded, item) ->
+            showTopic(loaded, item)
+            showRows()
+        }, this::onTopicFailed)
     }
+
+    //reading a long post's HTML takes a while, so it runs off the main thread
+    private fun getTopic(): Single<Pair<Topic, TopicViewModel>> =
+            interactor.getDetails(id)
+                    .observeOn(Schedulers.computation())
+                    .map { it to converter.convertTopic(it, data.title) }
+                    .observeOn(AndroidSchedulers.mainThread())
+
+    //all but the rows
+    private fun showTopic(loaded: Topic, item: TopicViewModel) {
+        topic = loaded
+        post = item
+        viewState.setTitle(loaded.forumName)
+        showCommentInput()
+        item.reviewed?.let { loadReviewed(it) }
+    }
+
+    private fun onTopicFailed(throwable: Throwable) {
+        Log.e(TAG, "topic $id did not load", throwable)
+        viewState.showContent(false)
+        if (isNotFound(throwable)) viewState.showUnavailable()
+        else {
+            //also for a topic that could not be read, which has no message
+            viewState.showNetworkView()
+            errorMessage(throwable)?.let(viewState::showErrorMessage)
+        }
+    }
+
+    private fun isNotFound(throwable: Throwable): Boolean = (throwable as? ServiceCodeException)?.serviceCode == HTTP_NOT_FOUND
 
     //the page is whole without it: when it fails, its name from the review's own title is enough
     private fun loadReviewed(title: LinkTarget.Screen) = reviewedLoad.start {
@@ -159,8 +184,11 @@ class TopicPresenter @Inject constructor(
         showRows()
     }
 
-    /** «Открыть на сайте», «Оценить на сайте». */
-    fun onOpenSite() = onOpenWeb(topic.url)
+    /**
+     * «Открыть на сайте», «Оценить на сайте». A topic that did not load is known by its id alone: the site leads on from any
+     * section to the topic's own, and has no address without one (2026-12-24).
+     */
+    fun onOpenSite() = onOpenWeb(if (::topic.isInitialized) topic.url else "/forum/site/$id".appendHostIfNeed())
 
     /** «Заметка» on a poster of a collection. */
     fun onNoteClicked(item: SearchItem) {
@@ -261,7 +289,7 @@ class TopicPresenter @Inject constructor(
                     .map { commentConverter.convertComment(it) }
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe({ act(it) }, {
-                        if ((it as? ServiceCodeException)?.serviceCode == HTTP_NOT_FOUND) viewState.showErrorMessage(resourceProvider.commentDeleted)
+                        if (isNotFound(it)) viewState.showErrorMessage(resourceProvider.commentDeleted)
                         else showErrorText(it)
                     })
         }

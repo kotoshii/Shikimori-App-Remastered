@@ -15,6 +15,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenSiteRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenTierlistRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicSkeletonRow
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
 import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.ProgressAdapterDelegate
@@ -58,6 +59,7 @@ class TopicAdapter(
 
     init {
         delegatesManager.apply {
+            addDelegate(LayoutRowAdapterDelegate(TopicSkeletonRow, R.layout.item_topic_skeleton))
             addDelegate(TopicAuthorAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(TopicTagsAdapterDelegate())
             addDelegate(TopicTitleAdapterDelegate())

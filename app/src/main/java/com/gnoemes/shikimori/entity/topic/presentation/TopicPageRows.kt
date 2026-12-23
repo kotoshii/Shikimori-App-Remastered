@@ -11,6 +11,9 @@ import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
  * (PlaceholderItem).
  */
 
+/** The whole page until the topic loads. */
+object TopicSkeletonRow
+
 /** The topic's kind, and a news's own tags, which are plain. */
 data class TopicTagsRow(val tags: List<TopicTagViewModel>, val plainTags: List<String>)
 

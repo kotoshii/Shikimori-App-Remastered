@@ -16,6 +16,9 @@ interface TopicView : BaseFragmentView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showRows(rows: List<Any>)
 
+    /** In the place of the page: the topic is gone, or this user may not read it. */
+    fun showUnavailable()
+
     /** Back to the post, for a link to this topic in its own text; a tap, so not replayed. */
     @StateStrategyType(SkipStrategy::class)
     fun scrollToTop()

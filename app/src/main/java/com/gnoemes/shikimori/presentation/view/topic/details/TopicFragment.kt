@@ -125,9 +125,20 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         } else list.smoothScrollToPosition(0)
     }
 
+    //the input comes back with showCommentInput, once the topic is here
     override fun showContent(show: Boolean) {
         binding.recyclerView.visibleIf { show }
-        binding.commentInputContainer.visibleIf { show && commentInput != null }
+        if (!show) binding.commentInputContainer.gone()
+    }
+
+    override fun showNetworkView() {
+        screenErrorView?.showFailed()
+        super<BaseFragment>.showNetworkView()
+    }
+
+    override fun showUnavailable() {
+        screenErrorView?.showUnavailable(R.string.topic_unavailable, R.string.topic_unavailable_description) { getPresenter().onOpenSite() }
+        super<BaseFragment>.showNetworkView()
     }
 
     private val commentInput: CommentInputFragment?
