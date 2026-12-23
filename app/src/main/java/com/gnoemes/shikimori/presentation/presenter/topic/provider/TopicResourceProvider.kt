@@ -11,5 +11,6 @@ interface TopicResourceProvider {
 
     fun getListName(type: TopicListType): String
 
-    fun getCommentsMoreText(limit: Int, diff: Int?): String
+    /** The button that loads the next [limit] of the [left] older comments. */
+    fun getCommentsMoreText(limit: Int, left: Int): String
 }

@@ -465,6 +465,7 @@
     <string name="topic_linked_club">Клуб</string>
     <string name="topic">Топик</string>
     <string name="topic_refresh_failed">Не удалось обновить топик</string>
+    <string name="topic_comments_failed">Не удалось загрузить комментарии.</string>
     <string name="topic_unavailable">Топик недоступен</string>
     <string name="topic_unavailable_description">Возможно, его удалили или доступ к нему ограничен: 18+ или только для участников клуба.</string>
     <string name="tierlist_open">Открыть тирлист</string>
@@ -554,9 +555,8 @@
     <string name="forum_premoderation">Премодерация</string>
     <string name="forum_my_clubs_empty">Подходящих тем не найдено.\nВступайте в клубы, чтобы получать рассылку.</string>
 
-    <string name="comment_more_format_message">Загрузить еще %d из</string>
-    <string name="comment_more_format_message_last">Загрузить еще</string>
-    <string name="comment_empty">Комментарии не найдены.</string>
+    <string name="comments_more_loading">Загрузка…</string>
+    <string name="comment_empty">Нет комментариев</string>
     <!--the comment input (P15-T1, S9 §11)-->
     <string name="comment_input_hint">Написать комментарий…</string>
     <string name="comment_input_send">Отправить</string>

@@ -42,11 +42,18 @@
         <item quantity="other">%1$d минут назад</item>
     </plurals>
 
-    <plurals name="commentaries">
-        <item quantity="one">%1$d комментарий</item>
-        <item quantity="few">%1$d комментария</item>
-        <item quantity="many">%1$d комментариев</item>
-        <item quantity="other">%1$d комментариев</item>
+    <!--the button over a topic's comments: all that are left, or a page of them; the second is chosen by how many are left-->
+    <plurals name="comments_more">
+        <item quantity="one">Загрузить ещё %1$s комментарий</item>
+        <item quantity="few">Загрузить ещё %1$s комментария</item>
+        <item quantity="many">Загрузить ещё %1$s комментариев</item>
+        <item quantity="other">Загрузить ещё %1$s комментариев</item>
+    </plurals>
+    <plurals name="comments_more_of">
+        <item quantity="one">Загрузить ещё %1$s из %2$s комментария</item>
+        <item quantity="few">Загрузить ещё %1$s из %2$s комментариев</item>
+        <item quantity="many">Загрузить ещё %1$s из %2$s комментариев</item>
+        <item quantity="other">Загрузить ещё %1$s из %2$s комментариев</item>
     </plurals>
 
     <plurals name="chapters">

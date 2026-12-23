@@ -7,9 +7,11 @@ import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 /*
  * The topic page is one list (P8-T4, the one-list step): TopicViewModelConverter makes the post's rows, TopicPresenter adds
  * the comments', TopicAdapter shows them. Besides these, the rows are the post's author (TopicUserViewModel), a collection's
- * titles (SearchItem), the comments (CommentViewModel), a spinner (ProgressItem) and «Комментарии не найдены.»
- * (PlaceholderItem).
+ * titles (SearchItem), the comments (CommentViewModel) and the line of a part that did not load (BlockErrorRow).
  */
+
+/** The parts of the page that load apart from the post. */
+enum class TopicBlock { COMMENTS }
 
 /** The whole page until the topic loads. */
 object TopicSkeletonRow
@@ -66,8 +68,14 @@ data class TopicGroup(val name: String, val rows: List<Any>)
 /** The line under the post, with [gapDp] over it. */
 data class TopicPostEndRow(val gapDp: Int)
 
-/** «Комментарии (N):», with the post's total. */
+/** «Комментарии», with the post's total. */
 data class CommentsHeaderRow(val count: Long)
 
-/** «Загрузить еще …»: the next page of older comments. */
-data class CommentsMoreRow(val text: String)
+/** «Загрузить ещё …»: the next page of older comments. [isLoading]: that page is on its way, and the button says so. */
+data class CommentsMoreRow(val text: String, val isLoading: Boolean)
+
+/** One of the grey comments in the place of a page that loads. */
+object CommentSkeletonRow
+
+/** «Нет комментариев», the page's last row. */
+object NoCommentsRow

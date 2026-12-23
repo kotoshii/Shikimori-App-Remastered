@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.details
 
 import android.util.Log
 import com.arellomobile.mvp.InjectViewState
+import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.domain.anime.AnimeInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.manga.MangaInteractor
@@ -19,15 +20,17 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.entity.common.presentation.PlaceholderItem
-import com.gnoemes.shikimori.entity.common.presentation.ProgressItem
+import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
+import com.gnoemes.shikimori.entity.topic.presentation.CommentSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsHeaderRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsMoreRow
+import com.gnoemes.shikimori.entity.topic.presentation.NoCommentsRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicBlock
 import com.gnoemes.shikimori.entity.topic.presentation.TopicGroupsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
@@ -49,11 +52,11 @@ import javax.inject.Inject
 
 /**
  * A topic: its post, then its comments, as one list whose rows this presenter builds ([showRows]). The comments
- * come a page at a time, newest first; «Загрузить еще» adds the next older page under itself and every page
+ * come a page at a time, newest first; «Загрузить ещё» adds the next older page under itself and every page
  * loaded stays, as on the site (P8-T4, the one-list step, Q30).
  *
  * Not a paged-list presenter (`BasePaginationPresenter`): that base puts a spinner at the end of its list and
- * loads pages as the list scrolls, which does not fit a post with «Загрузить еще» above its comments. It uses
+ * loads pages as the list scrolls, which does not fit a post with «Загрузить ещё» above its comments. It uses
  * the same page loader, [PageOffsetPaginator].
  */
 @InjectViewState
@@ -85,9 +88,9 @@ class TopicPresenter @Inject constructor(
 
     //every comment loaded, newest first as the api sends them; the page shows them oldest first
     private var comments: List<CommentViewModel> = emptyList()
-    private var isFirstPageLoading = false
-    private var isPageLoading = false
-    private var hasNoComments = false
+    private var areCommentsLoading = false
+    private var haveCommentsFailed = false
+    private var areAllLoaded = false
 
     //comments the input posted here, oldest first: shown after the loaded ones until a load brings them too
     private var posted: List<CommentViewModel> = emptyList()
@@ -98,9 +101,6 @@ class TopicPresenter @Inject constructor(
     private val gone = HashSet<Long>()
 
     private val commentLoad = loadSlot()
-
-    private val progressRow = ProgressItem()
-    private val placeholderRow = PlaceholderItem()
 
     private var paginator: PageOffsetPaginator<CommentViewModel>? = null
 
@@ -117,7 +117,8 @@ class TopicPresenter @Inject constructor(
         posted = emptyList()
         edited.clear()
         gone.clear()
-        hasNoComments = false
+        haveCommentsFailed = false
+        areAllLoaded = false
 
         viewState.hideNetworkView()
         viewState.showMenu(false)
@@ -350,6 +351,13 @@ class TopicPresenter @Inject constructor(
         paginator?.loadNewPage()
     }
 
+    /** «Повторить» in the place of a part of the page. */
+    fun onRetryBlock(block: TopicBlock) {
+        when (block) {
+            TopicBlock.COMMENTS -> if (comments.isEmpty()) paginator?.refresh() else paginator?.loadNewPage()
+        }
+    }
+
     override val shownTopicId: Long?
         get() = id
 
@@ -365,8 +373,8 @@ class TopicPresenter @Inject constructor(
 
     /**
      * The whole page in reading order: the post's rows (its text one row a part, so a long post is
-     * built as it scrolls in: P8-T4 Q29), «Комментарии (N):», then a spinner while a page
-     * loads, else «Загрузить еще» while older comments are left, then the comments, oldest first.
+     * built as it scrolls in: P8-T4 Q29), «Комментарии», then «Загрузить ещё» while older comments are left, with grey
+     * comments under it while they load, or the line of a page that did not, then the comments, oldest first.
      */
     private fun showRows() {
         val post = post ?: return
@@ -384,73 +392,84 @@ class TopicPresenter @Inject constructor(
             }
         }
         rows.add(CommentsHeaderRow(post.commentsCount))
-        when {
-            isFirstPageLoading || isPageLoading -> rows.add(progressRow)
-            comments.isNotEmpty() -> moreText(post.commentsCount)?.let { rows.add(CommentsMoreRow(it)) }
-        }
         val shown = shownComments()
-        if (shown.isEmpty() && (hasNoComments || gone.isNotEmpty())) rows.add(placeholderRow)
+        val more = moreText(post.commentsCount)
+        when {
+            areCommentsLoading -> {
+                //the button stays where it was tapped
+                if (more != null) rows.add(CommentsMoreRow(more, isLoading = true))
+                repeat(if (comments.isEmpty()) FIRST_SKELETONS else PAGE_SKELETONS) { rows.add(CommentSkeletonRow) }
+            }
+            haveCommentsFailed -> rows.add(BlockErrorRow(TopicBlock.COMMENTS, R.string.topic_comments_failed))
+            more != null -> rows.add(CommentsMoreRow(more, isLoading = false))
+            shown.isEmpty() -> rows.add(NoCommentsRow)
+        }
         rows.addAll(shown)
         viewState.showRows(rows)
     }
 
     /**
-     * «Загрузить еще 20 из N», or «Загрузить последние N»; null when every comment is loaded. Counted from the
+     * «Загрузить ещё 20 из N», or «Загрузить ещё N» for the last page; null when every comment is loaded. Counted from the
      * post's total, so only once the post is here: comments that came first counted 0 and hid it for good
      * (P7-T5 Q96).
      */
     private fun moreText(total: Long): String? {
-        val limit = Constants.COMMENTS_LIMIT
         val left = total - comments.size
-        if (left <= 0) return null
-        return if (left > limit) resourceProvider.getCommentsMoreText(limit, left.toInt())
-        else resourceProvider.getCommentsMoreText(left.toInt(), null)
+        if (comments.isEmpty() || areAllLoaded || left <= 0) return null
+        return resourceProvider.getCommentsMoreText(Constants.COMMENTS_LIMIT, left.toInt())
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // THE COMMENTS' PAGES (PageOffsetPaginator)
     ///////////////////////////////////////////////////////////////////////////
 
-    //the post owns the screen: the comments only fill their own rows, and their errors are a message.
+    //the post owns the screen: the comments only fill their own rows, and so do their errors.
     //An empty or failed comments load used to hide the whole post (BUGS #38)
     //A page repeats the end of the one before it when comments were written in between
     override fun showData(show: Boolean, data: List<CommentViewModel>) {
         comments = data.distinctBy { it.id }
+        areCommentsLoading = false
+        haveCommentsFailed = false
+        areAllLoaded = false
+        showRows()
+    }
+
+    override fun onAllData() {
+        areAllLoaded = true
         showRows()
     }
 
     override fun showEmptyProgress(show: Boolean) {
-        isFirstPageLoading = show
+        areCommentsLoading = show
         showRows()
     }
 
-    override fun showPageProgress(show: Boolean) {
-        isPageLoading = show
-        showRows()
-    }
+    override fun showPageProgress(show: Boolean) = showEmptyProgress(show)
 
-    override fun showEmptyView(show: Boolean) {
-        hasNoComments = show
-        showRows()
-    }
+    //«Нет комментариев» stands wherever there are none
+    override fun showEmptyView(show: Boolean) = Unit
 
     //onRefresh loads the first page again with the topic, and hands it over (PageOffsetPaginator.restart)
     override fun showRefreshProgress(show: Boolean) = Unit
 
+    //the line says what did not load, the message why; without the post there is no line, and the post has a message of its own
     override fun showEmptyError(show: Boolean, throwable: Throwable?) {
-        if (show && throwable != null) showError(throwable)
+        haveCommentsFailed = show
+        showRows()
+        if (throwable != null && post != null) showErrorText(throwable)
     }
+
+    override fun showPageError(show: Boolean, throwable: Throwable?) = showEmptyError(show, throwable)
 
     override fun showError(throwable: Throwable) = showErrorText(throwable)
-
-    //«Загрузить еще…» comes back as the way to ask for the page again
-    override fun showPageError(show: Boolean, throwable: Throwable?) {
-        throwable?.let { showError(it) }
-    }
 
     private companion object {
         const val TAG = "TopicPresenter"
         const val HTTP_NOT_FOUND = 404
         const val FIRST_PAGE = 1
+
+        //how many grey comments stand for the first page, and for an older one over those that are there
+        const val FIRST_SKELETONS = 2
+        const val PAGE_SKELETONS = 3
     }
 }

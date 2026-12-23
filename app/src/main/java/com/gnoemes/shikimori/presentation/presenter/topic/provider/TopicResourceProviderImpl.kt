@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.provider
 import android.content.Context
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
+import com.gnoemes.shikimori.utils.grouped
 import com.gnoemes.shikimori.utils.nameRes
 import javax.inject.Inject
 
@@ -18,12 +19,7 @@ class TopicResourceProviderImpl @Inject constructor(
 
     override fun getListName(type: TopicListType): String = context.getString(type.nameRes)
 
-    override fun getCommentsMoreText(limit: Int, diff: Int?): String {
-        return if (diff == null) {
-            context.getString(R.string.comment_more_format_message_last) + " " + context.resources.getQuantityString(R.plurals.commentaries, limit, limit)
-        } else {
-            val firstPart = String.format(context.getString(R.string.comment_more_format_message), limit)
-            firstPart + " " + context.resources.getQuantityString(R.plurals.commentaries, diff, diff)
-        }
-    }
+    override fun getCommentsMoreText(limit: Int, left: Int): String =
+            if (left > limit) context.resources.getQuantityString(R.plurals.comments_more_of, left, limit.grouped(), left.grouped())
+            else context.resources.getQuantityString(R.plurals.comments_more, left, left.grouped())
 }

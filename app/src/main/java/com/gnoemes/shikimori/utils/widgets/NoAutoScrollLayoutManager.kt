@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
  * → `requestChildOnScreen`, and `RecyclerView.requestChildRectangleOnScreen` (RecyclerView 1.1.0 sources).
  * With a keyboard or a remote (not touch mode) it scrolls as usual. P8-T4, 2026-11-09; CODE_CONVENTIONS.md §12.
  */
-class NoAutoScrollLayoutManager(context: Context, columns: Int = 1) : GridLayoutManager(context, columns) {
+open class NoAutoScrollLayoutManager(context: Context, columns: Int = 1) : GridLayoutManager(context, columns) {
 
     //the four-argument form calls this one
     override fun requestChildRectangleOnScreen(parent: RecyclerView, child: View, rect: Rect, immediate: Boolean,

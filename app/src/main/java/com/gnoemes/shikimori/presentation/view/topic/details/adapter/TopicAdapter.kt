@@ -3,13 +3,14 @@ package com.gnoemes.shikimori.presentation.view.topic.details.adapter
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.entity.common.presentation.PlaceholderItem
-import com.gnoemes.shikimori.entity.common.presentation.ProgressItem
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextStates
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
+import com.gnoemes.shikimori.entity.topic.presentation.CommentSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.NoCommentsRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicBlock
 import com.gnoemes.shikimori.entity.topic.presentation.TopicGroupsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenSiteRow
@@ -17,8 +18,8 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenTierlistRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSkeletonRow
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
+import com.gnoemes.shikimori.presentation.view.common.adapter.BlockErrorAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDelegate
-import com.gnoemes.shikimori.presentation.view.common.adapter.ProgressAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
 import com.gnoemes.shikimori.presentation.view.search.adapter.CatalogCardLook
 import com.gnoemes.shikimori.presentation.view.search.adapter.SearchItemAdapterDelegate
@@ -26,7 +27,7 @@ import com.gnoemes.shikimori.utils.images.ImageLoader
 
 /**
  * The whole topic page as one list, in reading order: the post (author, tags, title, what it is about, its parts),
- * then the comments' header, a spinner or «Загрузить еще», and the comments, oldest first. Only the rows on
+ * then the comments' header, «Загрузить ещё» or what stands in its place, and the comments, oldest first. Only the rows on
  * screen are built; until P8-T4 the comments were a list inside a scroll view, which built every row at once.
  * The rows: TopicPageRows.kt.
  *
@@ -41,6 +42,7 @@ class TopicAdapter(
         onGroupClicked: (Int) -> Unit,
         onNoteClicked: (SearchItem) -> Unit,
         onMoreClicked: () -> Unit,
+        onRetryBlock: (TopicBlock) -> Unit,
         onCommentClicked: (CommentViewModel) -> Unit,
         canQuote: () -> Boolean,
         onCommentQuoted: (CommentViewModel, String) -> Unit,
@@ -81,8 +83,9 @@ class TopicAdapter(
             addDelegate(TopicPostEndAdapterDelegate())
             addDelegate(CommentsHeaderAdapterDelegate())
             addDelegate(CommentsMoreAdapterDelegate(onMoreClicked))
-            addDelegate(ProgressAdapterDelegate())
-            addDelegate(CommentPlaceholderAdapterDelegate())
+            addDelegate(BlockErrorAdapterDelegate(onRetryBlock))
+            addDelegate(LayoutRowAdapterDelegate(CommentSkeletonRow, R.layout.item_comment_skeleton))
+            addDelegate(LayoutRowAdapterDelegate(NoCommentsRow, R.layout.item_no_comments))
             addDelegate(comments)
         }
     }
@@ -104,13 +107,10 @@ class TopicAdapter(
         oldItem is CommentViewModel && newItem is CommentViewModel -> oldItem.id == newItem.id
         oldItem is TopicPostPartRow && newItem is TopicPostPartRow -> oldItem.index == newItem.index
         oldItem is SearchItem && newItem is SearchItem -> oldItem.id == newItem.id && oldItem.type == newItem.type
-        //every other row is one of a kind
+        //every other row is one of a kind, or like the others of its kind
         else -> oldItem.javaClass == newItem.javaClass
     }
 
-    override fun areContentsTheSame(oldItem: Any, newItem: Any): Boolean = when (oldItem) {
-        is ProgressItem, is PlaceholderItem -> true
-        //the same instances while nothing changed, so mostly an identity check, not a deep compare of texts
-        else -> oldItem == newItem
-    }
+    //the same instances while nothing changed, so mostly an identity check, not a deep compare of texts
+    override fun areContentsTheSame(oldItem: Any, newItem: Any): Boolean = oldItem == newItem
 }

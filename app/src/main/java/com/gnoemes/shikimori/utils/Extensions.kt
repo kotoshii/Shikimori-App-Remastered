@@ -24,6 +24,7 @@ import com.gnoemes.shikimori.BuildConfig
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.presentation.view.base.activity.BaseView
 import io.reactivex.Single
+import java.text.NumberFormat
 import java.util.Locale
 import okhttp3.HttpUrl
 
@@ -35,6 +36,9 @@ import okhttp3.HttpUrl
  */
 fun String.appendHostIfNeed(host: String = BuildConfig.ShikimoriBaseUrl): String =
         HttpUrl.parse(host)?.resolve(this)?.toString() ?: this
+
+/** 1234 as the app writes it: «1 234». */
+fun Number.grouped(): String = NumberFormat.getIntegerInstance(Locale("ru")).format(this)
 
 fun String.firstUpperCase(): String? {
     return if (TextUtils.isEmpty(this)) null else this.substring(0, 1).uppercase(Locale.getDefault()) + this.substring(1)
