@@ -343,15 +343,18 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         reporting = true
     }
 
-    //the keyboard's word being typed ends first: some keyboards write it again over the change (P15-T1 spec §6.1)
+    //the keyboard's word being typed ends first, and the keyboard starts anew: some keyboards write it again over the
+    //change (P15-T1 spec §6.1). A picture's tag comes in the middle of typing
     override fun replaceText(edit: BbEdit) {
         val box = binding.box
         val text = box.text ?: return
+        val isTyping = BaseInputConnection.getComposingSpanStart(text) != -1
         reporting = false
         BaseInputConnection.removeComposingSpans(text)
         text.replace(edit.start, edit.end, edit.replacement)
         box.setSelection(edit.selectionStart, edit.selectionEnd)
         reporting = true
+        if (isTyping) box.context.inputMethodManager()?.restartInput(box)
     }
 
     override fun showInput(show: Boolean) {
