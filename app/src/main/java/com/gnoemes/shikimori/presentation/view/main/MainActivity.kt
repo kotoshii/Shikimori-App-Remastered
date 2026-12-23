@@ -237,7 +237,7 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
 
     private val keyboardListener = ViewTreeObserver.OnGlobalLayoutListener {
         val open = isKeyboardOpen()
-        showBottomBar(!open)
+        if (showBottomBar(!open)) skipFrame()
         if (isKeyboardShown && !open) onKeyboardClosed?.invoke()
         isKeyboardShown = open
     }
@@ -260,20 +260,34 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
         showBottomBar(true)
     }
 
+    //the layout just made has the bottom bar as it was: drawn, it showed the comment input a bar's height off its place for one
+    //frame (P15-T1 Q61). The next layout, with the bar changed, is the one drawn
+    private fun skipFrame() {
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                decor.viewTreeObserver.removeOnPreDrawListener(this)
+                return false
+            }
+        })
+    }
+
     private fun isKeyboardOpen(): Boolean {
         val root = window.decorView
         val visible = Rect().also { root.getWindowVisibleDisplayFrame(it) }
         return root.height - visible.bottom > root.height * KEYBOARD_SHARE
     }
 
-    private fun showBottomBar(show: Boolean) {
+    /** False when the bar is so already. */
+    private fun showBottomBar(show: Boolean): Boolean {
         val bar = binding.bottomNav.root
-        if (bar.isVisible() == show) return
+        if (bar.isVisible() == show) return false
         val tabs = binding.activityContainer.root
         val margin = tabsBottomMargin ?: (tabs.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin.also { tabsBottomMargin = it }
         bar.visibleIf { show }
         binding.bottomNavLine.visibleIf { show }
         tabs.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = if (show) margin else 0 }
+        return true
     }
 
     override fun setTitle(title: String) = Unit
