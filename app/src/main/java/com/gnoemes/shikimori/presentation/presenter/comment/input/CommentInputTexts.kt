@@ -32,6 +32,11 @@ class CommentInputTexts @Inject constructor(
             if (total == 1) context.getString(R.string.comment_upload_one, percent)
             else context.getString(R.string.comment_upload_several, number, total, percent)
 
+    /** The picture is all sent, its tag has not come yet. */
+    fun processing(number: Int, total: Int): String =
+            if (total == 1) context.getString(R.string.comment_upload_processing)
+            else context.getString(R.string.comment_upload_processing_several, number, total)
+
     val cancelUpload: String
         get() = context.getString(R.string.comment_upload_cancel)
 

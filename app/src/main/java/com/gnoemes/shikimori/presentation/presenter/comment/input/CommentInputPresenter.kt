@@ -426,7 +426,7 @@ class CommentInputPresenter @Inject constructor(
         if (pictures.current !== picture) return
         val shown = runPercent()
         sentPercent = percent
-        if (runPercent() != shown) showPictures()
+        if (runPercent() != shown || percent == ALL_SENT) showPictures()
     }
 
     //by pictures, not bytes: a picture's size is known only once it is made ready
@@ -492,7 +492,11 @@ class CommentInputPresenter @Inject constructor(
             //the send took the text without them; a refusal brings both back
             sending != null -> null
             current != null -> runPercent().let {
-                PictureRow.Sending(texts.uploading(pictures.finished + 1, pictures.total, it), texts.cancelUpload, current.prepared?.file, it)
+                val number = pictures.finished + 1
+                //all of it went out, and the server makes its own copies before it answers (P15-T1 Q41)
+                val text = if (sentPercent == ALL_SENT) texts.processing(number, pictures.total)
+                else texts.uploading(number, pictures.total, it)
+                PictureRow.Sending(text, texts.cancelUpload, current.prepared?.file, it)
             }
             pictures.failedCount > 0 -> pictures.failedCount.let { PictureRow.Failed(texts.uploadFailed(it), texts.removeFailed(it)) }
             else -> null
@@ -581,5 +585,6 @@ class CommentInputPresenter @Inject constructor(
         const val TAG = "CommentInput"
         const val HTTP_NOT_FOUND = 404
         const val PAUSE_MILLIS = 300L
+        const val ALL_SENT = 100
     }
 }
