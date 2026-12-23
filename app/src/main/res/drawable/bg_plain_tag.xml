@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--a news's own tag (PlainTagStyle)-->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="?attr/colorChipBackground" />
-    <stroke
-        android:width="1dp"
-        android:color="?attr/colorChipBorder" />
-    <corners android:radius="4dp" />
-</shape>
+<!--a news's own tag (PlainTagStyle). The ring is a layer of its own: a shape draws its fill only up to the middle of its line,
+also of a see-through one (Light, Dark), and the pill came out smaller than a type tag-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorChipBackground" />
+            <corners android:radius="4dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke
+                android:width="1dp"
+                android:color="?attr/colorChipBorder" />
+            <corners android:radius="4dp" />
+        </shape>
+    </item>
+</layer-list>

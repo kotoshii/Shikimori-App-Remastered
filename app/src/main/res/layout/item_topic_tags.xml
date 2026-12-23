@@ -7,4 +7,5 @@
     android:paddingLeft="16dp"
     android:paddingTop="10dp"
     android:paddingRight="16dp"
-    app:chipSpacing="6dp" />
+    app:chipSpacingHorizontal="6dp"
+    app:chipSpacingVertical="6dp" />
