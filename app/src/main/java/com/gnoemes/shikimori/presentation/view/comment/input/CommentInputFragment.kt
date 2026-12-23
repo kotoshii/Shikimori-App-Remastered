@@ -24,15 +24,17 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
+import androidx.transition.Fade
+import androidx.transition.TransitionManager
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.FragmentCommentInputBinding
-import com.gnoemes.shikimori.databinding.ItemFormatButtonBinding
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbColor
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
+import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
@@ -43,6 +45,8 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.comment.input.CommentInputPresenter
+import com.gnoemes.shikimori.presentation.view.base.fragment.BackButtonListener
+import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.MvpFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.ViewBindings
 import com.gnoemes.shikimori.presentation.view.common.fragment.ChoiceDialog
@@ -68,8 +72,12 @@ import javax.inject.Provider
  * The comment input (P15-T1, S9): a child fragment that a screen puts at the bottom of its layout, with a target
  * (`InputTarget`). It writes the comments itself and tells the screen what came of them (`CommentInputHost`, its
  * parent fragment). The draft is the presenter's; this view reports the user's edits to it.
+ *
+ * It has two looks with the same draft ([CommentInputViews]): the small one, this fragment's own view, and the full-screen
+ * one laid over the whole activity ([FullInputOverlay]). One is shown at a time, and only that one is filled ([shown]). So there
+ * is one view for the presenter, and each of its commands and events goes out once (P15-T1 spec §2).
  */
-class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callback, ChoiceDialog.ChoiceCallback,
+class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener, FormatSheet.Callback, ChoiceDialog.ChoiceCallback,
         SmileySheet.Callback, LinkSheet.Callback {
 
     companion object {
@@ -83,6 +91,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         private const val LINK_SHEET_TAG = "LINK_SHEET"
         private const val PICTURES_REQUEST = 1
         private const val PROGRESS_MILLIS = 150L
+        private const val PREVIEW_FADE_MILLIS = 150L
 
         //how long the keyboard may still be going down and up again after a dialog closed
         private const val KEYBOARD_SETTLES_MILLIS = 600L
@@ -111,15 +120,21 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     private val bindings = ViewBindings { view }
     private val binding by bindings.of(FragmentCommentInputBinding::bind)
 
+    private var small: CommentInputViews? = null
+    private var full: FullInputOverlay? = null
+    private val shown: CommentInputViews
+        get() = full?.views ?: requireNotNull(small) { "the comment input read without a view" }
+
     //off while the box takes a text from the presenter: only the user's own edits are reported (P15-T1 spec §6.1)
     private var reporting = true
     private var changeStart = 0
     private var changeEnd = 0
 
-    //a sheet or a dialog of the format row is over the screen, or has just closed. The keyboard that went down for it
+    //a sheet or a dialog of the format row is over the screen, or has just closed, or one look of the input gives way to the
+    //other: the box waits for its window, or for the keyboard, to go on. The keyboard that went down meanwhile
     //is not "done with the box" (S9 §6.1 #3): that would take the focus off the box, and the format row away
     private var isPicking = false
-    private val pickingEnds = Runnable { if (binding.box.hasWindowFocus()) isPicking = false }
+    private val pickingEnds = Runnable { if (shown.box.hasWindowFocus()) isPicking = false }
 
     //the phone's picker of pictures was asked for: the keyboard does not come back between the sheet and the picker,
     //which can take a while to open
@@ -149,38 +164,60 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        mentionCard = MentionCard(binding.root, imageLoader, ::onMentionClicked)
-        with(binding.box) {
+        small = CommentInputViews(binding).also { setUp(it) }
+        //a sheet that Android brought back with the screen
+        isPicking = childFragmentManager.fragments.any { it is DialogFragment }
+    }
+
+    private fun setUp(views: CommentInputViews) {
+        with(views.box) {
             addTextChangedListener(watcher)
             onSelectionChange = { start, end -> if (reporting) presenter.onSelectionChanged(start, end) }
             setOnFocusChangeListener { _, hasFocus ->
-                showFormatRow(hasFocus)
+                updateFormatRow(views)
                 if (!hasFocus) presenter.onBoxLeft()
             }
             onBackOverKeyboard = { released -> closeMentions(released) }
-            onWindowFocus = { if (isPicking && !isPickerOpen) backToBox() }
-            menuAnchor = binding.root
+            onWindowFocus = { if (views === shown && isPicking && !isPickerOpen) backToBox() }
+            //over the whole screen the format buttons are under the text, so its menu stands where the phone puts it
+            menuAnchor = views.root.takeIf { !views.isFull }
         }
-        //a sheet that Android brought back with the screen
-        isPicking = childFragmentManager.fragments.any { it is DialogFragment }
-        FormatButton.values().forEach { button ->
-            ItemFormatButtonBinding.inflate(layoutInflater, binding.formatButtons, true).root.apply {
-                setImageResource(button.icon)
-                contentDescription = getString(button.label)
-                onClick { presenter.onFormatClicked(button) }
-            }
-        }
-        binding.sendButton.onClick { presenter.onSendClicked() }
-        binding.offtopicChip.onClick { presenter.onOfftopicClicked() }
-        binding.pictureRow.pictureRetry.onClick { presenter.onPicturesRetried() }
-        binding.pictureRow.pictureRemove.onClick { presenter.onPicturesRemoved() }
+        views.formatButtons.forEach { (button, view) -> view.onClick { presenter.onFormatClicked(button) } }
+        views.offtopicChip.onClick { presenter.onOfftopicClicked() }
+        views.previewButton.onClick { presenter.onPreviewClicked() }
+        views.sizeButton.onClick { if (views.isFull) presenter.onCollapseClicked() else presenter.onExpandClicked() }
+        views.sendButton.onClick { presenter.onSendClicked() }
+        views.pictureRow.pictureRetry.onClick { presenter.onPicturesRetried() }
+        views.pictureRow.pictureRemove.onClick { presenter.onPicturesRemoved() }
+        views.previewView.onTap = { presenter.onPreviewClicked() }
+        //the taps on links and pictures go to the screen, which opens them in its tab, as from its own texts
+        views.previewText.setup(imageLoader, (parentFragment as? BaseFragment<*, *>)?.textListener)
+        setUpMentions(views)
+    }
+
+    private fun setUpMentions(views: CommentInputViews) {
+        mentionCard?.close()
+        mentionCard = MentionCard(views.root, imageLoader, ::onMentionClicked)
+    }
+
+    //the box outlives this fragment's hold on it: the parent screen's onDestroyView runs after this one and takes the focus
+    //off the small one (BaseFragment: hideSoftInput), so no listener that reads the views may stay on it
+    private fun release(views: CommentInputViews) = with(views.box) {
+        removeTextChangedListener(watcher)
+        onFocusChangeListener = null
+        onSelectionChange = null
+        onWindowFocus = null
+        onBackOverKeyboard = null
+        removeCallbacks(pickingEnds)
     }
 
     //the window shrinks above the keyboard only while a screen with the input is on screen (S9 §6.6). The keyboard
     //put down by back is "done with the box": the focus goes too, and the format row with it (S9 §6.1 #3)
     override fun onResume() {
         super.onResume()
-        (activity as? KeyboardHost)?.followKeyboard { if (!isPicking && binding.box.hasFocus()) hideSoftInput() }
+        (activity as? KeyboardHost)?.followKeyboard {
+            if (!isPicking && full == null && shown.box.hasFocus()) hideSoftInput()
+        }
     }
 
     override fun onPause() {
@@ -194,17 +231,10 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
         super.onSaveInstanceState(outState)
     }
 
-    //the box outlives this binding: the parent screen's onDestroyView runs after this one and takes the focus off it
-    //(BaseFragment: hideSoftInput), so no listener that reads the binding may stay on it
     override fun onDestroyView() {
-        with(binding.box) {
-            removeTextChangedListener(watcher)
-            onFocusChangeListener = null
-            onSelectionChange = null
-            onWindowFocus = null
-            onBackOverKeyboard = null
-            removeCallbacks(pickingEnds)
-        }
+        closeFull(animated = false)
+        small?.let { release(it) }
+        small = null
         askDialog?.dismiss()
         askDialog = null
         progressAnimator?.cancel()
@@ -251,14 +281,95 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
                 .forEach { text.removeSpan(it) }
     }
 
-    private fun showFormatRow(show: Boolean) {
-        binding.formatRow.visibleIf { show }
+    //the small one's comes with the focus and stays over the preview, the full-screen one's goes only for the preview
+    //(S9 §3.3, §3.9)
+    private fun updateFormatRow(views: CommentInputViews) {
+        views.formatRow.visibleIf { if (views.isFull) !views.isPreview else views.isPreview || views.box.hasFocus() }
         updateBoxGap()
     }
 
-    //closer to a row above it than to the input's own edge (S9 §3.2)
+    //the small box: closer to a row above it than to the input's own edge (S9 §3.2)
     private fun updateBoxGap() = with(binding) {
         boxRow.updatePadding(top = boxRow.dp(if (formatRow.isVisible() || pictureRow.root.isVisible()) 2 else 8))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE PREVIEW AND THE FULL SCREEN
+    ///////////////////////////////////////////////////////////////////////////
+
+    //with a fade when the user opens or closes it; a page that comes back with it is not resumed yet
+    override fun showFullScreen(isFull: Boolean) {
+        if (isFull == (full != null)) return
+        if (!isFull) {
+            closeFull(animated = isResumed)
+            small?.let { setUpMentions(it) }
+            return
+        }
+        val parent = (activity as? KeyboardHost)?.overlayParent ?: return
+        full = FullInputOverlay(parent).also {
+            setUp(it.views)
+            it.open(animated = isResumed)
+            //the focus goes over at once, and the keyboard with it, when it is open
+            takeFocus(it.views.box)
+        }
+    }
+
+    private fun closeFull(animated: Boolean) {
+        val overlay = full ?: return
+        val hadFocus = overlay.views.box.hasFocus()
+        full = null
+        isPicking = false
+        release(overlay.views)
+        overlay.close(animated) {
+            if (animated && hadFocus) small?.let { takeFocus(it.box) }
+        }
+    }
+
+    /** The phone's back, asked by the screen: it closes the full-screen look first. */
+    override fun onBackPressed(): Boolean {
+        if (full == null) return false
+        presenter.onCollapseClicked()
+        return true
+    }
+
+    override fun showPreview(preview: CommentPreview?) {
+        with(shown) {
+            val wasPreview = isPreview
+            //before the box goes: it loses its focus then, and the format row asks for this
+            isPreview = preview != null
+            if (isPreview && !wasPreview) box.context.inputMethodManager()?.hideSoftInputFromWindow(box.windowToken, 0)
+            //the text goes in before the fade looks at the views: it would lay the old text's views over the screen and fade them
+            //out, though they were hidden (Q48)
+            if (preview is CommentPreview.Shown) previewText.setContent(preview.text)
+            if (isPreview || wasPreview) TransitionManager.beginDelayedTransition(boxFrame, Fade().setDuration(PREVIEW_FADE_MILLIS))
+            previewBox.visibleIf { isPreview }
+            box.visibleIf { !isPreview }
+            previewSkeleton.visibleIf { preview is CommentPreview.Loading }
+            if (preview is CommentPreview.Loading) {
+                previewSkeleton.startShimmer()
+                previewView.scrollTo(0, 0)
+            } else previewSkeleton.stopShimmer()
+            previewView.visibleIf { preview is CommentPreview.Shown }
+            previewButton.isSelected = isPreview
+            formatButtons.values.forEach { it.setUsable(!isPreview) }
+            updateFormatRow(this)
+        }
+    }
+
+    //under a sheet the box gets it later, as the sheet closes (onWindowFocus)
+    override fun focusBox() {
+        isPicking = true
+        if (shown.box.hasWindowFocus()) backToBox()
+    }
+
+    //a box that was never laid out, as one made under the preview, puts its caret at the end as it takes the focus
+    private fun takeFocus(box: BbEditText) {
+        val start = box.selectionStart.coerceAtLeast(0)
+        val end = box.selectionEnd.coerceAtLeast(0)
+        reporting = false
+        box.requestFocus()
+        box.setSelection(start, end)
+        reporting = true
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -268,14 +379,15 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
 
     private fun startPicking() {
         isPicking = true
-        binding.box.removeCallbacks(pickingEnds)
-        context?.inputMethodManager()?.hideSoftInputFromWindow(binding.box.windowToken, 0)
+        val box = shown.box
+        box.removeCallbacks(pickingEnds)
+        box.context.inputMethodManager()?.hideSoftInputFromWindow(box.windowToken, 0)
     }
 
     //posted: the keyboard is given to a window only after its views heard of the focus
     private fun backToBox() {
-        val box = binding.box
-        box.requestFocus()
+        val box = shown.box
+        takeFocus(box)
         box.post { box.context.inputMethodManager()?.showSoftInput(box, 0) }
         box.removeCallbacks(pickingEnds)
         box.postDelayed(pickingEnds, KEYBOARD_SETTLES_MILLIS)
@@ -364,7 +476,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     }
 
     override fun showPictures(row: PictureRow?) {
-        with(binding.pictureRow) {
+        with(shown.pictureRow) {
             val wasSending = root.isVisible() && pictureProgress.isVisible()
             root.visibleIf { row != null }
             updateBoxGap()
@@ -416,7 +528,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     //the keyboard starts anew on the changed text: it still holds the word that was typed, and would write it back
     private fun onMentionClicked(user: UserBrief) {
         presenter.onMentionPicked(user)
-        context?.inputMethodManager()?.restartInput(binding.box)
+        context?.inputMethodManager()?.restartInput(shown.box)
     }
 
     //the first back closes the list alone, the next one the keyboard
@@ -443,7 +555,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     ///////////////////////////////////////////////////////////////////////////
 
     override fun showText(text: String, selectionStart: Int, selectionEnd: Int) {
-        val box = binding.box
+        val box = shown.box
         reporting = false
         if (box.text?.toString() != text) box.setText(text)
         box.setSelection(selectionStart.coerceIn(0, text.length), selectionEnd.coerceIn(0, text.length))
@@ -453,7 +565,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     //the keyboard's word being typed ends first, and the keyboard starts anew: some keyboards write it again over the
     //change (P15-T1 spec §6.1). A picture's tag comes in the middle of typing
     override fun replaceText(edit: BbEdit) {
-        val box = binding.box
+        val box = shown.box
         val text = box.text ?: return
         val isTyping = BaseInputConnection.getComposingSpanStart(text) != -1
         reporting = false
@@ -469,22 +581,32 @@ class CommentInputFragment : MvpFragment(), CommentInputView, FormatSheet.Callba
     }
 
     override fun showState(state: CommentInputState) {
-        with(binding) {
+        with(shown) {
             box.isEnabled = !state.isSending
             box.isActivated = state.error != null
+            previewBox.isActivated = state.error != null
             sendButton.setUsable(state.canSend)
-            errorLine.text = state.error
-            errorLine.visibleIf { state.error != null }
+            previewButton.setUsable(state.canPreview)
             counter.text = state.counter
             counter.setTextColor(root.context.colorAttr(if (state.isOverLimit) R.attr.colorError else R.attr.colorOnPrimarySecondary))
-            counter.visibleIf { state.counter != null && state.error == null }
+            //a refusal is told in the small one only (S9 §3.9)
+            counter.visibleIf { state.counter != null && (isFull || state.error == null) }
             offtopicChip.visibleIf { state.hasOfftopic }
             offtopicChip.isSelected = state.isOfftopic
+            if (isFull) return
+        }
+        with(binding) {
+            errorLine.text = state.error
+            errorLine.visibleIf { state.error != null }
             boxRow.updatePadding(bottom = boxRow.dp(if (errorLine.isVisible() || counter.isVisible()) 6 else 8))
         }
     }
 
-    override fun hideKeyboard() = hideSoftInput()
+    //the full-screen box is outside this fragment's view, where hideSoftInput looks for the focus
+    override fun hideKeyboard() {
+        full?.views?.box?.clearFocus()
+        hideSoftInput()
+    }
 
     override fun postPending(post: PendingPost) {
         host?.onPostPending(post)

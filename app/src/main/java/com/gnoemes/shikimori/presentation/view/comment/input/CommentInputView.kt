@@ -6,6 +6,7 @@ import com.arellomobile.mvp.viewstate.strategy.SkipStrategy
 import com.arellomobile.mvp.viewstate.strategy.StateStrategyType
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
+import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
@@ -87,9 +88,24 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showInput(show: Boolean)
 
-    /** Everything but the text: sending, the send button, the error line, the counter, «Оффтоп». */
+    /** Everything but the text: sending, the send and the preview button, the error line, the counter, «Оффтоп». */
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showState(state: CommentInputState)
+
+    /**
+     * The input over the whole screen, or back at the bottom of its screen (S9 §6.5). The look that comes gets everything
+     * again after this: the text, the state, the pictures, the preview.
+     */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun showFullScreen(isFull: Boolean)
+
+    /** The preview in the box's place; null for the typed text. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun showPreview(preview: CommentPreview?)
+
+    /** Back to typing: the box gets the focus and the keyboard. Dropped without a view: it answers a tap. */
+    @StateStrategyType(SkipStrategy::class)
+    fun focusBox()
 
     /** Done with the box (a send): the keyboard goes down and the box loses its focus. Once, never replayed. */
     @StateStrategyType(OneExecutionStateStrategy::class)

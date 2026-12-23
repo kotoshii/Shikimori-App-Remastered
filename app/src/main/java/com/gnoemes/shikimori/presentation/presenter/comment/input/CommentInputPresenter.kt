@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbFormat
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
+import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
@@ -23,18 +24,21 @@ import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.editor.domain.PreparedPicture
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
+import com.gnoemes.shikimori.presentation.presenter.common.converter.HtmlContentParser
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputView
 import io.reactivex.Completable
 import io.reactivex.Maybe
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.schedulers.Schedulers
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
  * The comment input (P15-T1, S9): it owns the draft - the text, its selection, «Оффтоп» - the pictures on their way
  * into it, and the whole send: the lock, the answer, the refusal's words, the draft kept until the server took the
- * text. The screen that shows the input only hears what came of it (`CommentInputHost`).
+ * text. The screen that shows the input only hears what came of it (`CommentInputHost`). It also keeps what the view shows:
+ * the text or its preview, at the bottom of its screen or over the whole of it.
  *
  * The box reports each change with the characters themselves, and this copy is the draft (P15-T1 spec §6.1); the
  * text goes back to the box only when it changes from outside (a restore, a send, a refusal).
@@ -44,7 +48,8 @@ class CommentInputPresenter @Inject constructor(
         private val interactor: CommentInputInteractor,
         private val drafts: CommentDraftStore,
         private val texts: CommentInputTexts,
-        private val userInteractor: UserInteractor
+        private val userInteractor: UserInteractor,
+        private val parser: HtmlContentParser
 ) : BaseNetworkPresenter<CommentInputView>() {
 
     lateinit var target: InputTarget
@@ -80,6 +85,16 @@ class CommentInputPresenter @Inject constructor(
     //what the user hears once the run of uploads ends: the pictures made smaller, and why the last failed one failed
     private val shrunk = mutableListOf<PreparedPicture>()
     private var uploadError: String? = null
+
+    //the input over the whole screen (S9 §6.5)
+    private var isFull = false
+
+    //what stands in the text's place; null while the text itself does
+    private var preview: CommentPreview? = null
+    private val previewLoad = loadSlot()
+
+    //the text that the preview shows, or is being loaded for
+    private var previewedBody = ""
 
     //the store's clears when this draft was read: another one since means a sign-out (CommentDraftStore.clears)
     private var draftsClears = 0
@@ -120,7 +135,7 @@ class CommentInputPresenter @Inject constructor(
         selectionEnd = 0
         isOfftopic = false
         error = null
-        viewState.showText(text, 0, 0)
+        backToSmallText()
         dropPictures()
     }
 
@@ -146,6 +161,8 @@ class CommentInputPresenter @Inject constructor(
         text = text.withChange(start, before, changed)
         keepDraft()
         showState()
+        //a keyboard can still correct its last word as the preview opens
+        refreshPreview()
         //the box reports the caret's new place after the text
         findMention(start + changed.length)
     }
@@ -170,6 +187,92 @@ class CommentInputPresenter @Inject constructor(
     private fun keepDraft() {
         if (text.isEmpty()) drafts.remove(target.draftKey)
         else drafts.put(target.draftKey, CommentDraft(text, selectionStart, selectionEnd, isOfftopic))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE PREVIEW AND THE FULL SCREEN (S9 §6.3, §6.5)
+    ///////////////////////////////////////////////////////////////////////////
+
+    /** The eye, which turns the preview on and off, or a tap on the preview. */
+    fun onPreviewClicked() {
+        if (preview != null) {
+            closePreview()
+            return
+        }
+        if (sending != null || CommentLimits.body(text).isEmpty()) return
+        forgetMention()
+        showPreview(CommentPreview.Loading)
+        loadPreview()
+    }
+
+    private fun loadPreview() {
+        val body = CommentLimits.body(text)
+        previewedBody = body
+        previewLoad.start {
+            interactor.preview(body)
+                    .observeOn(Schedulers.computation())
+                    .map { result ->
+                        if (result !is WriteResult.Done) throw IllegalStateException("the server did not render the text: $result")
+                        CommentPreview.Shown(parser.parse(result.value))
+                    }
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe({ showPreview(it) }, {
+                        Log.w(TAG, "the preview failed", it)
+                        closePreview()
+                        viewState.showErrorMessage(texts.previewFailed)
+                    })
+        }
+    }
+
+    //the text changed under an open preview: it is rendered anew, and the old one stays until then. Not while pictures upload:
+    //each of them changes the text, so once, when the last one is done (Q49)
+    private fun refreshPreview() {
+        if (preview == null || pictures.isRunning || CommentLimits.body(text) == previewedBody) return
+        loadPreview()
+    }
+
+    private fun closePreview() {
+        previewLoad.cancel()
+        showPreview(null)
+        viewState.focusBox()
+    }
+
+    private fun showPreview(shown: CommentPreview?) {
+        preview = shown
+        viewState.showPreview(shown)
+        //the row about failed ones is not there over the preview
+        showPictures()
+    }
+
+    fun onExpandClicked() {
+        if (sending == null) changeSize(toFull = true)
+    }
+
+    /** «Свернуть», or back. */
+    fun onCollapseClicked() = changeSize(toFull = false)
+
+    private fun changeSize(toFull: Boolean) {
+        if (isFull == toFull) return
+        forgetMention()
+        isFull = toFull
+        viewState.showFullScreen(toFull)
+        //the look that comes has views of its own, which know nothing yet
+        viewState.showText(text, selectionStart, selectionEnd)
+        viewState.showPreview(preview)
+        showPictures()
+        showState()
+        if (preview == null) viewState.focusBox()
+    }
+
+    //a send and a sign-out end both the preview and the full screen
+    private fun backToSmallText() {
+        previewLoad.cancel()
+        if (isFull) {
+            isFull = false
+            viewState.showFullScreen(false)
+        }
+        viewState.showText(text, selectionStart, selectionEnd)
+        showPreview(null)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -240,7 +343,7 @@ class CommentInputPresenter @Inject constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     fun onFormatClicked(button: FormatButton) {
-        if (sending != null) return
+        if (sending != null || preview != null) return
         forgetMention()
         when (button) {
             FormatButton.BOLD -> format(BbFormat.Bold)
@@ -351,6 +454,7 @@ class CommentInputPresenter @Inject constructor(
         forgetMention()
         showState()
         viewState.replaceText(edit)
+        refreshPreview()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -380,6 +484,7 @@ class CommentInputPresenter @Inject constructor(
         } else deleteFiles(pictures.dropFailed())
         showPictures()
         showState()
+        refreshPreview()
     }
 
     private fun sendNextPicture() {
@@ -389,6 +494,7 @@ class CommentInputPresenter @Inject constructor(
         showState()
         if (picture == null) {
             tellAboutRun()
+            refreshPreview()
             return
         }
         upload.start {
@@ -498,7 +604,8 @@ class CommentInputPresenter @Inject constructor(
                 else texts.uploading(number, pictures.total, it)
                 PictureRow.Sending(text, texts.cancelUpload, current.prepared?.file, it)
             }
-            pictures.failedCount > 0 -> pictures.failedCount.let { PictureRow.Failed(texts.uploadFailed(it), texts.removeFailed(it)) }
+            //the preview is the comment as it will be, without them; they wait for the way back to the text (Q47)
+            pictures.failedCount > 0 && preview == null -> pictures.failedCount.let { PictureRow.Failed(texts.uploadFailed(it), texts.removeFailed(it)) }
             else -> null
         })
     }
@@ -513,13 +620,15 @@ class CommentInputPresenter @Inject constructor(
         if (sending != null || pictures.isRunning || !CommentLimits.fits(CommentLimits.length(body))) return
 
         forgetMention()
+        //first: the box can move its selection as it loses the focus, and the full screen's keyboard goes down only while its
+        //window is there
+        viewState.hideKeyboard()
         sending = text
         error = null
         text = ""
         selectionStart = 0
         selectionEnd = 0
-        viewState.showText(text, 0, 0)
-        viewState.hideKeyboard()
+        backToSmallText()
         showState()
         showPictures()
         viewState.postPending(PendingPost(editOf = null, body = body))
@@ -570,6 +679,7 @@ class CommentInputPresenter @Inject constructor(
         viewState.showState(CommentInputState(
                 isSending = isSending,
                 canSend = !isSending && !pictures.isRunning && CommentLimits.fits(length),
+                canPreview = !isSending && length > 0,
                 error = error,
                 counter = if (!isSending && CommentLimits.showsCounter(length)) texts.counter(length, CommentLimits.COMMENT_MAX) else null,
                 isOverLimit = length > CommentLimits.COMMENT_MAX,

@@ -21,6 +21,9 @@ class CommentInputTexts @Inject constructor(
     val postNotTaken: String
         get() = context.getString(R.string.comment_input_not_taken)
 
+    val previewFailed: String
+        get() = context.getString(R.string.comment_input_preview_failed)
+
     /** What the lookup of a pasted address found: whose the comment or the topic is. */
     fun postBy(isComment: Boolean, nickname: String): String =
             context.getString(if (isComment) R.string.comment_ask_post_comment else R.string.comment_ask_post_topic, nickname)

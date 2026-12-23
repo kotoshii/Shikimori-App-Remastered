@@ -229,6 +229,9 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
     // THE KEYBOARD, FOR A SCREEN WITH THE COMMENT INPUT (S9 §6.6)
     ///////////////////////////////////////////////////////////////////////////
 
+    override val overlayParent: ViewGroup
+        get() = binding.root
+
     //the bottom margin the tabs keep for the bottom bar, read before it is first taken away
     private var tabsBottomMargin: Int? = null
 

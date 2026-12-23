@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Предпросмотр» in the toolbar of the full-screen comment input: a toolbar icon's colour, the accent while the
+     preview shows -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorSecondary" android:state_selected="true" />
+    <item android:color="?attr/colorOnPrimary" />
+</selector>

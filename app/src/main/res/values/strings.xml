@@ -561,6 +561,10 @@
     <string name="comment_input_counter">%1$s / %2$s</string>
     <string name="comment_input_refused">Нельзя оставить комментарий: аккаунт зарегистрирован меньше суток назад или забанен</string>
     <string name="comment_input_not_taken">Не удалось отправить комментарий</string>
+    <string name="comment_input_preview">Предпросмотр</string>
+    <string name="comment_input_preview_failed">Не удалось загрузить предпросмотр</string>
+    <string name="comment_input_expand">Развернуть на весь экран</string>
+    <string name="comment_input_title">Новый комментарий</string>
     <!--the row about the pictures being uploaded-->
     <string name="comment_upload_one">Загрузка картинки · %1$d%%</string>
     <string name="comment_upload_several">Загрузка картинок · %1$d из %2$d · %3$d%%</string>
