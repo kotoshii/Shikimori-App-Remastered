@@ -8,11 +8,14 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
+import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextPaint
 import android.text.TextWatcher
 import android.text.style.CharacterStyle
+import android.text.style.ForegroundColorSpan
 import android.text.style.SuggestionSpan
+import android.text.style.TypefaceSpan
 import android.text.style.UpdateAppearance
 import android.view.LayoutInflater
 import android.view.View
@@ -35,6 +38,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
+import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
@@ -42,6 +46,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PictureRow
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
+import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.comment.input.CommentInputPresenter
@@ -71,14 +76,15 @@ import javax.inject.Provider
 /**
  * The comment input (P15-T1, S9): a child fragment that a screen puts at the bottom of its layout, with a target
  * (`InputTarget`). It writes the comments itself and tells the screen what came of them (`CommentInputHost`, its
- * parent fragment). The draft is the presenter's; this view reports the user's edits to it.
+ * parent fragment). The draft is the presenter's; this view reports the user's edits to it. The screen passes on what its
+ * comments' sheet asks for: [reply], [quote], [edit].
  *
  * It has two looks with the same draft ([CommentInputViews]): the small one, this fragment's own view, and the full-screen
  * one laid over the whole activity ([FullInputOverlay]). One is shown at a time, and only that one is filled ([shown]). So there
  * is one view for the presenter, and each of its commands and events goes out once (P15-T1 spec §2).
  */
 class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener, FormatSheet.Callback, ChoiceDialog.ChoiceCallback,
-        SmileySheet.Callback, LinkSheet.Callback {
+        SmileySheet.Callback, LinkSheet.Callback, RepliesSheet.Callback {
 
     companion object {
         private const val ARGUMENT_TARGET = "ARGUMENT_TARGET"
@@ -89,6 +95,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         private const val COLOR_REQUEST = "COLOR_REQUEST"
         private const val SMILEY_SHEET_TAG = "SMILEY_SHEET"
         private const val LINK_SHEET_TAG = "LINK_SHEET"
+        private const val REPLIES_SHEET_TAG = "REPLIES_SHEET"
         private const val PICTURES_REQUEST = 1
         private const val PROGRESS_MILLIS = 150L
         private const val PREVIEW_FADE_MILLIS = 150L
@@ -168,6 +175,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         small = CommentInputViews(binding).also { setUp(it) }
+        binding.contextText.onClick { presenter.onContextClicked() }
+        binding.contextRemove.onClick { presenter.onContextRemoved() }
         //a sheet that Android brought back with the screen
         isPicking = childFragmentManager.fragments.any { it is DialogFragment }
     }
@@ -293,8 +302,64 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     //the small box: closer to a row above it than to the input's own edge (S9 §3.2)
     private fun updateBoxGap() = with(binding) {
-        boxRow.updatePadding(top = boxRow.dp(if (formatRow.isVisible() || pictureRow.root.isVisible()) 2 else 8))
+        val hasRow = formatRow.isVisible() || pictureRow.root.isVisible() || contextRow.isVisible()
+        boxRow.updatePadding(top = boxRow.dp(if (hasRow) 2 else 8))
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // WHAT THE SCREEN ASKS FOR, from its comments (P15-T1 spec §2)
+    ///////////////////////////////////////////////////////////////////////////
+
+    /** «Ответить»; [isToOfftopic]: the comment answered has the «оффтоп» mark. */
+    fun reply(reply: CommentReply, isToOfftopic: Boolean) = presenter.onReplyAsked(reply, isToOfftopic)
+
+    /** «Цитировать»: [quoted] is a comment's own text with its tags, or the words selected in it. */
+    fun quote(source: QuoteSource, quoted: String, isFromOfftopic: Boolean) = presenter.onQuoteAsked(source, quoted, isFromOfftopic)
+
+    /** «Изменить», for an own comment. */
+    fun edit(commentId: Long) = presenter.onEditAsked(commentId)
+
+    /**
+     * The screen is about to open a sheet of its own. While the user types, the keyboard goes down before the sheet comes, and
+     * the box keeps its focus and its format row under it, as under the row's own sheets; it comes back as the sheet closes.
+     * Left to Android, the keyboard went, came back and went again, and the input jumped with it (P15-T1 Q65).
+     */
+    fun makeWayForSheet() {
+        if (!shown.box.hasFocus()) return
+        //the @ list would stay open under the sheet
+        presenter.onBoxLeft()
+        startPicking()
+    }
+
+    override fun showReplies(replies: List<CommentReply>) {
+        if (childFragmentManager.findFragmentByTag(REPLIES_SHEET_TAG) != null) return
+        makeWayForSheet()
+        RepliesSheet.newInstance(replies).show(childFragmentManager, REPLIES_SHEET_TAG)
+    }
+
+    override fun onReplyRemoved(commentId: Long) = presenter.onReplyRemoved(commentId)
+
+    //the nickname in the text's own colour (S9 §3.4)
+    private fun showContext(state: CommentInputState) = with(binding) {
+        contextRow.visibleIf { state.hasContext }
+        updateBoxGap()
+        contextIcon.setImageResource(if (state.isEditing) R.drawable.ic_edit_small else R.drawable.ic_reply)
+        //the pencil is drawn small in its 24 dp, the arrow nearly fills them
+        contextIcon.dp(if (state.isEditing) 0 else 3).let { contextIcon.setPadding(it, it, it, it) }
+        contextText.text = if (state.isEditing) getString(R.string.comment_edit) else SpannableString(replyText(state)).apply {
+            val start = lastIndexOf(state.nicknames).coerceAtLeast(0)
+            val end = (start + state.nicknames.length).coerceAtMost(length)
+            setSpan(ForegroundColorSpan(root.context.colorAttr(R.attr.colorOnSurface)), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(TypefaceSpan("sans-serif-medium"), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        //only several replies have a sheet
+        contextText.isClickable = !state.isEditing && state.replies.size > 1
+    }
+
+    private val CommentInputState.nicknames: String
+        get() = replies.joinToString()
+
+    private fun replyText(state: CommentInputState): String = getString(R.string.comment_reply_to, state.nicknames)
 
     ///////////////////////////////////////////////////////////////////////////
     // THE PREVIEW AND THE FULL SCREEN
@@ -337,18 +402,20 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     override fun showPreview(preview: CommentPreview?) {
         with(shown) {
-            val wasPreview = isPreview
+            val wasBoxHidden = isBoxHidden
             //before the box goes: it loses its focus then, and the format row asks for this
-            isPreview = preview != null
-            if (isPreview && !wasPreview) box.context.inputMethodManager()?.hideSoftInputFromWindow(box.windowToken, 0)
+            isPreview = preview is CommentPreview.Loading || preview is CommentPreview.Shown
+            isBoxHidden = preview != null
+            if (isBoxHidden && !wasBoxHidden) box.context.inputMethodManager()?.hideSoftInputFromWindow(box.windowToken, 0)
             //the text goes in before the fade looks at the views: it would lay the old text's views over the screen and fade them
             //out, though they were hidden (Q48)
             if (preview is CommentPreview.Shown) previewText.setContent(preview.text)
-            if (isPreview || wasPreview) TransitionManager.beginDelayedTransition(boxFrame, Fade().setDuration(PREVIEW_FADE_MILLIS))
-            previewBox.visibleIf { isPreview }
-            box.visibleIf { !isPreview }
-            previewSkeleton.visibleIf { preview is CommentPreview.Loading }
-            if (preview is CommentPreview.Loading) {
+            if (isBoxHidden || wasBoxHidden) TransitionManager.beginDelayedTransition(boxFrame, Fade().setDuration(PREVIEW_FADE_MILLIS))
+            previewBox.visibleIf { isBoxHidden }
+            box.visibleIf { !isBoxHidden }
+            val isLoading = preview is CommentPreview.Loading || preview is CommentPreview.TextLoading
+            previewSkeleton.visibleIf { isLoading }
+            if (isLoading) {
                 previewSkeleton.startShimmer()
                 previewView.scrollTo(0, 0)
             } else previewSkeleton.stopShimmer()
@@ -585,10 +652,17 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     override fun showState(state: CommentInputState) {
         with(shown) {
-            box.isEnabled = !state.isSending
+            box.isEnabled = !state.isLocked
             box.isActivated = state.error != null
             previewBox.isActivated = state.error != null
             sendButton.setUsable(state.canSend)
+            sendButton.setImageResource(if (state.isEditing) R.drawable.ic_check else R.drawable.ic_send)
+            sendButton.contentDescription = getString(if (state.isEditing) R.string.comment_edit_save else R.string.comment_input_send)
+            title?.text = when {
+                state.isEditing -> getString(R.string.comment_edit_title)
+                state.replies.isNotEmpty() -> replyText(state)
+                else -> getString(R.string.comment_input_title)
+            }
             previewButton.setUsable(state.canPreview)
             counter.text = state.counter
             counter.setTextColor(root.context.colorAttr(if (state.isOverLimit) R.attr.colorError else R.attr.colorOnPrimarySecondary))
@@ -598,6 +672,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
             offtopicChip.isSelected = state.isOfftopic
             if (isFull) return
         }
+        showContext(state)
         with(binding) {
             errorLine.text = state.error
             errorLine.visibleIf { state.error != null }

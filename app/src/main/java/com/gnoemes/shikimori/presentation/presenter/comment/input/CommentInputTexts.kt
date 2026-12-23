@@ -21,6 +21,27 @@ class CommentInputTexts @Inject constructor(
     val postNotTaken: String
         get() = context.getString(R.string.comment_input_not_taken)
 
+    /** The same two for a comment being changed: the first is what a day after its post comes to (S7-P8). */
+    val editRefused: String
+        get() = context.getString(R.string.comment_edit_refused)
+
+    val editNotTaken: String
+        get() = context.getString(R.string.comment_edit_not_taken)
+
+    /** The comment to be changed did not load. */
+    val editNotLoaded: String
+        get() = context.getString(R.string.comment_edit_not_loaded)
+
+    //why a tap on a comment's sheet could not be answered now
+    val stillSending: String
+        get() = context.getString(R.string.comment_input_still_sending)
+
+    val stillLoading: String
+        get() = context.getString(R.string.comment_input_still_loading)
+
+    val stillUploading: String
+        get() = context.getString(R.string.comment_input_still_uploading)
+
     val previewFailed: String
         get() = context.getString(R.string.comment_input_preview_failed)
 

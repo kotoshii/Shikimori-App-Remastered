@@ -22,6 +22,7 @@ import com.google.android.material.chip.Chip
  * @param boxFrame holds the box and, in its place, the preview
  * @param formatRow the row of the format buttons with all that stands in it
  * @param sizeButton to the other look: «Развернуть на весь экран», «Свернуть»
+ * @param title the full-screen one's: a new comment, an answer or a change; the small one has a line over its box for that
  */
 class CommentInputViews private constructor(
         val isFull: Boolean,
@@ -38,6 +39,7 @@ class CommentInputViews private constructor(
         val offtopicChip: Chip,
         val previewButton: ImageButton,
         val sizeButton: ImageButton,
+        val title: TextView?,
         val sendButton: ImageButton,
         val counter: TextView
 ) {
@@ -57,6 +59,7 @@ class CommentInputViews private constructor(
             offtopicChip = small.formatTools.offtopicChip,
             previewButton = small.previewButton,
             sizeButton = small.expandButton,
+            title = null,
             sendButton = small.sendButton,
             counter = small.counter
     )
@@ -76,12 +79,16 @@ class CommentInputViews private constructor(
             offtopicChip = full.formatTools.offtopicChip,
             previewButton = full.previewButton,
             sizeButton = full.collapseButton,
+            title = full.titleView,
             sendButton = full.sendButton,
             counter = full.counter
     )
 
     /** The preview is in the box's place. Not read from the views: one that fades out counts as visible until it is gone. */
     var isPreview = false
+
+    /** The box is away: for the preview, or for a text on its way. */
+    var isBoxHidden = false
 
     val formatButtons: Map<FormatButton, ImageButton> = FormatButton.values().associateWith { button ->
         ItemFormatButtonBinding.inflate(LayoutInflater.from(root.context), formatButtonsView, true).root.apply {

@@ -30,6 +30,7 @@
             app:tintMode="src_in" />
 
         <TextView
+            android:id="@+id/titleView"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"

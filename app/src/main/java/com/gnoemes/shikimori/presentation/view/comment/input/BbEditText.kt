@@ -13,6 +13,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.AppCompatEditText
+import com.gnoemes.shikimori.presentation.presenter.comment.input.withPlainLineBreaks
 
 /**
  * The comment input's box: raw BB text, what it shows is what is sent (S9 §3.5, P15-T1 spec §6.4).
@@ -116,7 +117,7 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
         override fun filter(source: CharSequence, start: Int, end: Int, dest: Spanned, dstart: Int, dend: Int): CharSequence? {
             val part = source.subSequence(start, end)
             if (part.none { it == '\r' }) return null
-            return part.toString().replace("\r\n", "\n").replace('\r', '\n')
+            return part.toString().withPlainLineBreaks()
         }
     }
 }

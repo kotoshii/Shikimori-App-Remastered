@@ -23,6 +23,9 @@ object CommentLimits {
     fun showsCounter(length: Int, max: Int = COMMENT_MAX): Boolean = length >= max * COUNTER_FROM
 }
 
+/** `\n` alone, as the box keeps them: the server's texts have `\r\n`. */
+fun String.withPlainLineBreaks(): String = replace("\r\n", "\n").replace('\r', '\n')
+
 /**
  * The text after a change the box reported (`TextWatcher.onTextChanged`): [before] characters from [start] were
  * replaced by [changed]. The presenter keeps its own copy of the draft this way (P15-T1 spec §6.1). A change that

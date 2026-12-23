@@ -565,6 +565,19 @@
     <string name="comment_input_preview_failed">Не удалось загрузить предпросмотр</string>
     <string name="comment_input_expand">Развернуть на весь экран</string>
     <string name="comment_input_title">Новый комментарий</string>
+    <string name="comment_input_still_sending">Комментарий ещё отправляется</string>
+    <string name="comment_input_still_loading">Комментарий ещё загружается</string>
+    <string name="comment_input_still_uploading">Картинка ещё загружается</string>
+    <!--the line over the box: an answer, to one or to several, or a change of an own comment-->
+    <string name="comment_reply_to">Ответ для %1$s</string>
+    <string name="comment_replies">Ответ для</string>
+    <string name="comment_replies_remove">Убрать ответ</string>
+    <string name="comment_edit">Изменение комментария</string>
+    <string name="comment_edit_title">Изменение</string>
+    <string name="comment_edit_save">Сохранить</string>
+    <string name="comment_edit_refused">Комментарий больше нельзя изменить</string>
+    <string name="comment_edit_not_taken">Не удалось изменить комментарий</string>
+    <string name="comment_edit_not_loaded">Не удалось загрузить комментарий</string>
     <!--the row about the pictures being uploaded-->
     <string name="comment_upload_one">Загрузка картинки · %1$d%%</string>
     <string name="comment_upload_several">Загрузка картинок · %1$d из %2$d · %3$d%%</string>

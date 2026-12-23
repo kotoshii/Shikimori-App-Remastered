@@ -10,7 +10,8 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
  * (P15-T1 spec §2, S9 §9.1).
  *
  * The input's container is a direct child of the page's layout, which starts under the toolbar: the @ list keeps inside that
- * layout (`CommentInputViews.mentionArea`).
+ * layout (`CommentInputViews.mentionArea`). Before a sheet of the screen's own opens over the input, the screen calls
+ * `CommentInputFragment.makeWayForSheet`.
  */
 interface CommentInputHost {
 

@@ -7,6 +7,7 @@ import com.arellomobile.mvp.viewstate.strategy.StateStrategyType
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
+import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
@@ -88,7 +89,11 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showInput(show: Boolean)
 
-    /** Everything but the text: sending, the send and the preview button, the error line, the counter, «Оффтоп». */
+    /** The comments being answered, two or more, to take one of them away. Dropped without a view: it answers a tap. */
+    @StateStrategyType(SkipStrategy::class)
+    fun showReplies(replies: List<CommentReply>)
+
+    /** Everything but the text: sending, the send and the preview button, the error line, the counter, «Оффтоп», what the text is. */
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showState(state: CommentInputState)
 
@@ -99,7 +104,7 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showFullScreen(isFull: Boolean)
 
-    /** The preview in the box's place; null for the typed text. */
+    /** The preview, or a text on its way, in the box's place; null for the typed text. */
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showPreview(preview: CommentPreview?)
 
