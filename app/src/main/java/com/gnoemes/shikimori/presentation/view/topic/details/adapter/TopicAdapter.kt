@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListene
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextStates
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenTierlistRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
 import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDelegate
@@ -29,6 +30,8 @@ class TopicAdapter(
         imageLoader: ImageLoader,
         navigationCallback: (Type, Long) -> Unit,
         textListener: RichTextListener,
+        onOpenSite: () -> Unit,
+        onTierlistClicked: () -> Unit,
         onMoreClicked: () -> Unit,
         onCommentClicked: (CommentViewModel) -> Unit,
         canQuote: () -> Boolean,
@@ -47,6 +50,9 @@ class TopicAdapter(
             addDelegate(TopicTitleAdapterDelegate())
             addDelegate(TopicLinkedAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(LayoutRowAdapterDelegate(TopicLinkedSkeletonRow, R.layout.item_topic_linked_skeleton))
+            addDelegate(TopicChipAdapterDelegate(TopicOpenTierlistRow, R.layout.item_topic_open_tierlist, onTierlistClicked))
+            addDelegate(TopicScoresAdapterDelegate())
+            addDelegate(TopicVotesAdapterDelegate(onOpenSite))
             addDelegate(TopicPostPartAdapterDelegate(imageLoader, textListener, TextQuoter(canQuote, onPostQuoted), ::postState))
             addDelegate(TopicPostEndAdapterDelegate())
             addDelegate(CommentsHeaderAdapterDelegate())

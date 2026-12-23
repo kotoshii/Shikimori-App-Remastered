@@ -8,11 +8,13 @@ import com.gnoemes.shikimori.entity.anime.domain.Anime
 import com.gnoemes.shikimori.entity.anime.domain.AnimeDetails
 import com.gnoemes.shikimori.entity.common.domain.LinkedContent
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.common.presentation.richtext.Block
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.manga.domain.Manga
 import com.gnoemes.shikimori.entity.manga.domain.MangaDetails
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
+import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
@@ -21,14 +23,17 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicCardLinkedViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenTierlistRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostEndRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPreview
+import com.gnoemes.shikimori.entity.topic.presentation.TopicScoresRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTagsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTitleRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesViewModel
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.common.converter.HtmlContentParser
@@ -63,25 +68,42 @@ class TopicViewModelConverterImpl @Inject constructor(
         if (reviewed != null) rows.add(TopicLinkedSkeletonRow)
         else topic.linked?.let { rows.add(TopicLinkedRow(convertPageLinked(it))) }
 
-        addText(rows, topic)
-        rows.add(TopicPostEndRow(TEXT_GAP_DP))
+        val scores = topic.critique?.scores.orEmpty()
+        if (scores.isNotEmpty()) {
+            val (overall, others) = scores.partition { it.kind == CritiqueScore.Kind.OVERALL }
+            rows.add(TopicScoresRow(overall.firstOrNull()?.value, others))
+        }
+        topic.critique?.let { rows.add(TopicVotesRow(TopicVotesViewModel(it.votesFor, it.votesAgainst))) }
+        if (topic.type == TopicType.TIERLIST && topic.linkedId != null) rows.add(TopicOpenTierlistRow)
+
+        addText(rows, topic, hasScores = scores.isNotEmpty())
+        rows.add(TopicPostEndRow(gapUnder(rows.last(), TEXT_GAP_DP)))
 
         return TopicViewModel(topic.id, rows, topic.commentsCount, reviewed)
     }
 
     /** The post, and the image and video wall the api cuts from its end (BB_CODES.md §5). */
-    private fun addText(rows: MutableList<Any>, topic: Topic) {
+    private fun addText(rows: MutableList<Any>, topic: Topic, hasScores: Boolean) {
         val body = parser.parse(topic.descriptionHtml, topic.url).blocks
+                //the site puts a critique's scores into its text too
+                .filterNot { hasScores && it is Block.Ratings }
         val text = RichText(body + parser.parse(topic.footer, topic.url).blocks)
 
         text.blocks.indices.forEach { index ->
             val gap = when (index) {
-                0 -> TEXT_GAP_DP
+                0 -> gapUnder(rows.last(), TEXT_GAP_DP)
                 body.size -> WALL_GAP_DP
                 else -> null
             }
             rows.add(TopicPostPartRow(text, index, gap))
         }
+    }
+
+    /** [gapDp] to what is drawn: some rows have empty space of their own at the bottom. */
+    private fun gapUnder(row: Any, gapDp: Int): Int = when (row) {
+        //a chip is drawn 32 dp high in its 48
+        is TopicVotesRow, is TopicOpenTierlistRow -> gapDp - 8
+        else -> gapDp
     }
 
     private fun reviewedTitle(topic: Topic): LinkTarget.Screen? =

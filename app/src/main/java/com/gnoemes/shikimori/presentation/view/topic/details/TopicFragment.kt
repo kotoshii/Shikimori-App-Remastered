@@ -62,7 +62,8 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     //(a page opened over this one, then back)
     private val topicAdapter by lazy {
         val presenter = getPresenter()
-        TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onMoreClicked, presenter::onCommentClicked, presenter::canWrite,
+        TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onOpenSite, presenter::onTierlistClicked,
+                presenter::onMoreClicked, presenter::onCommentClicked, presenter::canWrite,
                 presenter::onCommentQuoted, presenter::onPostQuoted)
     }
 

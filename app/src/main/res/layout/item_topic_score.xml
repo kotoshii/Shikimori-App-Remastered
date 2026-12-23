@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--one score of a critique in item_topic_scores: «Сюжет», 10-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/scoreNameView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="14sp"
+        app:lineHeight="20sp"
+        tools:text="Сюжет" />
+
+    <TextView
+        android:id="@+id/scoreValueView"
+        style="@style/TextBodyMediumStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        tools:text="10" />
+
+</LinearLayout>

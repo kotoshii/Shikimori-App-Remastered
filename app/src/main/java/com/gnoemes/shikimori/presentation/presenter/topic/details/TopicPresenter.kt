@@ -17,10 +17,12 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.PlaceholderItem
 import com.gnoemes.shikimori.entity.common.presentation.ProgressItem
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
+import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsHeaderRow
@@ -150,6 +152,13 @@ class TopicPresenter @Inject constructor(
     private fun showReviewed(row: TopicLinkedRow) {
         reviewed = row
         showRows()
+    }
+
+    /** «Оценить на сайте». */
+    fun onOpenSite() = onOpenWeb(topic.url)
+
+    fun onTierlistClicked() {
+        topic.linkedId?.let { router.navigateTo(Screens.TIERLIST, TierlistNavigationData(it, topic.user.id)) }
     }
 
     //the input shows itself only while the user is signed in (P15-T1 Q29 a)

@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.entity.topic.presentation
 
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
+import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 
 /*
  * The topic page is one list (P8-T4, the one-list step): TopicViewModelConverter makes the post's rows, TopicPresenter adds
@@ -19,6 +20,19 @@ data class TopicLinkedRow(val linked: TopicCardLinkedViewModel)
 
 /** The same while it loads: the api does not say which title a review is about, so that is asked for apart. */
 object TopicLinkedSkeletonRow
+
+/** «Открыть тирлист»: a tierlist's topic has nothing of the tierlist itself. */
+object TopicOpenTierlistRow
+
+/** The scores a critique's author gave. */
+data class TopicScoresRow(
+        /** Null when there is none among them. */
+        val overall: Int?,
+        val scores: List<CritiqueScore>
+)
+
+/** The readers' votes, with «Оценить на сайте». */
+data class TopicVotesRow(val votes: TopicVotesViewModel)
 
 /**
  * One top-level part of the post: [index] in [text]'s blocks. A long post is built part by part as it

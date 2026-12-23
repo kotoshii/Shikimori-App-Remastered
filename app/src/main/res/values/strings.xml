@@ -464,6 +464,7 @@
     <!--a topic's card: the line about its club, the box of a contest that finished, what TalkBack reads for the icons-->
     <string name="topic_linked_club">Клуб</string>
     <string name="topic">Топик</string>
+    <string name="tierlist_open">Открыть тирлист</string>
     <string name="topic_contest_winners">Победители</string>
     <string name="topic_contest_more">и ещё %d</string>
     <string name="topic_comments">Комментарии</string>

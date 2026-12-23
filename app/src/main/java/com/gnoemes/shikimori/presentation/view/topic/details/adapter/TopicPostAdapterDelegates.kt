@@ -1,13 +1,19 @@
 package com.gnoemes.shikimori.presentation.view.topic.details.adapter
 
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.LayoutRes
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemTopicLinkedBinding
+import com.gnoemes.shikimori.databinding.ItemTopicScoreBinding
+import com.gnoemes.shikimori.databinding.ItemTopicScoresBinding
+import com.gnoemes.shikimori.databinding.ItemTopicVotesBinding
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
@@ -15,9 +21,11 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostEndRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicScoresRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTagsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTitleRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesRow
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.RichTextRenderer
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
 import com.gnoemes.shikimori.presentation.view.topic.holders.LinkedTitleViewHolder
@@ -26,11 +34,15 @@ import com.gnoemes.shikimori.utils.bindTag
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
+import com.gnoemes.shikimori.utils.nameRes
+import com.gnoemes.shikimori.utils.onSiteClick
+import com.gnoemes.shikimori.utils.visibleIf
+import com.google.android.material.chip.Chip
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /*
- * The post's rows on the topic page (TopicAdapter): its author, its tags, its title, what it is about,
- * its parts and the line under it.
+ * The post's rows on the topic page (TopicAdapter): its author, its tags, its title, what it is about, its buttons, a
+ * critique's scores and votes, its parts and the line under it.
  */
 
 class TopicAuthorAdapterDelegate(
@@ -143,5 +155,72 @@ class TopicLinkedAdapterDelegate(
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val linked = LinkedTitleViewHolder(ItemTopicLinkedBinding.bind(view).linkedTitleView, imageLoader, navigationCallback)
+    }
+}
+
+/** A row with one button, [row]: «Открыть тирлист». */
+class TopicChipAdapterDelegate(
+        private val row: Any,
+        @LayoutRes private val layout: Int,
+        private val onClick: () -> Unit
+) : AbsListItemAdapterDelegate<Any, Any, TopicChipAdapterDelegate.ViewHolder>() {
+
+    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item === row
+
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(layout)).also { holder ->
+        holder.itemView.findViewById<Chip>(R.id.chipView).onSiteClick(onClick)
+    }
+
+    override fun onBindViewHolder(item: Any, holder: ViewHolder, payloads: MutableList<Any>) = Unit
+
+    class ViewHolder(view: View) : RecyclerView.ViewHolder(view)
+}
+
+/** The scores a critique's author gave: the overall one, and the others that there are. */
+class TopicScoresAdapterDelegate : AbsListItemAdapterDelegate<TopicScoresRow, Any, TopicScoresAdapterDelegate.ViewHolder>() {
+
+    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicScoresRow
+
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.item_topic_scores))
+
+    override fun onBindViewHolder(item: TopicScoresRow, holder: ViewHolder, payloads: MutableList<Any>) = with(holder.binding) {
+        overallLayout.visibleIf { item.overall != null }
+        overallView.text = item.overall?.toString()
+
+        scoresLayout.removeAllViews()
+        item.scores.forEachIndexed { index, score ->
+            with(ItemTopicScoreBinding.inflate(LayoutInflater.from(root.context), scoresLayout, true)) {
+                scoreNameView.setText(score.kind.nameRes)
+                scoreValueView.text = score.value.toString()
+                if (index > 0) root.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = root.dp(2) }
+            }
+        }
+    }
+
+    class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val binding = ItemTopicScoresBinding.bind(view)
+    }
+}
+
+class TopicVotesAdapterDelegate(
+        private val rateCallback: () -> Unit
+) : AbsListItemAdapterDelegate<TopicVotesRow, Any, TopicVotesAdapterDelegate.ViewHolder>() {
+
+    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicVotesRow
+
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.item_topic_votes))
+
+    override fun onBindViewHolder(item: TopicVotesRow, holder: ViewHolder, payloads: MutableList<Any>) {
+        holder.binding.votesView.votesUpView.text = item.votes.up.toString()
+        holder.binding.votesView.votesDownView.text = item.votes.down.toString()
+    }
+
+    inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+
+        val binding = ItemTopicVotesBinding.bind(view)
+
+        init {
+            binding.rateOnSiteView.onSiteClick(rateCallback)
+        }
     }
 }
