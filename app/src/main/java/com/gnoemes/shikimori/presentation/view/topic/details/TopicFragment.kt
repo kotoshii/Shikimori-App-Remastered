@@ -22,6 +22,7 @@ import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAdapte
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.NoAutoScrollLayoutManager
+import com.google.android.material.appbar.AppBarLayout
 import javax.inject.Inject
 
 /**
@@ -62,6 +63,9 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
 
         screenToolbar?.addBackButton { getPresenter().onBackPressed() }
         screenToolbar?.title = null
+        //never slides away: the list below does not move it (nested scrolling off), so once Material hid it to make room for
+        //the focused comment box, as on a rotation with the keyboard open, nothing brought it back (P15-T1 Q40)
+        (screenToolbar?.layoutParams as? AppBarLayout.LayoutParams)?.scrollFlags = 0
 
         with(binding.recyclerView) {
             adapter = topicAdapter
