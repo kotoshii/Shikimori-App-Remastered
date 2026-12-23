@@ -47,7 +47,7 @@ class TopicViewModelConverterImpl @Inject constructor(
 ) : TopicViewModelConverter {
 
     override fun convertTopic(it: Topic): TopicViewModel {
-        val createdDate = dateTimeConverter.convertDateAgoToString(it.dateCreated)
+        val createdDate = dateTimeConverter.convertPostTime(it.dateCreated)
 
         val tag = convertTag(it)
 

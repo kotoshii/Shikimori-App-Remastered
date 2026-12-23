@@ -103,6 +103,11 @@ public class DateTimeResourceProviderImpl implements DateTimeResourceProvider {
     }
 
     @Override
+    public String getYesterdayTimeString(String time) {
+        return context.getString(R.string.yesterday_time, time);
+    }
+
+    @Override
     public String getMonthOfDateString(int month) {
         return context.getResources().getStringArray(R.array.months_of_date)[month - 1];
     }

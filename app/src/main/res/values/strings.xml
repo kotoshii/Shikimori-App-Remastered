@@ -197,6 +197,7 @@
     <string name="history_hour_ago">час назад</string>
     <string name="history_its_now">только что</string>
     <string name="history_minute_ago">минуту назад</string>
+    <string name="yesterday_time">вчера, %s</string>
     <!-- the history's headers, the site's (datetime.intervals); today, yesterday and half a year are above -->
     <string name="history_during_week">В течение недели</string>
     <string name="history_week_ago">Неделя назад</string>
