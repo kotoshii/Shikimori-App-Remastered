@@ -509,6 +509,12 @@
         <item name="android:paddingRight">6dp</item>
     </style>
 
+    <!--a comment's «оффтоп»: coloured letters on a see-through box, as the site draws it-->
+    <style name="OfftopicTagStyle" parent="TypeTagStyle">
+        <item name="android:backgroundTint">@color/comment_offtopic_transparent</item>
+        <item name="android:textColor">@color/comment_offtopic</item>
+    </style>
+
     <!--the same pill in grey: a news's own tag, which a tap does nothing with (the design system's `plain` TypeTag)-->
     <style name="PlainTagStyle" parent="TypeTagStyle">
         <item name="android:background">@drawable/bg_plain_tag</item>

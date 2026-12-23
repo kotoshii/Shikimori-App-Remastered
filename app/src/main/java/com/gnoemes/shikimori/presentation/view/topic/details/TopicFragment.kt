@@ -24,6 +24,7 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.comment.CommentActionsSheet
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputHost
+import com.gnoemes.shikimori.presentation.view.topic.details.adapter.CommentFold
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAdapter
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicPosterGrid
 import com.gnoemes.shikimori.utils.*
@@ -89,6 +90,7 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
 
         val posters = TopicPosterGrid(resources.configuration.screenWidthDp)
         topicAdapter.posterLook = posters.look
+        topicAdapter.commentFold = CommentFold(resources.configuration.screenHeightDp)
         with(binding.recyclerView) {
             adapter = topicAdapter
             layoutManager = NoAutoScrollLayoutManager(context, posters.columns).apply { spanSizeLookup = posters.spans(topicAdapter) }

@@ -1,6 +1,5 @@
 package com.gnoemes.shikimori.presentation.view.topic.holders
 
-import android.graphics.drawable.ColorDrawable
 import android.view.View
 import com.gnoemes.shikimori.databinding.LayoutTopicUserBinding
 import com.gnoemes.shikimori.entity.common.domain.Type
@@ -28,7 +27,6 @@ class TopicUserViewHolder(
             binding.dateView.text = item.createdDate
 
             binding.tagView.text = item.tag
-            item.tagColor?.let { binding.tagView.background = ColorDrawable(item.tagColor) }
             binding.tagView.visibleIf { !item.tag.isNullOrBlank() }
         }
     }

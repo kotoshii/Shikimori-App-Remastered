@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListene
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
 import com.gnoemes.shikimori.presentation.view.topic.holders.TopicUserViewHolder
+import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
@@ -28,6 +29,9 @@ class CommentAdapterDelegate(
         private val canQuote: () -> Boolean,
         private val onCommentQuoted: (CommentViewModel, String) -> Unit
 ) : AbsListItemAdapterDelegate<CommentViewModel, Any, CommentAdapterDelegate.ViewHolder>() {
+
+    /** For the screen the list is on; set before the list is shown. */
+    var fold = CommentFold(screenHeightDp = 0)
 
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean =
             item is CommentViewModel
@@ -49,6 +53,7 @@ class CommentAdapterDelegate(
 
         init {
             binding.contentView.setup(imageLoader, textListener, TextQuoter(canQuote) { onCommentQuoted(item, it) })
+            binding.contentView.setFold(over = view.dp(fold.overDp), cut = view.dp(fold.cutDp))
             binding.root.onFreeTap = { onCommentClicked(item) }
         }
 

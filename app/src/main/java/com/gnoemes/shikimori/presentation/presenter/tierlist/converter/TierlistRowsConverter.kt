@@ -45,7 +45,7 @@ class TierlistRowsConverter @Inject constructor(
 
     /** Reads the description's HTML: off the main thread. */
     fun convertTopic(topic: Topic): TierlistTopicViewModel = TierlistTopicViewModel(
-            TopicUserViewModel(topic.user, dateTimeConverter.convertDayMonthTime(topic.dateCreated), tag = null, tagColor = null),
+            TopicUserViewModel(topic.user, dateTimeConverter.convertDayMonthTime(topic.dateCreated)),
             parser.parse(topic.descriptionHtml, topic.url),
             topic.commentsCount
     )

@@ -63,7 +63,7 @@ class TopicViewModelConverterImpl @Inject constructor(
         val reviewed = reviewedTitle(topic)
         val rows = ArrayList<Any>()
 
-        rows.add(TopicUserViewModel(topic.user, dateTimeConverter.convertPostTime(topic.dateCreated), tag = null, tagColor = null))
+        rows.add(TopicUserViewModel(topic.user, dateTimeConverter.convertPostTime(topic.dateCreated)))
 
         val tags = listOfNotNull(convertTag(topic))
         val ownTags = topic.tags.orEmpty().filter { it.isNotBlank() }

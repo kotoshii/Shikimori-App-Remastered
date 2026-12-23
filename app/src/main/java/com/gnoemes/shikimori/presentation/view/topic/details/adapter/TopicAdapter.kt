@@ -54,8 +54,14 @@ class TopicAdapter(
     //a collection's titles
     private val posters = SearchItemAdapterDelegate(imageLoader, navigationCallback, onNoteClicked = onNoteClicked)
 
+    private val comments = CommentAdapterDelegate(imageLoader, navigationCallback, textListener, ::commentState, onCommentClicked, canQuote,
+            onCommentQuoted)
+
     /** The sizes on a collection's posters, for the width they have on this screen; set before the list is shown. */
     var posterLook: CatalogCardLook by posters::look
+
+    /** Which comments are folded on this screen; set before the list is shown. */
+    var commentFold: CommentFold by comments::fold
 
     init {
         delegatesManager.apply {
@@ -77,7 +83,7 @@ class TopicAdapter(
             addDelegate(CommentsMoreAdapterDelegate(onMoreClicked))
             addDelegate(ProgressAdapterDelegate())
             addDelegate(CommentPlaceholderAdapterDelegate())
-            addDelegate(CommentAdapterDelegate(imageLoader, navigationCallback, textListener, ::commentState, onCommentClicked, canQuote, onCommentQuoted))
+            addDelegate(comments)
         }
     }
 
