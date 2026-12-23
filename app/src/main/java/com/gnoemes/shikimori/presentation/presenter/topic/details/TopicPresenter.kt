@@ -43,6 +43,7 @@ import com.gnoemes.shikimori.presentation.view.topic.details.TopicView
 import com.gnoemes.shikimori.utils.appendHostIfNeed
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.functions.BiFunction
 import io.reactivex.schedulers.Schedulers
 import javax.inject.Inject
 
@@ -84,7 +85,6 @@ class TopicPresenter @Inject constructor(
 
     //every comment loaded, newest first as the api sends them; the page shows them oldest first
     private var comments: List<CommentViewModel> = emptyList()
-    private var lastPage = 1
     private var isFirstPageLoading = false
     private var isPageLoading = false
     private var hasNoComments = false
@@ -106,6 +106,7 @@ class TopicPresenter @Inject constructor(
 
     //one topic load at a time, closed with the screen: it was never disposed (T5-17)
     private val topicLoad = loadSlot()
+    private val refreshLoad = loadSlot()
     private val reviewedLoad = loadSlot()
 
     /** The whole page from its skeleton: also «Повторить» on the error view. */
@@ -119,6 +120,7 @@ class TopicPresenter @Inject constructor(
         hasNoComments = false
 
         viewState.hideNetworkView()
+        viewState.showMenu(false)
         viewState.showContent(true)
         viewState.showRows(listOf(TopicSkeletonRow))
         loadTopic()
@@ -130,6 +132,39 @@ class TopicPresenter @Inject constructor(
         super.onDestroy()
         paginator?.release()
         paginator = null
+    }
+
+    /** The pull and ⟳: what is on screen stays until the topic and its newest comments have both come. */
+    fun onRefresh() {
+        if (post == null) {
+            //the first load goes on
+            viewState.onHideLoading()
+            return
+        }
+        refreshLoad.start {
+            viewState.onShowLoading()
+            val editedBefore = HashMap(edited)
+            Single.zip(getTopic(), loadComments(FIRST_PAGE), BiFunction { topic, page -> topic to page })
+                    .subscribe({ (topic, page) -> onRefreshed(topic, page, editedBefore) }, this::onRefreshFailed)
+        }
+    }
+
+    //what the user wrote while the answers were on their way can be newer than they are
+    private fun onRefreshed(loaded: Pair<Topic, TopicViewModel>, firstPage: Page<CommentViewModel>, editedBefore: Map<Long, CommentViewModel>) {
+        val newest = firstPage.items.firstOrNull()?.id ?: 0
+        posted = posted.filter { it.id > newest }
+        edited.entries.removeAll { (id, comment) -> comment === editedBefore[id] }
+
+        viewState.onHideLoading()
+        showTopic(loaded.first, loaded.second)
+        paginator?.restart(firstPage)
+    }
+
+    private fun onRefreshFailed(throwable: Throwable) {
+        Log.e(TAG, "topic $id did not load again", throwable)
+        viewState.onHideLoading()
+        viewState.showRefreshFailed()
+        showSignedOutMessage(throwable)
     }
 
     private fun loadTopic() = topicLoad.start {
@@ -151,6 +186,7 @@ class TopicPresenter @Inject constructor(
         topic = loaded
         post = item
         viewState.setTitle(loaded.forumName)
+        viewState.showMenu(true)
         showCommentInput()
         item.reviewed?.let { loadReviewed(it) }
     }
@@ -168,14 +204,14 @@ class TopicPresenter @Inject constructor(
 
     private fun isNotFound(throwable: Throwable): Boolean = (throwable as? ServiceCodeException)?.serviceCode == HTTP_NOT_FOUND
 
-    //the page is whole without it: when it fails, its name from the review's own title is enough
+    //the page is whole without it: when it fails, its name from the review's own title is enough, or what a refresh found there
     private fun loadReviewed(title: LinkTarget.Screen) = reviewedLoad.start {
         val load =
                 if (title.type == Type.ANIME) animeInteractor.getDetails(title.id).map { converter.convertReviewed(it) }
                 else mangaInteractor.getDetails(title.id, title.type).map { converter.convertReviewed(it) }
         load.subscribe({ showReviewed(it) }, {
             Log.e(TAG, "what the review is about: $it")
-            showReviewed(converter.convertReviewedName(topic, title.type))
+            if (reviewed == null) showReviewed(converter.convertReviewedName(topic, title.type))
         })
     }
 
@@ -309,7 +345,6 @@ class TopicPresenter @Inject constructor(
                     .observeOn(Schedulers.computation())
                     .map { it.map(commentConverter::apply) }
                     .observeOn(AndroidSchedulers.mainThread())
-                    .doOnSuccess { lastPage = page }
 
     fun onMoreClicked() {
         paginator?.loadNewPage()
@@ -366,7 +401,7 @@ class TopicPresenter @Inject constructor(
      */
     private fun moreText(total: Long): String? {
         val limit = Constants.COMMENTS_LIMIT
-        val left = total - lastPage * limit
+        val left = total - comments.size
         if (left <= 0) return null
         return if (left > limit) resourceProvider.getCommentsMoreText(limit, left.toInt())
         else resourceProvider.getCommentsMoreText(left.toInt(), null)
@@ -378,8 +413,9 @@ class TopicPresenter @Inject constructor(
 
     //the post owns the screen: the comments only fill their own rows, and their errors are a message.
     //An empty or failed comments load used to hide the whole post (BUGS #38)
+    //A page repeats the end of the one before it when comments were written in between
     override fun showData(show: Boolean, data: List<CommentViewModel>) {
-        if (show) comments = data.toList()
+        comments = data.distinctBy { it.id }
         showRows()
     }
 
@@ -398,10 +434,8 @@ class TopicPresenter @Inject constructor(
         showRows()
     }
 
-    //the comments again from their first page («Повторить» on the error view): the screen's spinner
-    override fun showRefreshProgress(show: Boolean) {
-        if (show) viewState.onShowLoading() else viewState.onHideLoading()
-    }
+    //onRefresh loads the first page again with the topic, and hands it over (PageOffsetPaginator.restart)
+    override fun showRefreshProgress(show: Boolean) = Unit
 
     override fun showEmptyError(show: Boolean, throwable: Throwable?) {
         if (show && throwable != null) showError(throwable)
@@ -417,5 +451,6 @@ class TopicPresenter @Inject constructor(
     private companion object {
         const val TAG = "TopicPresenter"
         const val HTTP_NOT_FOUND = 404
+        const val FIRST_PAGE = 1
     }
 }

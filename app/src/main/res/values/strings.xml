@@ -464,6 +464,7 @@
     <!--a topic's card: the line about its club, the box of a contest that finished, what TalkBack reads for the icons-->
     <string name="topic_linked_club">Клуб</string>
     <string name="topic">Топик</string>
+    <string name="topic_refresh_failed">Не удалось обновить топик</string>
     <string name="topic_unavailable">Топик недоступен</string>
     <string name="topic_unavailable_description">Возможно, его удалили или доступ к нему ограничен: 18+ или только для участников клуба.</string>
     <string name="tierlist_open">Открыть тирлист</string>

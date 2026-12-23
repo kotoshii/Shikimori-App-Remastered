@@ -16,6 +16,14 @@ interface TopicView : BaseFragmentView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showRows(rows: List<Any>)
 
+    /** The toolbar's buttons: only while the topic is on screen. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun showMenu(show: Boolean)
+
+    /** The page stays as it was. */
+    @StateStrategyType(SkipStrategy::class)
+    fun showRefreshFailed()
+
     /** In the place of the page: the topic is gone, or this user may not read it. */
     fun showUnavailable()
 

@@ -74,9 +74,18 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         screenToolbar?.addBackButton { getPresenter().onBackPressed() }
         //until the topic is here
         screenToolbar?.title = getPresenter().data.forumName ?: getString(R.string.topic)
-        //never slides away: the list below does not move it (nested scrolling off), so once Material hid it to make room for
-        //the focused comment box, as on a rotation with the keyboard open, nothing brought it back (P15-T1 Q40)
+        screenToolbar?.inflateMenu(R.menu.menu_topic)
+        screenToolbar?.setOnMenuItemClickListener {
+            when (it.itemId) {
+                R.id.item_refresh -> getPresenter().onRefresh()
+            }
+            true
+        }
+        //never slides away: Material hid it to make room for the focused comment box, as on a rotation with the keyboard open,
+        //and nothing brought it back (P15-T1 Q40)
         (screenToolbar?.layoutParams as? AppBarLayout.LayoutParams)?.scrollFlags = 0
+
+        binding.refreshLayout.setOnRefreshListener { getPresenter().onRefresh() }
 
         val posters = TopicPosterGrid(resources.configuration.screenWidthDp)
         topicAdapter.posterLook = posters.look
@@ -84,9 +93,9 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
             adapter = topicAdapter
             layoutManager = NoAutoScrollLayoutManager(context, posters.columns).apply { spanSizeLookup = posters.spans(topicAdapter) }
             addItemDecoration(posters.decoration(context, topicAdapter))
+            //its nested scrolling stays on, unlike on the other pages with a toolbar that stays: without it the pull takes the
+            //finger that selects words in a text
             itemAnimator = null
-            //off, as it was for the scroll view this list replaced
-            isNestedScrollingEnabled = false
         }
     }
 
@@ -127,9 +136,19 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
 
     //the input comes back with showCommentInput, once the topic is here
     override fun showContent(show: Boolean) {
-        binding.recyclerView.visibleIf { show }
+        binding.refreshLayout.visibleIf { show }
         if (!show) binding.commentInputContainer.gone()
     }
+
+    override fun showMenu(show: Boolean) {
+        screenToolbar?.menuVisibleIf { show }
+    }
+
+    override fun onShowLoading() = binding.refreshLayout.showRefresh()
+
+    override fun onHideLoading() = binding.refreshLayout.hideRefresh()
+
+    override fun showRefreshFailed() = showErrorMessage(getString(R.string.topic_refresh_failed))
 
     override fun showNetworkView() {
         screenErrorView?.showFailed()

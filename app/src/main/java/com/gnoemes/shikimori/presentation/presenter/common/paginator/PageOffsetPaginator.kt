@@ -21,6 +21,27 @@ class PageOffsetPaginator<T>(
     override fun loadNewPage() = currentState.loadNewPage()
     override fun release() = currentState.release()
 
+    /**
+     * Starts anew from a first page that the screen has loaded by itself, as a refresh that waits for something else too: until
+     * then the list stays as it was, in any state. What was loading is dropped.
+     */
+    fun restart(firstPage: Page<T>) {
+        if (currentState is RELEASED) return
+        disposable?.dispose()
+        currentData.clear()
+        currentData.addAll(firstPage.items)
+        currentPage = defaultPage
+        if (firstPage.items.isEmpty()) {
+            currentState = EMPTY_DATA()
+            viewController.showData(false)
+            viewController.showEmptyView(true)
+        } else {
+            currentState = stateAfter(firstPage)
+            viewController.showData(true, currentData)
+            if (firstPage.isLast) viewController.onAllData()
+        }
+    }
+
     //a page that says it is the last ends the list: an empty page was the only end, one request more
     //than the list needed (P7-T5 17.4)
     private fun stateAfter(page: Page<T>): State<T> = if (page.isLast) ALL_DATA() else DATA()
