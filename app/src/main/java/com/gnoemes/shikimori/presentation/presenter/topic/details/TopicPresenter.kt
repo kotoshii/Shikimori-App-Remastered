@@ -1,7 +1,10 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.details
 
+import android.util.Log
 import com.arellomobile.mvp.InjectViewState
+import com.gnoemes.shikimori.domain.anime.AnimeInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
+import com.gnoemes.shikimori.domain.manga.MangaInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
@@ -19,11 +22,11 @@ import com.gnoemes.shikimori.entity.common.presentation.PlaceholderItem
 import com.gnoemes.shikimori.entity.common.presentation.ProgressItem
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsHeaderRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsMoreRow
-import com.gnoemes.shikimori.entity.topic.presentation.TopicPostEndRow
-import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
-import com.gnoemes.shikimori.entity.topic.presentation.TopicTitleRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.presenter.base.appendLoadingLogic
@@ -55,14 +58,22 @@ class TopicPresenter @Inject constructor(
         private val converter: TopicViewModelConverter,
         private val resourceProvider: TopicResourceProvider,
         private val commentConverter: CommentViewModelConverter,
-        private val userInteractor: UserInteractor
+        private val userInteractor: UserInteractor,
+        private val animeInteractor: AnimeInteractor,
+        private val mangaInteractor: MangaInteractor
 ) : BaseNetworkPresenter<TopicView>(), ViewController<CommentViewModel> {
 
-    var id: Long = Constants.NO_ID
+    lateinit var data: TopicNavigationData
+
+    private val id: Long
+        get() = data.id
 
     private lateinit var topic: Topic
     //the post, read: the page shows nothing until it is here, so the post owns the screen
     private var post: TopicViewModel? = null
+
+    //what a review is about, which comes after the post
+    private var reviewed: TopicLinkedRow? = null
 
     //every comment loaded, newest first as the api sends them; the page shows them oldest first
     private var comments: List<CommentViewModel> = emptyList()
@@ -88,6 +99,7 @@ class TopicPresenter @Inject constructor(
 
     //one topic load at a time, closed with the screen: it was never disposed (T5-17)
     private val topicLoad = loadSlot()
+    private val reviewedLoad = loadSlot()
 
     //also «Повторить» on the error view (onRetry): the topic again, and the comments from their first page
     override fun initData() {
@@ -111,12 +123,33 @@ class TopicPresenter @Inject constructor(
     private fun loadTopic() = topicLoad.start {
         interactor.getDetails(id)
                 .observeOn(Schedulers.computation())
-                .map { it to converter.convertTopic(it) }
+                .map { it to converter.convertTopic(it, data.title) }
                 .observeOn(AndroidSchedulers.mainThread())
                 .appendLoadingLogic(viewState)
                 .doOnSuccess { (loaded, _) -> topic = loaded }
                 .doOnSuccess { (loaded, _) -> viewState.setTitle(loaded.forumName) }
-                .subscribe({ (_, item) -> post = item; showRows(); showCommentInput() }, this::processErrors)
+                .subscribe({ (_, item) ->
+                    post = item
+                    showRows()
+                    showCommentInput()
+                    item.reviewed?.let { loadReviewed(it) }
+                }, this::processErrors)
+    }
+
+    //the page is whole without it: when it fails, its name from the review's own title is enough
+    private fun loadReviewed(title: LinkTarget.Screen) = reviewedLoad.start {
+        val load =
+                if (title.type == Type.ANIME) animeInteractor.getDetails(title.id).map { converter.convertReviewed(it) }
+                else mangaInteractor.getDetails(title.id, title.type).map { converter.convertReviewed(it) }
+        load.subscribe({ showReviewed(it) }, {
+            Log.e(TAG, "what the review is about: $it")
+            showReviewed(converter.convertReviewedName(topic, title.type))
+        })
+    }
+
+    private fun showReviewed(row: TopicLinkedRow) {
+        reviewed = row
+        showRows()
     }
 
     //the input shows itself only while the user is signed in (P15-T1 Q29 a)
@@ -243,19 +276,14 @@ class TopicPresenter @Inject constructor(
         get() = if (::topic.isInitialized) topic.title else ""
 
     /**
-     * The whole page in reading order: the post's author, title and parts (one row each, so a long post is
-     * built as it scrolls in: P8-T4 Q29), the title block, «Комментарии (N):», then a spinner while a page
+     * The whole page in reading order: the post's rows (its text one row a part, so a long post is
+     * built as it scrolls in: P8-T4 Q29), «Комментарии (N):», then a spinner while a page
      * loads, else «Загрузить еще» while older comments are left, then the comments, oldest first.
      */
     private fun showRows() {
         val post = post ?: return
-        val text = post.contentData.content
-        val rows = ArrayList<Any>(text.blocks.size + comments.size + 8)
-        rows.add(post.userData)
-        rows.add(TopicTitleRow(post.contentData.title))
-        text.blocks.indices.mapTo(rows) { TopicPostPartRow(text, it) }
-        rows.add(TopicPostEndRow)
-        post.linked?.let { rows.add(it) }
+        val rows = ArrayList<Any>(post.rows.size + comments.size + 8)
+        post.rows.mapTo(rows) { if (it === TopicLinkedSkeletonRow) reviewed ?: it else it }
         rows.add(CommentsHeaderRow(post.commentsCount))
         when {
             isFirstPageLoading || isPageLoading -> rows.add(progressRow)
@@ -323,6 +351,7 @@ class TopicPresenter @Inject constructor(
     }
 
     private companion object {
+        const val TAG = "TopicPresenter"
         const val HTTP_NOT_FOUND = 404
     }
 }

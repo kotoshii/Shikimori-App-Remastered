@@ -1,16 +1,31 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.converter
 
+import com.gnoemes.shikimori.entity.anime.domain.AnimeDetails
+import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.manga.domain.MangaDetails
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 
 /** All read HTML, but for [convertNewsCards]: not on the main thread. */
 interface TopicViewModelConverter {
 
-    /** The topic page's post, with the wall the api sends apart (`html_footer`). */
-    fun convertTopic(it: Topic): TopicViewModel
+    /**
+     * The topic page's post, with the wall the api sends apart (`html_footer`). [listTitle]: what the list called it, for a
+     * topic that its own answer names only by its kind.
+     */
+    fun convertTopic(topic: Topic, listTitle: String?): TopicViewModel
+
+    /** What a review is about, once it is loaded ([TopicViewModel.reviewed]). */
+    fun convertReviewed(anime: AnimeDetails): TopicLinkedRow
+
+    fun convertReviewed(manga: MangaDetails): TopicLinkedRow
+
+    /** The same when it does not load: its name from the review's title, and nothing to open. */
+    fun convertReviewedName(topic: Topic, type: Type): TopicLinkedRow
 
     /**
      * A list's cards. [withForum]: the list mixes forums, so a topic without a tag shows its forum. [tierlists]: what the

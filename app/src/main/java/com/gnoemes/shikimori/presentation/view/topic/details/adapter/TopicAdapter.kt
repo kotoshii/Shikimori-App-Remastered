@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.view.topic.details.adapter
 
+import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.PlaceholderItem
@@ -8,14 +9,16 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextStates
+import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
+import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.ProgressAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
 import com.gnoemes.shikimori.utils.images.ImageLoader
 
 /**
- * The whole topic page as one list, in reading order: the post (author, title, its parts, the title block),
+ * The whole topic page as one list, in reading order: the post (author, tags, title, what it is about, its parts),
  * then the comments' header, a spinner or «Загрузить еще», and the comments, oldest first. Only the rows on
  * screen are built; until P8-T4 the comments were a list inside a scroll view, which built every row at once.
  * The rows: TopicPageRows.kt.
@@ -40,10 +43,12 @@ class TopicAdapter(
     init {
         delegatesManager.apply {
             addDelegate(TopicAuthorAdapterDelegate(imageLoader, navigationCallback))
+            addDelegate(TopicTagsAdapterDelegate())
             addDelegate(TopicTitleAdapterDelegate())
+            addDelegate(TopicLinkedAdapterDelegate(imageLoader, navigationCallback))
+            addDelegate(LayoutRowAdapterDelegate(TopicLinkedSkeletonRow, R.layout.item_topic_linked_skeleton))
             addDelegate(TopicPostPartAdapterDelegate(imageLoader, textListener, TextQuoter(canQuote, onPostQuoted), ::postState))
             addDelegate(TopicPostEndAdapterDelegate())
-            addDelegate(TopicTitleBlockAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(CommentsHeaderAdapterDelegate())
             addDelegate(CommentsMoreAdapterDelegate(onMoreClicked))
             addDelegate(ProgressAdapterDelegate())

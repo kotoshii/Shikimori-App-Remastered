@@ -19,6 +19,7 @@ import com.gnoemes.shikimori.entity.series.presentation.ExternalPlayerData
 import com.gnoemes.shikimori.entity.series.presentation.SeriesNavigationData
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistResultsNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
+import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment
@@ -65,7 +66,7 @@ object RouteHolder {
             Screens.MANGA_DETAILS -> MangaFragment.newInstance(data as CommonNavigationData)
             Screens.CHARACTER_DETAILS -> CharacterFragment.newInstance(data as Long)
             Screens.PERSON_DETAILS -> PersonFragment.newInstance(data as Long)
-            Screens.TOPIC_DETAILS -> TopicFragment.newInstance(data as Long)
+            Screens.TOPIC_DETAILS -> TopicFragment.newInstance(data as TopicNavigationData)
             Screens.USER_DETAILS -> UserFragment.newInstance(data as Long)
             Screens.FORUM -> ForumFragment.newInstance()
             Screens.TOPICS -> TopicListFragment.newInstance(data as TopicListType)

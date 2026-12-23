@@ -509,6 +509,13 @@
         <item name="android:paddingRight">6dp</item>
     </style>
 
+    <!--the same pill in grey: a news's own tag, which a tap does nothing with (the design system's `plain` TypeTag)-->
+    <style name="PlainTagStyle" parent="TypeTagStyle">
+        <item name="android:background">@drawable/bg_plain_tag</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
+    </style>
+
     <style name="ActionTileLabelStyle">
         <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
         <item name="android:textSize">10sp</item>

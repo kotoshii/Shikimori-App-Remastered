@@ -36,6 +36,7 @@ import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
+import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.AnimeUpdateSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
@@ -462,6 +463,14 @@ class HomePresenter @Inject constructor(
     private fun openMyHistory() = userInteractor.getMyUserId()
             .subscribe({ router.navigateTo(Screens.USER_HISTORY, UserHistoryNavigationData(it, name = null)) }, this::showErrorText)
             .addToDisposables()
+
+    override fun onTopicClicked(id: Long) {
+        val topic = states.values
+                .mapNotNull { (it as? BlockState.Loaded)?.block?.content as? HomeContent.Topics }
+                .flatMap { it.items }
+                .find { it.id == id }
+        router.navigateTo(Screens.TOPIC_DETAILS, topic?.let { TopicNavigationData(it) } ?: TopicNavigationData(id))
+    }
 
     private fun openTopics(forum: ForumType) = openTopics(TopicListType.Forum(forum))
 

@@ -3,24 +3,37 @@ package com.gnoemes.shikimori.entity.topic.presentation
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 
 /*
- * The topic page is one list (P8-T4, the one-list step): TopicPresenter builds its rows, TopicAdapter shows
- * them. Besides these, the rows are the post's author (TopicUserViewModel), the title block
- * (TopicLinkedViewModel), the comments (CommentViewModel), a spinner (ProgressItem) and «Комментарии не
- * найдены.» (PlaceholderItem).
+ * The topic page is one list (P8-T4, the one-list step): TopicViewModelConverter makes the post's rows, TopicPresenter adds
+ * the comments', TopicAdapter shows them. Besides these, the rows are the post's author (TopicUserViewModel), the comments (CommentViewModel), a spinner (ProgressItem) and «Комментарии не найдены.»
+ * (PlaceholderItem).
  */
+
+/** The topic's kind, and a news's own tags, which are plain. */
+data class TopicTagsRow(val tags: List<TopicTagViewModel>, val plainTags: List<String>)
 
 /** The post's title. */
 data class TopicTitleRow(val title: String)
+
+/** What the topic is about: its name can stand here in the title's place. */
+data class TopicLinkedRow(val linked: TopicCardLinkedViewModel)
+
+/** The same while it loads: the api does not say which title a review is about, so that is asked for apart. */
+object TopicLinkedSkeletonRow
 
 /**
  * One top-level part of the post: [index] in [text]'s blocks. A long post is built part by part as it
  * scrolls in (P8-T4 Q29: «Архитектура в Аниме» has 201 parts); the whole text comes along for what spans
  * the parts (the zoom gallery, what is opened).
  */
-data class TopicPostPartRow(val text: RichText, val index: Int)
+data class TopicPostPartRow(
+        val text: RichText,
+        val index: Int,
+        /** The space over it; null for the text's own between its parts. */
+        val gapDp: Int?
+)
 
-/** The space and the line under the post. */
-object TopicPostEndRow
+/** The line under the post, with [gapDp] over it. */
+data class TopicPostEndRow(val gapDp: Int)
 
 /** «Комментарии (N):», with the post's total. */
 data class CommentsHeaderRow(val count: Long)

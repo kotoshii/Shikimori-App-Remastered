@@ -34,10 +34,13 @@ data class TopicCardAuthor(val id: Long?, val nickname: String, val avatar: Stri
 /** «новость», «12 эпизод», «спойлеры»… */
 data class TopicTagViewModel(val text: String, @ColorRes val color: Int)
 
-/** What a card's topic is about; [details] is its second text: «2026  •  TV Сериал  •  19 эп.», «Клуб». */
+/**
+ * What a topic is about; [details] is its second text: «2026  •  TV Сериал  •  19 эп.», «Клуб». [id] is null when only the
+ * name is known, and then a tap does nothing.
+ */
 data class TopicCardLinkedViewModel(
         val type: Type,
-        val id: Long,
+        val id: Long?,
         val imageUrl: String?,
         val name: String,
         val details: String?

@@ -23,6 +23,7 @@ class LinkedTitleViewHolder private constructor(
         private val posterView: ImageView,
         private val nameView: TextView,
         private val detailsView: TextView,
+        private val arrowView: View?,
         private val logoSizeDp: Int,
         //compact: the details follow the name on its line
         private val detailsPrefix: String,
@@ -32,11 +33,11 @@ class LinkedTitleViewHolder private constructor(
 
     constructor(binding: LayoutLinkedTitleBinding, imageLoader: ImageLoader, navigationCallback: (Type, Long) -> Unit) :
             this(binding.root, binding.linkedPosterCard, binding.linkedPosterView, binding.linkedNameView,
-                    binding.linkedDetailsView, 40, "", imageLoader, navigationCallback)
+                    binding.linkedDetailsView, binding.linkedArrowView, 40, "", imageLoader, navigationCallback)
 
     constructor(binding: LayoutLinkedTitleCompactBinding, imageLoader: ImageLoader, navigationCallback: (Type, Long) -> Unit) :
             this(binding.root, binding.linkedPosterCard, binding.linkedPosterView, binding.linkedNameView,
-                    binding.linkedDetailsView, 24, " · ", imageLoader, navigationCallback)
+                    binding.linkedDetailsView, null, 24, " · ", imageLoader, navigationCallback)
 
     private val posterWidth = posterCard.layoutParams.width
     private val posterHeight = posterCard.layoutParams.height
@@ -44,7 +45,7 @@ class LinkedTitleViewHolder private constructor(
     private lateinit var item: TopicCardLinkedViewModel
 
     init {
-        view.setOnClickListener { navigationCallback(item.type, item.id) }
+        view.setOnClickListener { item.id?.let { navigationCallback(item.type, it) } }
     }
 
     /** Null hides the block. */
@@ -52,6 +53,8 @@ class LinkedTitleViewHolder private constructor(
         view.visibleIf { item != null }
         if (item == null) return
         this.item = item
+        view.isClickable = item.id != null
+        arrowView?.visibleIf { item.id != null }
 
         //a club's logo is square
         val isLogo = item.type == Type.CLUB

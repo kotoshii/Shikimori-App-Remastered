@@ -4,30 +4,33 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.databinding.LayoutTopicLinkedBinding
+import com.gnoemes.shikimori.databinding.ItemTopicLinkedBinding
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
-import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostEndRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicTagsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTitleRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.RichTextRenderer
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
-import com.gnoemes.shikimori.presentation.view.topic.holders.TopicLinkedViewHolder
+import com.gnoemes.shikimori.presentation.view.topic.holders.LinkedTitleViewHolder
 import com.gnoemes.shikimori.presentation.view.topic.holders.TopicUserViewHolder
+import com.gnoemes.shikimori.utils.bindTag
+import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /*
- * The post's rows on the topic page (TopicAdapter): its author, its title, its parts, the line under it, and
- * the title block. The author and the title block are the views the page showed above its comments before
- * P8-T4's one-list step, with their holders.
+ * The post's rows on the topic page (TopicAdapter): its author, its tags, its title, what it is about,
+ * its parts and the line under it.
  */
 
 class TopicAuthorAdapterDelegate(
@@ -37,7 +40,10 @@ class TopicAuthorAdapterDelegate(
 
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicUserViewModel
 
-    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.layout_topic_user))
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.layout_topic_user)).also {
+        //12 dp over the avatar with its own 8: a comment's author stands closer to what is above
+        it.itemView.updatePadding(top = parent.dp(4))
+    }
 
     override fun onBindViewHolder(item: TopicUserViewModel, holder: ViewHolder, payloads: MutableList<Any>) =
             holder.user.bind(item)
@@ -45,6 +51,23 @@ class TopicAuthorAdapterDelegate(
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val user = TopicUserViewHolder(view, imageLoader, navigationCallback)
     }
+}
+
+/** The kind of the topic, then a news's own tags; a tap on them does nothing. */
+class TopicTagsAdapterDelegate : AbsListItemAdapterDelegate<TopicTagsRow, Any, TopicTagsAdapterDelegate.ViewHolder>() {
+
+    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicTagsRow
+
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.item_topic_tags))
+
+    override fun onBindViewHolder(item: TopicTagsRow, holder: ViewHolder, payloads: MutableList<Any>) {
+        val group = holder.itemView as ViewGroup
+        group.removeAllViews()
+        item.tags.forEach { tag -> group.addView((group.inflate(R.layout.item_type_tag) as TextView).apply { bindTag(tag) }) }
+        item.plainTags.forEach { tag -> group.addView((group.inflate(R.layout.item_plain_tag) as TextView).apply { text = tag }) }
+    }
+
+    class ViewHolder(view: View) : RecyclerView.ViewHolder(view)
 }
 
 class TopicTitleAdapterDelegate : AbsListItemAdapterDelegate<TopicTitleRow, Any, TopicTitleAdapterDelegate.ViewHolder>() {
@@ -85,9 +108,10 @@ class TopicPostPartAdapterDelegate(
                 ?: RichTextRenderer(root.context, imageLoader, textListener, state, quoter).also { renderer = it }
         root.removeAllViews()
         val shown = renderer.renderBlock(item.index, root)
-        //the content view's gap between parts; none above the first, and none for a part that shows nothing,
+        //the content view's gap between parts, unless the row has one of its own; none for a part that shows nothing,
         //so its row has no height
-        root.setPadding(root.paddingLeft, if (shown && item.index > 0) renderer.blockGap else 0, root.paddingRight, 0)
+        val gap = item.gapDp?.let { root.dp(it) } ?: renderer.blockGap
+        root.updatePadding(top = if (shown) gap else 0)
     }
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view)
@@ -95,42 +119,29 @@ class TopicPostPartAdapterDelegate(
 
 class TopicPostEndAdapterDelegate : AbsListItemAdapterDelegate<TopicPostEndRow, Any, TopicPostEndAdapterDelegate.ViewHolder>() {
 
-    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item === TopicPostEndRow
+    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicPostEndRow
 
     override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.item_topic_post_end))
 
-    override fun onBindViewHolder(item: TopicPostEndRow, holder: ViewHolder, payloads: MutableList<Any>) = Unit
+    override fun onBindViewHolder(item: TopicPostEndRow, holder: ViewHolder, payloads: MutableList<Any>) =
+            holder.itemView.updatePadding(top = holder.itemView.dp(item.gapDp))
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view)
 }
 
-/** The title block (`TopicLinkedViewHolder`); a tap opens the title. */
-class TopicTitleBlockAdapterDelegate(
+/** What the topic is about; a tap opens it. */
+class TopicLinkedAdapterDelegate(
         private val imageLoader: ImageLoader,
         private val navigationCallback: (Type, Long) -> Unit
-) : AbsListItemAdapterDelegate<TopicLinkedViewModel, Any, TopicTitleBlockAdapterDelegate.ViewHolder>() {
+) : AbsListItemAdapterDelegate<TopicLinkedRow, Any, TopicLinkedAdapterDelegate.ViewHolder>() {
 
-    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicLinkedViewModel
+    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicLinkedRow
 
-    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.layout_topic_linked))
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.item_topic_linked))
 
-    override fun onBindViewHolder(item: TopicLinkedViewModel, holder: ViewHolder, payloads: MutableList<Any>) =
-            holder.bind(item)
+    override fun onBindViewHolder(item: TopicLinkedRow, holder: ViewHolder, payloads: MutableList<Any>) = holder.linked.bind(item.linked)
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-
-        private val binding = LayoutTopicLinkedBinding.bind(view)
-        private val linked = TopicLinkedViewHolder(binding.imageView, binding.linkedTitleView, binding.typeView,
-                binding.seasonView, binding.statusView, imageLoader)
-        private lateinit var item: TopicLinkedViewModel
-
-        init {
-            view.setOnClickListener { navigationCallback(item.type, item.id) }
-        }
-
-        fun bind(item: TopicLinkedViewModel) {
-            this.item = item
-            linked.bind(item)
-        }
+        val linked = LinkedTitleViewHolder(ItemTopicLinkedBinding.bind(view).linkedTitleView, imageLoader, navigationCallback)
     }
 }

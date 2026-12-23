@@ -229,13 +229,8 @@
     <string name="chapter_progress">%1$d / %2$d гл.</string>
     <string name="minute_short">мин</string>
     <string name="hour_short">ч</string>
-    <string name="type_pattern_manga">%s, %s т. %s гл.</string>
-    <string name="type_pattern_without_duration">%s (%s эп.)</string>
     <string name="error_no_data">Нет данных</string>
     <string name="error_not_realized">Не реализовано</string>
-    <string name="details_type">Тип:</string>
-    <string name="details_season">Сезон:</string>
-    <string name="details_status">Статус:</string>
     <string name="details_release_date">Дата выхода</string>
     <string name="details_released">Вышло</string>
     <string name="details_released_manga">Издано</string>
@@ -468,6 +463,7 @@
 
     <!--a topic's card: the line about its club, the box of a contest that finished, what TalkBack reads for the icons-->
     <string name="topic_linked_club">Клуб</string>
+    <string name="topic">Топик</string>
     <string name="topic_contest_winners">Победители</string>
     <string name="topic_contest_more">и ещё %d</string>
     <string name="topic_comments">Комментарии</string>

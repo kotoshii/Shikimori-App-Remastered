@@ -64,6 +64,7 @@
         </LinearLayout>
 
         <ImageView
+            android:id="@+id/linkedArrowView"
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:tint="?attr/colorOnPrimarySecondary"

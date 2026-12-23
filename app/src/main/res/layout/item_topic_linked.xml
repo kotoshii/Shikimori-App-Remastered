@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--what the topic is about, on its page (TopicLinkedAdapterDelegate)-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingLeft="16dp"
+    android:paddingTop="12dp"
+    android:paddingRight="16dp">
+
+    <include
+        android:id="@+id/linkedTitleView"
+        layout="@layout/layout_linked_title" />
+
+</FrameLayout>

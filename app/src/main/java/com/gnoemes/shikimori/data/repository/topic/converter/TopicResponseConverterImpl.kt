@@ -37,8 +37,8 @@ class TopicResponseConverterImpl @Inject constructor(
                 it.dateCreated,
                 it.commentsCount,
                 it.forum.name,
-                //`/topics/<id>` is no page (404, live 2026-11-09); `/forum/<forum>/<id>` redirects to the topic
-                "${it.forum.url.trimEnd('/')}/${it.id}".appendHostIfNeed(),
+                //without an address: `/topics/<id>` is no page (404, live 2026-11-09), `/forum/<forum>/<id>` redirects to the topic
+                (it.url?.takeIf { url -> url.isNotBlank() } ?: "${it.forum.url.trimEnd('/')}/${it.id}").appendHostIfNeed(),
                 userConverter.convertResponse(it.user)!!,
                 type,
                 it.linkedType,
@@ -47,7 +47,8 @@ class TopicResponseConverterImpl @Inject constructor(
                 critique,
                 it.isViewed,
                 it.event,
-                it.episode
+                it.episode,
+                it.tags
         )
     }
 

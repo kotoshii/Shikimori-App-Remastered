@@ -10,7 +10,6 @@ import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.FragmentTopicBinding
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
-import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.comment.presentation.CommentAction
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
@@ -18,6 +17,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
+import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.presentation.presenter.topic.details.TopicPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
@@ -47,12 +47,12 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     fun providePresenter(): TopicPresenter {
         return presenterProvider.get().apply {
             localRouter = (parentFragment as RouterProvider).localRouter
-            id = arguments?.getLong(AppExtras.ARGUMENT_TOPIC_ID) ?: Constants.NO_ID
+            data = requireNotNull(arguments?.getParcelable<TopicNavigationData>(AppExtras.ARGUMENT_TOPIC))
         }
     }
 
     companion object {
-        fun newInstance(id: Long) = TopicFragment().withArgs { putLong(AppExtras.ARGUMENT_TOPIC_ID, id) }
+        fun newInstance(data: TopicNavigationData) = TopicFragment().withArgs { putParcelable(AppExtras.ARGUMENT_TOPIC, data) }
 
         //rows from the post's top: further down, scrollToTop jumps here first
         private const val NEAR_TOP = 6
@@ -62,15 +62,16 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     //(a page opened over this one, then back)
     private val topicAdapter by lazy {
         val presenter = getPresenter()
-        TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onMoreClicked, presenter::onCommentClicked,
-                presenter::canWrite, presenter::onCommentQuoted, presenter::onPostQuoted)
+        TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onMoreClicked, presenter::onCommentClicked, presenter::canWrite,
+                presenter::onCommentQuoted, presenter::onPostQuoted)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         screenToolbar?.addBackButton { getPresenter().onBackPressed() }
-        screenToolbar?.title = null
+        //until the topic is here
+        screenToolbar?.title = getPresenter().data.forumName ?: getString(R.string.topic)
         //never slides away: the list below does not move it (nested scrolling off), so once Material hid it to make room for
         //the focused comment box, as on a rotation with the keyboard open, nothing brought it back (P15-T1 Q40)
         (screenToolbar?.layoutParams as? AppBarLayout.LayoutParams)?.scrollFlags = 0
