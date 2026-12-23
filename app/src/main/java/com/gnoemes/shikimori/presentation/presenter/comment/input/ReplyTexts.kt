@@ -9,9 +9,9 @@ import com.gnoemes.shikimori.presentation.view.comment.input.BbTagScanner
 object ReplyTexts {
 
     /**
-     * The tag of [reply] where the caret is, as the site's editors write it: `[comment=1;2], `. On a line of its own after a text,
-     * whose line is not cut in two; beside the tags of other replies it stays on theirs. A heading or a list that follows keeps
-     * the start of its line, where alone the server reads it. Null when the text answers that comment already.
+     * The tag of [reply] where the caret is, on its line, as the site's editors write it: `[comment=1;2], `. Selected words stay
+     * before it. A heading or a list that it is put in front of keeps the start of its line, where alone the server reads it.
+     * Null when the text answers that comment already.
      */
     fun reply(text: String, start: Int, end: Int, reply: CommentReply): BbEdit? {
         if (TAG.findAll(text).any { it.commentId == reply.commentId }) return null
@@ -19,16 +19,10 @@ object ReplyTexts {
         //a tap into the box can put the caret into the tag of another reply, or before its comma
         val caret = TAG.findAll(text).map { it.range }.find { at > it.first && at <= it.last }?.let { it.last + 1 } ?: at
         val before = text.substring(BbTagScanner.lineStart(text, caret), caret)
-        val isFree = ONLY_TAGS.matches(before)
-        val place = if (isFree) caret else BbTagScanner.lineEnd(text, caret)
-        val gap = when {
-            !isFree -> "\n"
-            before.isEmpty() || before.last().isWhitespace() -> ""
-            else -> " "
-        }
-        val after = if (LINE_MARKER.containsMatchIn(text.substring(place))) "\n" else " "
-        val written = "$gap[comment=${reply.commentId};${reply.userId}],$after"
-        return BbEdit(place, place, written, place + written.length, place + written.length)
+        val gap = if (before.isEmpty() || before.last().isWhitespace()) "" else " "
+        val isBeforeMarker = ONLY_TAGS.matches(before) && LINE_MARKER.containsMatchIn(text.substring(caret))
+        val written = "$gap[comment=${reply.commentId};${reply.userId}],${if (isBeforeMarker) "\n" else " "}"
+        return BbEdit(caret, caret, written, caret + written.length, caret + written.length)
     }
 
     /** Those of [known] that [text] has a tag of, in the text's order. */

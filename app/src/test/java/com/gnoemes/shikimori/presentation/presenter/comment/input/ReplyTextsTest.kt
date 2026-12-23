@@ -45,10 +45,16 @@ class ReplyTextsTest {
     }
 
     @Test
-    fun `after a text it goes to a new line, and cuts no line in two`() {
-        assertEquals("hi\n[comment=10;1], |", replied("hi|"))
-        assertEquals("hi there\n[comment=10;1], |\nnext", replied("hi| there\nnext"))
-        assertEquals("hi there\n[comment=10;1], |", replied("|hi| there"))
+    fun `in a text it stays on the caret's line, a space after the word before it`() {
+        assertEquals("hi [comment=10;1], |", replied("hi|"))
+        assertEquals("hi [comment=10;1], |", replied("hi |"))
+        assertEquals("hi, [comment=10;1], |you\nnext", replied("hi, |you\nnext"))
+        assertEquals("a [comment=10;1], |- b", replied("a |- b"))
+    }
+
+    @Test
+    fun `selected words stay before it`() {
+        assertEquals("hi [comment=10;1], |", replied("|hi|"))
     }
 
     @Test
@@ -56,7 +62,7 @@ class ReplyTextsTest {
         assertEquals("[comment=20;2], [comment=10;1], |", replied("[comment=20;2], |"))
         assertEquals("[comment=20;2], [comment=10;1], |", replied("[comment=20;2],|"))
         assertEquals("[comment=20;2], [comment=10;1], |hi", replied("[comment=20;2], |hi"))
-        assertEquals("[comment=20;2], hi\n[comment=10;1], |", replied("[comment=20;2], hi|"))
+        assertEquals("[comment=20;2], hi [comment=10;1], |", replied("[comment=20;2], hi|"))
     }
 
     @Test
@@ -98,6 +104,7 @@ class ReplyTextsTest {
         assertEquals("|# head", without("[comment=10;1],\n|# head", 10))
         assertEquals("a\nb|", without("a\n[comment=10;1], \nb|", 10))
         assertEquals("a\n\nb|", without("a\n\n[comment=10;1], b|", 10))
+        assertEquals("hi there|", without("hi [comment=10;1], there|", 10))
     }
 
     @Test
