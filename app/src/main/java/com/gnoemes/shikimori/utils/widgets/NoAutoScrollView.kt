@@ -15,7 +15,7 @@ import androidx.core.widget.NestedScrollView
  * 2026-11-09; CODE_CONVENTIONS.md §12). With a keyboard or a remote (not touch mode) it scrolls to the focus
  * as usual.
  */
-class NoAutoScrollView : NestedScrollView {
+open class NoAutoScrollView : NestedScrollView {
 
     constructor(context: Context) : super(context)
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)

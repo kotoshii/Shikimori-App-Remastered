@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextStates
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
 import com.gnoemes.shikimori.presentation.view.common.adapter.ProgressAdapterDelegate
+import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
 import com.gnoemes.shikimori.utils.images.ImageLoader
 
 /**
@@ -18,12 +19,18 @@ import com.gnoemes.shikimori.utils.images.ImageLoader
  * then the comments' header, a spinner or «Загрузить еще», and the comments, oldest first. Only the rows on
  * screen are built; until P8-T4 the comments were a list inside a scroll view, which built every row at once.
  * The rows: TopicPageRows.kt.
+ *
+ * @param canQuote the page has an input, so the words selected in its texts can be quoted there: [onCommentQuoted], [onPostQuoted]
  */
 class TopicAdapter(
         imageLoader: ImageLoader,
         navigationCallback: (Type, Long) -> Unit,
         textListener: RichTextListener,
-        onMoreClicked: () -> Unit
+        onMoreClicked: () -> Unit,
+        onCommentClicked: (CommentViewModel) -> Unit,
+        canQuote: () -> Boolean,
+        onCommentQuoted: (CommentViewModel, String) -> Unit,
+        onPostQuoted: (String) -> Unit
 ) : BaseAdapter<Any>() {
 
     //what the user opened in each text, for as long as this adapter lives
@@ -34,14 +41,14 @@ class TopicAdapter(
         delegatesManager.apply {
             addDelegate(TopicAuthorAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(TopicTitleAdapterDelegate())
-            addDelegate(TopicPostPartAdapterDelegate(imageLoader, textListener, ::postState))
+            addDelegate(TopicPostPartAdapterDelegate(imageLoader, textListener, TextQuoter(canQuote, onPostQuoted), ::postState))
             addDelegate(TopicPostEndAdapterDelegate())
             addDelegate(TopicTitleBlockAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(CommentsHeaderAdapterDelegate())
             addDelegate(CommentsMoreAdapterDelegate(onMoreClicked))
             addDelegate(ProgressAdapterDelegate())
             addDelegate(CommentPlaceholderAdapterDelegate())
-            addDelegate(CommentAdapterDelegate(imageLoader, navigationCallback, textListener, ::commentState))
+            addDelegate(CommentAdapterDelegate(imageLoader, navigationCallback, textListener, ::commentState, onCommentClicked, canQuote, onCommentQuoted))
         }
     }
 

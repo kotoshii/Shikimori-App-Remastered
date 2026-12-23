@@ -3,6 +3,7 @@ package com.gnoemes.shikimori
 import android.app.Activity
 import android.app.Application
 import android.util.Log
+import com.gnoemes.shikimori.data.local.picture.UploadPictureStore
 import com.gnoemes.shikimori.di.app.annotations.BaseHttpClient
 import com.gnoemes.shikimori.di.app.component.DaggerAppComponent
 import dagger.android.*
@@ -26,11 +27,15 @@ class App : Application(), HasActivityInjector {
     @field:BaseHttpClient
     lateinit var httpClient: OkHttpClient
 
+    @Inject
+    lateinit var uploadPictures: UploadPictureStore
+
     override fun onCreate() {
         super.onCreate()
         RxJavaPlugins.setErrorHandler(::logUndeliverable)
         JodaTimeAndroid.init(this)
         DaggerAppComponent.builder().create(this).inject(this)
+        uploadPictures.clear()
     }
 
     /**

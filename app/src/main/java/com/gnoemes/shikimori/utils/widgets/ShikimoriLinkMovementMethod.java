@@ -51,7 +51,7 @@ public class ShikimoriLinkMovementMethod extends LinkMovementMethod {
         if (action == MotionEvent.ACTION_CANCEL) clearPressed();
 
         if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_DOWN) {
-            ClickableSpan span = spanAt(widget, buffer, event);
+            ClickableSpan span = spanAt(widget, buffer, event.getX(), event.getY());
 
             if (span != null) {
                 if (action == MotionEvent.ACTION_UP) {
@@ -103,16 +103,22 @@ public class ShikimoriLinkMovementMethod extends LinkMovementMethod {
         return span instanceof LinkSpan || span instanceof SpoilerLabelSpan;
     }
 
+    /** Whether a tap at this point of [widget] is for a part of its text, as {@link #onTouchEvent} finds them. */
+    public static boolean hasTapAt(TextView widget, float x, float y) {
+        CharSequence text = widget.getText();
+        return text instanceof Spannable && spanAt(widget, (Spannable) text, x, y) != null;
+    }
+
     /**
      * The tappable part under the finger; none beside the end of a line, where the nearest letter is a link.
      * A closed spoiler first, an open spoiler last: the parts inside it are its links.
      */
-    private static ClickableSpan spanAt(TextView widget, Spannable buffer, MotionEvent event) {
+    private static ClickableSpan spanAt(TextView widget, Spannable buffer, float touchX, float touchY) {
         Layout layout = widget.getLayout();
         if (layout == null) return null;
 
-        int x = (int) event.getX() - widget.getTotalPaddingLeft() + widget.getScrollX();
-        int y = (int) event.getY() - widget.getTotalPaddingTop() + widget.getScrollY();
+        int x = (int) touchX - widget.getTotalPaddingLeft() + widget.getScrollX();
+        int y = (int) touchY - widget.getTotalPaddingTop() + widget.getScrollY();
 
         int line = layout.getLineForVertical(y);
         if (x < layout.getLineLeft(line) || x > layout.getLineRight(line)) return null;

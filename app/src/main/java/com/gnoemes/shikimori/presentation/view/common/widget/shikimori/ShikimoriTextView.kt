@@ -7,6 +7,7 @@ import android.graphics.drawable.Drawable
 import android.text.Layout
 import android.text.Spanned
 import android.util.AttributeSet
+import android.view.MotionEvent
 import androidx.appcompat.widget.AppCompatTextView
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.ShikimoriLinkMovementMethod
@@ -66,6 +67,19 @@ class ShikimoriTextView @JvmOverloads constructor(
         pictures = (text as? Spanned)?.getSpans(0, text.length, PictureSpan::class.java)?.toList().orEmpty()
         labels = (text as? Spanned)?.getSpans(0, text.length, SpoilerLabelSpan::class.java)?.toList().orEmpty()
         if (isAttachedToWindow) loadPictures()
+    }
+
+    /** Whether a tap at this point is for a link or a spoiler in the text. */
+    fun hasTapAt(x: Float, y: Float): Boolean = ShikimoriLinkMovementMethod.hasTapAt(this, x, y)
+
+    //Android gives the focus to a text that can be selected as the finger goes up on it. A tap on a link or a spoiler has no use
+    //for it, and the box the user types in would lose it (P15-T1 Q68); a long press asks for it by itself
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val isLinkTap = event.actionMasked == MotionEvent.ACTION_UP && !isFocused && hasTapAt(event.x, event.y)
+        if (isLinkTap) isFocusableInTouchMode = false
+        val isTaken = super.onTouchEvent(event)
+        if (isLinkTap) isFocusableInTouchMode = true
+        return isTaken
     }
 
     override fun onDraw(canvas: Canvas) {

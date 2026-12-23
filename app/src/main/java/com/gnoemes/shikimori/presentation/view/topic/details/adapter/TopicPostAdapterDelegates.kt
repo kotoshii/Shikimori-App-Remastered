@@ -17,6 +17,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTitleRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.RichTextRenderer
+import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
 import com.gnoemes.shikimori.presentation.view.topic.holders.TopicLinkedViewHolder
 import com.gnoemes.shikimori.presentation.view.topic.holders.TopicUserViewHolder
 import com.gnoemes.shikimori.utils.images.ImageLoader
@@ -61,11 +62,13 @@ class TopicTitleAdapterDelegate : AbsListItemAdapterDelegate<TopicTitleRow, Any,
 
 /**
  * One top-level part of the post, built when it scrolls in. One renderer serves every part of the post, so they
- * share the zoom gallery and what is opened ([stateOf] gives the post's state, kept by the adapter).
+ * share the zoom gallery and what is opened ([stateOf] gives the post's state, kept by the adapter). [quoter]: «Цитировать»
+ * for the words selected in it.
  */
 class TopicPostPartAdapterDelegate(
         private val imageLoader: ImageLoader,
         private val textListener: RichTextListener,
+        private val quoter: TextQuoter,
         private val stateOf: (RichText) -> RichTextState
 ) : AbsListItemAdapterDelegate<TopicPostPartRow, Any, TopicPostPartAdapterDelegate.ViewHolder>() {
 
@@ -79,7 +82,7 @@ class TopicPostPartAdapterDelegate(
         val root = holder.itemView as LinearLayout
         val state = stateOf(item.text)
         val renderer = renderer?.takeIf { it.state === state }
-                ?: RichTextRenderer(root.context, imageLoader, textListener, state).also { renderer = it }
+                ?: RichTextRenderer(root.context, imageLoader, textListener, state, quoter).also { renderer = it }
         root.removeAllViews()
         val shown = renderer.renderBlock(item.index, root)
         //the content view's gap between parts; none above the first, and none for a part that shows nothing,

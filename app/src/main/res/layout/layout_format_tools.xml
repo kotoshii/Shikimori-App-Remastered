@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The comment input's format buttons, which scroll sideways, and «Оффтоп», which stays (S9 §3.3): in the small input's
+     format row and in the full-screen one's. The chip is a 48 dp view around a 28 dp chip (SPEC.md, Chip): a fixed height
+     lets it stand 2 dp past the small one's 44 dp row on each side, where only its see-through tap margin is -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="6dp"
+    android:paddingEnd="0dp">
+
+    <HorizontalScrollView
+        android:id="@+id/formatScroll"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <!-- the buttons are put in by CommentInputViews, one per FormatButton -->
+        <LinearLayout
+            android:id="@+id/formatButtons"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal" />
+
+    </HorizontalScrollView>
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
+        android:background="?attr/colorFieldBorder" />
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/offtopicChip"
+        style="@style/ToggleChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
+        android:text="@string/comment_input_offtopic" />
+
+</LinearLayout>

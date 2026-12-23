@@ -1,8 +1,13 @@
 package com.gnoemes.shikimori.presentation.view.topic.details
 
 import com.arellomobile.mvp.viewstate.strategy.AddToEndSingleStrategy
+import com.arellomobile.mvp.viewstate.strategy.OneExecutionStateStrategy
 import com.arellomobile.mvp.viewstate.strategy.SkipStrategy
 import com.arellomobile.mvp.viewstate.strategy.StateStrategyType
+import com.gnoemes.shikimori.entity.comment.presentation.CommentAction
+import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
+import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragmentView
 
 interface TopicView : BaseFragmentView {
@@ -14,5 +19,31 @@ interface TopicView : BaseFragmentView {
     /** Back to the post, for a link to this topic in its own text; a tap, so not replayed. */
     @StateStrategyType(SkipStrategy::class)
     fun scrollToTop()
+
+    /** The comment input under the list, once the post is here (P15-T1, Q19 a); it shows itself only while signed in. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun showCommentInput(target: InputTarget)
+
+    /** The «Комментарий» sheet with these rows. Dropped without a view: it answers a tap. */
+    @StateStrategyType(SkipStrategy::class)
+    fun showCommentActions(commentId: Long, actions: List<CommentAction>)
+
+    //for the comment input. Once: the comment may have been loaded for it while the screen was away
+
+    @StateStrategyType(OneExecutionStateStrategy::class)
+    fun replyTo(reply: CommentReply, isToOfftopic: Boolean)
+
+    @StateStrategyType(OneExecutionStateStrategy::class)
+    fun quote(source: QuoteSource, quoted: String, isFromOfftopic: Boolean)
+
+    @StateStrategyType(OneExecutionStateStrategy::class)
+    fun editComment(commentId: Long)
+
+    @StateStrategyType(SkipStrategy::class)
+    fun copyLink(address: String)
+
+    /** Down to the last comment: the one just posted (P15-T1 Q24 a). */
+    @StateStrategyType(SkipStrategy::class)
+    fun scrollToEnd()
 
 }

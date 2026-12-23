@@ -51,6 +51,7 @@ class ShikimoriContentView @JvmOverloads constructor(
 
     private var imageLoader: ImageLoader? = null
     private var listener: RichTextListener? = null
+    private var quoter: TextQuoter? = null
 
     private var state: RichTextState? = null
     private var renderer: RichTextRenderer? = null
@@ -101,10 +102,14 @@ class ShikimoriContentView @JvmOverloads constructor(
         updateChevron()
     }
 
-    /** Once, by the holder: what loads the images, and who answers the taps (the screen's presenter). */
-    fun setup(imageLoader: ImageLoader?, listener: RichTextListener?) {
+    /**
+     * Once, by the holder: what loads the images, who answers the taps (the screen's presenter), and, where the text can be
+     * quoted, who takes the quote.
+     */
+    fun setup(imageLoader: ImageLoader?, listener: RichTextListener?, quoter: TextQuoter? = null) {
         this.imageLoader = imageLoader
         this.listener = listener
+        this.quoter = quoter
     }
 
     /**
@@ -126,7 +131,7 @@ class ShikimoriContentView @JvmOverloads constructor(
         this.state = state
         content.removeAllViews()
         built = 0
-        renderer = state?.takeIf { !it.text.isEmpty }?.let { RichTextRenderer(context, imageLoader, listener, it) }
+        renderer = state?.takeIf { !it.text.isEmpty }?.let { RichTextRenderer(context, imageLoader, listener, it, quoter) }
         //cut and closed, or not decided yet: the parts that fill the cut are built when it is measured (Clamp)
         if (!expandable || state?.isCut == false || state?.isExpanded == true) buildAll()
         clamp.requestLayout()

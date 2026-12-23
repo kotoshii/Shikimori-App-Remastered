@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.ImageView
 import com.bumptech.glide.Priority
 import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
@@ -17,6 +18,7 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.request.transition.Transition
 import com.gnoemes.shikimori.utils.images.blur.BlurTransformation
+import java.io.File
 import javax.inject.Inject
 
 class GlideImageLoader @Inject constructor(
@@ -81,6 +83,15 @@ class GlideImageLoader @Inject constructor(
                 .dontAnimate()
                 .listener(target)
                 .into(target)
+    }
+
+    override fun setPreparedPicture(image: ImageView, picture: File) {
+        GlideApp.with(image)
+                .asBitmap()
+                .load(picture)
+                .diskCacheStrategy(DiskCacheStrategy.NONE)
+                .centerCrop()
+                .into(image)
     }
 
     override fun clearImage(image: ImageView) {

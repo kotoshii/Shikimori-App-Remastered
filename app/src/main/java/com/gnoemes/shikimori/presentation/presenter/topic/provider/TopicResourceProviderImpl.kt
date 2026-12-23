@@ -13,6 +13,9 @@ class TopicResourceProviderImpl @Inject constructor(
     override val tierlistNamesFailed: String
         get() = context.getString(R.string.tierlist_names_failed)
 
+    override val commentDeleted: String
+        get() = context.getString(R.string.comment_deleted)
+
     override fun getListName(type: TopicListType): String = context.getString(type.nameRes)
 
     override fun getCommentsMoreText(limit: Int, diff: Int?): String {

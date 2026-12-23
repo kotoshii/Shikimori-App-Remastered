@@ -3,9 +3,16 @@ package com.gnoemes.shikimori.presentation.presenter.topic.details
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
+import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
+import com.gnoemes.shikimori.entity.comment.domain.Comment
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
+import com.gnoemes.shikimori.entity.comment.presentation.CommentAction
 import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
+import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
+import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.PlaceholderItem
@@ -26,6 +33,7 @@ import com.gnoemes.shikimori.presentation.presenter.topic.converter.CommentViewM
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicView
+import com.gnoemes.shikimori.utils.appendHostIfNeed
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
@@ -46,7 +54,8 @@ class TopicPresenter @Inject constructor(
         private val commentInteractor: CommentInteractor,
         private val converter: TopicViewModelConverter,
         private val resourceProvider: TopicResourceProvider,
-        private val commentConverter: CommentViewModelConverter
+        private val commentConverter: CommentViewModelConverter,
+        private val userInteractor: UserInteractor
 ) : BaseNetworkPresenter<TopicView>(), ViewController<CommentViewModel> {
 
     var id: Long = Constants.NO_ID
@@ -62,6 +71,16 @@ class TopicPresenter @Inject constructor(
     private var isPageLoading = false
     private var hasNoComments = false
 
+    //comments the input posted here, oldest first: shown after the loaded ones until a load brings them too
+    private var posted: List<CommentViewModel> = emptyList()
+
+    //what the user changed here since the comments were loaded: the paginator keeps its own copies of the pages, and gives
+    //the old ones again with every next page
+    private val edited = HashMap<Long, CommentViewModel>()
+    private val gone = HashSet<Long>()
+
+    private val commentLoad = loadSlot()
+
     private val progressRow = ProgressItem()
     private val placeholderRow = PlaceholderItem()
 
@@ -74,6 +93,8 @@ class TopicPresenter @Inject constructor(
     override fun initData() {
         super.initData()
 
+        edited.clear()
+        gone.clear()
         loadTopic()
         val paginator = paginator ?: PageOffsetPaginator(::loadComments, this).also { paginator = it }
         paginator.refresh()
@@ -95,7 +116,105 @@ class TopicPresenter @Inject constructor(
                 .appendLoadingLogic(viewState)
                 .doOnSuccess { (loaded, _) -> topic = loaded }
                 .doOnSuccess { (loaded, _) -> viewState.setTitle(loaded.forumName) }
-                .subscribe({ (_, item) -> post = item; showRows() }, this::processErrors)
+                .subscribe({ (_, item) -> post = item; showRows(); showCommentInput() }, this::processErrors)
+    }
+
+    //the input shows itself only while the user is signed in (P15-T1 Q29 a)
+    private fun showCommentInput() {
+        viewState.showCommentInput(InputTarget.Comments(CommentableType.TOPIC, id))
+    }
+
+    /**
+     * A comment the input posted: the newest, so last on the page, which shows the oldest first (P15-T1 Q24 a). Its
+     * HTML is read off the main thread, as the loaded ones are.
+     */
+    fun onCommentPosted(comment: Comment) = convert(comment) {
+        posted = posted + it
+        showRows()
+        viewState.scrollToEnd()
+    }
+
+    /** The user changed a comment: its row stays in its place, with the new text. */
+    fun onCommentEdited(comment: Comment) = convert(comment) {
+        edited[it.id] = it
+        showRows()
+    }
+
+    /** The comment to be changed is not on the server any more. */
+    fun onCommentGone(id: Long) {
+        gone += id
+        showRows()
+        viewState.showErrorMessage(resourceProvider.commentDeleted)
+    }
+
+    private fun convert(comment: Comment, onConverted: (CommentViewModel) -> Unit) {
+        Single.fromCallable { commentConverter.convertComment(comment) }
+                .subscribeOn(Schedulers.computation())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe({ onConverted(it) }, this::showErrorText)
+                .addToDisposables()
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE «КОММЕНТАРИЙ» SHEET (S7 §3.6, §4.3, §6.4), and «Цитировать» for the words selected in a text. Only for a signed-in
+    // user, checked at the tap: a page left open over a sign-out stays (P15-T1 Q29 a)
+    ///////////////////////////////////////////////////////////////////////////
+
+    fun onCommentClicked(comment: CommentViewModel) {
+        if (!canWrite()) return
+        viewState.showCommentActions(comment.id, CommentAction.values().filter { it != CommentAction.EDIT || comment.isEditable })
+    }
+
+    fun canWrite(): Boolean = userInteractor.isSignedIn()
+
+    fun onCommentAction(action: CommentAction, id: Long) {
+        when (action) {
+            CommentAction.REPLY -> withComment(id) { viewState.replyTo(CommentReply(it.id, it.userId, it.userData.user.nickname), it.isOfftopic) }
+            CommentAction.QUOTE -> withComment(id) { onCommentQuoted(it, it.body.orEmpty()) }
+            CommentAction.EDIT -> viewState.editComment(id)
+            CommentAction.COPY_LINK -> viewState.copyLink("/comments/$id".appendHostIfNeed())
+        }
+    }
+
+    /** [quoted]: the whole comment with its tags, or the words selected in it. */
+    fun onCommentQuoted(comment: CommentViewModel, quoted: String) = viewState.quote(
+            QuoteSource(isComment = true, id = comment.id, userId = comment.userId, nickname = comment.userData.user.nickname),
+            quoted,
+            comment.isOfftopic
+    )
+
+    /** The words selected in the topic's own post. */
+    fun onPostQuoted(quoted: String) = viewState.quote(
+            QuoteSource(isComment = false, id = topic.id, userId = topic.user.id, nickname = topic.user.nickname),
+            quoted,
+            isFromOfftopic = false
+    )
+
+    //not among the rows only for a sheet that Android brought back before they are loaded (S7 §6.4)
+    private fun withComment(id: Long, act: (CommentViewModel) -> Unit) {
+        val shown = shownComments().find { it.id == id }
+        if (shown != null) {
+            act(shown)
+            return
+        }
+        commentLoad.start {
+            commentInteractor.getComment(id)
+                    .observeOn(Schedulers.computation())
+                    .map { commentConverter.convertComment(it) }
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe({ act(it) }, {
+                        if ((it as? ServiceCodeException)?.serviceCode == HTTP_NOT_FOUND) viewState.showErrorMessage(resourceProvider.commentDeleted)
+                        else showErrorText(it)
+                    })
+        }
+    }
+
+    //oldest first
+    private fun shownComments(): List<CommentViewModel> {
+        val loaded = comments.mapTo(HashSet()) { it.id }
+        return (comments.asReversed() + posted.filterNot { it.id in loaded })
+                .filterNot { it.id in gone }
+                .map { edited[it.id] ?: it }
     }
 
     //the comments' HTML is read on a background thread (P8-T4 plan §3.2)
@@ -142,8 +261,9 @@ class TopicPresenter @Inject constructor(
             isFirstPageLoading || isPageLoading -> rows.add(progressRow)
             comments.isNotEmpty() -> moreText(post.commentsCount)?.let { rows.add(CommentsMoreRow(it)) }
         }
-        if (hasNoComments) rows.add(placeholderRow)
-        rows.addAll(comments.asReversed())
+        val shown = shownComments()
+        if (shown.isEmpty() && (hasNoComments || gone.isNotEmpty())) rows.add(placeholderRow)
+        rows.addAll(shown)
         viewState.showRows(rows)
     }
 
@@ -200,5 +320,9 @@ class TopicPresenter @Inject constructor(
     //«Загрузить еще…» comes back as the way to ask for the page again
     override fun showPageError(show: Boolean, throwable: Throwable?) {
         throwable?.let { showError(it) }
+    }
+
+    private companion object {
+        const val HTTP_NOT_FOUND = 404
     }
 }

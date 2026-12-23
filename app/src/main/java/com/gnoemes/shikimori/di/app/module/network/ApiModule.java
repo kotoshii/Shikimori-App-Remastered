@@ -4,13 +4,17 @@ import com.gnoemes.shikimori.data.network.AnimeApi;
 import com.gnoemes.shikimori.data.network.AuthApi;
 import com.gnoemes.shikimori.data.network.CalendarApi;
 import com.gnoemes.shikimori.data.network.CommentApi;
+import com.gnoemes.shikimori.data.network.CommentWriteApi;
 import com.gnoemes.shikimori.data.network.MangaApi;
+import com.gnoemes.shikimori.data.network.ShikiEditorApi;
 import com.gnoemes.shikimori.data.network.ShikicinemaVideoApi;
 import com.gnoemes.shikimori.data.network.RolesApi;
 import com.gnoemes.shikimori.data.network.TopicApi;
 import com.gnoemes.shikimori.data.network.UserApi;
+import com.gnoemes.shikimori.data.network.UserImageApi;
 import com.gnoemes.shikimori.data.network.VideoApi;
 import com.gnoemes.shikimori.di.app.annotations.AuthCommonApi;
+import com.gnoemes.shikimori.di.app.annotations.AuthWriteApi;
 
 import javax.inject.Singleton;
 
@@ -65,6 +69,25 @@ public interface ApiModule {
     //without it their members could not read them either (BUGS #116)
     static CommentApi bindCommentsApi(@AuthCommonApi Retrofit retrofit) {
         return retrofit.create(CommentApi.class);
+    }
+
+    @Singleton
+    @Provides
+    static CommentWriteApi bindCommentWriteApi(@AuthWriteApi Retrofit retrofit) {
+        return retrofit.create(CommentWriteApi.class);
+    }
+
+    @Singleton
+    @Provides
+    static UserImageApi bindUserImageApi(@AuthWriteApi Retrofit retrofit) {
+        return retrofit.create(UserImageApi.class);
+    }
+
+    @Singleton
+    @Provides
+    //with the token: the preview is a POST, and the site's CSRF check lets one through only with it
+    static ShikiEditorApi bindShikiEditorApi(@AuthCommonApi Retrofit retrofit) {
+        return retrofit.create(ShikiEditorApi.class);
     }
 
     @Singleton

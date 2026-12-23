@@ -36,6 +36,7 @@ class CommentViewModelConverterImpl @Inject constructor(
                 it.commentableId,
                 it.commentableType,
                 userData,
+                it.body,
                 content,
                 it.isOfftopic,
                 it.isSummary,

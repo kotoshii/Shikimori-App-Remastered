@@ -9,17 +9,24 @@ import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
+import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
 import com.gnoemes.shikimori.presentation.view.topic.holders.TopicUserViewHolder
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
-/** A comment on the topic page; [stateOf] gives what the user opened in it, kept by the list (TopicAdapter). */
+/**
+ * A comment on the topic page; [stateOf] gives what the user opened in it, kept by the list (TopicAdapter). A tap on its plain
+ * words or empty space is [onCommentClicked]; on a cut text it opens the text, as everywhere (P15-T1 Q63, Q64).
+ */
 class CommentAdapterDelegate(
         private val imageLoader: ImageLoader,
         private val navigationCallback: (Type, Long) -> Unit,
         private val textListener: RichTextListener,
-        private val stateOf: (CommentViewModel) -> RichTextState
+        private val stateOf: (CommentViewModel) -> RichTextState,
+        private val onCommentClicked: (CommentViewModel) -> Unit,
+        private val canQuote: () -> Boolean,
+        private val onCommentQuoted: (CommentViewModel, String) -> Unit
 ) : AbsListItemAdapterDelegate<CommentViewModel, Any, CommentAdapterDelegate.ViewHolder>() {
 
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean =
@@ -41,7 +48,8 @@ class CommentAdapterDelegate(
         private val userHolder by lazy { TopicUserViewHolder(binding.userLayout.root, imageLoader, navigationCallback) }
 
         init {
-            binding.contentView.setup(imageLoader, textListener)
+            binding.contentView.setup(imageLoader, textListener, TextQuoter(canQuote) { onCommentQuoted(item, it) })
+            binding.root.onFreeTap = { onCommentClicked(item) }
         }
 
         fun bind(item: CommentViewModel) {

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The preview in the comment input's box (S9 §3.2): the box's corners and the ring it has while it is used, filled as
+     a quote is. The ring is the error colour as long as the box's own would be (bg_text_input_box). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:state_activated="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <solid android:color="?attr/colorTextBlockBackground" />
+            <stroke android:width="1dp" android:color="?attr/colorError" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <solid android:color="?attr/colorTextBlockBackground" />
+            <stroke android:width="1dp" android:color="?attr/colorSecondary" />
+        </shape>
+    </item>
+
+</selector>

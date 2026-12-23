@@ -2,10 +2,15 @@ package com.gnoemes.shikimori.presentation.view.main
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.Handler
 import android.util.Log
+import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.view.WindowManager
 import android.widget.Toast
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import com.arellomobile.mvp.presenter.InjectPresenter
@@ -32,11 +37,15 @@ import ru.terrakok.cicerone.commands.Command
 import ru.terrakok.cicerone.commands.Replace
 import javax.inject.Inject
 
-class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterProvider {
+class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterProvider, KeyboardHost {
 
     companion object {
         /** Set by the "Изменения" action of the update notification. */
         const val EXTRA_SHOW_CHANGELOG = "EXTRA_SHOW_CHANGELOG"
+
+        //the part of the screen's height the window loses to an open keyboard at least; the navigation bar is less
+        //than a tenth, a keyboard about a third or more (inferred)
+        private const val KEYBOARD_SHARE = 0.15
     }
 
     @InjectPresenter
@@ -215,6 +224,74 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
     ///////////////////////////////////////////////////////////////////////////
     // MVP
     ///////////////////////////////////////////////////////////////////////////
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE KEYBOARD, FOR A SCREEN WITH THE COMMENT INPUT (S9 §6.6)
+    ///////////////////////////////////////////////////////////////////////////
+
+    override val overlayParent: ViewGroup
+        get() = binding.root
+
+    //the bottom margin the tabs keep for the bottom bar, read before it is first taken away
+    private var tabsBottomMargin: Int? = null
+
+    private var isKeyboardShown = false
+    private var onKeyboardClosed: (() -> Unit)? = null
+
+    private val keyboardListener = ViewTreeObserver.OnGlobalLayoutListener {
+        val open = isKeyboardOpen()
+        if (showBottomBar(!open)) skipFrame()
+        if (isKeyboardShown && !open) onKeyboardClosed?.invoke()
+        isKeyboardShown = open
+    }
+
+    //this app has no keyboard signal of its own (its androidx core is older than the insets' keyboard type): with
+    //adjustResize the window shrinks by the keyboard, so a window much shorter than the screen means it is open
+    override fun followKeyboard(onClosed: () -> Unit) {
+        val observer = window.decorView.viewTreeObserver
+        observer.removeOnGlobalLayoutListener(keyboardListener)
+        onKeyboardClosed = onClosed
+        isKeyboardShown = false
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        observer.addOnGlobalLayoutListener(keyboardListener)
+    }
+
+    override fun stopFollowingKeyboard() {
+        window.decorView.viewTreeObserver.removeOnGlobalLayoutListener(keyboardListener)
+        onKeyboardClosed = null
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
+        showBottomBar(true)
+    }
+
+    //the layout just made has the bottom bar as it was: drawn, it showed the comment input a bar's height off its place for one
+    //frame (P15-T1 Q61). The next layout, with the bar changed, is the one drawn
+    private fun skipFrame() {
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                decor.viewTreeObserver.removeOnPreDrawListener(this)
+                return false
+            }
+        })
+    }
+
+    private fun isKeyboardOpen(): Boolean {
+        val root = window.decorView
+        val visible = Rect().also { root.getWindowVisibleDisplayFrame(it) }
+        return root.height - visible.bottom > root.height * KEYBOARD_SHARE
+    }
+
+    /** False when the bar is so already. */
+    private fun showBottomBar(show: Boolean): Boolean {
+        val bar = binding.bottomNav.root
+        if (bar.isVisible() == show) return false
+        val tabs = binding.activityContainer.root
+        val margin = tabsBottomMargin ?: (tabs.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin.also { tabsBottomMargin = it }
+        bar.visibleIf { show }
+        binding.bottomNavLine.visibleIf { show }
+        tabs.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = if (show) margin else 0 }
+        return true
+    }
 
     override fun setTitle(title: String) = Unit
 

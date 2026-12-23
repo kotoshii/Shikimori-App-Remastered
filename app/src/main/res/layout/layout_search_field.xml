@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The design system's Field `search` (SPEC §5.6): the box of a text field with a magnifier in it, and a ✕ once there is text -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <EditText
+        android:id="@+id/searchBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_text_input_box"
+        android:hint="@string/common_search"
+        android:imeOptions="actionSearch|flagNoExtractUi"
+        android:inputType="text"
+        android:minHeight="44dp"
+        android:paddingStart="40dp"
+        android:paddingTop="11dp"
+        android:paddingEnd="44dp"
+        android:paddingBottom="11dp"
+        android:saveEnabled="false"
+        android:singleLine="true"
+        android:textColor="?attr/colorOnSurface"
+        android:textColorHint="?attr/colorOnPrimarySecondary"
+        android:textSize="14sp"
+        tools:ignore="Autofill" />
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="12dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_search"
+        app:tint="?attr/colorOnPrimarySecondary"
+        app:tintMode="src_in" />
+
+    <ImageButton
+        android:id="@+id/searchClear"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="end|center_vertical"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/common_clear"
+        android:padding="12dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_close"
+        android:visibility="gone"
+        app:tint="?attr/colorOnPrimary"
+        app:tintMode="src_in"
+        tools:visibility="visible" />
+</FrameLayout>

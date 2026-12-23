@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.utils.network
 
 import okhttp3.Interceptor
+import okhttp3.MultipartBody
 import okhttp3.Response
 import java.util.ArrayDeque
 import java.util.concurrent.TimeUnit
@@ -44,11 +45,14 @@ class ShikimoriRateLimiter @Inject constructor() : Interceptor {
      * browser's sign-in pages too, which this limiter cannot see (BUGS #71). shikimori's limiter turns
      * the request away before handling it, so it is sent once more, a second later - in the next
      * one-second window - even a write. A second 429 is the caller's.
+     *
+     * Not an upload: shikimori limits those by themselves too, for longer than a second, so the whole picture would only
+     * go out twice, and its row would show the upload start over (P15-T1 Q42).
      */
     override fun intercept(chain: Interceptor.Chain): Response {
         awaitSlot()
         val response = chain.proceed(chain.request())
-        if (response.code() != HTTP_TOO_MANY_REQUESTS) return response
+        if (response.code() != HTTP_TOO_MANY_REQUESTS || chain.request().body() is MultipartBody) return response
 
         response.close()
         sleep(RETRY_DELAY_NANOS)

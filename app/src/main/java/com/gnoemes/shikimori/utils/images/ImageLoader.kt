@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.ImageView
+import java.io.File
 
 interface ImageLoader {
 
@@ -20,6 +21,9 @@ interface ImageLoader {
     fun setBlurredImage(image : ImageView, url : String?,  radius : Int = 25, sampling : Int = 1)
 
     fun setBlurredCircleImage(image : ImageView, url : String?, radius : Int = 25, sampling : Int = 1)
+
+    /** A picture of the user's made ready for the upload (`UploadPictureStore`); no other copy of it is kept on the disk. */
+    fun setPreparedPicture(image: ImageView, picture: File)
 
     fun clearImage(image: ImageView)
 

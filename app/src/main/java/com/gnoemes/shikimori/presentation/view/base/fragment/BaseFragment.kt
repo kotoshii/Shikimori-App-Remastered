@@ -161,7 +161,11 @@ abstract class BaseFragment<Presenter : BasePresenter<View>, View : BaseNetworkV
     // MVP
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun onBackPressed() = getPresenter().onBackPressed()
+    //a part of this screen that is a fragment of its own may take the phone's back first (the full-screen comment input)
+    override fun onBackPressed() {
+        val isTaken = childFragmentManager.fragments.any { it is BackButtonListener && it.onBackPressed() }
+        if (!isTaken) getPresenter().onBackPressed()
+    }
 
     override fun setTitle(title: String) {
         screenToolbar?.title = title

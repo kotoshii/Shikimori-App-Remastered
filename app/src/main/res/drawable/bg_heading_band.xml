@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The site's grey band behind headings 4 and 5, for their rows in the «Заголовок» sheet (S9 §3.3): a 4 dp bar at the
+     left. The text's padding is the band's -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:width="4dp"
+        android:gravity="start|fill_vertical">
+        <shape android:shape="rectangle">
+            <corners
+                android:bottomLeftRadius="2dp"
+                android:topLeftRadius="2dp" />
+            <solid android:color="?attr/colorFieldBorder" />
+        </shape>
+    </item>
+
+    <item android:left="4dp">
+        <shape android:shape="rectangle">
+            <corners
+                android:bottomRightRadius="2dp"
+                android:topRightRadius="2dp" />
+            <padding
+                android:left="12dp"
+                android:right="8dp" />
+            <solid android:color="?attr/colorTextBlockBackground" />
+        </shape>
+    </item>
+
+</layer-list>

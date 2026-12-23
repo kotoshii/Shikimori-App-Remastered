@@ -13,12 +13,10 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.MoreLink
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Rating
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Style
-import com.gnoemes.shikimori.entity.common.presentation.richtext.TopicEntry
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Video
 import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import okhttp3.HttpUrl
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -216,46 +214,7 @@ internal class HtmlContentReader(
             val nickname = el.attr("title").ifEmpty { el.text() }.trim()
             if (nickname.isNotEmpty()) return LinkTarget.UserByNickname(nickname)
         }
-        return urlTarget(el.attr("href").ifEmpty { el.attr("data-href") }, el.text())
-    }
-
-    /**
-     * A link by its address alone: some links carry no ids (BB_CODES.md §8), so a site page is read from its
-     * path. [text] is the link's own text, which names a studio.
-     */
-    private fun urlTarget(href: String, text: String? = null): LinkTarget? {
-        val trimmed = href.trim()
-        if (trimmed.isEmpty()) return null
-        //the site renders `[url=mailto:…]` as `http://mailto:…` (BB_CODES.md §6)
-        if (trimmed.startsWith(BROKEN_MAILTO)) return LinkTarget.Web("mailto:" + trimmed.removePrefix(BROKEN_MAILTO))
-        val url = trimmed.appendHostIfNeed()
-        val parsed = HttpUrl.parse(url) ?: return LinkTarget.Web(url)
-        if (!SHIKIMORI_HOST.matches(parsed.host())) return LinkTarget.Web(url)
-        val path = parsed.encodedPath()
-        ENTITY_PATH.matchEntire(path)?.let { match ->
-            val id = match.groupValues[2].toLongOrNull()
-            if (id != null) return LinkTarget.Screen(PATH_TYPES.getValue(match.groupValues[1]), id)
-        }
-        (TOPIC_PATH.matchEntire(path) ?: FORUM_TOPIC_PATH.matchEntire(path) ?: CLUB_TOPIC_PATH.matchEntire(path))?.let { match ->
-            match.groupValues[1].toLongOrNull()?.let { return LinkTarget.Screen(Type.TOPIC, it) }
-        }
-        ENTRY_TOPIC_PATHS.forEach { (pattern, entry) ->
-            pattern.matchEntire(path)?.let { match ->
-                match.groupValues[1].toLongOrNull()?.let { return LinkTarget.EntryTopic(entry, it, url) }
-            }
-        }
-        TIERLIST_PATH.matchEntire(path)?.let { match ->
-            match.groupValues[1].toLongOrNull()?.let { return LinkTarget.Tierlist(it, match.groupValues[2].toLongOrNull()) }
-        }
-        COMMENT_PATH.matchEntire(path)?.let { match ->
-            match.groupValues[1].toLongOrNull()?.let { return LinkTarget.Screen(Type.COMMENT, it) }
-        }
-        STUDIO_PATH.matchEntire(path)?.let { match ->
-            //a bare address shows itself as the text, which is no name
-            val name = text?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("/") && !it.contains("://") }
-            match.groupValues[1].toLongOrNull()?.let { return LinkTarget.Studio(it, name) }
-        }
-        return LinkTarget.Web(url)
+        return SiteLinks.target(el.attr("href").ifEmpty { el.attr("data-href") }, el.text())
     }
 
     // Images and video
@@ -423,7 +382,7 @@ internal class HtmlContentReader(
         val id = el.id().toLongOrNull() ?: el.attr("data-track_user_rate").substringAfterLast(':').toLongOrNull()
         val type = CARD_TYPES.entries.firstOrNull { el.hasClass(it.key) }?.value
         val cover = el.selectFirst("a.cover")
-        val target = if (type != null && id != null) LinkTarget.Screen(type, id) else cover?.attr("href")?.let { urlTarget(it) }
+        val target = if (type != null && id != null) LinkTarget.Screen(type, id) else cover?.attr("href")?.let { SiteLinks.target(it) }
         val img = el.selectFirst("img")
         val title = el.selectFirst(".title")?.let { if (it.hasNameSpans()) names(it) else it.text() }
                 ?: img?.attr("alt").orEmpty()
@@ -433,7 +392,7 @@ internal class HtmlContentReader(
     }
 
     private fun more(el: Element): MoreLink? {
-        val target = urlTarget(el.attr("href")) ?: return null
+        val target = SiteLinks.target(el.attr("href")) ?: return null
         val text = el.selectFirst(".inner")?.ownText()?.trim().orEmpty().ifEmpty { el.text().trim() }
         return MoreLink(text, target)
     }
@@ -695,38 +654,12 @@ internal class HtmlContentReader(
                 "anime" to Type.ANIME, "manga" to Type.MANGA, "ranobe" to Type.RANOBE,
                 "character" to Type.CHARACTER, "person" to Type.PERSON, "user" to Type.USER, "comment" to Type.COMMENT
         )
-        val PATH_TYPES = mapOf(
-                "animes" to Type.ANIME, "mangas" to Type.MANGA, "ranobe" to Type.RANOBE,
-                "characters" to Type.CHARACTER, "people" to Type.PERSON
-        )
         val CARD_TYPES = linkedMapOf(
                 "c-anime" to Type.ANIME, "c-manga" to Type.MANGA, "c-ranobe" to Type.RANOBE,
                 "c-character" to Type.CHARACTER, "c-person" to Type.PERSON
         )
         val VIDEO_NON_HOST_CLASSES = setOf("b-video", "unprocessed", "to-process")
 
-        val SHIKIMORI_HOST = Regex("(www\\.)?shikimori\\.(io|one|me|org)")
-        //a title's or a person's own page only (a letter before the id is a DMCA prefix); of its sub-pages, a
-        //critique and a review are topics (ENTRY_TOPIC_PATHS), the rest open in the browser
-        val ENTITY_PATH = Regex("/(animes|mangas|ranobe|characters|people)/[a-z]?(\\d+)(-[^/]*)?/?")
-        val FORUM_TOPIC_PATH = Regex("/forum/(?:[^/]+/)+(\\d+)(-[^/]*)?/?")
-        val TOPIC_PATH = Regex("/topics/(\\d+)(-[^/]*)?/?")
-        //a club's topic: the site shows it inside the club's page, but it is a topic (`lib/routing.rb` topic_url,
-        //`Clubs::ClubTopicsController#show`). The club itself and its pages (`/clubs/<id>/pages/<id>`) are not
-        val CLUB_TOPIC_PATH = Regex("/clubs/[^/]+/topics/(\\d+)(-[^/]*)?/?")
-        //the pages the site builds from the entry's topic (BB_CODES.md §4); the id is the entry's, not the topic's
-        val ENTRY_TOPIC_PATHS = listOf(
-                Regex("/collections/(\\d+)(-[^/]*)?/?") to TopicEntry.COLLECTION,
-                Regex("/articles/(\\d+)(-[^/]*)?/?") to TopicEntry.ARTICLE,
-                Regex("/(?:animes|mangas|ranobe)/[a-z]?\\d+(?:-[^/]*)?/critiques/(\\d+)/?") to TopicEntry.CRITIQUE,
-                Regex("/(?:animes|mangas|ranobe)/[a-z]?\\d+(?:-[^/]*)?/reviews/(\\d+)/?") to TopicEntry.REVIEW
-        )
-        //its own page, or one with the board of a user, whose id comes last
-        val TIERLIST_PATH = Regex("/tierlists/(\\d+)(?:-[^/]*)?(?:/(\\d+))?/?")
-        val COMMENT_PATH = Regex("/comments/(\\d+)/?")
-        val STUDIO_PATH = Regex("/animes/studio/(\\d+)(-[^/]*)?/?")
-
-        const val BROKEN_MAILTO = "http://mailto:"
         const val MAIN_HOST = "https://shikimori.io/"
         val OLD_STATIC_HOST = Regex("^https?://(desu|dere|moe|kawai|nyaa)\\.shikimori\\.(me|one|org)/(?=system/)")
     }

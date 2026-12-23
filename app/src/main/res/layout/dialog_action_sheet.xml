@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rows of an action sheet (ActionSheet), under the shared sheet bar: 8 dp above the first, 16 dp under the last
+     with the bar's own 8. It scrolls where the screen is too low for it (a phone on its side) -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/actionRows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp" />
+
+</androidx.core.widget.NestedScrollView>

@@ -236,8 +236,10 @@
         <item name="chipEndPadding">8dp</item>
     </style>
 
-    <!--the design system's plain chip (SPEC §5.2): an action that is not the main one, with its icon in grey-->
+    <!--the design system's plain chip (SPEC §5.2): an action that is not the main one, with its icon in grey. Its fill is
+    see-through with no surface under it, so no shadow when pressed: it showed inside the chip (P15-T1 Q60)-->
     <style name="PlainChipStyle" parent="Widget.MaterialComponents.Chip.Action">
+        <item name="android:stateListAnimator">@null</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="chipBackgroundColor">?attr/colorChipBackground</item>
         <item name="chipStrokeColor">?attr/colorChipBorder</item>
@@ -264,6 +266,20 @@
         <item name="closeIconStartPadding">2dp</item>
         <item name="closeIconEndPadding">2dp</item>
         <item name="chipEndPadding">8dp</item>
+    </style>
+
+    <!--a plain chip that toggles, `isSelected` while on (SPEC §5.2): the plain look while off, FilterChipStyle's 12% accent while on.
+    Drawn 28 dp in its 48 dp view, 13 sp, 10 dp at the sides: the comment input's «Оффтоп» (S9 §3.3)-->
+    <style name="ToggleChipStyle" parent="PlainChipStyle">
+        <item name="android:textColor">@color/selector_switch_chip_text_color</item>
+        <item name="android:textSize">13sp</item>
+        <item name="chipBackgroundColor">@color/selector_toggle_chip_background_color</item>
+        <item name="chipStrokeColor">@color/selector_toggle_chip_stroke_color</item>
+        <item name="chipMinHeight">28dp</item>
+        <item name="chipStartPadding">10dp</item>
+        <item name="textStartPadding">0dp</item>
+        <item name="textEndPadding">0dp</item>
+        <item name="chipEndPadding">10dp</item>
     </style>
 
     <!--the design system's `switch` chip (SPEC §5.2): one of two or three that change what the page shows. The chosen one is

@@ -1,7 +1,9 @@
 package com.gnoemes.shikimori.presentation.view.topic.details
 
+import android.content.ClipData
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
@@ -9,17 +11,31 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.FragmentTopicBinding
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.comment.presentation.CommentAction
+import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
+import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
+import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
+import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
+import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.presentation.presenter.topic.details.TopicPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.presentation.view.comment.CommentActionsSheet
+import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment
+import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputHost
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAdapter
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.NoAutoScrollLayoutManager
+import com.google.android.material.appbar.AppBarLayout
 import javax.inject.Inject
 
-/** A topic: its post and its comments, as one list (TopicAdapter, rows from TopicPresenter). */
-class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView {
+/**
+ * A topic: its post and its comments, as one list (TopicAdapter, rows from TopicPresenter), and under it the comment
+ * input for a signed-in user (P15-T1; P15-T5 reworks the page around it).
+ */
+class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, CommentInputHost, CommentActionsSheet.Callback {
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -45,7 +61,9 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView {
     //kept with the fragment, not its view: what the user opened in each text stays while the view is rebuilt
     //(a page opened over this one, then back)
     private val topicAdapter by lazy {
-        TopicAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter(), getPresenter()::onMoreClicked)
+        val presenter = getPresenter()
+        TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onMoreClicked, presenter::onCommentClicked,
+                presenter::canWrite, presenter::onCommentQuoted, presenter::onPostQuoted)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -53,6 +71,9 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView {
 
         screenToolbar?.addBackButton { getPresenter().onBackPressed() }
         screenToolbar?.title = null
+        //never slides away: the list below does not move it (nested scrolling off), so once Material hid it to make room for
+        //the focused comment box, as on a rotation with the keyboard open, nothing brought it back (P15-T1 Q40)
+        (screenToolbar?.layoutParams as? AppBarLayout.LayoutParams)?.scrollFlags = 0
 
         with(binding.recyclerView) {
             adapter = topicAdapter
@@ -100,6 +121,82 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView {
 
     override fun showContent(show: Boolean) {
         binding.recyclerView.visibleIf { show }
+        binding.commentInputContainer.visibleIf { show && commentInput != null }
+    }
+
+    private val commentInput: CommentInputFragment?
+        get() = childFragmentManager.findFragmentById(R.id.commentInputContainer) as? CommentInputFragment
+
+    //once: the fragment manager brings the input back by itself after a rotation or with the page from the back stack
+    override fun showCommentInput(target: InputTarget) {
+        if (commentInput == null) {
+            childFragmentManager.beginTransaction()
+                    .add(R.id.commentInputContainer, CommentInputFragment.newInstance(target))
+                    .commitNow()
+        }
+        binding.commentInputContainer.visible()
+    }
+
+    //after the rows are laid out; from far up a jump to near the end first, as scrollToTop does
+    override fun scrollToEnd() {
+        val list = binding.recyclerView
+        list.post {
+            val last = (list.adapter?.itemCount ?: 0) - 1
+            if (last < 0) return@post
+            val shown = (list.layoutManager as LinearLayoutManager).findLastVisibleItemPosition()
+            if (last - shown > NEAR_TOP) list.scrollToPosition(last - NEAR_TOP)
+            list.post { list.smoothScrollToPosition(last) }
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE COMMENT INPUT
+    ///////////////////////////////////////////////////////////////////////////
+
+    //no «отправляется…» row on this page: the input locks while it sends (P15-T1 Q26 a)
+    override fun onPostPending(post: PendingPost) = Unit
+
+    override fun onPostDone(result: PostResult) {
+        if (result !is PostResult.Comment) return
+        if (result.editOf == null) getPresenter().onCommentPosted(result.comment) else getPresenter().onCommentEdited(result.comment)
+    }
+
+    //the input shows why, but for a comment to be changed that is gone: that is the list's
+    override fun onPostFailed(failure: PostFailure) {
+        failure.editOf?.takeIf { failure.targetGone }?.let { getPresenter().onCommentGone(it) }
+    }
+
+    override fun showCommentActions(commentId: Long, actions: List<CommentAction>) {
+        if (childFragmentManager.findFragmentByTag(CommentActionsSheet.TAG) != null) return
+        commentInput?.makeWayForSheet()
+        CommentActionsSheet.newInstance(commentId, actions).show(childFragmentManager, CommentActionsSheet.TAG)
+    }
+
+    //a comment that a text mentions, by a link in it
+    override fun showComment(id: Long, shownTopicId: Long?) {
+        commentInput?.makeWayForSheet()
+        super<BaseFragment>.showComment(id, shownTopicId)
+    }
+
+    override fun onCommentAction(action: CommentAction, commentId: Long) = getPresenter().onCommentAction(action, commentId)
+
+    override fun replyTo(reply: CommentReply, isToOfftopic: Boolean) {
+        commentInput?.reply(reply, isToOfftopic)
+    }
+
+    override fun quote(source: QuoteSource, quoted: String, isFromOfftopic: Boolean) {
+        commentInput?.quote(source, quoted, isFromOfftopic)
+    }
+
+    override fun editComment(commentId: Long) {
+        commentInput?.edit(commentId)
+    }
+
+    //the toast always: Android's own does not show for this app (SeriesFragment.copyHostingUrl)
+    override fun copyLink(address: String) {
+        val context = context ?: return
+        context.clipboardManager().setPrimaryClip(ClipData.newPlainText(getString(R.string.comment_title), address))
+        Toast.makeText(context, R.string.series_link_copied, Toast.LENGTH_SHORT).show()
     }
 
 }

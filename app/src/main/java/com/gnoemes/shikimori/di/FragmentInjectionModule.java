@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.di;
 
 import com.gnoemes.shikimori.di.anime.AnimeModule;
 import com.gnoemes.shikimori.di.base.scopes.BottomChildScope;
+import com.gnoemes.shikimori.di.comment.input.CommentInputModule;
 import com.gnoemes.shikimori.di.calendar.CalendarModule;
 import com.gnoemes.shikimori.di.character.CharacterModule;
 import com.gnoemes.shikimori.di.chronology.ChronologyModule;
@@ -10,6 +11,7 @@ import com.gnoemes.shikimori.di.comment.CommentModule;
 import com.gnoemes.shikimori.di.favorites.FavoritesModule;
 import com.gnoemes.shikimori.di.friends.FriendsModule;
 import com.gnoemes.shikimori.di.home.HomeModule;
+import com.gnoemes.shikimori.di.link.LinkSheetModule;
 import com.gnoemes.shikimori.di.manga.MangaModule;
 import com.gnoemes.shikimori.di.person.PersonModule;
 import com.gnoemes.shikimori.di.rate.RateModule;
@@ -54,6 +56,9 @@ import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersF
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.results.TierlistResultsFragment;
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment;
+import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment;
+import com.gnoemes.shikimori.presentation.view.comment.input.SmileySheet;
+import com.gnoemes.shikimori.presentation.view.link.LinkSheet;
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment;
 import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment;
 import com.gnoemes.shikimori.presentation.view.user.UserFragment;
@@ -108,6 +113,19 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = TopicModule.class)
     TopicFragment topicFragment();
+
+    //the comment input, a child fragment of the screens that show it (P15-T1)
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = CommentInputModule.class)
+    CommentInputFragment commentInputFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector
+    SmileySheet smileySheet();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = LinkSheetModule.class)
+    LinkSheet linkSheet();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = TierlistsModule.class)

@@ -33,6 +33,14 @@ class ErrorProcessing<T> {
         return Maybe.error { throwProcessException(throwable) }
     }
 
+    /** The app's exception for [throwable], the one the error handler would emit, as a value. */
+    fun processed(throwable: Throwable): Throwable =
+            try {
+                throwProcessException(throwable)
+            } catch (e: Throwable) {
+                e
+            }
+
     @Throws(TitleException::class, NetworkException::class, ServiceCodeException::class, ContentException::class)
     internal fun throwProcessException(throwable: Throwable): Throwable {
         //before the other connection errors: it is an IOException too
