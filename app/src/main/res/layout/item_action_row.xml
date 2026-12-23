@@ -51,4 +51,15 @@
 
     </LinearLayout>
 
+    <ImageButton
+        android:id="@+id/actionButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:tint="?attr/colorOnPrimarySecondary"
+        android:tintMode="src_in"
+        android:visibility="gone"
+        tools:ignore="ContentDescription"
+        tools:src="@drawable/ic_close" />
+
 </LinearLayout>
