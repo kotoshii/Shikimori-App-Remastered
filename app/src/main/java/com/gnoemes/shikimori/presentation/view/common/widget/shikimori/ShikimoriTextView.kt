@@ -68,6 +68,9 @@ class ShikimoriTextView @JvmOverloads constructor(
         if (isAttachedToWindow) loadPictures()
     }
 
+    /** Whether a tap at this point is for a link or a spoiler in the text. */
+    fun hasTapAt(x: Float, y: Float): Boolean = ShikimoriLinkMovementMethod.hasTapAt(this, x, y)
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (pictures.isEmpty() && labels.isEmpty()) return
