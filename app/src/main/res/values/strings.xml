@@ -690,6 +690,7 @@
     <string name="comment_deleted">Комментарий удалён.</string>
     <string name="comment_open_topic">Открыть обсуждение</string>
     <string name="comment_open_profile">Открыть профиль</string>
+    <string name="comment_action_quote">Цитировать</string>
     <!--a spoiler's label when the text gives none, as on the site-->
     <string name="spoiler_label">спойлер</string>
     <!--a poll in a post: the app cannot show it, the link opens the post on the site-->

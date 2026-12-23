@@ -2,4 +2,6 @@
 <resources>
     <!--a picture view's own look, noted by PictureTarget-->
     <item name="picture_original" type="id" />
+    <!--«Цитировать» in the menu of the words selected in user text, TextQuoter-->
+    <item name="menu_quote" type="id" />
 </resources>

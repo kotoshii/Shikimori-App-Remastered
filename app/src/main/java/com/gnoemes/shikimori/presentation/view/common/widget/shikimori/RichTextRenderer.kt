@@ -67,7 +67,8 @@ class RichTextRenderer(
         private val context: Context,
         private val imageLoader: ImageLoader?,
         private val listener: RichTextListener?,
-        val state: RichTextState
+        val state: RichTextState,
+        private val quoter: TextQuoter? = null
 ) {
 
     private val text: RichText = state.text
@@ -284,6 +285,7 @@ class RichTextRenderer(
             typeface = Typeface.MONOSPACE
             setTextColor(ContextCompat.getColor(context, R.color.text_code_block))
             setTextIsSelectable(true)
+            quoter?.addTo(this)
         }, FrameLayout.LayoutParams(WRAP, WRAP))
     }
 
@@ -455,6 +457,7 @@ class RichTextRenderer(
         imageLoader = this@RichTextRenderer.imageLoader
         layoutParams = matchWidth()
         gravity = align
+        quoter?.addTo(this)
         look?.invoke(this)
     }
 
