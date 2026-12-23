@@ -22,6 +22,7 @@ import javax.inject.Inject
  * - 422: the server's messages, one per line. Comments send `{"errors": [...]}`, uploads a plain array.
  * - 403: the server's `message`.
  * - 404: what was written to is gone.
+ * - 429 with the server's words, a plain array: its limit on this very action, as on uploads. Without them, a failure.
  * - anything else, and a request that got no answer: a failure, with the app's usual text.
  *
  * A message the user cannot use (an English stock line) is dropped, and the app's text is shown instead.
@@ -41,6 +42,7 @@ class WriteAnswerReader @Inject constructor(
         code == HTTP_UNPROCESSABLE -> refusal(errorLines(json(body)))
         code == HTTP_FORBIDDEN -> WriteResult.Refused(forbiddenMessage(json(body)))
         code == HTTP_NOT_FOUND -> WriteResult.TargetGone
+        code == HTTP_TOO_MANY_REQUESTS -> tooMany(errorLines(json(body)))
         else -> WriteResult.Failed(ServiceCodeException(code))
     }
 
@@ -100,6 +102,12 @@ class WriteAnswerReader @Inject constructor(
                 byParameters = shown.isEmpty() && INVALID_PARAMETERS in lines)
     }
 
+    private fun tooMany(lines: List<String>): WriteResult<Nothing> {
+        val shown = lines.mapNotNull(::usable)
+        return if (shown.isEmpty()) WriteResult.Failed(ServiceCodeException(HTTP_TOO_MANY_REQUESTS))
+        else WriteResult.Refused(shown.joinToString("\n"), isLimit = true)
+    }
+
     private fun forbiddenMessage(json: JsonElement?): String? =
             json?.let { string(it, "message") }?.let(::usable)
 
@@ -109,6 +117,7 @@ class WriteAnswerReader @Inject constructor(
         const val HTTP_FORBIDDEN = 403
         const val HTTP_NOT_FOUND = 404
         const val HTTP_UNPROCESSABLE = 422
+        const val HTTP_TOO_MANY_REQUESTS = 429
         const val INVALID_PARAMETERS = "Invalid parameters"
 
         /**

@@ -11,7 +11,7 @@ import java.io.File
  * A file as a request body that tells how much of it went out, for the upload's progress.
  *
  * The body can be written more than once, so each write opens the file again and counts from 0:
- * the rate limiter sends a request again after a 429, the authenticator after a 401. A debug build's
+ * the authenticator sends a request again after a 401. A debug build's
  * log also copies the whole body into memory before the send; that write goes into an okio [Buffer]
  * and is not counted. The real send writes into the socket's buffered sink, never a [Buffer]
  * (OkHttp 3.10.0 `CallServerInterceptor`).

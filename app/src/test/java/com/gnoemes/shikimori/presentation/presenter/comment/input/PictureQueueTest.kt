@@ -145,6 +145,26 @@ class PictureQueueTest {
     }
 
     @Test
+    fun `a limit stops the run, and the pictures left go in later, each to its place`() {
+        box("раз¦")
+        pick("a", "b", "c")
+        send()
+        queue.next()
+        queue.failAll()
+        assertNull(queue.next())
+        assertFalse(queue.isRunning)
+        assertEquals(2, queue.failedCount)
+
+        type(" два")
+        queue.retry()
+        assertEquals(2, queue.total)
+        send()
+        send()
+        assertNull(queue.next())
+        assertEquals("раз[a][b][c] два¦", shown())
+    }
+
+    @Test
     fun `a cancel drops the picture being sent and the waiting ones, not the failed ones`() {
         pick("a", "b", "c")
         send(isDone = false)

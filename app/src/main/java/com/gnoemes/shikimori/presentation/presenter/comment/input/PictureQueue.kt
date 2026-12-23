@@ -73,6 +73,14 @@ class PictureQueue {
         finished++
     }
 
+    /** The server takes no more for now: the picture being sent and all that wait for their turn wait for the user. */
+    fun failAll() {
+        failed += checkNotNull(current)
+        failed += waiting
+        waiting.clear()
+        current = null
+    }
+
     /** The failed ones wait to be sent again. */
     fun retry() {
         total += failed.size

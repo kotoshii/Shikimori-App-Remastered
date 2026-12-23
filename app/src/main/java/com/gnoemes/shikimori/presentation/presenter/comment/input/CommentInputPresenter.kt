@@ -435,7 +435,7 @@ class CommentInputPresenter @Inject constructor(
     private fun onPictureAnswer(picture: PictureQueue.Picture, result: WriteResult<String>) {
         when (result) {
             is WriteResult.Done -> onPictureSent(picture, result.value)
-            is WriteResult.Refused -> onPictureFailed(result.message)
+            is WriteResult.Refused -> onPictureFailed(result.message, stopsRun = result.isLimit)
             is WriteResult.TargetGone -> onPictureFailed(errorMessage(ServiceCodeException(HTTP_NOT_FOUND)))
             is WriteResult.Failed -> onPictureFailed(errorMessage(result.error))
         }
@@ -454,9 +454,9 @@ class CommentInputPresenter @Inject constructor(
         sendNextPicture()
     }
 
-    private fun onPictureFailed(reason: String?) {
+    private fun onPictureFailed(reason: String?, stopsRun: Boolean = false) {
         uploadError = reason
-        pictures.fail()
+        if (stopsRun) pictures.failAll() else pictures.fail()
         sendNextPicture()
     }
 
