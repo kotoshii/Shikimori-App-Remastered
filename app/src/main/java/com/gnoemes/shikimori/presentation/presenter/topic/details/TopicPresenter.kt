@@ -50,6 +50,7 @@ import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetP
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.CommentViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
+import com.gnoemes.shikimori.presentation.presenter.topic.converter.pageClub
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicView
 import com.gnoemes.shikimori.utils.appendHostIfNeed
@@ -242,10 +243,15 @@ class TopicPresenter @Inject constructor(
         item.reviewed?.let { loadReviewed(it) }
     }
 
-    //the topic says who may comment in the club, but not whether the user is one of them. Only a first load waits for that, and
-    //only in a club that does not let everybody comment; when it fails, the input is there, and the server refuses whom it must
+    //the topic says who may comment in the club (a club page's does not), but not whether the user is one of them. Only a first
+    //load waits for that, and only in a club that does not let everybody comment, or may not; when it fails, the input is there,
+    //and the server refuses whom it must
     private fun loadClub(topic: Topic, isFirstLoad: Boolean) {
-        val id = topic.linkedId?.takeIf { topic.type == TopicType.CLUB || topic.type == TopicType.CLUB_USER } ?: return
+        val id = when (topic.type) {
+            TopicType.CLUB, TopicType.CLUB_USER -> topic.linkedId
+            TopicType.CLUB_PAGE -> pageClub(topic.url)
+            else -> null
+        } ?: return
         if (!userInteractor.isSignedIn()) return
         isClubAwaited = isFirstLoad && (topic.linked as? Club)?.policyComment != ClubCommentPolicy.FREE
         clubLoad.start {

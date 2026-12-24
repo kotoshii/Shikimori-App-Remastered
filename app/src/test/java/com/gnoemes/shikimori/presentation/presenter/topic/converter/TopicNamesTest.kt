@@ -38,6 +38,16 @@ class TopicNamesTest {
     }
 
     @Test
+    fun `a club page's address says whose page it is`() {
+        //topic 635083, whose `linked_id` is the page's
+        assertEquals(2046L, pageClub("https://shikimori.io/clubs/2046-sobranie-kollektsiy-shikimori/pages/5640-tirlisty"))
+        assertEquals(4241L, pageClub("https://shikimori.io/clubs/4241-podval-stannisa/pages/3989-x"))
+        assertEquals(315L, pageClub("https://shikimori.io/clubs/315/pages/12"))
+        assertNull(pageClub("https://shikimori.io/clubs/5724-initsiativnyy-klub/topics/639707-o-sebe-2"))
+        assertNull(pageClub("https://shikimori.io/forum/clubs/635083"))
+    }
+
+    @Test
     fun `the name in a review's title`() {
         assertEquals("Доктор Стоун: Рюсуй", reviewedName("Отзыв на аниме «Доктор Стоун: Рюсуй»"))
         assertEquals("Аниме «в кавычках»", reviewedName("Отзыв на аниме «Аниме «в кавычках»»"))
