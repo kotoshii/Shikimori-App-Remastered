@@ -30,6 +30,11 @@ class CommentAdapterDelegate(
         private val onCommentQuoted: (CommentViewModel, String) -> Unit
 ) : AbsListItemAdapterDelegate<CommentViewModel, Any, CommentAdapterDelegate.ViewHolder>() {
 
+    private companion object {
+        /** As item_comment_sending: both wait for the server. */
+        const val FADED = 0.6f
+    }
+
     /** For the screen the list is on; set before the list is shown. */
     var fold = CommentFold(screenHeightDp = 0)
 
@@ -59,6 +64,7 @@ class CommentAdapterDelegate(
 
         fun bind(item: CommentViewModel) {
             this.item = item
+            binding.root.alpha = if (item.isBeingDeleted) FADED else 1f
             userHolder.bind(item.userData)
             binding.contentView.setContentState(stateOf(item))
 

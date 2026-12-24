@@ -29,7 +29,8 @@ class CommentActionsSheet : ActionSheet() {
     override fun rows(): List<Row> {
         val id = requireNotNull(arguments).getLong(ARGUMENT_ID)
         return arguments?.getStringArray(ARGUMENT_ACTIONS).orEmpty().map { CommentAction.valueOf(it) }.map { action ->
-            Row(label = getString(action.label), icon = action.icon, onClick = { (parentFragment as? Callback)?.onCommentAction(action, id) })
+            Row(label = getString(action.label), icon = action.icon, isDestructive = action.isDestructive,
+                    onClick = { (parentFragment as? Callback)?.onCommentAction(action, id) })
         }
     }
 

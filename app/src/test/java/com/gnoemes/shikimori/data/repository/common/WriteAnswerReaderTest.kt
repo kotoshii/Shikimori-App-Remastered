@@ -102,6 +102,13 @@ class WriteAnswerReaderTest {
     }
 
     @Test
+    fun `a delete is done when the server says so, and an empty answer is a refusal`() {
+        assertEquals(WriteResult.Done("Комментарий удалён"), reader.read(200, fixture("comment_delete"), reader::notice))
+        assertEquals(WriteResult.Refused(null), reader.read(200, "", reader::notice))
+        assertEquals(WriteResult.TargetGone, reader.read(404, fixture("comment_get_deleted_404"), reader::notice))
+    }
+
+    @Test
     fun `a 404 means the target is gone`() {
         assertEquals(WriteResult.TargetGone, comment(404, fixture("comment_get_deleted_404")))
     }

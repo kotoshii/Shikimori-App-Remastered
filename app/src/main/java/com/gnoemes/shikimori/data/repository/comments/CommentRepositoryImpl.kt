@@ -43,6 +43,12 @@ class CommentRepositoryImpl @Inject constructor(
                     .map(::readComment)
                     .onErrorReturn(reader::failed)
 
+    //an empty answer is a refusal, not a delete (WriteAnswerReader)
+    override fun delete(id: Long): Single<WriteResult<Unit>> =
+            writeApi.delete(id)
+                    .map { response -> reader.read(response) { json -> reader.notice(json)?.let { Unit } } }
+                    .onErrorReturn(reader::failed)
+
     private fun readComment(response: Response<ResponseBody>): WriteResult<Comment> =
             reader.read(response) { json -> reader.comment(json)?.let(converter::convertResponse) }
 }

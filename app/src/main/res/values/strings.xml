@@ -54,6 +54,7 @@
     <string name="common_next_page_failed">Не удалось загрузить следующую страницу.</string>
     <string name="common_description">Описание</string>
     <string name="common_cancel">Отмена</string>
+    <string name="common_delete">Удалить</string>
     <string name="common_cancel_variant">Отменить</string>
     <string name="common_sign_in">Войти</string>
     <string name="common_close">Закрыть</string>
@@ -715,6 +716,9 @@
     <string name="comment_action_quote">Цитировать</string>
     <string name="comment_action_edit">Изменить</string>
     <string name="comment_action_copy_link">Скопировать ссылку</string>
+    <string name="comment_delete_title">Удалить комментарий?</string>
+    <string name="comment_delete_message">Его нельзя будет восстановить.</string>
+    <string name="comment_delete_failed">Не удалось удалить комментарий</string>
     <!--a spoiler's label when the text gives none, as on the site-->
     <string name="spoiler_label">спойлер</string>
     <!--a poll in a post: the app cannot show it, the link opens the post on the site-->

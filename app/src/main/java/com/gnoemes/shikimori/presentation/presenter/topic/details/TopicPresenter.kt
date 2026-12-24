@@ -25,6 +25,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
@@ -120,6 +121,12 @@ class TopicPresenter @Inject constructor(
     private val edited = HashMap<Long, CommentViewModel>()
     private val gone = HashSet<Long>()
 
+    //those the server has been asked to delete: they stay, faded, until it answers, so the list does not move for nothing
+    private val deleting = HashSet<Long>()
+
+    //the comment that the dialog «Удалить комментарий?» asks about
+    private var toDelete: Long? = null
+
     private val commentLoad = loadSlot()
 
     private var paginator: PageOffsetPaginator<CommentViewModel>? = null
@@ -144,6 +151,7 @@ class TopicPresenter @Inject constructor(
         sending = null
         edited.clear()
         gone.clear()
+        deleting.clear()
         haveCommentsFailed = false
         areAllLoaded = false
 
@@ -374,14 +382,16 @@ class TopicPresenter @Inject constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     fun onCommentClicked(comment: CommentViewModel) {
-        if (!userInteractor.isSignedIn()) return
+        if (!userInteractor.isSignedIn() || comment.isBeingDeleted) return
         viewState.showCommentActions(comment.id, CommentAction.values().filter { isOffered(it, comment) })
     }
 
     private fun isOffered(action: CommentAction, comment: CommentViewModel): Boolean = when (action) {
         CommentAction.REPLY, CommentAction.QUOTE -> canReply()
         CommentAction.EDIT -> comment.isEditable
-        CommentAction.COPY_LINK -> true
+        //an admin of the club may delete any comment in its topics
+        CommentAction.DELETE -> comment.isEditable || club?.isAdmin == true
+        CommentAction.OPEN_PROFILE, CommentAction.COPY_LINK -> true
     }
 
     /** There is an input for a new comment. */
@@ -392,8 +402,42 @@ class TopicPresenter @Inject constructor(
             CommentAction.REPLY -> withComment(id) { viewState.replyTo(CommentReply(it.id, it.userId, it.userData.user.nickname), it.isOfftopic) }
             CommentAction.QUOTE -> withComment(id) { onCommentQuoted(it, it.body.orEmpty()) }
             CommentAction.EDIT -> viewState.editComment(id)
+            CommentAction.DELETE -> withComment(id) { askToDelete(it.id) }
+            CommentAction.OPEN_PROFILE -> withComment(id) { onContentClicked(Type.USER, it.userId) }
             CommentAction.COPY_LINK -> viewState.copyLink("/comments/$id".appendHostIfNeed())
         }
+    }
+
+    private fun askToDelete(id: Long) {
+        toDelete = id
+        viewState.showDeleteDialog(true)
+    }
+
+    fun onDeleteCancelled() {
+        toDelete = null
+        viewState.showDeleteDialog(false)
+    }
+
+    fun onDeleteConfirmed() {
+        val id = toDelete ?: return
+        onDeleteCancelled()
+        deleting += id
+        showRows()
+        //not dropped with the page: the user can leave right after this, and the comment still has to go
+        commentInteractor.delete(id).subscribe({ onDeleteAnswer(id, it) }, { onDeleteAnswer(id, WriteResult.Failed(it)) })
+    }
+
+    //one that somebody else has deleted meanwhile is gone just the same
+    private fun onDeleteAnswer(id: Long, result: WriteResult<Unit>) {
+        deleting -= id
+        if (result is WriteResult.Done || result is WriteResult.TargetGone) {
+            gone += id
+            viewState.forgetEdit(id)
+        } else {
+            Log.e(TAG, "the comment $id was not deleted: $result")
+            viewState.showErrorMessage(resourceProvider.commentNotDeleted)
+        }
+        showRows()
     }
 
     /** [quoted]: the whole comment with its tags, or the words selected in it. */
@@ -435,6 +479,7 @@ class TopicPresenter @Inject constructor(
         return (comments.asReversed() + posted.filterNot { it.id in loaded })
                 .filterNot { it.id in gone }
                 .map { edited[it.id] ?: it }
+                .map { if (it.id in deleting) it.copy(isBeingDeleted = true) else it }
     }
 
     //the comments' HTML is read on a background thread (P8-T4 plan §3.2)

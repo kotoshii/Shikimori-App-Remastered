@@ -4,7 +4,10 @@ import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 
-/** @param body the text as its author typed it, with its tags: what «Цитировать» quotes */
+/**
+ * @param body the text as its author typed it, with its tags: what «Цитировать» quotes
+ * @param isBeingDeleted the server has been asked to delete it: faded until the answer
+ */
 data class CommentViewModel(
         val id: Long,
         val userId: Long,
@@ -15,5 +18,6 @@ data class CommentViewModel(
         val content: RichText,
         val isOfftopic: Boolean,
         val isSummary: Boolean,
-        val isEditable: Boolean
+        val isEditable: Boolean,
+        val isBeingDeleted: Boolean = false
 )

@@ -320,6 +320,9 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     /** «Изменить», for an own comment. */
     fun edit(commentId: Long) = presenter.onEditAsked(commentId)
 
+    /** The comment was deleted, maybe while the user was changing it. */
+    fun forgetEdit(commentId: Long) = presenter.onCommentDeleted(commentId)
+
     /** Whether the user may write a new comment here: until the screen knows, and when they may not, something else stands in the input's place. */
     fun showAccess(access: InputAccess) = presenter.onAccessChanged(access)
 

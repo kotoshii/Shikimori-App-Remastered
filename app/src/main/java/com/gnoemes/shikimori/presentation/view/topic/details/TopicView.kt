@@ -43,6 +43,10 @@ interface TopicView : BaseFragmentView {
     @StateStrategyType(SkipStrategy::class)
     fun showCommentActions(commentId: Long, actions: List<CommentAction>)
 
+    /** «Удалить комментарий?», shown again on a rebuilt view until it is answered. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun showDeleteDialog(show: Boolean)
+
     //for the comment input. Once: the comment may have been loaded for it while the screen was away
 
     @StateStrategyType(OneExecutionStateStrategy::class)
@@ -53,6 +57,10 @@ interface TopicView : BaseFragmentView {
 
     @StateStrategyType(OneExecutionStateStrategy::class)
     fun editComment(commentId: Long)
+
+    /** The comment was deleted: a change of it that is open in the input ends. */
+    @StateStrategyType(OneExecutionStateStrategy::class)
+    fun forgetEdit(commentId: Long)
 
     @StateStrategyType(SkipStrategy::class)
     fun copyLink(address: String)

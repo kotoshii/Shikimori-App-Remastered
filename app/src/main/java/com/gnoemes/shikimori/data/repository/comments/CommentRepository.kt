@@ -18,4 +18,7 @@ interface CommentRepository {
 
     /** Changes an own comment's text; never fails, a failure is a [WriteResult]. */
     fun update(id: Long, body: String): Single<WriteResult<Comment>>
+
+    /** Deletes a comment; never fails, a failure is a [WriteResult]. */
+    fun delete(id: Long): Single<WriteResult<Unit>>
 }

@@ -9,6 +9,9 @@ interface TopicResourceProvider {
     /** A comment that is not on the server any more. */
     val commentDeleted: String
 
+    /** «Удалить» came to nothing. */
+    val commentNotDeleted: String
+
     fun getListName(type: TopicListType): String
 
     /** The button that loads the next [limit] of the [left] older comments. */

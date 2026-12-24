@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.afollestad.materialdialogs.MaterialDialog
+import com.afollestad.materialdialogs.callbacks.onCancel
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -30,7 +32,10 @@ import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAdapte
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicLayoutManager
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicPosterGrid
 import com.gnoemes.shikimori.utils.*
+import com.gnoemes.shikimori.utils.cancelButton
+import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.images.ImageLoader
+import com.gnoemes.shikimori.utils.materialDialog
 import com.google.android.material.appbar.AppBarLayout
 import javax.inject.Inject
 
@@ -102,8 +107,12 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         }
     }
 
+    private var deleteDialog: MaterialDialog? = null
+
     //the adapter outlives this view: let go of the list, or the adapter keeps the old view tree
     override fun onDestroyView() {
+        deleteDialog?.dismiss()
+        deleteDialog = null
         binding.recyclerView.adapter = null
         super.onDestroyView()
     }
@@ -239,6 +248,25 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
 
     override fun editComment(commentId: Long) {
         commentInput?.edit(commentId)
+    }
+
+    override fun forgetEdit(commentId: Long) {
+        commentInput?.forgetEdit(commentId)
+    }
+
+    //Android does not bring a plain dialog back with the screen: the kept command shows it again, and closing it with the view
+    //is not an answer
+    override fun showDeleteDialog(show: Boolean) {
+        deleteDialog?.dismiss()
+        deleteDialog = null
+        if (!show) return
+        deleteDialog = context?.materialDialog()?.show {
+            title(R.string.comment_delete_title)
+            message(R.string.comment_delete_message)
+            cancelButton { getPresenter().onDeleteCancelled() }
+            destructiveButton(R.string.common_delete) { getPresenter().onDeleteConfirmed() }
+            onCancel { getPresenter().onDeleteCancelled() }
+        }
     }
 
     //the toast always: Android's own does not show for this app (SeriesFragment.copyHostingUrl)

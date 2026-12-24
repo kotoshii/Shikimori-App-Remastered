@@ -4,6 +4,7 @@ import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.comment.domain.Comment
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import io.reactivex.Single
 
 interface CommentInteractor {
@@ -12,4 +13,7 @@ interface CommentInteractor {
 
     /** One comment, for the sheet a mention of it opens; a deleted one fails with 404. */
     fun getComment(id: Long): Single<Comment>
+
+    /** Never fails: what it came to is a [WriteResult]. */
+    fun delete(id: Long): Single<WriteResult<Unit>>
 }

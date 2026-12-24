@@ -202,7 +202,9 @@ class CommentInputPresenter @Inject constructor(
     }
 
     private val draftKey: String
-        get() = editOf?.let { "edit:$it" } ?: target.draftKey
+        get() = editOf?.let(::editKey) ?: target.draftKey
+
+    private fun editKey(commentId: Long): String = "edit:$commentId"
 
     //what a send would write, and the preview shows
     private val body: String
@@ -315,6 +317,17 @@ class CommentInputPresenter @Inject constructor(
         }
         dropPictures()
         endEdit()
+    }
+
+    /** The screen has deleted the comment [id]: a change of it has nowhere to go. One being sent hears that from the server. */
+    fun onCommentDeleted(id: Long) {
+        when {
+            editOf != id -> drafts.remove(editKey(id))
+            sending == null -> {
+                dropPictures()
+                endEdit()
+            }
+        }
     }
 
     /** A tap on that line: with several replies, the sheet to take one of them away. */
