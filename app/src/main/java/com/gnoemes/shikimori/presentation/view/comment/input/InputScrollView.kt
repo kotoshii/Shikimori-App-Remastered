@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.View
+import android.widget.EditText
 import androidx.core.widget.NestedScrollView
 
 /**
@@ -18,8 +19,8 @@ class InputScrollView(context: Context, attrs: AttributeSet?) : NestedScrollView
 
     private val maxHeight = maxHeightOf(context, attrs)
 
-    //the box that is taking the focus right now, and has not got it yet
-    private var focusing: BbEditText? = null
+    //what is taking the focus right now, and has not got it yet
+    private var focusing: View? = null
 
     private val showCaret = Runnable { focusedBox?.let { it.bringPointIntoView(it.selectionEnd.coerceAtLeast(0)) } }
 
@@ -35,16 +36,22 @@ class InputScrollView(context: Context, attrs: AttributeSet?) : NestedScrollView
             super.onMeasure(widthMeasureSpec, cappedHeight(heightMeasureSpec, maxHeight))
 
     override fun requestChildFocus(child: View, focused: View) {
-        focusing = focused as? BbEditText
+        focusing = focused
         super.requestChildFocus(child, focused)
         focusing = null
     }
 
     //for a box that takes the focus or has it, for a caret, and for a change of the page's height alike. A caret's line is always lower
     //than its box, which has a padding
-    override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int {
-        val isBox = rect.height() == (focusing ?: focusedBox)?.height
-        return if (isBox && isSeen(rect, height)) 0 else super.computeScrollDeltaToGetChildRectOnScreen(rect)
+    override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int =
+            if (staysAt(focusing ?: findFocus(), rect)) 0 else super.computeScrollDeltaToGetChildRectOnScreen(rect)
+
+    private fun staysAt(focused: View?, rect: Rect): Boolean = when (focused) {
+        null -> false
+        is BbEditText -> rect.height() == focused.height && isSeen(rect, height)
+        is EditText -> false
+        //a text of the preview that was tapped: nothing there is typed into (as in NoAutoScrollView)
+        else -> isInTouchMode
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
