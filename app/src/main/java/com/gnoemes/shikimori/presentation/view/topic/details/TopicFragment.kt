@@ -96,6 +96,7 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
                 R.id.item_open_in_browser -> getPresenter().onOpenSite()
                 R.id.item_share -> getPresenter().onShareClicked()
                 R.id.item_copy_link -> getPresenter().onCopyLinkClicked()
+                R.id.item_ignore -> getPresenter().onIgnoreClicked()
                 R.id.item_report -> getPresenter().onReportTopicClicked()
             }
             true
@@ -167,9 +168,14 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         if (!show) binding.commentInputContainer.gone()
     }
 
-    override fun showMenu(show: Boolean, canReport: Boolean) {
+    override fun showMenu(show: Boolean, canReport: Boolean, isIgnored: Boolean?) {
         screenToolbar?.menuVisibleIf { show }
         screenToolbar?.menu?.findItem(R.id.item_report)?.isVisible = show && canReport
+        screenToolbar?.menu?.findItem(R.id.item_ignore)?.run {
+            isVisible = show && isIgnored != null
+            setTitle(if (isIgnored == true) R.string.topic_unignore else R.string.topic_ignore)
+            setIcon(if (isIgnored == true) R.drawable.ic_play_rate else R.drawable.ic_ignore)
+        }
     }
 
     override fun onShowLoading() = binding.refreshLayout.showRefresh()

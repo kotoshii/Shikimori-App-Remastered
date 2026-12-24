@@ -19,6 +19,10 @@ class TopicInteractorImpl @Inject constructor(
             repository.getList(page, limit, type)
                     .applyErrorHandlerAndSchedulers()
 
+    override fun getFirst(type: ForumType, count: Int): Single<List<Topic>> =
+            repository.getFirst(type, count)
+                    .applyErrorHandlerAndSchedulers()
+
     override fun getHotTopics(limit: Int): Single<List<Topic>> =
             repository.getHotTopics(limit)
                     .applyErrorHandlerAndSchedulers()
@@ -27,7 +31,17 @@ class TopicInteractorImpl @Inject constructor(
             repository.getDetails(id)
                     .applyErrorHandlerAndSchedulers()
 
+    override fun isIgnored(id: Long): Single<Boolean> =
+            repository.isIgnored(id)
+                    .applySingleSchedulers()
+
+    override fun takeIgnoredFailure(): Boolean = repository.takeIgnoredFailure()
+
     //the writes fold their errors into the result, so only the threads are set here
+    override fun setIgnored(id: Long, isIgnored: Boolean): Single<WriteResult<Boolean>> =
+            repository.setIgnored(id, isIgnored)
+                    .applySingleSchedulers()
+
     override fun delete(id: Long): Single<WriteResult<Unit>> =
             repository.delete(id)
                     .applySingleSchedulers()

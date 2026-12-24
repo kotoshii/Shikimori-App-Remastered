@@ -36,6 +36,14 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/item_ignore"
+        android:icon="@drawable/ic_ignore"
+        android:title="@string/topic_ignore"
+        android:visible="false"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/item_report"
         android:icon="@drawable/ic_flag"
         android:title="@string/report_title"

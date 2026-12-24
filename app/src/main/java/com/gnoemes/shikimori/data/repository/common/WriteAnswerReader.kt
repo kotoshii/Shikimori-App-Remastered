@@ -65,6 +65,11 @@ class WriteAnswerReader @Inject constructor(
     /** What a delete is answered with: the server's own words that it is done. */
     fun notice(json: JsonElement): String? = string(json, "notice")
 
+    /** Whether the user ignores the topic now. */
+    fun ignored(json: JsonElement): Boolean? =
+            json.takeIf { it.isJsonObject }?.asJsonObject?.get("is_ignored")
+                    ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean
+
     /** A preview's rendered text. */
     fun html(json: JsonElement): String? = string(json, "html")
 

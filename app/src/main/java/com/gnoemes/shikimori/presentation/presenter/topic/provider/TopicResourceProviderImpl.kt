@@ -15,11 +15,17 @@ class TopicResourceProviderImpl @Inject constructor(
     override val tierlistNamesFailed: String
         get() = context.getString(R.string.tierlist_names_failed)
 
+    override val ignoredTopicsFailed: String
+        get() = context.getString(R.string.topic_ignored_failed)
+
     override val reportSent: String
         get() = context.getString(R.string.report_sent)
 
     override val reportFailed: String
         get() = context.getString(R.string.report_failed)
+
+    override fun getIgnored(isIgnored: Boolean): String =
+            context.getString(if (isIgnored) R.string.topic_ignored else R.string.topic_unignored)
 
     override fun getDeleted(target: DeleteTarget): String = context.getString(target.done)
 

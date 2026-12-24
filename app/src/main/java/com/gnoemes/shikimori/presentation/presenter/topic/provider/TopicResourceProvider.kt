@@ -7,10 +7,15 @@ interface TopicResourceProvider {
 
     val tierlistNamesFailed: String
 
+    val ignoredTopicsFailed: String
+
     /** The moderators have the report. */
     val reportSent: String
 
     val reportFailed: String
+
+    /** The topic is ignored now, or not any more. */
+    fun getIgnored(isIgnored: Boolean): String
 
     /** It is not on the server any more. */
     fun getDeleted(target: DeleteTarget): String

@@ -7,11 +7,15 @@ import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 
 /** All read HTML, but for [convertNewsCards]: not on the main thread. */
 interface TopicViewModelConverter {
+
+    /** «в игноре», after a topic's other tags. */
+    val ignoredTag: TopicTagViewModel
 
     /**
      * The topic page's post, with the wall the api sends apart (`html_footer`). [listTitle]: what the list called it, for a

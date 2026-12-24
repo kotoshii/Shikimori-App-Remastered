@@ -168,6 +168,14 @@ class WriteAnswerReaderTest {
     }
 
     @Test
+    fun `an ignore says whether the topic is ignored now`() {
+        //live, 2026-12-24
+        assertEquals(WriteResult.Done(true), reader.read(200, """{"topic_id": "654370", "is_ignored": true}""", reader::ignored))
+        assertEquals(WriteResult.Done(false), reader.read(200, """{"topic_id": "654370", "is_ignored": false}""", reader::ignored))
+        assertEquals(WriteResult.Refused(null), reader.read(200, "{}", reader::ignored))
+    }
+
+    @Test
     fun `an upload is done with its tag`() {
         assertEquals(WriteResult.Done("[image=3621569]"), reader.read(200, fixture("upload_200"), reader::bbcode))
         assertEquals(WriteResult.Refused(null), reader.read(200, """{"bbcode": ""}""", reader::bbcode))

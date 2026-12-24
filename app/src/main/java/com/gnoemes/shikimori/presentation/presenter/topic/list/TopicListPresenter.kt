@@ -134,6 +134,7 @@ class TopicListPresenter @Inject constructor(
                         topicPages += it.topicPages
                         tierlistPages += it.tierlistPages
                         checkSiteLogin(page, it.cards.items)
+                        if (interactor.takeIgnoredFailure()) viewState.showErrorMessage(topicResourceProvider.ignoredTopicsFailed)
                     }
                     .map { it.cards }
         }

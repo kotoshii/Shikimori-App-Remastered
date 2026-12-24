@@ -463,12 +463,18 @@
     <string name="topic_tag_summary">отзыв</string>
     <string name="topic_tag_spoilers">спойлеры</string>
     <string name="topic_tag_censored">18+</string>
+    <string name="topic_tag_ignored">в игноре</string>
 
     <!--a topic's card: the line about its club, the box of a contest that finished, what TalkBack reads for the icons-->
     <string name="topic_linked_club">Клуб</string>
     <string name="topic">Топик</string>
     <string name="topic_refresh_failed">Не удалось обновить топик</string>
     <string name="topic_comments_failed">Не удалось загрузить комментарии.</string>
+    <string name="topic_ignore">Игнорировать</string>
+    <string name="topic_unignore">Не игнорировать</string>
+    <string name="topic_ignored">Топик скрыт из списков</string>
+    <string name="topic_unignored">Топик снова в списках</string>
+    <string name="topic_ignored_failed">Не удалось загрузить список игнорируемых топиков.</string>
     <!--the buttons of its author (P15-T5)-->
     <string name="topic_edit_on_site">Изменить на сайте</string>
     <string name="topic_delete_title">Удалить топик?</string>

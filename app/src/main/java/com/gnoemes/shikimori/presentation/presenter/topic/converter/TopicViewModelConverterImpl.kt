@@ -59,6 +59,9 @@ class TopicViewModelConverterImpl @Inject constructor(
         private val previews: TopicPreviewConverter
 ) : TopicViewModelConverter {
 
+    override val ignoredTag: TopicTagViewModel
+        get() = TopicTagViewModel(context.getString(R.string.topic_tag_ignored), R.color.topic_ignored)
+
     override fun convertTopic(topic: Topic, listTitle: String?): TopicViewModel {
         val reviewed = reviewedTitle(topic)
         val rows = ArrayList<Any>()

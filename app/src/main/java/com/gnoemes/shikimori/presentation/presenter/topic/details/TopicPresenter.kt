@@ -140,6 +140,9 @@ class TopicPresenter @Inject constructor(
     //those the server has been asked to delete: they stay, faded, until it answers, so the list does not move for nothing
     private val deleting = HashSet<Long>()
 
+    //whether the user ignores the topic; null for a guest, and until it is known
+    private var isIgnored: Boolean? = null
+
     //the server has been asked to delete the topic itself
     private var isTopicBeingDeleted = false
 
@@ -156,12 +159,14 @@ class TopicPresenter @Inject constructor(
     private val refreshLoad = loadSlot()
     private val reviewedLoad = loadSlot()
     private val clubLoad = loadSlot()
+    private val ignoredLoad = loadSlot()
 
     /** The whole page from its skeleton: also «Повторить» on the error view, and for another user. */
     override fun initData() {
         loadedFor = userInteractor.getSignedInUserId()
         refreshLoad.cancel()
         clubLoad.cancel()
+        ignoredLoad.cancel()
         post = null
         reviewed = null
         club = null
@@ -172,6 +177,7 @@ class TopicPresenter @Inject constructor(
         edited.clear()
         gone.clear()
         deleting.clear()
+        isIgnored = null
         isTopicBeingDeleted = false
         isTopicGone = false
         haveCommentsFailed = false
@@ -179,7 +185,7 @@ class TopicPresenter @Inject constructor(
 
         viewState.onHideLoading()
         viewState.hideNetworkView()
-        viewState.showMenu(show = false, canReport = false)
+        viewState.showMenu(show = false, canReport = false, isIgnored = null)
         viewState.showContent(true)
         viewState.showRows(listOf(TopicSkeletonRow))
         loadTopic()
@@ -256,11 +262,48 @@ class TopicPresenter @Inject constructor(
         topic = loaded
         post = item
         viewState.setTitle(loaded.forumName)
-        //as on the site, where the bots' topics have no reports
-        viewState.showMenu(show = true, canReport = userInteractor.isSignedIn() && loaded.user.id !in SITE_BOTS)
+        showMenu()
+        loadIgnored()
         loadClub(loaded, isFirstLoad)
         showCommentInput()
         item.reviewed?.let { loadReviewed(it) }
+    }
+
+    //as on the site, where the bots' topics have no reports
+    private fun showMenu() =
+            viewState.showMenu(show = true, canReport = userInteractor.isSignedIn() && topic.user.id !in SITE_BOTS, isIgnored = isIgnored)
+
+    private fun loadIgnored() {
+        if (!userInteractor.isSignedIn()) return
+        ignoredLoad.start {
+            interactor.isIgnored(id).subscribe({
+                showIgnored(it)
+                if (interactor.takeIgnoredFailure()) viewState.showErrorMessage(resourceProvider.ignoredTopicsFailed)
+            }, { Log.e(TAG, "whether the topic $id is ignored: $it") })
+        }
+    }
+
+    private fun showIgnored(isIgnored: Boolean) {
+        this.isIgnored = isIgnored
+        //else the page is loading anew
+        if (post == null) return
+        showMenu()
+        showRows()
+    }
+
+    /** «Игнорировать», «Не игнорировать». Not dropped with the page, as a report. */
+    fun onIgnoreClicked() {
+        interactor.setIgnored(id, isIgnored != true).subscribe(this::onIgnoreAnswer) { onIgnoreAnswer(WriteResult.Failed(it)) }
+    }
+
+    private fun onIgnoreAnswer(result: WriteResult<Boolean>) {
+        if (result is WriteResult.Done) {
+            showIgnored(result.value)
+            viewState.showErrorMessage(resourceProvider.getIgnored(result.value))
+        } else {
+            Log.e(TAG, "the topic $id was not ignored, or still is: $result")
+            viewState.showErrorMessage(resourceProvider.reportFailed)
+        }
     }
 
     //the topic says who may comment in the club (a club page's does not), but not whether the user is one of them. Only a first
@@ -684,6 +727,7 @@ class TopicPresenter @Inject constructor(
         post.rows.forEachIndexed { index, row ->
             when {
                 row === TopicLinkedSkeletonRow -> rows.add(reviewed ?: row)
+                row is TopicTagsRow && isIgnored == true -> rows.add(row.copy(tags = row.tags + converter.ignoredTag))
                 row is TopicGroupsRow -> {
                     //the topic loaded again can have fewer groups
                     val chosen = chosenGroup.coerceAtMost(row.groups.lastIndex)
@@ -692,7 +736,10 @@ class TopicPresenter @Inject constructor(
                 }
                 else -> rows.add(row)
             }
-            if (index == headEnd) ownRow()?.let { rows.add(it) }
+            if (index == headEnd) {
+                if (isIgnored == true && row !is TopicTagsRow) rows.add(TopicTagsRow(listOf(converter.ignoredTag), emptyList()))
+                ownRow()?.let { rows.add(it) }
+            }
         }
         rows.add(CommentsHeaderRow(post.commentsCount))
         val shown = shownComments()
