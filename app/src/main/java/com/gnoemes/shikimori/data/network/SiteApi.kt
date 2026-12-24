@@ -51,6 +51,17 @@ interface SiteApi {
     ): Single<SitePageResponse>
 
     /**
+     * A page of a user's reviews, 5 cards, newest first; the last one has no `postloader`. [nickname] with pluses for its spaces.
+     * An 18+ profile answers 403 without the [cookies] of a user signed in on the site. tools/check_reviews.py
+     */
+    @GET("/{nickname}/reviews/page/{page}.json")
+    fun getUserReviews(
+            @Path("nickname") nickname: String,
+            @Path("page") page: Int,
+            @Header("Cookie") cookies: String?
+    ): Single<SitePageResponse>
+
+    /**
      * The page of a tierlist with one user's board, empty when that user has not filled it. The site sends it on to the
      * page's full address. An 18+ one answers 403 without the [cookies] of a user signed in on the site.
      */
