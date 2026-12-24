@@ -83,6 +83,7 @@
     <string name="common_volumes">Тома</string>
     <string name="common_chapters">Главы</string>
     <string name="common_open_in_browser">Открыть на сайте</string>
+    <string name="common_open_settings">Открыть настройки</string>
     <string name="common_source">Источник</string>
     <string name="common_person">Человек</string>
     <string name="common_rate_on_site">Оценить на сайте</string>
@@ -484,6 +485,10 @@
     <string name="topic_deleted">Топик удалён</string>
     <string name="topic_delete_failed">Не удалось удалить топик</string>
     <string name="review_failed">Не удалось загрузить данные отзыва.</string>
+    <!--the author's profile is 18+: for a guest and for a user whose login on the site has ended, both with «Войти», and with «Открыть настройки»-->
+    <string name="review_sign_in">Оценки видны только после входа.</string>
+    <string name="review_site_login">Сессия истекла, войдите снова.</string>
+    <string name="review_site_censored">Профиль автора закрыт. Чтобы увидеть оценки, измените настройки отображения 18+ контента на сайте.</string>
     <string name="review_delete_title">Удалить отзыв?</string>
     <string name="review_deleted">Отзыв удалён</string>
     <string name="review_delete_failed">Не удалось удалить отзыв</string>

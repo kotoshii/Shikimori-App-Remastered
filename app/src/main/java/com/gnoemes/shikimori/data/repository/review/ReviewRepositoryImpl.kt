@@ -22,14 +22,11 @@ class ReviewRepositoryImpl @Inject constructor(
     //as a guest, and with the user's login only where a guest is refused, as a tierlist
     override fun getCard(id: Long, authorNickname: String, dateCreated: DateTime): Maybe<ReviewCard> {
         val find = { cookies: String? -> findReview(id, dateCreated) { page -> getAuthorPage(authorNickname, page, cookies) } }
-        return find(null)
-                .whenClosed { siteLogin.cookies()?.let(find) ?: Maybe.empty() }
-                //18+ is off in the user's settings on the site, or the login there has ended
-                .whenClosed { Maybe.empty() }
+        return find(null).onErrorResumeNext { e: Throwable ->
+            val cookies = if (e is CensoredPageException) siteLogin.cookies() else null
+            if (cookies == null) Maybe.error(e) else find(cookies)
+        }
     }
-
-    private fun Maybe<ReviewCard>.whenClosed(next: () -> Maybe<ReviewCard>): Maybe<ReviewCard> =
-            onErrorResumeNext { e: Throwable -> if (e is CensoredPageException) next() else Maybe.error(e) }
 
     //a name's spaces are pluses in the site's addresses
     private fun getAuthorPage(nickname: String, page: Int, cookies: String?): Single<Page<ReviewCard>> =

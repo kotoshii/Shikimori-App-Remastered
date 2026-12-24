@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.details
 
 import android.util.Log
+import androidx.annotation.StringRes
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.domain.anime.AnimeInteractor
@@ -12,7 +13,9 @@ import com.gnoemes.shikimori.domain.review.ReviewInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.app.domain.exceptions.CensoredPageException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
+import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.club.domain.Club
 import com.gnoemes.shikimori.entity.club.domain.ClubAccess
 import com.gnoemes.shikimori.entity.club.domain.ClubCommentPolicy
@@ -28,6 +31,7 @@ import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.common.presentation.BlockErrorAction
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.report.domain.ReportAnswer
@@ -78,6 +82,7 @@ import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.functions.BiFunction
 import io.reactivex.schedulers.Schedulers
 import org.joda.time.DateTime
+import java.net.URLEncoder
 import javax.inject.Inject
 
 /**
@@ -121,6 +126,9 @@ class TopicPresenter @Inject constructor(
 
     //a review's opinion and votes, which only the site has
     private var card: CardState = CardState.Loading
+
+    //the user went to the site for it, to sign in or to change the settings there
+    private var hasLeftForCard = false
 
     //of a collection or a tierlist, when they are known
     private var marks: TopicMarks? = null
@@ -185,6 +193,7 @@ class TopicPresenter @Inject constructor(
         post = null
         reviewed = null
         card = CardState.Loading
+        hasLeftForCard = false
         marks = data.marks
         club = null
         isClubAwaited = false
@@ -212,6 +221,7 @@ class TopicPresenter @Inject constructor(
     //the user signed in or out on a screen in another tab
     override fun onViewReattached() {
         if (loadedFor != userInteractor.getSignedInUserId()) initData()
+        else if (hasLeftForCard) reloadCard()
     }
 
     override fun onDestroy() {
@@ -413,18 +423,58 @@ class TopicPresenter @Inject constructor(
         if (card !is CardState.Loaded) card = CardState.Loading
         cardLoad.start {
             val load = topic.linkedId?.let { reviewInteractor.getCard(it, topic.user.nickname, topic.dateCreated) } ?: Maybe.empty()
-            load.subscribe({ showCard(CardState.Loaded(it)) }, this::onCardFailed, { showCard(CardState.Failed(canRetry = false)) })
+            load.subscribe({ showCard(CardState.Loaded(it)) }, this::onCardFailed, { showCard(CardState.Failed(R.string.review_failed, action = null)) })
         }
     }
 
     private fun onCardFailed(throwable: Throwable) {
         Log.e(TAG, "the opinion and the votes of the review ${topic.linkedId}", throwable)
-        if (card is CardState.Loaded) {
-            viewState.showErrorMessage(resourceProvider.reviewFailed)
+        when {
+            throwable is CensoredPageException -> onCardClosed()
+            card is CardState.Loaded -> viewState.showErrorMessage(resourceProvider.reviewFailed)
+            else -> {
+                showCard(CardState.Failed(R.string.review_failed, BlockErrorAction.RETRY))
+                showErrorText(throwable)
+            }
+        }
+    }
+
+    //the site refuses a guest, a user whose login there has ended and one whose settings there hide 18+ alike
+    private fun onCardClosed() {
+        if (!userInteractor.isSignedIn()) {
+            showCard(CardState.Failed(R.string.review_sign_in, BlockErrorAction.SIGN_IN))
             return
         }
-        showCard(CardState.Failed(canRetry = true))
-        showErrorText(throwable)
+        cardLoad.start {
+            userInteractor.isSignedInOnSite().subscribe({ isKnown ->
+                showCard(
+                        if (isKnown) CardState.Failed(R.string.review_site_censored, BlockErrorAction.OPEN_SITE_SETTINGS)
+                        else CardState.Failed(R.string.review_site_login, BlockErrorAction.SIGN_IN)
+                )
+            }, this::onCardFailed)
+        }
+    }
+
+    private fun reloadCard() {
+        hasLeftForCard = false
+        loadCard()
+        showRows()
+    }
+
+    private fun onCardAction() {
+        when ((card as? CardState.Failed)?.action) {
+            //the page loads anew for a guest who has signed in
+            BlockErrorAction.SIGN_IN -> if (!userInteractor.isSignedIn()) router.navigateTo(Screens.AUTHORIZATION, AuthType.SIGN_IN) else {
+                hasLeftForCard = true
+                onSiteSignIn()
+            }
+            BlockErrorAction.OPEN_SITE_SETTINGS -> userInteractor.getSignedInUser()?.let {
+                hasLeftForCard = true
+                onOpenWeb("/${URLEncoder.encode(it.nickname, "utf-8")}/edit/account".appendHostIfNeed())
+            }
+            BlockErrorAction.RETRY -> reloadCard()
+            null -> Unit
+        }
     }
 
     private fun showCard(state: CardState) {
@@ -779,13 +829,10 @@ class TopicPresenter @Inject constructor(
         paginator?.loadNewPage()
     }
 
-    /** «Повторить» in the place of a part of the page. */
+    /** «Повторить» in the place of a part of the page, or what stands there instead ([BlockErrorAction]). */
     fun onRetryBlock(block: TopicBlock) {
         when (block) {
-            TopicBlock.REVIEW -> {
-                loadCard()
-                showRows()
-            }
+            TopicBlock.REVIEW -> onCardAction()
             TopicBlock.COMMENTS -> if (comments.isEmpty()) paginator?.refresh() else paginator?.loadNewPage()
         }
     }
@@ -861,7 +908,7 @@ class TopicPresenter @Inject constructor(
     private fun votesRow(): Any = when (val state = card) {
         is CardState.Loading -> TopicVotesSkeletonRow
         is CardState.Loaded -> TopicVotesRow(TopicVotesViewModel(state.card.votesFor, state.card.votesAgainst))
-        is CardState.Failed -> BlockErrorRow(TopicBlock.REVIEW, R.string.review_failed, state.canRetry)
+        is CardState.Failed -> BlockErrorRow(TopicBlock.REVIEW, state.text, state.action)
     }
 
     /**
@@ -923,8 +970,8 @@ class TopicPresenter @Inject constructor(
         object Loading : CardState()
         class Loaded(val card: ReviewCard) : CardState()
 
-        /** Without [canRetry]: the site does not give it. */
-        class Failed(val canRetry: Boolean) : CardState()
+        /** Without an [action]: it is not in the author's list. */
+        class Failed(@StringRes val text: Int, val action: BlockErrorAction?) : CardState()
     }
 
     private companion object {
