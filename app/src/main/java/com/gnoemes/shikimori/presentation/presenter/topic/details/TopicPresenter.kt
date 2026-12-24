@@ -146,9 +146,6 @@ class TopicPresenter @Inject constructor(
     //the server has been asked to delete the topic itself
     private var isTopicBeingDeleted = false
 
-    //it was deleted while the user was on another page, opened over this one
-    private var isTopicGone = false
-
     private val commentLoad = loadSlot()
 
     private var paginator: PageOffsetPaginator<CommentViewModel>? = null
@@ -179,7 +176,6 @@ class TopicPresenter @Inject constructor(
         deleting.clear()
         isIgnored = null
         isTopicBeingDeleted = false
-        isTopicGone = false
         haveCommentsFailed = false
         areAllLoaded = false
 
@@ -193,9 +189,9 @@ class TopicPresenter @Inject constructor(
         paginator = PageOffsetPaginator(pages::load, this).apply { refresh() }
     }
 
-    //or the user signed in or out on a screen in another tab
+    //the user signed in or out on a screen in another tab
     override fun onViewReattached() {
-        if (isTopicGone || loadedFor != userInteractor.getSignedInUserId()) initData()
+        if (loadedFor != userInteractor.getSignedInUserId()) initData()
     }
 
     override fun onDestroy() {
@@ -238,9 +234,8 @@ class TopicPresenter @Inject constructor(
     private fun onRefreshFailed(throwable: Throwable) {
         Log.e(TAG, "topic $id did not load again", throwable)
         viewState.onHideLoading()
-        //gone meanwhile: the page says so, as when it is opened (P15-T5 Q25)
         if (isNotFound(throwable)) {
-            initData()
+            showGone()
             return
         }
         viewState.showRefreshFailed()
@@ -342,13 +337,33 @@ class TopicPresenter @Inject constructor(
 
     private fun onTopicFailed(throwable: Throwable) {
         Log.e(TAG, "topic $id did not load", throwable)
-        viewState.showContent(false)
-        if (isNotFound(throwable)) viewState.showUnavailable()
-        else {
-            //also for a topic that could not be read, which has no message
-            viewState.showNetworkView()
-            errorMessage(throwable)?.let(viewState::showErrorMessage)
+        if (isNotFound(throwable)) {
+            showGone()
+            return
         }
+        viewState.showContent(false)
+        //also for a topic that could not be read, which has no message
+        viewState.showNetworkView()
+        errorMessage(throwable)?.let(viewState::showErrorMessage)
+    }
+
+    /**
+     * «Топик недоступен», also in the place of a page that was open: at once, with no other request (P15-T5 Q25, Q26). What is still
+     * on its way does not come back to the page.
+     */
+    private fun showGone() {
+        refreshLoad.cancel()
+        clubLoad.cancel()
+        ignoredLoad.cancel()
+        reviewedLoad.cancel()
+        paginator?.release()
+        paginator = null
+        post = null
+
+        viewState.onHideLoading()
+        viewState.showMenu(show = false, canReport = false, isIgnored = null)
+        viewState.showContent(false)
+        viewState.showUnavailable()
     }
 
     private fun isNotFound(throwable: Throwable): Boolean = (throwable as? ServiceCodeException)?.serviceCode == HTTP_NOT_FOUND
@@ -555,7 +570,7 @@ class TopicPresenter @Inject constructor(
         if (result is WriteResult.Done || result is WriteResult.TargetGone) {
             viewState.showErrorMessage(resourceProvider.getDeleted(target))
             //the user can have left this page, or opened another over it: then the page to close is not this one
-            if (attachedViews.isEmpty()) isTopicGone = true else onBackPressed()
+            if (attachedViews.isEmpty()) showGone() else onBackPressed()
         } else {
             Log.e(TAG, "the topic $id was not deleted: $result")
             viewState.showErrorMessage(resourceProvider.getNotDeleted(target))
@@ -616,7 +631,7 @@ class TopicPresenter @Inject constructor(
     private fun onReportAnswer(question: ReportQuestion, result: WriteResult<ReportAnswer>) {
         when (result) {
             is WriteResult.Done -> onReported(question, result.value)
-            is WriteResult.TargetGone -> if (question.target.isComment) onCommentGone(question.target.id) else initData()
+            is WriteResult.TargetGone -> if (question.target.isComment) onCommentGone(question.target.id) else showGone()
             else -> {
                 Log.e(TAG, "the report ${question.action} on ${question.target} was not sent: $result")
                 viewState.showErrorMessage(resourceProvider.reportFailed)
@@ -632,8 +647,9 @@ class TopicPresenter @Inject constructor(
                 //the mark is not as asked for: the moderators will decide
                 if (isOfftopic != (question.action == ReportAction.OFFTOPIC)) viewState.showErrorMessage(resourceProvider.reportSent)
             }
-            //the comment is a review now, and its replies went with it; or the review is a comment, and this topic is gone (P15-T5 Q19)
-            question.isAtOnce -> if (question.target.isComment) onRefresh() else initData()
+            //the comment is a review now, and its replies went with it; or the review is a comment, and this topic is gone (P15-T5 Q19).
+            //The answer does not say so: it is the same when the moderators will decide
+            question.isAtOnce -> onRefresh()
             else -> viewState.showErrorMessage(resourceProvider.reportSent)
         }
     }
