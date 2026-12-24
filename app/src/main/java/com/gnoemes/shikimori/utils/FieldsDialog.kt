@@ -7,6 +7,7 @@ import android.view.WindowManager
 import androidx.annotation.StringRes
 import androidx.core.widget.doAfterTextChanged
 import com.afollestad.materialdialogs.MaterialDialog
+import com.afollestad.materialdialogs.callbacks.onCancel
 import com.afollestad.materialdialogs.customview.customView
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.DialogFieldsBinding
@@ -46,7 +47,7 @@ class FieldsDialog internal constructor(private val dialog: MaterialDialog, priv
 /**
  * Shows a dialog that asks for one or more short texts (SPEC §5.5, `Dialog` `fields`): the first box has the cursor,
  * and the keyboard is open. A text that a box does not take keeps the dialog open and says why under the box, until
- * the text changes. [onConfirm] gets the texts in the boxes' order.
+ * the text changes. [onConfirm] gets the texts in the boxes' order; [onCancelled] hears that the user closed it without them.
  *
  * Android does not bring the dialog back after a rotation: the screen that shows it closes it with its view.
  */
@@ -55,7 +56,8 @@ fun Context.fieldsDialog(
         @StringRes text: Int?,
         fields: List<DialogField>,
         @StringRes confirm: Int,
-        onConfirm: (List<String>) -> Unit
+        onConfirm: (List<String>) -> Unit,
+        onCancelled: () -> Unit = {}
 ): FieldsDialog {
     //this context, not the dialog's: the library's own theme has none of the app's colours
     val content = DialogFieldsBinding.inflate(LayoutInflater.from(this))
@@ -67,7 +69,11 @@ fun Context.fieldsDialog(
         title(title)
         customView(view = content.root, scrollable = true)
         noAutoDismiss()
-        cancelButton { dismiss() }
+        cancelButton {
+            dismiss()
+            onCancelled()
+        }
+        onCancel { onCancelled() }
         positiveButton(res = confirm) {
             val refused = boxes.filterNot { it.check() }
             if (refused.isEmpty()) {

@@ -86,6 +86,8 @@ class UserRepositoryImpl @Inject constructor(
 
     override fun getSignedInUserId(): Long? = if (isSignedIn()) userSource.getUserId() else null
 
+    override fun getSignedInUser(): UserBrief? = if (isSignedIn()) userSource.getUser() else null
+
     override fun isSignedInOnSite(): Single<Boolean> = Single.defer {
         val cookies = siteCookies.header()
         if (cookies == null) Single.just(false)

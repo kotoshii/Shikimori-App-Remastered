@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.AppCompatEditText
 import com.gnoemes.shikimori.presentation.presenter.comment.input.withPlainLineBreaks
+import com.gnoemes.shikimori.utils.inputMethodManager
 
 /**
  * The comment input's box: raw BB text, what it shows is what is sent (S9 §3.5, P15-T1 spec §6.4).
@@ -22,6 +23,7 @@ import com.gnoemes.shikimori.presentation.presenter.comment.input.withPlainLineB
  * - It reports selection changes, which a `TextWatcher` does not, and its window getting the focus back.
  * - The menu of the selected text stands above [menuAnchor], when there is one, not above the text.
  * - Back goes to [onBackOverKeyboard] first, before the keyboard closes on it.
+ * - While it [isLocked] it takes no typing, and keeps the focus and the keyboard; a box that is off (`isEnabled`) closes it.
  */
 class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(context, attrs) {
 
@@ -43,8 +45,26 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
      */
     var onBackOverKeyboard: ((released: Boolean) -> Boolean)? = null
 
+    var isLocked = false
+        set(value) {
+            if (field == value) return
+            field = value
+            //the keyboard remembers the word it was not let write, and would put it in with the next letter
+            if (!value) context.inputMethodManager()?.restartInput(this)
+        }
+
+    //the app's own text comes in, also while the box is locked
+    private var isPutting = false
+
     init {
-        filters = arrayOf(LineBreaks)
+        filters = arrayOf(LineBreaks, Lock())
+    }
+
+    /** The app's own text in the place of the box's. */
+    fun put(text: String) {
+        isPutting = true
+        setText(text)
+        isPutting = false
     }
 
     override fun onSelectionChanged(selStart: Int, selEnd: Int) {
@@ -110,6 +130,12 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
 
     private companion object {
         const val TAG = "BbEditText"
+    }
+
+    //what stood there stays: typing, a paste and a deletion all come through here
+    private inner class Lock : InputFilter {
+        override fun filter(source: CharSequence, start: Int, end: Int, dest: Spanned, dstart: Int, dend: Int): CharSequence? =
+                if (isLocked && !isPutting) dest.subSequence(dstart, dend) else null
     }
 
     //only a text that holds a \r is rewritten: a keyboard's ordinary typing goes through untouched

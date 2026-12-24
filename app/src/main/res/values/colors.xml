@@ -130,6 +130,8 @@
     <color name="colorTextProtector">#B8000000</color>
     <color name="colorTextProtectorVariant">#de000000</color>
     <color name="colorOnProtector">#DEffffff</color>
+    <!--a poster's score and the «Заметка» bar of a collection-->
+    <color name="poster_pill">#B810141A</color>
     <color name="colorOnProtectorVariant">#ffffff</color>
     <color name="colorShimmer">#8b8a8a</color>
 
@@ -164,12 +166,15 @@
     <color name="topic_contest">#ffb300</color>
     <color name="topic_spoilers">#8d6e63</color>
     <color name="topic_censored">#e877ac</color>
+    <!--the site's red (2026-12-24)-->
+    <color name="topic_ignored">#ff4136</color>
     <color name="topic_positive">#3f7a0f</color>
     <color name="topic_neutral">#3d7f91</color>
     <color name="topic_negative">#d63b42</color>
 
-    <color name="comment_review">#1fd52f</color>
-    <color name="comment_offtopic">#f477ad</color>
+    <!-- the «оффтоп» mark: the site's pink, and the 18% of it that is the site's box on white (2026-12-24) -->
+    <color name="comment_offtopic">#f58ebb</color>
+    <color name="comment_offtopic_transparent">#2df58ebb</color>
 
     <!-- the launcher icon's background layer, behind the seal of ic_launcher_foreground -->
     <color name="ic_launcher_background">#252C4C</color>

@@ -11,13 +11,15 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListene
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
 import com.gnoemes.shikimori.presentation.view.topic.holders.TopicUserViewHolder
+import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /**
  * A comment on the topic page; [stateOf] gives what the user opened in it, kept by the list (TopicAdapter). A tap on its plain
- * words or empty space is [onCommentClicked]; on a cut text it opens the text, as everywhere (P15-T1 Q63, Q64).
+ * words or empty space is [onCommentClicked]; on a cut text it opens the text, as everywhere (P15-T1 Q63, Q64). One on its
+ * «оффтоп» is [onMarkClicked].
  */
 class CommentAdapterDelegate(
         private val imageLoader: ImageLoader,
@@ -25,9 +27,18 @@ class CommentAdapterDelegate(
         private val textListener: RichTextListener,
         private val stateOf: (CommentViewModel) -> RichTextState,
         private val onCommentClicked: (CommentViewModel) -> Unit,
+        private val onMarkClicked: (CommentViewModel) -> Unit,
         private val canQuote: () -> Boolean,
         private val onCommentQuoted: (CommentViewModel, String) -> Unit
 ) : AbsListItemAdapterDelegate<CommentViewModel, Any, CommentAdapterDelegate.ViewHolder>() {
+
+    private companion object {
+        /** As item_comment_sending: both wait for the server. */
+        const val FADED = 0.6f
+    }
+
+    /** For the screen the list is on; set before the list is shown. */
+    var fold = CommentFold(screenHeightDp = 0)
 
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean =
             item is CommentViewModel
@@ -45,15 +56,17 @@ class CommentAdapterDelegate(
 
         private lateinit var item: CommentViewModel
 
-        private val userHolder by lazy { TopicUserViewHolder(binding.userLayout.root, imageLoader, navigationCallback) }
+        private val userHolder by lazy { TopicUserViewHolder(binding.userLayout.root, imageLoader, navigationCallback) { onMarkClicked(item) } }
 
         init {
             binding.contentView.setup(imageLoader, textListener, TextQuoter(canQuote) { onCommentQuoted(item, it) })
+            binding.contentView.setFold(over = view.dp(fold.overDp), cut = view.dp(fold.cutDp))
             binding.root.onFreeTap = { onCommentClicked(item) }
         }
 
         fun bind(item: CommentViewModel) {
             this.item = item
+            binding.root.alpha = if (item.isBeingDeleted) FADED else 1f
             userHolder.bind(item.userData)
             binding.contentView.setContentState(stateOf(item))
 

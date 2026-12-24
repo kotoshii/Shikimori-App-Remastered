@@ -1,14 +1,17 @@
 package com.gnoemes.shikimori.utils
 
 import android.content.Context
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 
@@ -95,6 +98,24 @@ val TopicType.tag: TopicTag?
         TopicType.CONTEST, TopicType.CONTEST_STATUS -> TopicTag(R.string.topic_tag_contest, R.color.topic_contest)
         else -> null
     }
+
+val ReviewOpinion.tag: TopicTag
+    get() = when (this) {
+        ReviewOpinion.POSITIVE -> TopicTag(R.string.topic_tag_positive, R.color.topic_positive)
+        ReviewOpinion.NEUTRAL -> TopicTag(R.string.topic_tag_neutral, R.color.topic_neutral)
+        ReviewOpinion.NEGATIVE -> TopicTag(R.string.topic_tag_negative, R.color.topic_negative)
+    }
+
+val TopicMarks.tags: List<TopicTag>
+    get() = listOfNotNull(
+            TopicTag(R.string.topic_tag_spoilers, R.color.topic_spoilers).takeIf { isSpoiler },
+            TopicTag(R.string.topic_tag_censored, R.color.topic_censored).takeIf { isCensored }
+    )
+
+fun TopicTag.toViewModel(context: Context) = TopicTagViewModel(context.getString(text), color)
+
+/** One more tag in a row of them. */
+fun ViewGroup.addTag(tag: TopicTagViewModel) = addView((inflate(R.layout.item_type_tag) as TextView).apply { bindTag(tag) })
 
 /** A tag in a view of TypeTagStyle; null hides it. */
 fun TextView.bindTag(tag: TopicTagViewModel?) {

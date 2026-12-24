@@ -5,6 +5,7 @@ import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.comment.data.CommentResponse
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.report.domain.ReportAnswer
 import com.gnoemes.shikimori.utils.network.DateTimeResponseConverterImpl
 import com.google.gson.GsonBuilder
 import org.joda.time.DateTime
@@ -102,6 +103,13 @@ class WriteAnswerReaderTest {
     }
 
     @Test
+    fun `a delete is done when the server says so, and an empty answer is a refusal`() {
+        assertEquals(WriteResult.Done("Комментарий удалён"), reader.read(200, fixture("comment_delete"), reader::notice))
+        assertEquals(WriteResult.Refused(null), reader.read(200, "", reader::notice))
+        assertEquals(WriteResult.TargetGone, reader.read(404, fixture("comment_get_deleted_404"), reader::notice))
+    }
+
+    @Test
     fun `a 404 means the target is gone`() {
         assertEquals(WriteResult.TargetGone, comment(404, fixture("comment_get_deleted_404")))
     }
@@ -144,6 +152,27 @@ class WriteAnswerReaderTest {
                 ((reader.failed(SocketTimeoutException()) as WriteResult.Failed).error as NetworkException).kind)
         assertEquals(NetworkException.Kind.NO_CONNECTION,
                 ((reader.failed(IOException()) as WriteResult.Failed).error as NetworkException).kind)
+    }
+
+    @Test
+    fun `a changed mark is done with what it is now`() {
+        //the live answers to an own new comment's mark, 2026-12-24
+        assertEquals(WriteResult.Done(ReportAnswer(true, listOf(14322945))),
+                reader.read(200, """{"kind": "offtopic", "value": true, "affected_ids": [14322945]}""", reader::offtopic))
+        assertEquals(WriteResult.Done(ReportAnswer(false, listOf(14322945))),
+                reader.read(200, """{"kind": "offtopic", "value": false, "affected_ids": [14322945]}""", reader::offtopic))
+        //the archived server's to a mark that the moderators will decide on
+        assertEquals(WriteResult.Done(ReportAnswer(false, emptyList())),
+                reader.read(200, """{"kind": "offtopic", "value": false, "affected_ids": []}""", reader::offtopic))
+        assertEquals(WriteResult.Refused(null), reader.read(200, "{}", reader::offtopic))
+    }
+
+    @Test
+    fun `an ignore says whether the topic is ignored now`() {
+        //live, 2026-12-24
+        assertEquals(WriteResult.Done(true), reader.read(200, """{"topic_id": "654370", "is_ignored": true}""", reader::ignored))
+        assertEquals(WriteResult.Done(false), reader.read(200, """{"topic_id": "654370", "is_ignored": false}""", reader::ignored))
+        assertEquals(WriteResult.Refused(null), reader.read(200, "{}", reader::ignored))
     }
 
     @Test

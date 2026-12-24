@@ -10,11 +10,13 @@ import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.view.ViewCompat
+import androidx.core.view.updateLayoutParams
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ViewShikimoriCollapsedBinding
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
+import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.visibleIf
@@ -22,7 +24,7 @@ import com.gnoemes.shikimori.utils.widgets.UniqueStateLinearLayout
 
 /**
  * User-written text (a description, a post, a comment), built by [RichTextRenderer]. When [expandable],
- * text taller than 80dp (`app:cut_height`) is cut there, with the chevron to open it in full. Whether it is cut is decided
+ * text taller than 80dp (`app:cut_height`, or [setFold]) is cut there, with the chevron to open it in full. Whether it is cut is decided
  * once, at its first layout: what grows later — a spoiler the user opens, an image that loads — never cuts
  * a text that was shown whole (the user, 2026-11-09, P8-T4 Q22: a short comment was cut, its opened
  * spoiler hidden, the moment the spoiler opened). While cut and closed, a tap anywhere on it opens it; the
@@ -43,7 +45,12 @@ class ShikimoriContentView @JvmOverloads constructor(
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
     private var collapsedHeight = (resources.displayMetrics.density * 80).toInt()
+    //only a text taller than this is cut
+    private var foldOver = collapsedHeight
     private val chevronHeight = (resources.displayMetrics.density * 32).toInt()
+    //under the text, else over its last lines while it is closed
+    private var isChevronUnder = false
+    private var bottomSpace = 0
 
     private val binding = ViewShikimoriCollapsedBinding.inflate(LayoutInflater.from(context), this, true)
     private val content = UniqueStateLinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -73,13 +80,15 @@ class ShikimoriContentView @JvmOverloads constructor(
         if (attrs != null) {
             val ta = context.obtainStyledAttributes(attrs, R.styleable.ShikimoriContentView)
             collapsedHeight = ta.getDimension(R.styleable.ShikimoriContentView_cut_height, collapsedHeight.toFloat()).toInt()
+            foldOver = collapsedHeight
+            bottomSpace = ta.getDimension(R.styleable.ShikimoriContentView_content_margin_bottom, 0f).toInt()
             expandable = ta.getBoolean(R.styleable.ShikimoriContentView_expandable, true)
             val all = ta.getDimension(R.styleable.ShikimoriContentView_content_margin, 0f).toInt()
             margins = if (all != 0) intArrayOf(all, all, all, all) else intArrayOf(
                     ta.getDimension(R.styleable.ShikimoriContentView_content_margin_left, 0f).toInt(),
                     ta.getDimension(R.styleable.ShikimoriContentView_content_margin_top, 0f).toInt(),
                     ta.getDimension(R.styleable.ShikimoriContentView_content_margin_right, 0f).toInt(),
-                    ta.getDimension(R.styleable.ShikimoriContentView_content_margin_bottom, 0f).toInt())
+                    0)
             //the layout editor's sample text
             if (isInEditMode) content.addView(TextView(context).apply { text = ta.getText(R.styleable.ShikimoriContentView_shikimori_content) })
             ta.recycle()
@@ -110,6 +119,27 @@ class ShikimoriContentView @JvmOverloads constructor(
         this.imageLoader = imageLoader
         this.listener = listener
         this.quoter = quoter
+    }
+
+    /**
+     * Once, by the holder, for texts that fold by the height of the screen (the comments; the design system's CommentRow): only
+     * one taller than [over] is cut, at [cut], both in px, so that a text a little longer than the cut is shown whole. The cut
+     * fades, and the chevron stands under it.
+     */
+    fun setFold(over: Int, cut: Int) {
+        foldOver = over
+        collapsedHeight = cut
+        isChevronUnder = true
+        binding.expandView.updateLayoutParams<ConstraintLayout.LayoutParams> {
+            topToBottom = clamp.id
+            bottomToBottom = ConstraintLayout.LayoutParams.UNSET
+        }
+        binding.gradient.setImageResource(R.drawable.text_fade)
+        binding.gradient.updateLayoutParams<ConstraintLayout.LayoutParams> {
+            height = dp(FADE_DP)
+            topToTop = ConstraintLayout.LayoutParams.UNSET
+            bottomToBottom = clamp.id
+        }
     }
 
     /**
@@ -161,7 +191,7 @@ class ShikimoriContentView @JvmOverloads constructor(
     }
 
     /**
-     * Shows its content whole, or only its top while cut and closed; open, it leaves room for the chevron.
+     * Shows its content whole, or only its top while cut and closed; open, it leaves room for a chevron that is not under it.
      * Cut and closed, or not decided yet, it builds the text's parts one by one until they pass the cut: views
      * added while measuring, then measured in the same pass, so the layout runs once.
      */
@@ -177,9 +207,10 @@ class ShikimoriContentView @JvmOverloads constructor(
             val hasWidth = MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED && MeasureSpec.getSize(widthMeasureSpec) > 0
             val closed = state?.let { expandable && it.isCut != false && !it.isExpanded } == true
             if (renderer != null && hasWidth && closed) {
+                val enough = if (state?.isCut == true) collapsedHeight else foldOver
                 while (built < renderer.blockCount) {
                     child.measure(widthMeasureSpec, childHeightSpec)
-                    if (child.measuredHeight > collapsedHeight) break
+                    if (child.measuredHeight > enough) break
                     renderer.renderBlock(built++, content)
                 }
             }
@@ -189,17 +220,22 @@ class ShikimoriContentView @JvmOverloads constructor(
             else MeasureSpec.getSize(widthMeasureSpec)
             val current = state
             if (current != null && current.isCut == null && width > 0) {
-                val cut = expandable && full > collapsedHeight
+                val cut = expandable && full > foldOver
                 current.isCut = cut
                 //not while measuring: the chevron is a view of the same layout pass
                 if (cut) post { updateChevron() }
             }
             val height = when {
-                current == null || current.isCut != true -> full
-                current.isExpanded -> full + chevronHeight
+                current == null || current.isCut != true -> full + bottomSpace
+                current.isExpanded -> if (isChevronUnder) full else full + chevronHeight
                 else -> collapsedHeight
             }
             setMeasuredDimension(width, height)
         }
+    }
+
+    private companion object {
+        /** How much of a cut text fades over the chevron under it. */
+        const val FADE_DP = 28
     }
 }

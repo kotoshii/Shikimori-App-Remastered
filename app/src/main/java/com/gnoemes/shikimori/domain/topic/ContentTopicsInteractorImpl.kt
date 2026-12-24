@@ -23,7 +23,7 @@ class ContentTopicsInteractorImpl @Inject constructor(
     override fun getNewest(): Single<List<Topic>> =
             Single.zip(
                     getContests(),
-                    getPages(ForumType.CRITIQUES, limit = 1, pages = 1),
+                    topics.getFirst(ForumType.CRITIQUES, 1).subscribeOn(Schedulers.io()),
                     getPages(ForumType.ARTICLES, limit = 5, pages = 1),
                     getPages(ForumType.COLLECTIONS, limit = 30, pages = 2),
                     Function4<List<Topic>, List<Topic>, List<Topic>, List<Topic>, List<Topic>> { contests, critiques, articles, collections ->

@@ -22,4 +22,8 @@ interface HomeView : BaseFragmentView {
     /** Some block did not load again; it keeps what it had. */
     @StateStrategyType(SkipStrategy::class)
     fun showRefreshFailed()
+
+    /** The topics that the user ignores are among the others. */
+    @StateStrategyType(SkipStrategy::class)
+    fun showIgnoredTopicsFailed()
 }

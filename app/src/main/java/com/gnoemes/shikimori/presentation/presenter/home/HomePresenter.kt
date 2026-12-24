@@ -36,6 +36,7 @@ import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
+import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.AnimeUpdateSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
@@ -284,7 +285,7 @@ class HomePresenter @Inject constructor(
         HomeBlock.ACTIVITY -> activityInteractor.getLast()
                 .map<HomeContent> { HomeContent.Activity(it) }
                 .toSingle(HomeContent.Activity(null))
-        HomeBlock.NEWS -> topicInteractor.getList(ForumType.NEWS, 1, NEWS_COUNT).map { toContent(it.items) }
+        HomeBlock.NEWS -> topicInteractor.getFirst(ForumType.NEWS, NEWS_COUNT).map { toContent(it) }
         HomeBlock.HOT_TOPICS -> topicInteractor.getHotTopics(HOT_COUNT).map { toContent(it) }
         HomeBlock.UPDATES -> updatesInteractor.getNewest(UPDATES_COUNT).map { HomeContent.Updates(it, updatesWithEpisodes) }
         HomeBlock.CONTENT -> contentInteractor.getNewest().map { toContent(it) }
@@ -311,6 +312,7 @@ class HomePresenter @Inject constructor(
         states[block] = state
         if (block == HomeBlock.ONGOINGS) addStatuses()
         if (block != HomeBlock.ACTIVITY) isCopyOld = true
+        if (topicInteractor.takeIgnoredFailure()) viewState.showIgnoredTopicsFailed()
         onEnded(block)
     }
 
@@ -462,6 +464,14 @@ class HomePresenter @Inject constructor(
     private fun openMyHistory() = userInteractor.getMyUserId()
             .subscribe({ router.navigateTo(Screens.USER_HISTORY, UserHistoryNavigationData(it, name = null)) }, this::showErrorText)
             .addToDisposables()
+
+    override fun onTopicClicked(id: Long) {
+        val topic = states.values
+                .mapNotNull { (it as? BlockState.Loaded)?.block?.content as? HomeContent.Topics }
+                .flatMap { it.items }
+                .find { it.id == id }
+        router.navigateTo(Screens.TOPIC_DETAILS, topic?.let { TopicNavigationData(it, topicConverter.marksOf(it)) } ?: TopicNavigationData(id))
+    }
 
     private fun openTopics(forum: ForumType) = openTopics(TopicListType.Forum(forum))
 

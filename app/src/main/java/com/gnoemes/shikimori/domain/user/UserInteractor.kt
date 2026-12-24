@@ -33,6 +33,9 @@ interface UserInteractor {
     /** Known without a request; null for a guest. */
     fun getSignedInUserId(): Long?
 
+    /** The same with the nickname and the avatar; null also when what is saved cannot be read. */
+    fun getSignedInUser(): UserBrief?
+
     /** Whether the site itself still knows the user (`UserRepository.isSignedInOnSite`). */
     fun isSignedInOnSite(): Single<Boolean>
 

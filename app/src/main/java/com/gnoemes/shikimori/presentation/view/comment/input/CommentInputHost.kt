@@ -21,6 +21,6 @@ interface CommentInputHost {
     /** The server saved it. */
     fun onPostDone(result: PostResult)
 
-    /** It did not go through; the input already shows why. */
+    /** It did not go through, and the input already shows why; or the user signed out before its answer came. */
     fun onPostFailed(failure: PostFailure)
 }

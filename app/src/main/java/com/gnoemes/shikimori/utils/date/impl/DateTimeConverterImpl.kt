@@ -76,6 +76,18 @@ class DateTimeConverterImpl @Inject constructor(
         return "${dateTime.dayOfMonth} $month$year, ${convertTime(dateTime)}"
     }
 
+    override fun convertPostTime(dateTime: DateTime): String {
+        val now = dateUtils.nowDateTime
+        //a phone's clock can be behind the server's
+        val minutes = Minutes.minutesBetween(dateTime, now).minutes.coerceAtLeast(0)
+        return when {
+            minutes < 60 -> resourceProvider.getMinutesAgoString(minutes)
+            minutes < 24 * 60 -> resourceProvider.getHoursAgoString(minutes / 60)
+            dateUtils.isSameDay(dateTime, now.minusDays(1)) -> resourceProvider.getYesterdayTimeString(convertTime(dateTime))
+            else -> convertDayMonthTime(dateTime)
+        }
+    }
+
     override fun convertTimeOrDay(dateTime: DateTime): String =
             if (dateUtils.isToday(dateTime)) convertTime(dateTime) else convertDayMonthTime(dateTime)
 

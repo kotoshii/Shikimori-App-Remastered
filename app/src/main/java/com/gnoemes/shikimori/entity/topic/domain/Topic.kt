@@ -18,7 +18,7 @@ data class Topic(
         //the api's own name: a topic needs no forum type, so one in a forum the app does not know opens
         //too (BUGS #41)
         @field:SerializedName("forumName") val forumName: String,
-        /** The topic's page on the site, `<forum>/<id>`, which the site redirects to the full address. */
+        /** The topic's page on the site; of a critique, a review or a tierlist, their own page. */
         @field:SerializedName("url") val url: String,
         @field:SerializedName("user") val user: UserBrief,
         @field:SerializedName("type") val type: TopicType,
@@ -31,7 +31,9 @@ data class Topic(
         @field:SerializedName("critique") val critique: Critique?,
         @field:SerializedName("isViewed") val isViewed: Boolean,
         @field:SerializedName("event") val event: TopicEvent,
-        @field:SerializedName("episode") val episode: String?
+        @field:SerializedName("episode") val episode: String?,
+        /** Only of news: «аниме», «трейлер»… Null in a topic saved before the app read them. */
+        @field:SerializedName("tags") val tags: List<String>? = null
 ) {
 
     /**

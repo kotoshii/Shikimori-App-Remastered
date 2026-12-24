@@ -10,7 +10,7 @@ None of it is an api: the site can change it at any time.
    those who have filled it, `/tierlists/<id>/fillers` (TierlistPageConverter.kt). This looks at two tierlists, one of anime and
    one of characters, for every value that the app needs, and checks that a tierlist that does not exist still answers 404.
 3. The list of all tierlists, `/tierlists/catalog_page` (TierlistCardsConverter.kt, `convertList`): every value of the cards of
-   its first page, and that the search, the sorts and the types still work, each seen by what it finds, because the site ignores
+   its first page, that a tierlist with «спойлеры» on its card has the tag on its own page too, and that the search, the sorts and the types still work, each seen by what it finds, because the site ignores
    a parameter that it does not know. (`filled` needs a login: not checked.)
 4. `/api/users/whoami` with no login still answers `null`: by that the app tells that the site no longer knows the user's login
    (UserRepositoryImpl.kt, `isSignedInOnSite`).
@@ -87,20 +87,22 @@ LIST_VALUES = {
     "date": re.compile(r'class="[^"]*\bcreated_at\b[^"]*"[^>]*>\s*<time[^>]*\bdatetime="(\d{4}-[^"]+)"'),
     "posters": re.compile(r'class="collection-row\b[^"]*"(.*)', re.S),
 }
+#«тирлист», «спойлеры» and «18+», by their classes: in a card and on the tierlist's own page
+TAG = re.compile(r'class="b-anime_status_tag ([\w-]+)"')
 AUTHOR_ID = re.compile(r"/users/x\d+/\d+\.")
 POSTER = re.compile(r'<a class="cover\b[^>]*?\bhref="/([a-z]+)/')
 NOTHING = "щщъъщщ"
 
 
-def request_site(url):
-    """The text of a page of the site, with its status; every answer that is not a page or a 404 stops the check."""
+def request_site(url, refusals=(404,)):
+    """The text of a page of the site, with its status; every answer that is not a page or one of the refusals stops the check."""
     request = urllib.request.Request(url, headers={"User-Agent": APP_USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             return response.status, response.read().decode("utf-8")
     except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return 404, ""
+        if e.code in refusals:
+            return e.code, "" if e.code == 404 else e.read().decode("utf-8")
         #a 4xx means the request itself no longer works - that must fail, not pass as an outage
         if e.code >= 500:
             raise Unreachable("%s answered %d" % (url, e.code))
@@ -220,7 +222,19 @@ def read_list(**query):
         values = {name: pattern.search(article) for name, pattern in LIST_VALUES.items()}
         problems += ["the card %s has no %s" % (tierlist.group(1), name) for name, found in values.items() if not found]
         cards[int(tierlist.group(1))] = {name: found.group(1) for name, found in values.items() if found}
+        cards[int(tierlist.group(1))]["tags"] = TAG.findall(article.split("</header>")[0])
     return cards, problems, page.get("postloader") or ""
+
+
+def check_tags(cards):
+    """What is wrong with the tags on the own page of a tierlist whose card has «спойлеры»."""
+    marked = [tierlist for tierlist, card in cards.items() if "spoilers" in card["tags"]]
+    if not marked:
+        return ["no card of the first page has the tag «спойлеры»"]
+    text = request_site("%s/tierlists/%d" % (HOST, marked[0]))[1]
+    article = re.search(r'<article[^>]*\bb-collection-topic\b.*?</header>', text, re.S)
+    tags = TAG.findall(article.group(0)) if article else []
+    return [] if "spoilers" in tags else ["the tierlist %d has «спойлеры» on its card, and only %s on its page" % (marked[0], tags)]
 
 
 def poster_kinds(cards):
@@ -238,6 +252,7 @@ def check_list():
     if problems:
         return problems
 
+    problems += check_tags(cards)
     if not poster_kinds(cards):
         problems.append("no posters")
     if not any(AUTHOR_ID.search(card["author's picture"]) for card in cards.values()):

@@ -3,8 +3,10 @@ package com.gnoemes.shikimori.domain.comment
 import com.gnoemes.shikimori.data.repository.comments.CommentRepository
 import com.gnoemes.shikimori.entity.comment.domain.Comment
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.utils.applySingleSchedulers
 import io.reactivex.Single
 import javax.inject.Inject
 
@@ -19,4 +21,9 @@ class CommentInteractorImpl @Inject constructor(
     override fun getComment(id: Long): Single<Comment> =
             repository.getComment(id)
                     .applyErrorHandlerAndSchedulers()
+
+    //the write folds its errors into the result, so only the threads are set here
+    override fun delete(id: Long): Single<WriteResult<Unit>> =
+            repository.delete(id)
+                    .applySingleSchedulers()
 }

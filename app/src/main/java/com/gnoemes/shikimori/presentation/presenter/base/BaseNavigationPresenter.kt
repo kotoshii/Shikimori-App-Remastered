@@ -5,6 +5,7 @@ import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.main.BottomScreens
+import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchPayload
 import com.gnoemes.shikimori.presentation.view.base.activity.BaseView
@@ -48,7 +49,7 @@ abstract class BaseNavigationPresenter<View : BaseView> : BasePresenter<View>() 
     }
 
     open fun onTopicClicked(id: Long){
-        router.navigateTo(Screens.TOPIC_DETAILS, id)
+        router.navigateTo(Screens.TOPIC_DETAILS, TopicNavigationData(id))
     }
 
     open fun onClubClicked(id: Long){

@@ -115,6 +115,16 @@ gap is 8dp both ways-->
                 tools:text="8.32"
                 tools:visibility="visible" />
 
+            <!--only on a collection's title with a note-->
+            <ViewStub
+                android:id="@+id/noteStub"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout="@layout/layout_poster_note"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </com.google.android.material.card.MaterialCardView>

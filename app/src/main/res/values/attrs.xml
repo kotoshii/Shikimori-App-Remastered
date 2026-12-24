@@ -72,6 +72,7 @@
         <attr name="content_margin_top" format="dimension" />
         <attr name="content_margin_left" format="dimension" />
         <attr name="content_margin_right" format="dimension" />
+        <!--under a text that is not cut: a cut one has its chevron there-->
         <attr name="content_margin_bottom" format="dimension" />
     </declare-styleable>
 

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--«Заметка» on a collection's poster (item_search): 32 dp drawn at its bottom, 48 dp to tap-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/noteView"
+    android:layout_width="match_parent"
+    android:layout_height="48dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:layout_gravity="bottom"
+        android:background="@color/poster_pill"
+        android:duplicateParentState="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:tint="@color/white"
+            app:srcCompat="@drawable/ic_note" />
+
+        <TextView
+            android:id="@+id/noteLabelView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/collection_note"
+            android:textColor="@color/white"
+            android:textSize="12sp" />
+
+        <ImageView
+            android:id="@+id/notePictureView"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="4dp"
+            android:importantForAccessibility="no"
+            android:tint="@color/white"
+            app:srcCompat="@drawable/ic_image" />
+
+    </LinearLayout>
+
+</FrameLayout>

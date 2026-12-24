@@ -42,6 +42,9 @@ interface UserRepository {
     /** Known without a request; null for a guest. */
     fun getSignedInUserId(): Long?
 
+    /** The same with the nickname and the avatar; null also when what is saved cannot be read. */
+    fun getSignedInUser(): UserBrief?
+
     /**
      * Whether the site itself still knows the user: its login is a cookie, apart from the app's token, and can end before it.
      * Some of what the site alone has is there only for its signed-in users.

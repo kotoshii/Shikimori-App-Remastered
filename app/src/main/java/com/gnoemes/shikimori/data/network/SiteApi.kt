@@ -24,6 +24,13 @@ interface SiteApi {
     fun whoami(@Header("Cookie") cookies: String): Single<Response<ResponseBody>>
 
     /**
+     * A small page of the site that does not change (5 KB). Like every other one it says whom the site knows by the [cookies],
+     * and which topics that user ignores. tools/check_ignored_topics.py
+     */
+    @GET("/for_right_holders")
+    fun getSmallPage(@Header("Cookie") cookies: String): Single<Response<ResponseBody>>
+
+    /**
      * A page of the forum «Тирлисты», 8 cards; past the last one it has no content. The 18+ ones are there only with the
      * [cookies] of a user signed in on the site; null asks as a guest. tools/check_tierlists.py
      */
@@ -40,6 +47,17 @@ interface SiteApi {
     fun getTierlists(
             @Query("page") page: Int,
             @QueryMap query: Map<String, String>,
+            @Header("Cookie") cookies: String?
+    ): Single<SitePageResponse>
+
+    /**
+     * A page of a user's reviews, 5 cards, newest first; the last one has no `postloader`. [nickname] with pluses for its spaces.
+     * An 18+ profile answers 403 without the [cookies] of a user signed in on the site. tools/check_reviews.py
+     */
+    @GET("/{nickname}/reviews/page/{page}.json")
+    fun getUserReviews(
+            @Path("nickname") nickname: String,
+            @Path("page") page: Int,
             @Header("Cookie") cookies: String?
     ): Single<SitePageResponse>
 

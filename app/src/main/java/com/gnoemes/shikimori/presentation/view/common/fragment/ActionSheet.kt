@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.common.fragment
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -10,6 +11,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.DialogActionSheetBinding
 import com.gnoemes.shikimori.databinding.ItemActionRowBinding
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseBottomSheetDialogFragment
+import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dimenAttr
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.onClick
@@ -29,6 +31,7 @@ abstract class ActionSheet : BaseBottomSheetDialogFragment() {
 
     /**
      * @param dressLabel changes the label's look: the heading rows show their level's size
+     * @param isDestructive the action deletes something: the row is in the error colour
      * @param button at the row's end, for a row that is a thing with one action on it
      * @param onClick null for a row that a tap does nothing with
      */
@@ -36,6 +39,7 @@ abstract class ActionSheet : BaseBottomSheetDialogFragment() {
             val label: String,
             val hint: String? = null,
             @DrawableRes val icon: Int? = null,
+            val isDestructive: Boolean = false,
             val button: Button? = null,
             val dressLabel: (TextView) -> Unit = {},
             val onClick: (() -> Unit)? = null
@@ -60,6 +64,11 @@ abstract class ActionSheet : BaseBottomSheetDialogFragment() {
                 actionIconView.visibleIf { row.icon != null }
                 row.icon?.let { actionIconView.setImageResource(it) }
                 actionLabelView.text = row.label
+                if (row.isDestructive) {
+                    val color = requireContext().colorAttr(R.attr.colorError)
+                    actionIconView.imageTintList = ColorStateList.valueOf(color)
+                    actionLabelView.setTextColor(color)
+                }
                 row.dressLabel(actionLabelView)
                 actionHintView.text = row.hint
                 actionHintView.visibleIf { row.hint != null }

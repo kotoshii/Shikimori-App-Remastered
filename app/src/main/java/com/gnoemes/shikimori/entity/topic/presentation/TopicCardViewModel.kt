@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.entity.topic.presentation
 
 import androidx.annotation.ColorRes
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 
 /**
  * A topic in a list: the design system's TopicCard, the same for every kind of topic. Each part is shown only when the
@@ -23,9 +24,12 @@ data class TopicCardViewModel(
         val commentsCount: Long,
         val titleLines: Int = 2
 ) {
-    /** Only a collection or a tierlist says so. */
+    /** Of a collection or a tierlist; a compact card has no preview to know them from. */
+    val marks: TopicMarks?
+        get() = (preview as? TopicPreview.Posters)?.marks
+
     val isCensored: Boolean
-        get() = (preview as? TopicPreview.Posters)?.isCensored == true
+        get() = marks?.isCensored == true
 }
 
 /** [id] is null when only the nickname is known (`TierlistAuthor`). */
@@ -34,10 +38,13 @@ data class TopicCardAuthor(val id: Long?, val nickname: String, val avatar: Stri
 /** «новость», «12 эпизод», «спойлеры»… */
 data class TopicTagViewModel(val text: String, @ColorRes val color: Int)
 
-/** What a card's topic is about; [details] is its second text: «2026  •  TV Сериал  •  19 эп.», «Клуб». */
+/**
+ * What a topic is about; [details] is its second text: «2026  •  TV Сериал  •  19 эп.», «Клуб». [id] is null when only the
+ * name is known, and then a tap does nothing.
+ */
 data class TopicCardLinkedViewModel(
         val type: Type,
-        val id: Long,
+        val id: Long?,
         val imageUrl: String?,
         val name: String,
         val details: String?

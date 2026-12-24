@@ -5,7 +5,10 @@ import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
+import com.gnoemes.shikimori.utils.applySingleSchedulers
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import io.reactivex.Maybe
 import io.reactivex.Single
 import javax.inject.Inject
 
@@ -17,6 +20,10 @@ class TopicInteractorImpl @Inject constructor(
             repository.getList(page, limit, type)
                     .applyErrorHandlerAndSchedulers()
 
+    override fun getFirst(type: ForumType, count: Int): Single<List<Topic>> =
+            repository.getFirst(type, count)
+                    .applyErrorHandlerAndSchedulers()
+
     override fun getHotTopics(limit: Int): Single<List<Topic>> =
             repository.getHotTopics(limit)
                     .applyErrorHandlerAndSchedulers()
@@ -24,6 +31,29 @@ class TopicInteractorImpl @Inject constructor(
     override fun getDetails(id: Long): Single<Topic> =
             repository.getDetails(id)
                     .applyErrorHandlerAndSchedulers()
+
+    override fun getCollectionTopic(collectionId: Long): Maybe<Topic> =
+            repository.getCollectionTopic(collectionId)
+                    .applyErrorHandlerAndSchedulers()
+
+    override fun isIgnored(id: Long): Single<Boolean> =
+            repository.isIgnored(id)
+                    .applySingleSchedulers()
+
+    override fun takeIgnoredFailure(): Boolean = repository.takeIgnoredFailure()
+
+    //the writes fold their errors into the result, so only the threads are set here
+    override fun setIgnored(id: Long, isIgnored: Boolean): Single<WriteResult<Boolean>> =
+            repository.setIgnored(id, isIgnored)
+                    .applySingleSchedulers()
+
+    override fun delete(id: Long): Single<WriteResult<Unit>> =
+            repository.delete(id)
+                    .applySingleSchedulers()
+
+    override fun deleteReview(id: Long): Single<WriteResult<Unit>> =
+            repository.deleteReview(id)
+                    .applySingleSchedulers()
 
     override fun getForums(): Single<List<Forum>> =
             repository.getForums()

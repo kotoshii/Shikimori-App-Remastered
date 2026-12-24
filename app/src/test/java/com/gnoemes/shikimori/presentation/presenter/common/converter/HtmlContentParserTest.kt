@@ -560,6 +560,53 @@ class HtmlContentParserTest {
     }
 
     @Test
+    fun `a collection's cards have their year and the author's notes`() {
+        val cards = fixture("topic_649443_body").blocks.filterIsInstance<Block.Cards>().single().cards
+
+        assertEquals(31, cards.size)
+        assertEquals(2012, cards.first().year)
+        assertEquals(mapOf(LinkTarget.Screen(Type.MANGA, 140581) to "Сатоко", LinkTarget.Screen(Type.MANGA, 9738) to "М. Такано"),
+                cards.filter { it.note != null }.take(2).associate { it.target to it.note })
+        assertEquals(3, cards.count { it.note != null })
+    }
+
+    @Test
+    fun `a title in two groups has the note of its group, and one without a group is for all`() {
+        val card = """<article class="c-column b-catalog_entry c-character" id="7"><a class="cover"><span class="title">Имя</span></a></article>"""
+        val texts = """[{"group_index":1,"linked_id":7,"linked_type":"character","text":"<b>вторая</b>"},""" +
+                """{"group_index":null,"linked_id":7,"linked_type":"character","text":"любая"},""" +
+                """{"group_index":0,"linked_id":7,"linked_type":"anime","text":"не она"}]"""
+        val html = """<div class="collection-groups" data-texts='$texts'><div class="subheadline m5">Первая</div>""" +
+                """<div class="cc-collection-groups" data-index="0">$card</div><div class="subheadline m5">Вторая</div>""" +
+                """<div class="cc-collection-groups" data-index="1">$card</div></div>"""
+
+        val blocks = parse(html).blocks
+
+        assertEquals(listOf(Block.Heading::class, Block.Cards::class, Block.Heading::class, Block.Cards::class), blocks.map { it::class })
+        assertEquals(listOf("любая", "<b>вторая</b>"), blocks.filterIsInstance<Block.Cards>().map { it.cards.single().note })
+    }
+
+    @Test
+    fun `a collection's cards know their group, one without a name too`() {
+        val card = """<article class="b-catalog_entry c-anime" id="1"><span class="title">Имя</span></article>"""
+        val html = """<h3>Мои любимые</h3>$card<div class="collection-groups"><div class="subheadline m5">Первая &amp; я</div>""" +
+                """<div class="cc-collection-groups" data-index="0">$card$card</div><div class="cc-collection-groups" data-index="1">$card</div></div>"""
+
+        val cards = parse(html).blocks.filterIsInstance<Block.Cards>()
+
+        assertEquals(listOf(null, "Первая & я", ""), cards.map { it.group })
+        assertEquals(listOf(1, 2, 1), cards.map { it.cards.size })
+    }
+
+    @Test
+    fun `a collection whose notes cannot be read keeps its cards`() {
+        val html = """<div class="collection-groups" data-texts="not json"><div class="cc-collection-groups" data-index="0">""" +
+                """<article class="b-catalog_entry c-anime" id="1"><span class="title">Имя</span></article></div></div>"""
+
+        assertEquals(listOf<String?>(null), parse(html).blocks.filterIsInstance<Block.Cards>().single().cards.map { it.note })
+    }
+
+    @Test
     fun `a censored card has no poster, and the more tile opens the topic`() {
         val text = parse("<article class=\"c-column b-catalog_entry c-anime entry-1 \" id=\"1\"><a class=\"cover\" href=\"https://shikimori.io/animes/1-x\"><img alt=\"Икс\" class=\"is-moderation_censored\" src=\"/assets/globals/missing/preview_animanga.png\"><span class=\"title\"><span class='name-en'>X</span><span class='name-ru'>Икс</span></span></a></article>" +
                 "<a class=\"image-cutter see-more animanga\" href=\"https://shikimori.io/forum/collections/c/644376-obsuzhdenie-kollektsii\"><div class=\"text\"><div class=\"inner\"><div class=\"dots\">...</div>ещё +36</div></div></a>")

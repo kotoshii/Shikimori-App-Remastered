@@ -41,6 +41,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputAccess
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PictureRow
@@ -319,6 +320,12 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     /** «Изменить», for an own comment. */
     fun edit(commentId: Long) = presenter.onEditAsked(commentId)
 
+    /** The comment was deleted, maybe while the user was changing it. */
+    fun forgetEdit(commentId: Long) = presenter.onCommentDeleted(commentId)
+
+    /** Whether the user may write a new comment here: until the screen knows, and when they may not, something else stands in the input's place. */
+    fun showAccess(access: InputAccess) = presenter.onAccessChanged(access)
+
     /**
      * The screen is about to open a sheet of its own. While the user types, the keyboard goes down before the sheet comes, and
      * the box keeps its focus and its format row under it, as under the row's own sheets; it comes back as the sheet closes.
@@ -389,7 +396,12 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         isPicking = false
         release(overlay.views)
         overlay.close(animated) {
-            if (animated && hadFocus) small?.let { takeFocus(it.box) }
+            if (animated && hadFocus) small?.let {
+                takeFocus(it.box)
+                //old Android (seen on 8.1) only notes the box that the keyboard is for now, and the full one, as it leaves the window,
+                //clears that note: the keyboard closed, and opened for no box any more. Asked about the box, Android takes it at once
+                it.box.context.inputMethodManager()?.isActive(it.box)
+            }
         }
     }
 
@@ -627,7 +639,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     override fun showText(text: String, selectionStart: Int, selectionEnd: Int) {
         val box = shown.box
         reporting = false
-        if (box.text?.toString() != text) box.setText(text)
+        if (box.text?.toString() != text) box.put(text)
         box.setSelection(selectionStart.coerceIn(0, text.length), selectionEnd.coerceIn(0, text.length))
         reporting = true
     }
@@ -652,7 +664,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     override fun showState(state: CommentInputState) {
         with(shown) {
-            box.isEnabled = !state.isLocked
+            box.isEnabled = !state.isLocked || state.isPosting
+            box.isLocked = state.isPosting
             box.isActivated = state.error != null
             previewBox.isActivated = state.error != null
             sendButton.setUsable(state.canSend)
@@ -674,6 +687,10 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         }
         showContext(state)
         with(binding) {
+            state.access.reason?.let { closedLine.setText(it) }
+            closedLine.visibleIf { state.access.reason != null }
+            accessSkeleton.visibleIf { state.access == InputAccess.LOADING }
+            inputRows.visibleIf { state.access == InputAccess.OPEN }
             errorLine.text = state.error
             errorLine.visibleIf { state.error != null }
             boxRow.updatePadding(bottom = boxRow.dp(if (errorLine.isVisible() || counter.isVisible()) 6 else 8))

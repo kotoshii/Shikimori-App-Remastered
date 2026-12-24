@@ -21,5 +21,10 @@ data class SearchItem(
         /** The score on the poster's chip. */
         val score: String?,
         /** The user's list status, the badge on the poster. */
-        val status: RateStatus?
+        val status: RateStatus?,
+        /** What a collection's author wrote about the title: «Заметка» on the poster. */
+        val note: PosterNote? = null
 )
+
+/** [html] is read when the note is opened. */
+data class PosterNote(val html: String, val hasPicture: Boolean)

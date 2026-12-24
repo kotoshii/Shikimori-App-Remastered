@@ -29,7 +29,11 @@ data class TopicResponse(
         @field:SerializedName("linked") val linked: JsonElement?,
         @field:SerializedName("viewed") val isViewed: Boolean,
         @field:SerializedName("event") private val _event: TopicEvent?,
-        @field:SerializedName("episode") val episode: String?
+        @field:SerializedName("episode") val episode: String?,
+        /** Only of news: «аниме», «трейлер»… */
+        @field:SerializedName("tags") val tags: List<String>?,
+        /** The topic's page on the site; of a critique, a review or a tierlist, their own page. */
+        @field:SerializedName("url") val url: String?
 ) {
     val linkedType: Type
         get() = _linkedType ?: Type.UNKNOWN

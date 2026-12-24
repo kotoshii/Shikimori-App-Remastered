@@ -16,8 +16,7 @@ import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistDescriptionRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistGuestRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistHeadRow
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
-import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
-import com.gnoemes.shikimori.utils.bindTag
+import com.gnoemes.shikimori.utils.addTag
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.colorSpan
 import com.gnoemes.shikimori.utils.images.ImageLoader
@@ -25,6 +24,8 @@ import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.onSiteClick
 import com.gnoemes.shikimori.utils.tag
+import com.gnoemes.shikimori.utils.tags
+import com.gnoemes.shikimori.utils.toViewModel
 import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
@@ -50,12 +51,13 @@ class TierlistHeadAdapterDelegate(
         private val context = view.context
 
         init {
-            binding.tierlistTagView.bindTag(TopicType.TIERLIST.tag?.let { TopicTagViewModel(context.getString(it.text), it.color) })
             binding.discussionView.onClick { discussionCallback() }
             binding.rateOnSiteView.onSiteClick(rateCallback)
         }
 
         fun bind(item: TierlistHeadRow) {
+            binding.tierlistTagsView.removeAllViews()
+            (listOfNotNull(TopicType.TIERLIST.tag) + item.marks.tags).forEach { binding.tierlistTagsView.addTag(it.toViewModel(context)) }
             binding.tierlistNameView.text = item.name
             binding.tierlistVotesView.votesUpView.text = item.votes.up.toString()
             binding.tierlistVotesView.votesDownView.text = item.votes.down.toString()

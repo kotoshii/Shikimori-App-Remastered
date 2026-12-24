@@ -54,6 +54,8 @@
     <string name="common_next_page_failed">Не удалось загрузить следующую страницу.</string>
     <string name="common_description">Описание</string>
     <string name="common_cancel">Отмена</string>
+    <string name="common_delete">Удалить</string>
+    <string name="common_delete_message">Его нельзя будет восстановить.</string>
     <string name="common_cancel_variant">Отменить</string>
     <string name="common_sign_in">Войти</string>
     <string name="common_close">Закрыть</string>
@@ -81,6 +83,7 @@
     <string name="common_volumes">Тома</string>
     <string name="common_chapters">Главы</string>
     <string name="common_open_in_browser">Открыть на сайте</string>
+    <string name="common_open_settings">Открыть настройки</string>
     <string name="common_source">Источник</string>
     <string name="common_person">Человек</string>
     <string name="common_rate_on_site">Оценить на сайте</string>
@@ -102,6 +105,7 @@
     <string name="common_apply">Применить</string>
     <string name="common_ok">ОК</string>
     <string name="common_share">Поделиться</string>
+    <string name="common_copy_link">Скопировать ссылку</string>
     <string name="common_statistic">Статистика</string>
     <string name="common_web_version">Веб-версия</string>
     <string name="common_count_format">%d из %d</string>
@@ -197,6 +201,7 @@
     <string name="history_hour_ago">час назад</string>
     <string name="history_its_now">только что</string>
     <string name="history_minute_ago">минуту назад</string>
+    <string name="yesterday_time">вчера, %s</string>
     <!-- the history's headers, the site's (datetime.intervals); today, yesterday and half a year are above -->
     <string name="history_during_week">В течение недели</string>
     <string name="history_week_ago">Неделя назад</string>
@@ -228,13 +233,8 @@
     <string name="chapter_progress">%1$d / %2$d гл.</string>
     <string name="minute_short">мин</string>
     <string name="hour_short">ч</string>
-    <string name="type_pattern_manga">%s, %s т. %s гл.</string>
-    <string name="type_pattern_without_duration">%s (%s эп.)</string>
     <string name="error_no_data">Нет данных</string>
     <string name="error_not_realized">Не реализовано</string>
-    <string name="details_type">Тип:</string>
-    <string name="details_season">Сезон:</string>
-    <string name="details_status">Статус:</string>
     <string name="details_release_date">Дата выхода</string>
     <string name="details_released">Вышло</string>
     <string name="details_released_manga">Издано</string>
@@ -460,13 +460,43 @@
     <string name="topic_tag_ongoing">онгоинг</string>
     <string name="topic_tag_article">статья</string>
     <string name="topic_tag_contest">турнир</string>
-    <string name="topic_tag_offtopic">оффтопик</string>
+    <string name="topic_tag_offtopic">оффтоп</string>
     <string name="topic_tag_summary">отзыв</string>
+    <string name="topic_tag_positive">положительный</string>
+    <string name="topic_tag_neutral">нейтральный</string>
+    <string name="topic_tag_negative">отрицательный</string>
     <string name="topic_tag_spoilers">спойлеры</string>
     <string name="topic_tag_censored">18+</string>
+    <string name="topic_tag_ignored">в игноре</string>
 
     <!--a topic's card: the line about its club, the box of a contest that finished, what TalkBack reads for the icons-->
     <string name="topic_linked_club">Клуб</string>
+    <string name="topic">Топик</string>
+    <string name="topic_refresh_failed">Не удалось обновить топик</string>
+    <string name="topic_comments_failed">Не удалось загрузить комментарии.</string>
+    <string name="topic_ignore">Игнорировать</string>
+    <string name="topic_unignore">Не игнорировать</string>
+    <string name="topic_ignored">Топик скрыт из списков</string>
+    <string name="topic_unignored">Топик снова в списках</string>
+    <string name="topic_ignored_failed">Не удалось загрузить список игнорируемых топиков.</string>
+    <!--the buttons of its author (P15-T5)-->
+    <string name="topic_edit_on_site">Изменить на сайте</string>
+    <string name="topic_delete_title">Удалить топик?</string>
+    <string name="topic_deleted">Топик удалён</string>
+    <string name="topic_delete_failed">Не удалось удалить топик</string>
+    <string name="review_failed">Не удалось загрузить данные отзыва.</string>
+    <!--the author's profile is 18+: for a guest and for a user whose login on the site has ended, both with «Войти», and with «Открыть настройки»-->
+    <string name="review_sign_in">Оценки видны только после входа.</string>
+    <string name="review_site_login">Сессия истекла, войдите снова.</string>
+    <string name="review_site_censored">Профиль автора закрыт. Чтобы увидеть оценки, измените настройки отображения 18+ контента на сайте.</string>
+    <string name="review_delete_title">Удалить отзыв?</string>
+    <string name="review_deleted">Отзыв удалён</string>
+    <string name="review_delete_failed">Не удалось удалить отзыв</string>
+    <string name="topic_unavailable">Топик недоступен</string>
+    <string name="topic_unavailable_description">Возможно, его удалили или доступ к нему ограничен: 18+ или только для участников клуба.</string>
+    <string name="tierlist_open">Открыть тирлист</string>
+    <string name="collection_note">Заметка</string>
+    <string name="collection_no_group">Без группы</string>
     <string name="topic_contest_winners">Победители</string>
     <string name="topic_contest_more">и ещё %d</string>
     <string name="topic_comments">Комментарии</string>
@@ -551,15 +581,18 @@
     <string name="forum_premoderation">Премодерация</string>
     <string name="forum_my_clubs_empty">Подходящих тем не найдено.\nВступайте в клубы, чтобы получать рассылку.</string>
 
-    <string name="comment_more_format_message">Загрузить еще %d из</string>
-    <string name="comment_more_format_message_last">Загрузить еще</string>
-    <string name="comment_empty">Комментарии не найдены.</string>
+    <string name="comments_more_loading">Загрузка…</string>
+    <string name="comment_empty">Нет комментариев</string>
     <!--the comment input (P15-T1, S9 §11)-->
     <string name="comment_input_hint">Написать комментарий…</string>
     <string name="comment_input_send">Отправить</string>
     <string name="comment_input_offtopic">Оффтоп</string>
     <string name="comment_input_counter">%1$s / %2$s</string>
     <string name="comment_input_refused">Нельзя оставить комментарий: аккаунт зарегистрирован меньше суток назад или забанен</string>
+    <string name="comment_input_refused_topic">Нельзя оставить комментарий: топик закрыт, аккаунт зарегистрирован меньше суток назад или забанен</string>
+    <string name="comment_input_only_members">Комментирование разрешено только членам клуба</string>
+    <string name="comment_input_only_admins">Комментирование разрешено только админам клуба</string>
+    <string name="comment_sending">отправляется…</string>
     <string name="comment_input_not_taken">Не удалось отправить комментарий</string>
     <string name="comment_input_preview">Предпросмотр</string>
     <string name="comment_input_preview_failed">Не удалось загрузить предпросмотр</string>
@@ -707,7 +740,31 @@
     <string name="comment_action_reply">Ответить</string>
     <string name="comment_action_quote">Цитировать</string>
     <string name="comment_action_edit">Изменить</string>
-    <string name="comment_action_copy_link">Скопировать ссылку</string>
+    <string name="comment_delete_title">Удалить комментарий?</string>
+    <string name="comment_delete_failed">Не удалось удалить комментарий</string>
+    <!--the «На модерацию» sheet and its dialogs (P15-T5)-->
+    <string name="report_title">На модерацию</string>
+    <string name="report_rules">Нарушение правил</string>
+    <string name="report_rules_prompt">Уточни, что за нарушение (заполнять не обязательно)</string>
+    <string name="report_laws">Нарушение законодательства РФ</string>
+    <string name="report_spoiler">Это спойлер</string>
+    <string name="report_spoiler_prompt">Уточни, что именно является спойлером (заполнять не обязательно)</string>
+    <string name="report_reason">Причина</string>
+    <string name="report_offtopic">Это оффтопик</string>
+    <string name="report_offtopic_title">Добавить метку оффтопика?</string>
+    <string name="report_not_offtopic">Это не оффтопик</string>
+    <string name="report_not_offtopic_title">Снять метку оффтопика?</string>
+    <string name="report_offtopic_at_once">Метка изменится сразу.</string>
+    <string name="report_review">Это отзыв</string>
+    <string name="report_review_title">Преобразовать комментарий в отзыв?</string>
+    <string name="report_review_at_once">Комментарий сразу станет отзывом.</string>
+    <string name="report_not_review">Это не отзыв</string>
+    <string name="report_not_review_title">Преобразовать отзыв в комментарий?</string>
+    <string name="report_not_review_at_once">Отзыв сразу станет комментарием.</string>
+    <string name="report_to_moderators">Запрос получат модераторы.</string>
+    <string name="report_send">Отправить</string>
+    <string name="report_sent">Запрос отправлен модераторам</string>
+    <string name="report_failed">Не удалось отправить запрос</string>
     <!--a spoiler's label when the text gives none, as on the site-->
     <string name="spoiler_label">спойлер</string>
     <!--a poll in a post: the app cannot show it, the link opens the post on the site-->

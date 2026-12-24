@@ -38,13 +38,14 @@ class TitleTextConverter @Inject constructor(
 
     /**
      * Which parts [describe] writes: the release status with the start year, the type, the episodes or
-     * chapters. The catalog leaves out the type, which its poster shows, and lets the user hide the others
-     * (P10-T3).
+     * chapters, the score. The catalog leaves out the type, which its poster shows, and lets the user hide the others
+     * (P10-T3); the score is only on the topic page.
      */
     data class Parts(
             val statusAndYear: Boolean = true,
             val type: Boolean = true,
-            val count: Boolean = true
+            val count: Boolean = true,
+            val score: Boolean = false
     ) {
         companion object {
             val ALL = Parts()
@@ -70,6 +71,7 @@ class TitleTextConverter @Inject constructor(
                 anime.episodes != 0 -> line.add("${anime.episodes} $episodeShort")
             }
         }
+        if (parts.score) line.add(score(anime.score))
         return line.text
     }
 
@@ -85,6 +87,7 @@ class TitleTextConverter @Inject constructor(
         //as the anime's: 0 chapters is not known, whatever the status (a finished or paused ranobe read «0 глав»),
         //and an announcement's count has its word (P10-T3 Q15, Q16)
         if (parts.count && manga.chapters != 0) line.add(chapters(manga.chapters))
+        if (parts.score) line.add(score(manga.score))
         return line.text
     }
 
@@ -94,6 +97,9 @@ class TitleTextConverter @Inject constructor(
         anime.episodesAired != 0 -> context.getString(R.string.episode_count, anime.episodesAired)
         else -> ""
     }
+
+    //0 is a title without a score
+    private fun score(score: Double?): String? = score?.takeIf { it > 0 }?.let { "★ $it" }
 
     private fun chapters(count: Int): String =
             context.resources.getQuantityString(R.plurals.chapters, count, count)

@@ -26,7 +26,7 @@ class CommentRepositoryImpl @Inject constructor(
 
     override fun getList(id: Long, type: CommentableType, page: Int, limit: Int, desc: Int): Single<Page<Comment>> =
             api.getComments(id, type.type, page, limit, desc)
-                    .map { Page.withExtraRow(it, limit) }
+                    .map { rows -> Page.withExtraRow(rows, limit) { it.id } }
                     .map { it.map(converter::apply) }
 
     override fun getComment(id: Long): Single<Comment> =
@@ -41,6 +41,12 @@ class CommentRepositoryImpl @Inject constructor(
     override fun update(id: Long, body: String): Single<WriteResult<Comment>> =
             writeApi.update(id, CommentUpdateRequest(CommentUpdateBody(body)))
                     .map(::readComment)
+                    .onErrorReturn(reader::failed)
+
+    //an empty answer is a refusal, not a delete (WriteAnswerReader)
+    override fun delete(id: Long): Single<WriteResult<Unit>> =
+            writeApi.delete(id)
+                    .map { response -> reader.read(response) { json -> reader.notice(json)?.let { Unit } } }
                     .onErrorReturn(reader::failed)
 
     private fun readComment(response: Response<ResponseBody>): WriteResult<Comment> =

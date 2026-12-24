@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the author of a post or a comment while it loads (layout_topic_user). Inside a ShimmerFrameLayout-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="40dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_skeleton_circle" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="110dp"
+            android:layout_height="12dp"
+            android:background="@drawable/bg_skeleton_line" />
+
+        <View
+            android:layout_width="64dp"
+            android:layout_height="10dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_skeleton_line" />
+
+    </LinearLayout>
+</LinearLayout>

@@ -10,6 +10,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemSearchBinding
+import com.gnoemes.shikimori.databinding.LayoutPosterNoteBinding
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.utils.badgeColorRes
@@ -22,11 +23,15 @@ import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 import kotlin.math.roundToInt
 
-/** [widthDp]: of a card in a row that scrolls sideways; null for the cards of a grid, as wide as its cells. */
+/**
+ * [widthDp]: of a card in a row that scrolls sideways; null for the cards of a grid, as wide as its cells. [onNoteClicked]:
+ * «Заметка», for a list whose items have notes.
+ */
 class SearchItemAdapterDelegate(
         private val imageLoader: ImageLoader,
         private val callback: (Type, Long) -> Unit,
-        private val widthDp: Int? = null
+        private val widthDp: Int? = null,
+        private val onNoteClicked: (SearchItem) -> Unit = {}
 ) : AbsListItemAdapterDelegate<SearchItem, Any, SearchItemAdapterDelegate.ViewHolder>() {
 
     /** The sizes for the grid's card width; the adapter draws the cards again when it changes. */
@@ -57,6 +62,9 @@ class SearchItemAdapterDelegate(
         //the look this card is drawn in: set again only when the grid's card width changed
         private var drawnLook: CatalogCardLook? = null
 
+        //most cards never have one
+        private var note: LayoutPosterNoteBinding? = null
+
         private val star = ContextCompat.getDrawable(view.context, R.drawable.ic_mini_star)!!.mutate()
                 .apply { setTint(Color.WHITE) }
 
@@ -82,6 +90,14 @@ class SearchItemAdapterDelegate(
 
             binding.scoreView.text = item.score
             binding.scoreView.visibleIf { item.score != null }
+
+            if (item.note != null && note == null) {
+                note = LayoutPosterNoteBinding.bind(binding.noteStub.inflate()).apply { root.onClick { onNoteClicked(this@ViewHolder.item) } }
+            }
+            note?.root?.visibleIf { item.note != null }
+            note?.notePictureView?.visibleIf { item.note?.hasPicture == true }
+            //a small poster has room only for the icons
+            note?.noteLabelView?.visibleIf { look != CatalogCardLook.SMALL }
 
             binding.nameView.text = item.name
             binding.nameView.visibleIf { item.name != null }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The topic page without comments: in the middle of what the post leaves of the screen (TopicLayoutManager). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/noCommentsView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="180dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp">
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.EmptyContentView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        app:text="@string/comment_empty" />
+</FrameLayout>

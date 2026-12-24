@@ -125,6 +125,8 @@ class HomeFragment : BaseFragment<HomePresenter, HomeView>(), HomeView, TabRootF
 
     override fun showRefreshFailed() = showErrorMessage(getString(R.string.home_refresh_failed))
 
+    override fun showIgnoredTopicsFailed() = showErrorMessage(getString(R.string.topic_ignored_failed))
+
     override fun onShowLoading() = defaultList.refreshLayout.showRefresh()
 
     override fun onHideLoading() = defaultList.refreshLayout.hideRefresh()

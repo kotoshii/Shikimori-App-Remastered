@@ -4,16 +4,34 @@ import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import io.reactivex.Maybe
 import io.reactivex.Single
 
 interface TopicRepository {
 
+    /** Every list is without the topics that the user ignores. */
     fun getList(page: Int, limit: Int, type: ForumType): Single<Page<Topic>>
+
+    /** The first [count] topics of a list, for a block of that size: the next ones stand in for those that the user ignores. */
+    fun getFirst(type: ForumType, count: Int): Single<List<Topic>>
 
     fun getHotTopics(limit: Int): Single<List<Topic>>
 
     fun getDetails(id: Long): Single<Topic>
+
+    fun isIgnored(id: Long): Single<Boolean>
+
+    /** Whether it could not be loaded which topics the user ignores, so they are in the lists; true once for each failed load. */
+    fun takeIgnoredFailure(): Boolean
+
+    /** The result says whether the topic is ignored now. */
+    fun setIgnored(id: Long, isIgnored: Boolean): Single<WriteResult<Boolean>>
+
+    fun delete(id: Long): Single<WriteResult<Unit>>
+
+    /** The review with its topic; [id] is the review's own. */
+    fun deleteReview(id: Long): Single<WriteResult<Unit>>
 
     /**
      * The topic of an entry that has one (`linkedType` as the api names it: `Collection`, `Article`, `Critique`,
@@ -21,7 +39,10 @@ interface TopicRepository {
      */
     fun getLinkedTopicId(linkedType: String, linkedId: Long): Maybe<Long>
 
-    /** The topic where a contest is discussed; empty when the api gives none. */
+    /** A collection's topic as the lists have it: with the collection's marks, which [getDetails] does not have. */
+    fun getCollectionTopic(collectionId: Long): Maybe<Topic>
+
+    /** The topic where a contest is discussed; empty when the api gives none, and when the user ignores it. */
     fun getContestTopic(contestId: Long): Maybe<Topic>
 
     fun getForums(): Single<List<Forum>>

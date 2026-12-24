@@ -10,12 +10,10 @@ import com.gnoemes.shikimori.databinding.DialogCommentBinding
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.comment.presentation.CommentSheetState
 import com.gnoemes.shikimori.entity.common.domain.Type
-import com.gnoemes.shikimori.entity.common.presentation.richtext.Image
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
-import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
 import com.gnoemes.shikimori.presentation.presenter.topic.comment.CommentPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseBottomSheetInjectionDialogFragment
-import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
+import com.gnoemes.shikimori.presentation.view.common.fragment.SheetTextListener
 import com.gnoemes.shikimori.presentation.view.topic.holders.TopicUserViewHolder
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.dimenAttr
@@ -27,9 +25,7 @@ import javax.inject.Inject
 /**
  * One comment, over the screen whose text mentions it (P8-T4, Q11): its author, its text, and
  * «Открыть обсуждение» when it is in another topic («Открыть профиль» for a comment on a profile's wall).
- * It loads over the network, so it opens with a spinner (CODE_CONVENTIONS §7). Its taps go to the screen
- * under it ([BaseFragment.textListener]), which opens pages in its own tab; the sheet closes when a page
- * opens there.
+ * It loads over the network, so it opens with a spinner (CODE_CONVENTIONS §7). Its taps: [SheetTextListener].
  */
 class CommentFragment : BaseBottomSheetInjectionDialogFragment<CommentPresenter, CommentView>(), CommentView {
 
@@ -64,23 +60,7 @@ class CommentFragment : BaseBottomSheetInjectionDialogFragment<CommentPresenter,
 
     private lateinit var userHolder: TopicUserViewHolder
 
-    private val host: RichTextListener?
-        get() = (parentFragment as? BaseFragment<*, *>)?.textListener
-
-    private val listener = object : RichTextListener {
-        override fun onLinkClicked(target: LinkTarget) {
-            host?.onLinkClicked(target)
-            //a page opens in the tab under the sheet, which would stay over it; a comment opens one more
-            //sheet, and a web page leaves the app
-            val opensPage = (target is LinkTarget.Screen && target.type != Type.COMMENT) || target is LinkTarget.UserByNickname ||
-                    target is LinkTarget.Tierlist
-            if (opensPage) dismiss()
-        }
-
-        override fun onImageClicked(images: List<Image>, index: Int) {
-            host?.onImageClicked(images, index)
-        }
-    }
+    private val listener = SheetTextListener(this)
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -96,7 +76,7 @@ class CommentFragment : BaseBottomSheetInjectionDialogFragment<CommentPresenter,
             addBackButton(R.drawable.ic_close) { dismiss() }
         }
 
-        userHolder = TopicUserViewHolder(binding.userLayout.root, imageLoader) { type, id -> listener.onLinkClicked(LinkTarget.Screen(type, id)) }
+        userHolder = TopicUserViewHolder(binding.userLayout.root, imageLoader, { type, id -> listener.onLinkClicked(LinkTarget.Screen(type, id)) })
         binding.contentView.setup(imageLoader, listener)
 
         with(binding.networkErrorView) {

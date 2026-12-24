@@ -20,6 +20,7 @@ import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistContent
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistResultsNavigationData
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistSkeletonRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistTopicViewModel
+import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.presenter.tierlist.converter.TierlistRowsConverter
 import com.gnoemes.shikimori.presentation.view.tierlist.TierlistView
@@ -340,7 +341,7 @@ class TierlistPresenter @Inject constructor(
     fun onFillerClicked(userId: Long) = router.navigateTo(Screens.TIERLIST, data.copy(userId = userId, authorId = authorId))
 
     fun onDiscussionClicked() {
-        tierlist?.let { onTopicClicked(it.topicId) }
+        tierlist?.let { router.navigateTo(Screens.TOPIC_DETAILS, TopicNavigationData(it.topicId, marks = it.marks)) }
     }
 
     fun onRateClicked() = onOpenWeb(siteUrl)

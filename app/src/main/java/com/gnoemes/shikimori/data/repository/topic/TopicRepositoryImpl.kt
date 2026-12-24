@@ -1,6 +1,8 @@
 package com.gnoemes.shikimori.data.repository.topic
 
 import com.gnoemes.shikimori.data.network.TopicApi
+import com.gnoemes.shikimori.data.network.TopicWriteApi
+import com.gnoemes.shikimori.data.repository.common.WriteAnswerReader
 import com.gnoemes.shikimori.data.repository.topic.converter.ForumResponseConverter
 import com.gnoemes.shikimori.data.repository.topic.converter.TopicResponseConverter
 import com.gnoemes.shikimori.entity.forum.domain.Forum
@@ -8,34 +10,87 @@ import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import io.reactivex.Maybe
 import io.reactivex.Single
+import io.reactivex.functions.BiFunction
+import okhttp3.ResponseBody
+import retrofit2.Response
 import javax.inject.Inject
 
 class TopicRepositoryImpl @Inject constructor(
         private val api: TopicApi,
+        private val writeApi: TopicWriteApi,
+        private val reader: WriteAnswerReader,
+        private val ignored: IgnoredTopics,
         private val converter: TopicResponseConverter,
         private val forumConverter: ForumResponseConverter
 ) : TopicRepository {
 
     override fun getList(page: Int, limit: Int, type: ForumType): Single<Page<Topic>> =
-            api.getList(page, limit, type.type)
-                    .map { Page.endsWhenEmpty(it, limit) }
-                    .map { it.map(converter::apply) }
+            withoutIgnored(
+                    if (page == 1) ignored.load() else ignored.get(),
+                    api.getList(page, limit, type.type)
+                            .map { Page.endsWhenEmpty(it, limit) }
+                            .map { it.map(converter::apply) }
+            ) { topics, ids -> topics.map { rows -> rows.filterNot { it.id in ids } } }
 
-    override fun getHotTopics(limit: Int): Single<List<Topic>> = api.getHot(limit).map(converter)
+    override fun getFirst(type: ForumType, count: Int): Single<List<Topic>> = firstTopics(count) { page -> getList(page, count, type) }
+
+    //the ids first: they are asked for on a thread of their own, so both requests run at once
+    private fun <T : Any> withoutIgnored(ids: Single<Set<Long>>, topics: Single<T>, drop: (T, Set<Long>) -> T): Single<T> =
+            Single.zip(ids, topics, BiFunction { ignoredIds, loaded -> drop(loaded, ignoredIds) })
+
+    override fun getHotTopics(limit: Int): Single<List<Topic>> =
+            //always all of them: the others stand in for those that the user ignores
+            withoutIgnored(ignored.load(), api.getHot(HOT_TOPICS).map(converter)) { topics, ids -> topics.filterNot { it.id in ids }.take(limit) }
 
     override fun getDetails(id: Long): Single<Topic> = api.getDetails(id).map { converter.convertResponse(it) }
+
+    override fun isIgnored(id: Long): Single<Boolean> = ignored.get().map { id in it }
+
+    override fun takeIgnoredFailure(): Boolean = ignored.takeFailure()
+
+    override fun setIgnored(id: Long, isIgnored: Boolean): Single<WriteResult<Boolean>> =
+            (if (isIgnored) writeApi.ignore(id) else writeApi.unignore(id))
+                    .map { response -> reader.read(response, reader::ignored) }
+                    .doOnSuccess { if (it is WriteResult.Done) ignored.set(id, it.value) }
+                    .onErrorReturn(reader::failed)
+
+    override fun delete(id: Long): Single<WriteResult<Unit>> = readDelete(writeApi.delete(id))
+
+    override fun deleteReview(id: Long): Single<WriteResult<Unit>> = readDelete(writeApi.deleteReview(id))
+
+    //an empty answer is a refusal, not a delete (WriteAnswerReader)
+    private fun readDelete(answer: Single<Response<ResponseBody>>): Single<WriteResult<Unit>> =
+            answer.map { response -> reader.read(response) { json -> reader.notice(json)?.let { Unit } } }
+                    .onErrorReturn(reader::failed)
 
     override fun getLinkedTopicId(linkedType: String, linkedId: Long): Maybe<Long> =
             api.getList(1, 1, null, linkedType, linkedId)
                     .flatMapMaybe { topics -> topics.firstOrNull()?.let { Maybe.just(it.id) } ?: Maybe.empty() }
 
+    override fun getCollectionTopic(collectionId: Long): Maybe<Topic> =
+            api.getList(1, 1, null, "Collection", collectionId).map(converter)
+                    .flatMapMaybe { topics -> topics.firstOrNull()?.let { Maybe.just(it) } ?: Maybe.empty() }
+
     //the news that the contest started and that it finished are linked to it too
     override fun getContestTopic(contestId: Long): Maybe<Topic> =
-            api.getList(1, 10, null, "Contest", contestId)
-                    .map(converter)
+            withoutIgnored(ignored.get(), api.getList(1, 10, null, "Contest", contestId).map(converter)) { topics, ids -> topics.filterNot { it.id in ids } }
                     .flatMapMaybe { topics -> topics.firstOrNull { it.type == TopicType.CONTEST }?.let { Maybe.just(it) } ?: Maybe.empty() }
 
     override fun getForums(): Single<List<Forum>> = api.getForums().map(forumConverter)
+
+    private companion object {
+        /** As many as the api has. */
+        const val HOT_TOPICS = 10
+    }
 }
+
+/** [load]'s pages until there are [count] topics: a page can be short, and only an empty one is the last (`Page.endsWhenEmpty`). */
+internal fun firstTopics(count: Int, page: Int = 1, found: List<Topic> = emptyList(), load: (page: Int) -> Single<Page<Topic>>): Single<List<Topic>> =
+        load(page).flatMap { next ->
+            val topics = (found + next.items).distinctBy { it.id }
+            if (topics.size >= count || next.isLast) Single.just(topics.take(count))
+            else firstTopics(count, page + 1, topics, load)
+        }

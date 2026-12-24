@@ -2,8 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.comment.input
 
 import android.content.Context
 import com.gnoemes.shikimori.R
-import java.text.NumberFormat
-import java.util.Locale
+import com.gnoemes.shikimori.utils.grouped
 import javax.inject.Inject
 
 /** The comment input's own words (P15-T1 spec §11, S7-P8). */
@@ -11,11 +10,10 @@ class CommentInputTexts @Inject constructor(
         private val context: Context
 ) {
 
-    private val numbers = NumberFormat.getIntegerInstance(Locale("ru"))
+    /** A post refused with no words: the archived server's answer to a ban, an account under a day old or a closed topic. */
+    fun postRefused(isTopic: Boolean): String =
+            context.getString(if (isTopic) R.string.comment_input_refused_topic else R.string.comment_input_refused)
 
-    /** A post refused with no words: the archived server's answer to a ban or an account under a day old. */
-    val postRefused: String
-        get() = context.getString(R.string.comment_input_refused)
 
     /** A post the server did not take for its parameters («Invalid parameters», P15-T1 Q25), or for no known reason. */
     val postNotTaken: String
@@ -83,5 +81,5 @@ class CommentInputTexts @Inject constructor(
 
     /** «9 412 / 10 000»: the thousands apart, as Russian writes them. */
     fun counter(length: Int, max: Int): String =
-            context.getString(R.string.comment_input_counter, numbers.format(length), numbers.format(max))
+            context.getString(R.string.comment_input_counter, length.grouped(), max.grouped())
 }

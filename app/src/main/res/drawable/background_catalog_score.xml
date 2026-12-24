@@ -4,7 +4,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <solid android:color="#B810141A" />
+    <solid android:color="@color/poster_pill" />
 
     <corners android:radius="999dp" />
 

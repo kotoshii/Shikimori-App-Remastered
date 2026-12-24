@@ -62,13 +62,15 @@ sealed class Block {
     /**
      * Poster cards of titles (`[animes ids=…]`, collections), and the «ещё +N» tile of a shortened list.
      * [isSpoiler]: a collection its author marked as spoilers; the site blurs its posters. [isCensored]: an 18+ one. A
-     * tierlist's topic has the same cards and marks.
+     * tierlist's topic has the same cards and marks. [group]: on a collection's own page, the name of its group these titles
+     * are; empty when the group has none. The name stands before them too, as a [Heading].
      */
     data class Cards(
             val cards: List<Card>,
             val more: MoreLink?,
             val isSpoiler: Boolean = false,
-            val isCensored: Boolean = false
+            val isCensored: Boolean = false,
+            val group: String? = null
     ) : Block()
 
     /** A critique's ratings: «Сюжет — 10, Эпик вин!». */
@@ -180,7 +182,11 @@ data class Card(
         val title: String,
         val poster: String?,
         /** The site hides the poster of a title it censors, and so does the app. */
-        val isCensored: Boolean
+        val isCensored: Boolean,
+        /** The year an anime, a manga or a ranobe came out. */
+        val year: Int? = null,
+        /** What a collection's author wrote about it: HTML, read only when it is opened (a collection can have 500). */
+        val note: String? = null
 )
 
 data class MoreLink(val text: String, val target: LinkTarget)

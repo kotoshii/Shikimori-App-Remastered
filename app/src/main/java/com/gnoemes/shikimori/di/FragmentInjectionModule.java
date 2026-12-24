@@ -55,6 +55,7 @@ import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.results.TierlistResultsFragment;
+import com.gnoemes.shikimori.presentation.view.topic.details.CollectionNoteSheet;
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment;
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment;
 import com.gnoemes.shikimori.presentation.view.comment.input.SmileySheet;
@@ -122,6 +123,10 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector
     SmileySheet smileySheet();
+
+    @BottomChildScope
+    @ContributesAndroidInjector
+    CollectionNoteSheet collectionNoteSheet();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = LinkSheetModule.class)

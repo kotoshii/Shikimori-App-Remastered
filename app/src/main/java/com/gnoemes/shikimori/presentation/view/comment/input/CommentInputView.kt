@@ -112,7 +112,7 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(SkipStrategy::class)
     fun focusBox()
 
-    /** Done with the box (a send): the keyboard goes down and the box loses its focus. Once, never replayed. */
+    /** Done with the box (a change was sent, the place has closed): the keyboard goes down and the box loses its focus. Once, never replayed. */
     @StateStrategyType(OneExecutionStateStrategy::class)
     fun hideKeyboard()
 

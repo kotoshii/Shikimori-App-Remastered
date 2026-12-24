@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.data.repository.common
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.comment.data.CommentResponse
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.report.domain.ReportAnswer
 import com.gnoemes.shikimori.utils.rx.ErrorProcessing
 import com.google.gson.Gson
 import com.google.gson.JsonElement
@@ -13,7 +14,7 @@ import retrofit2.Response
 import javax.inject.Inject
 
 /**
- * Reads the answer of a write - a comment, an edit, an upload, a preview - into one [WriteResult], the
+ * Reads the answer of a write - a comment, an edit, a delete, an upload, a preview - into one [WriteResult], the
  * same for every place the comment input is shown (P15-T1 spec §4.3). The rest of the app keeps only an
  * error's HTTP code; a write needs the server's words too: why a comment was refused.
  *
@@ -61,8 +62,24 @@ class WriteAnswerReader @Inject constructor(
     /** An upload's tag, `[image=<id>]`, inserted as given. */
     fun bbcode(json: JsonElement): String? = string(json, "bbcode")?.takeIf { it.isNotBlank() }
 
+    /** What a delete is answered with: the server's own words that it is done. */
+    fun notice(json: JsonElement): String? = string(json, "notice")
+
+    /** Whether the user ignores the topic now. */
+    fun ignored(json: JsonElement): Boolean? =
+            json.takeIf { it.isJsonObject }?.asJsonObject?.get("is_ignored")
+                    ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean
+
     /** A preview's rendered text. */
     fun html(json: JsonElement): String? = string(json, "html")
+
+    /** A comment's «оффтоп» mark after it was asked to be changed. */
+    fun offtopic(json: JsonElement): ReportAnswer? {
+        val answer = json.takeIf { it.isJsonObject }?.asJsonObject ?: return null
+        val value = answer.get("value")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean ?: return null
+        val changed = answer.get("affected_ids")?.takeIf { it.isJsonArray }?.asJsonArray
+        return ReportAnswer(value, changed?.map { it.asLong }.orEmpty())
+    }
 
     private fun string(json: JsonElement, name: String): String? =
             json.takeIf { it.isJsonObject }?.asJsonObject?.get(name)

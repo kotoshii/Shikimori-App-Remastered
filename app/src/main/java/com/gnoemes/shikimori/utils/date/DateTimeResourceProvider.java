@@ -39,6 +39,11 @@ public interface DateTimeResourceProvider {
 
     String getMinutesAgoString(int minutes);
 
+    /**
+     * «вчера, 21:59»
+     */
+    String getYesterdayTimeString(String time);
+
     String getMonthString(int month);
 
     /**

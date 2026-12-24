@@ -16,6 +16,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.Style
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Video
 import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.google.gson.Gson
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
@@ -121,6 +122,8 @@ internal class HtmlContentReader(
             el.hasClass("b-video") -> video(el)?.let { sink.block(Block.VideoCard(it)) }
             el.hasClass("b-shiki_wall") -> wall(el)?.let { sink.block(it) }
             el.hasClass("collection-row") && (el.hasClass("is-spoilers") || el.hasClass("is-censored")) -> markedCards(el, sink, style)
+            el.hasClass("collection-groups") -> collection(el, sink, style)
+            el.hasClass("cc-collection-groups") -> collectionGroup(el, sink, style)
             //the site's list of tierlists puts its «ещё +N» tile into a card of its own: there it is read below
             tag == "article" && el.hasClass("b-catalog_entry") && el.selectFirst("a.see-more") == null -> sink.block(Block.Cards(listOf(card(el)), null))
             tag == "a" && el.hasClass("see-more") -> more(el)?.let { sink.block(Block.Cards(emptyList(), it)) }
@@ -378,6 +381,48 @@ internal class HtmlContentReader(
         sink.block(if (it is Block.Cards) it.copy(isSpoiler = el.hasClass("is-spoilers"), isCensored = el.hasClass("is-censored")) else it)
     }
 
+    /** A collection on its own page: its groups, each with a heading when it has a name. */
+    private fun collection(el: Element, sink: Sink, style: Style) {
+        placeNotes(el)
+        children(el, sink, style)
+    }
+
+    private fun collectionGroup(el: Element, sink: Sink, style: Style) {
+        val name = el.previousElementSibling()?.takeIf { it.hasClass("subheadline") }?.text().orEmpty()
+        blocks(el, style).forEach { sink.block(if (it is Block.Cards) it.copy(group = name) else it) }
+    }
+
+    /**
+     * The notes on a collection's titles come all together, apart from the cards: the site's script puts each on its card
+     * (Rails `text_annotated.js`). A title can be in several groups, with a note in each; a note without a group is for all.
+     */
+    private fun placeNotes(collection: Element) {
+        val notes = notes(collection).ifEmpty { return }
+        collection.select(".cc-collection-groups").forEach { group ->
+            val index = group.attr("data-index").toIntOrNull()
+            group.select("article.b-catalog_entry").forEach { card ->
+                val type = CARD_TYPES.keys.firstOrNull { card.hasClass(it) }
+                val note = notes[NoteKey(index, type, card.id())] ?: notes[NoteKey(null, type, card.id())]
+                if (note != null) card.attr(NOTE_ATTRIBUTE, note)
+            }
+        }
+    }
+
+    private data class NoteKey(val group: Int?, val type: String?, val id: String)
+
+    private fun notes(collection: Element): Map<NoteKey, String> = try {
+        GSON.fromJson(collection.attr("data-texts"), JsonArray::class.java)
+                ?.map { it.asJsonObject }
+                ?.mapNotNull { note ->
+                    val text = note.string("text")?.trim()?.ifEmpty { null } ?: return@mapNotNull null
+                    NoteKey(note.long("group_index")?.toInt(), "c-${note.string("linked_type")}", note.long("linked_id").toString()) to text
+                }
+                ?.toMap()
+                .orEmpty()
+    } catch (e: RuntimeException) {
+        emptyMap()
+    }
+
     private fun card(el: Element): Card {
         val id = el.id().toLongOrNull() ?: el.attr("data-track_user_rate").substringAfterLast(':').toLongOrNull()
         val type = CARD_TYPES.entries.firstOrNull { el.hasClass(it.key) }?.value
@@ -388,7 +433,8 @@ internal class HtmlContentReader(
                 ?: img?.attr("alt").orEmpty()
         val isCensored = img?.hasClass("is-moderation_censored") == true
         val poster = if (isCensored || img == null) null else (retina(img) ?: img.attr("src")).ifBlank { null }
-        return Card(target, title.trim(), poster?.let { imageUrl(it, null) }, isCensored)
+        val year = el.selectFirst("meta[itemprop=dateCreated]")?.attr("content")?.take(YEAR_LENGTH)?.toIntOrNull()
+        return Card(target, title.trim(), poster?.let { imageUrl(it, null) }, isCensored, year, el.attr(NOTE_ATTRIBUTE).ifEmpty { null })
     }
 
     private fun more(el: Element): MoreLink? {
@@ -541,9 +587,9 @@ internal class HtmlContentReader(
             flush()
             val last = blocks.lastOrNull()
             when {
-                joins && block is Block.Cards && last is Block.Cards ->
+                joins && block is Block.Cards && last is Block.Cards && block.group == last.group ->
                     blocks[blocks.lastIndex] = Block.Cards(last.cards + block.cards, block.more ?: last.more,
-                            last.isSpoiler || block.isSpoiler, last.isCensored || block.isCensored)
+                            last.isSpoiler || block.isSpoiler, last.isCensored || block.isCensored, last.group)
                 else -> blocks += block
             }
         }
@@ -659,6 +705,10 @@ internal class HtmlContentReader(
                 "c-character" to Type.CHARACTER, "c-person" to Type.PERSON
         )
         val VIDEO_NON_HOST_CLASSES = setOf("b-video", "unprocessed", "to-process")
+
+        /** Of this reader's own: a note put on its card ([placeNotes]). */
+        const val NOTE_ATTRIBUTE = "data-app-note"
+        const val YEAR_LENGTH = 4
 
         const val MAIN_HOST = "https://shikimori.io/"
         val OLD_STATIC_HOST = Regex("^https?://(desu|dere|moe|kawai|nyaa)\\.shikimori\\.(me|one|org)/(?=system/)")

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a tierlist's topic (TopicChipAdapterDelegate). The chip is 32 dp high in its 48, so it stands 12 dp under the row above-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingLeft="16dp"
+    android:paddingTop="4dp"
+    android:paddingRight="16dp">
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/chipView"
+        style="@style/PlainChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/tierlist_open"
+        app:chipIcon="@drawable/ic_tierlist" />
+
+</FrameLayout>

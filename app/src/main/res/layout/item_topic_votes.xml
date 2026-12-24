@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the readers' votes and the way to vote (TopicVotesAdapterDelegate). The chip's own 8 empty dp are the gap over and under it-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp">
+
+    <include
+        android:id="@+id/votesView"
+        layout="@layout/layout_vote_counts" />
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/rateOnSiteView"
+        style="@style/SiteChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/common_rate_on_site" />
+
+</LinearLayout>

@@ -3,7 +3,9 @@ package com.gnoemes.shikimori.entity.comment.presentation.input
 /**
  * The comment input's look apart from its text (S9 §3.2, §3.7, §5), one kept view command.
  *
+ * @param access anything but [InputAccess.OPEN] stands in the place of the whole input
  * @param isLocked a send runs, or the comment to be changed is being loaded: the box is empty and takes no typing
+ * @param isPosting the lock is for a new comment on its way: the keyboard stays open for the next one
  * @param canSend the send button works: a text of an allowed length, no send running and no picture being uploaded
  * @param canPreview «Предпросмотр» works: there is a text to show
  * @param error the refusal or failure under the box, with the error ring; null when there is none
@@ -15,7 +17,9 @@ package com.gnoemes.shikimori.entity.comment.presentation.input
  * @param hasContext the line over the box says what the text is: a change of a comment, or an answer
  */
 data class CommentInputState(
+        val access: InputAccess,
         val isLocked: Boolean,
+        val isPosting: Boolean,
         val canSend: Boolean,
         val canPreview: Boolean,
         val error: String?,
