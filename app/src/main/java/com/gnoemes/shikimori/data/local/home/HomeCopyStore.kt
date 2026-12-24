@@ -85,7 +85,8 @@ internal fun Gson.forHomeCopy(): Gson = newBuilder()
         .registerTypeAdapter(HomeContent::class.java, SubclassJsonAdapter<HomeContent>(mapOf(
                 "titles" to HomeContent.Titles::class.java,
                 "topics" to HomeContent.Topics::class.java,
-                "updates" to HomeContent.Updates::class.java
+                "updates" to HomeContent.Updates::class.java,
+                "activity" to HomeContent.Activity::class.java
         )))
         .registerTypeAdapter(LinkedContent::class.java, SubclassJsonAdapter<LinkedContent>(mapOf(
                 "anime" to Anime::class.java,

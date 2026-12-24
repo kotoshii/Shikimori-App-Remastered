@@ -15,9 +15,12 @@ import com.gnoemes.shikimori.entity.home.domain.HomeBlock
 import com.gnoemes.shikimori.entity.home.domain.HomeContent
 import com.gnoemes.shikimori.entity.home.domain.HomeCopy
 import com.gnoemes.shikimori.entity.home.domain.HomeViewer
+import com.gnoemes.shikimori.entity.home.domain.LastActivity
 import com.gnoemes.shikimori.entity.home.domain.LoadedBlock
 import com.gnoemes.shikimori.entity.manga.domain.Manga
 import com.gnoemes.shikimori.entity.manga.domain.MangaType
+import com.gnoemes.shikimori.entity.rates.domain.RateStatus
+import com.gnoemes.shikimori.entity.rates.domain.UserRate
 import com.gnoemes.shikimori.entity.roles.domain.Character
 import com.gnoemes.shikimori.entity.roles.domain.Person
 import com.gnoemes.shikimori.entity.topic.domain.AnimeUpdate
@@ -27,6 +30,7 @@ import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
+import com.gnoemes.shikimori.entity.user.domain.UserHistory
 import com.gnoemes.shikimori.entity.user.domain.UserImage
 import com.gnoemes.shikimori.utils.network.DateTimeResponseConverterImpl
 import com.google.gson.GsonBuilder
@@ -104,6 +108,18 @@ class HomeCopyJsonTest {
         val copy = copyOf(HomeBlock.CONTENT, HomeContent.Topics(listOf(topic(TopicType.CRITIQUE, anime, critique))))
 
         assertEquals(copy, reread(copy))
+    }
+
+    @Test
+    fun `the last activity, with a list entry, without one and none at all`() {
+        val rate = UserRate(11, 10, 1, Type.ANIME, 8.0, RateStatus.REWATCHING, 1, 7, null, null, "note", "<b>note</b>", now, now)
+        val withRate = LastActivity(UserHistory(12, now, "Просмотрен <b>7-й</b> эпизод", anime), anime, rate)
+        val withoutRate = LastActivity(UserHistory(13, now, "Удалено из списка", novel), novel, null)
+
+        listOf(withRate, withoutRate, null).forEach { last ->
+            val copy = copyOf(HomeBlock.ACTIVITY, HomeContent.Activity(last))
+            assertEquals(copy, reread(copy))
+        }
     }
 
     @Test

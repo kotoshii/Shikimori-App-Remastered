@@ -5,7 +5,7 @@ import org.joda.time.DateTime
 
 //all three are saved on the device as JSON (HomeCopyStore): fixed names (BUGS #21)
 
-/** «Главная» as it was loaded last, to show it at once the next time. Without «Моя активность»: that one is always read anew. */
+/** «Главная» as it was loaded last, to show it at once the next time. */
 data class HomeCopy(
         @field:SerializedName("viewer") val viewer: HomeViewer,
         @field:SerializedName("blocks") val blocks: Map<HomeBlock, LoadedBlock>

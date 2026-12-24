@@ -11,7 +11,7 @@ import com.google.gson.annotations.SerializedName
  */
 sealed class HomeContent {
 
-    //these three are saved on the device as JSON (HomeCopyStore): fixed names (BUGS #21)
+    //all four are saved on the device as JSON (HomeCopyStore): fixed names (BUGS #21)
     data class Titles(@field:SerializedName("items") val items: List<Anime>) : HomeContent()
 
     data class Topics(@field:SerializedName("items") val items: List<Topic>) : HomeContent()
@@ -23,5 +23,5 @@ sealed class HomeContent {
     ) : HomeContent()
 
     /** [last] is null when the user's history has no title. */
-    data class Activity(val last: LastActivity?) : HomeContent()
+    data class Activity(@field:SerializedName("last") val last: LastActivity?) : HomeContent()
 }

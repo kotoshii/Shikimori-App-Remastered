@@ -348,9 +348,11 @@ class HomePresenter @Inject constructor(
     }
 
     private fun onLoaded(block: HomeBlock, state: BlockState.Loaded) {
+        //«Моя активность» loads each time the page shows, and is mostly the same: not worth a write then
+        val old = (states[block] as? BlockState.Loaded)?.block?.content
+        if (block != HomeBlock.ACTIVITY || state.block.content != old) isCopyOld = true
         states[block] = state
         if (block == HomeBlock.ONGOINGS) addStatuses()
-        if (block != HomeBlock.ACTIVITY) isCopyOld = true
         if (topicInteractor.takeIgnoredFailure()) viewState.showIgnoredTopicsFailed()
         onEnded(block)
     }
@@ -382,14 +384,13 @@ class HomePresenter @Inject constructor(
         lastError = null
     }
 
-    //«Моя активность» is neither saved nor counted in the page's time: it loads each time the page shows
-    private fun keptBlocks(): Map<HomeBlock, LoadedBlock> = mutableMapOf<HomeBlock, LoadedBlock>().also { kept ->
-        states.forEach { (block, state) -> if (block != HomeBlock.ACTIVITY && state is BlockState.Loaded) kept[block] = state.block }
-    }
+    private fun loadedBlocks(): Map<HomeBlock, LoadedBlock> =
+            states.mapNotNull { (block, state) -> (state as? BlockState.Loaded)?.let { block to it.block } }.toMap()
 
+    //«Моя активность» is not counted in the page's time: it loads each time the page shows
     private fun showUpdateTime() {
-        val kept = keptBlocks()
-        if (blocks.all { it == HomeBlock.ACTIVITY || it in kept }) updatedAt = kept.values.minOf { it.loadedAt }
+        val counted = loadedBlocks() - HomeBlock.ACTIVITY
+        if ((blocks - HomeBlock.ACTIVITY).all { it in counted }) updatedAt = counted.values.minOf { it.loadedAt }
         viewState.showUpdateTime(updatedAt?.let { dateTimeConverter.convertTimeOrDay(it) })
     }
 
@@ -399,7 +400,7 @@ class HomePresenter @Inject constructor(
 
         isCopyOld = false
         //not one of the screen's loads: it goes on when the user leaves
-        copyStore.save(HomeCopy(viewer, keptBlocks())).subscribe({}, { Log.w(TAG, "the page was not saved", it) })
+        copyStore.save(HomeCopy(viewer, loadedBlocks())).subscribe({}, { Log.w(TAG, "the page was not saved", it) })
     }
 
     ///////////////////////////////////////////////////////////////////////////
