@@ -8,6 +8,7 @@ import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.comment.domain.Comment
+import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbFormat
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
@@ -16,6 +17,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputAccess
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PictureRow
@@ -57,6 +59,13 @@ class CommentInputPresenter @Inject constructor(
 ) : BaseNetworkPresenter<CommentInputView>() {
 
     lateinit var target: InputTarget
+
+    //whether a new comment may be written here, as the screen found out
+    private var access = InputAccess.OPEN
+
+    //a change of an own comment is still theirs
+    private val isClosed: Boolean
+        get() = access != InputAccess.OPEN && editOf == null
 
     /** The draft the screen saved before Android closed the app in the background; it wins over a kept one. */
     var restored: CommentDraft? = null
@@ -156,6 +165,7 @@ class CommentInputPresenter @Inject constructor(
         viewState.showInput(userInteractor.isSignedIn())
         if (drafts.clears == draftsClears) return
         draftsClears = drafts.clears
+        val unanswered = sending?.let { PostFailure(editOf = editOf, targetGone = false) }
         sending = null
         editLoad.cancel()
         isEditLoading = false
@@ -165,6 +175,19 @@ class CommentInputPresenter @Inject constructor(
         error = null
         backToSmallText()
         dropPictures()
+        unanswered?.let(viewState::postFailed)
+    }
+
+    /** The screen asks who may write here, or has found out. The user may be typing as the place closes: the text stays a draft. */
+    fun onAccessChanged(access: InputAccess) {
+        if (access == this.access) return
+        this.access = access
+        if (isClosed) {
+            viewState.hideKeyboard()
+            forgetMention()
+            backToSmallText()
+        }
+        showState()
     }
 
     override fun onDestroy() {
@@ -343,6 +366,7 @@ class CommentInputPresenter @Inject constructor(
         val draft = drafts.get(draftKey)
         take(draft)
         if (id != null && draft == null) loadEdited(id)
+        if (isClosed) viewState.hideKeyboard()
         viewState.showText(text, selectionStart, selectionEnd)
         showPreview(null)
         showState()
@@ -876,7 +900,7 @@ class CommentInputPresenter @Inject constructor(
     private fun refusalText(result: WriteResult<Comment>): String? = when (result) {
         is WriteResult.Refused -> result.message ?: when {
             result.byParameters -> notTaken
-            editOf == null -> texts.postRefused
+            editOf == null -> texts.postRefused(isTopic = (target as? InputTarget.Comments)?.type == CommentableType.TOPIC)
             else -> texts.editRefused
         }
         is WriteResult.TargetGone -> errorMessage(ServiceCodeException(HTTP_NOT_FOUND)) ?: notTaken
@@ -887,6 +911,7 @@ class CommentInputPresenter @Inject constructor(
         val length = CommentLimits.length(body)
         val nicknames = replies.map { it.nickname }
         viewState.showState(CommentInputState(
+                access = if (isClosed) access else InputAccess.OPEN,
                 isLocked = isLocked,
                 canSend = !isLocked && !pictures.isRunning && CommentLimits.fits(length),
                 canPreview = !isLocked && length > 0,

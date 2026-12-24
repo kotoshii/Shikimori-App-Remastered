@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.di.topic.details
 import com.gnoemes.shikimori.di.anime.AnimeInteractorModule
 import com.gnoemes.shikimori.di.anime.AnimeRepositoryModule
 import com.gnoemes.shikimori.di.anime.AnimeUtilModule
+import com.gnoemes.shikimori.di.club.ClubInteractorModule
 import com.gnoemes.shikimori.di.comment.CommentModule
 import com.gnoemes.shikimori.di.manga.MangaInteractorModule
 import com.gnoemes.shikimori.di.manga.MangaRepositoryModule
@@ -18,6 +19,7 @@ import dagger.Module
     TopicUtilModule::class,
     CommentModule::class,
     UserInteractorModule::class,
+    ClubInteractorModule::class,
     //the title a review is about
     AnimeInteractorModule::class,
     AnimeRepositoryModule::class,

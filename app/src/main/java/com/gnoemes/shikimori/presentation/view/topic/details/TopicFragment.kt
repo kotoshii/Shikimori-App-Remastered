@@ -12,6 +12,7 @@ import com.gnoemes.shikimori.databinding.FragmentTopicBinding
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.comment.presentation.CommentAction
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputAccess
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
@@ -66,7 +67,7 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         val presenter = getPresenter()
         TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onOpenSite, presenter::onTierlistClicked,
                 presenter::onGroupClicked, presenter::onNoteClicked, presenter::onMoreClicked, presenter::onRetryBlock, presenter::onCommentClicked,
-                presenter::canWrite, presenter::onCommentQuoted, presenter::onPostQuoted)
+                presenter::canReply, presenter::onCommentQuoted, presenter::onPostQuoted)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -166,12 +167,13 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         get() = childFragmentManager.findFragmentById(R.id.commentInputContainer) as? CommentInputFragment
 
     //once: the fragment manager brings the input back by itself after a rotation or with the page from the back stack
-    override fun showCommentInput(target: InputTarget) {
+    override fun showCommentInput(target: InputTarget, access: InputAccess) {
         if (commentInput == null) {
             childFragmentManager.beginTransaction()
                     .add(R.id.commentInputContainer, CommentInputFragment.newInstance(target))
                     .commitNow()
         }
+        commentInput?.showAccess(access)
         binding.commentInputContainer.visible()
     }
 
@@ -191,8 +193,10 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     // THE COMMENT INPUT
     ///////////////////////////////////////////////////////////////////////////
 
-    //no «отправляется…» row on this page: the input locks while it sends (P15-T1 Q26 a)
-    override fun onPostPending(post: PendingPost) = Unit
+    //a comment being changed stays as it is until the answer
+    override fun onPostPending(post: PendingPost) {
+        if (post.editOf == null) getPresenter().onCommentSent()
+    }
 
     override fun onPostDone(result: PostResult) {
         if (result !is PostResult.Comment) return
@@ -201,7 +205,8 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
 
     //the input shows why, but for a comment to be changed that is gone: that is the list's
     override fun onPostFailed(failure: PostFailure) {
-        failure.editOf?.takeIf { failure.targetGone }?.let { getPresenter().onCommentGone(it) }
+        val edited = failure.editOf
+        if (edited == null) getPresenter().onCommentNotSent() else if (failure.targetGone) getPresenter().onCommentGone(edited)
     }
 
     override fun showCommentActions(commentId: Long, actions: List<CommentAction>) {

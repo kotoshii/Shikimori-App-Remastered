@@ -4,17 +4,22 @@ import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.domain.anime.AnimeInteractor
+import com.gnoemes.shikimori.domain.club.ClubInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.manga.MangaInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
+import com.gnoemes.shikimori.entity.club.domain.Club
+import com.gnoemes.shikimori.entity.club.domain.ClubAccess
+import com.gnoemes.shikimori.entity.club.domain.ClubCommentPolicy
 import com.gnoemes.shikimori.entity.comment.domain.Comment
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.comment.presentation.CommentAction
 import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputAccess
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.entity.common.domain.Page
@@ -26,6 +31,8 @@ import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
+import com.gnoemes.shikimori.entity.topic.domain.TopicType
+import com.gnoemes.shikimori.entity.topic.presentation.CommentSendingRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsHeaderRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsMoreRow
@@ -67,6 +74,7 @@ class TopicPresenter @Inject constructor(
         private val resourceProvider: TopicResourceProvider,
         private val commentConverter: CommentViewModelConverter,
         private val userInteractor: UserInteractor,
+        private val clubInteractor: ClubInteractor,
         private val animeInteractor: AnimeInteractor,
         private val mangaInteractor: MangaInteractor
 ) : BaseNetworkPresenter<TopicView>(), ViewController<CommentViewModel> {
@@ -76,12 +84,21 @@ class TopicPresenter @Inject constructor(
     private val id: Long
         get() = data.id
 
+    //the user the page was loaded for, null for a guest: what they may do with the comments comes with them
+    private var loadedFor: Long? = null
+
     private lateinit var topic: Topic
     //the post, read: the page shows nothing until it is here, so the post owns the screen
     private var post: TopicViewModel? = null
 
     //what a review is about, which comes after the post
     private var reviewed: TopicLinkedRow? = null
+
+    //what the club lets the user do in its topic; null on other topics, for a guest, and until it is known
+    private var club: ClubAccess? = null
+
+    //the input waits for it
+    private var isClubAwaited = false
 
     //the tab of a collection's group
     private var chosenGroup = 0
@@ -94,6 +111,9 @@ class TopicPresenter @Inject constructor(
 
     //comments the input posted here, oldest first: shown after the loaded ones until a load brings them too
     private var posted: List<CommentViewModel> = emptyList()
+
+    //the user's comment that the input has sent, until its answer comes
+    private var sending: CommentSendingRow? = null
 
     //what the user changed here since the comments were loaded: the paginator keeps its own copies of the pages, and gives
     //the old ones again with every next page
@@ -108,18 +128,26 @@ class TopicPresenter @Inject constructor(
     private val topicLoad = loadSlot()
     private val refreshLoad = loadSlot()
     private val reviewedLoad = loadSlot()
+    private val clubLoad = loadSlot()
 
-    /** The whole page from its skeleton: also «Повторить» on the error view. */
+    /** The whole page from its skeleton: also «Повторить» on the error view, and for another user. */
     override fun initData() {
+        loadedFor = userInteractor.getSignedInUserId()
+        refreshLoad.cancel()
+        clubLoad.cancel()
         post = null
         reviewed = null
+        club = null
+        isClubAwaited = false
         comments = emptyList()
         posted = emptyList()
+        sending = null
         edited.clear()
         gone.clear()
         haveCommentsFailed = false
         areAllLoaded = false
 
+        viewState.onHideLoading()
         viewState.hideNetworkView()
         viewState.showMenu(false)
         viewState.showContent(true)
@@ -127,6 +155,11 @@ class TopicPresenter @Inject constructor(
         loadTopic()
         paginator?.release()
         paginator = PageOffsetPaginator(::loadComments, this).apply { refresh() }
+    }
+
+    //the user signed in or out on a screen in another tab
+    override fun onViewReattached() {
+        if (loadedFor != userInteractor.getSignedInUserId()) initData()
     }
 
     override fun onDestroy() {
@@ -137,6 +170,11 @@ class TopicPresenter @Inject constructor(
 
     /** The pull and ⟳: what is on screen stays until the topic and its newest comments have both come. */
     fun onRefresh() {
+        //the app has signed the user out since the page was loaded
+        if (loadedFor != userInteractor.getSignedInUserId()) {
+            initData()
+            return
+        }
         if (post == null) {
             //the first load goes on
             viewState.onHideLoading()
@@ -184,12 +222,36 @@ class TopicPresenter @Inject constructor(
 
     //all but the rows
     private fun showTopic(loaded: Topic, item: TopicViewModel) {
+        val isFirstLoad = post == null
         topic = loaded
         post = item
         viewState.setTitle(loaded.forumName)
         viewState.showMenu(true)
+        loadClub(loaded, isFirstLoad)
         showCommentInput()
         item.reviewed?.let { loadReviewed(it) }
+    }
+
+    //the topic says who may comment in the club, but not whether the user is one of them. Only a first load waits for that, and
+    //only in a club that does not let everybody comment; when it fails, the input is there, and the server refuses whom it must
+    private fun loadClub(topic: Topic, isFirstLoad: Boolean) {
+        val id = topic.linkedId?.takeIf { topic.type == TopicType.CLUB || topic.type == TopicType.CLUB_USER } ?: return
+        if (!userInteractor.isSignedIn()) return
+        isClubAwaited = isFirstLoad && (topic.linked as? Club)?.policyComment != ClubCommentPolicy.FREE
+        clubLoad.start {
+            clubInteractor.getAccess(id).subscribe({
+                club = it
+                onClubAnswered()
+            }, {
+                Log.e(TAG, "what the club $id lets the user do: $it")
+                onClubAnswered()
+            })
+        }
+    }
+
+    private fun onClubAnswered() {
+        isClubAwaited = false
+        showCommentInput()
     }
 
     private fun onTopicFailed(throwable: Throwable) {
@@ -244,7 +306,30 @@ class TopicPresenter @Inject constructor(
 
     //the input shows itself only while the user is signed in (P15-T1 Q29 a)
     private fun showCommentInput() {
-        viewState.showCommentInput(InputTarget.Comments(CommentableType.TOPIC, id))
+        viewState.showCommentInput(InputTarget.Comments(CommentableType.TOPIC, id), inputAccess)
+    }
+
+    private val inputAccess: InputAccess
+        get() {
+            val club = club ?: return if (isClubAwaited) InputAccess.LOADING else InputAccess.OPEN
+            return when {
+                club.canComment -> InputAccess.OPEN
+                club.policyComment == ClubCommentPolicy.ADMINS -> InputAccess.ADMINS_ONLY
+                else -> InputAccess.MEMBERS_ONLY
+            }
+        }
+
+    /** The input has sent a new comment: it stands at the end, faded, until the answer comes. */
+    fun onCommentSent() {
+        sending = CommentSendingRow(userInteractor.getSignedInUser() ?: return)
+        showRows()
+        viewState.scrollToEnd()
+    }
+
+    /** Nothing came of it. */
+    fun onCommentNotSent() {
+        sending = null
+        showRows()
     }
 
     /**
@@ -252,6 +337,7 @@ class TopicPresenter @Inject constructor(
      * HTML is read off the main thread, as the loaded ones are.
      */
     fun onCommentPosted(comment: Comment) = convert(comment) {
+        sending = null
         posted = posted + it
         showRows()
         viewState.scrollToEnd()
@@ -274,7 +360,11 @@ class TopicPresenter @Inject constructor(
         Single.fromCallable { commentConverter.convertComment(comment) }
                 .subscribeOn(Schedulers.computation())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe({ onConverted(it) }, this::showErrorText)
+                .subscribe({ onConverted(it) }, {
+                    //one that was sent is on the server, and a refresh brings it
+                    onCommentNotSent()
+                    showErrorText(it)
+                })
                 .addToDisposables()
     }
 
@@ -284,11 +374,18 @@ class TopicPresenter @Inject constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     fun onCommentClicked(comment: CommentViewModel) {
-        if (!canWrite()) return
-        viewState.showCommentActions(comment.id, CommentAction.values().filter { it != CommentAction.EDIT || comment.isEditable })
+        if (!userInteractor.isSignedIn()) return
+        viewState.showCommentActions(comment.id, CommentAction.values().filter { isOffered(it, comment) })
     }
 
-    fun canWrite(): Boolean = userInteractor.isSignedIn()
+    private fun isOffered(action: CommentAction, comment: CommentViewModel): Boolean = when (action) {
+        CommentAction.REPLY, CommentAction.QUOTE -> canReply()
+        CommentAction.EDIT -> comment.isEditable
+        CommentAction.COPY_LINK -> true
+    }
+
+    /** There is an input for a new comment. */
+    fun canReply(): Boolean = userInteractor.isSignedIn() && inputAccess == InputAccess.OPEN
 
     fun onCommentAction(action: CommentAction, id: Long) {
         when (action) {
@@ -374,7 +471,8 @@ class TopicPresenter @Inject constructor(
     /**
      * The whole page in reading order: the post's rows (its text one row a part, so a long post is
      * built as it scrolls in: P8-T4 Q29), «Комментарии», then «Загрузить ещё» while older comments are left, with grey
-     * comments under it while they load, or the line of a page that did not, then the comments, oldest first.
+     * comments under it while they load, or the line of a page that did not, then the comments, oldest first, and the
+     * user's own one on its way.
      */
     private fun showRows() {
         val post = post ?: return
@@ -402,9 +500,10 @@ class TopicPresenter @Inject constructor(
             }
             haveCommentsFailed -> rows.add(BlockErrorRow(TopicBlock.COMMENTS, R.string.topic_comments_failed))
             more != null -> rows.add(CommentsMoreRow(more, isLoading = false))
-            shown.isEmpty() -> rows.add(NoCommentsRow)
+            shown.isEmpty() && sending == null -> rows.add(NoCommentsRow)
         }
         rows.addAll(shown)
+        sending?.let { rows.add(it) }
         viewState.showRows(rows)
     }
 

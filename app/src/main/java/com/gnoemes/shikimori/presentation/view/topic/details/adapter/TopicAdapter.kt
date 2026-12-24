@@ -86,6 +86,7 @@ class TopicAdapter(
             addDelegate(BlockErrorAdapterDelegate(onRetryBlock))
             addDelegate(LayoutRowAdapterDelegate(CommentSkeletonRow, R.layout.item_comment_skeleton))
             addDelegate(LayoutRowAdapterDelegate(NoCommentsRow, R.layout.item_no_comments))
+            addDelegate(CommentSendingAdapterDelegate(imageLoader))
             addDelegate(comments)
         }
     }

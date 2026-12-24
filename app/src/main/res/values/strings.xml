@@ -563,6 +563,10 @@
     <string name="comment_input_offtopic">Оффтоп</string>
     <string name="comment_input_counter">%1$s / %2$s</string>
     <string name="comment_input_refused">Нельзя оставить комментарий: аккаунт зарегистрирован меньше суток назад или забанен</string>
+    <string name="comment_input_refused_topic">Нельзя оставить комментарий: топик закрыт, аккаунт зарегистрирован меньше суток назад или забанен</string>
+    <string name="comment_input_only_members">Комментирование разрешено только членам клуба</string>
+    <string name="comment_input_only_admins">Комментирование разрешено только админам клуба</string>
+    <string name="comment_sending">отправляется…</string>
     <string name="comment_input_not_taken">Не удалось отправить комментарий</string>
     <string name="comment_input_preview">Предпросмотр</string>
     <string name="comment_input_preview_failed">Не удалось загрузить предпросмотр</string>

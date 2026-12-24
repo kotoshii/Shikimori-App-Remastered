@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.entity.topic.presentation
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Block
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
+import com.gnoemes.shikimori.entity.user.domain.UserBrief
 
 /*
  * The topic page is one list (P8-T4, the one-list step): TopicViewModelConverter makes the post's rows, TopicPresenter adds
@@ -68,7 +69,7 @@ data class TopicGroup(val name: String, val rows: List<Any>)
 /** The line under the post, with [gapDp] over it. */
 data class TopicPostEndRow(val gapDp: Int)
 
-/** «Комментарии», with the post's total. */
+/** «Комментарии», with the api's own number: a comment written or deleted here does not change it until the topic loads again. */
 data class CommentsHeaderRow(val count: Long)
 
 /** «Загрузить ещё …»: the next page of older comments. [isLoading]: that page is on its way, and the button says so. */
@@ -76,6 +77,9 @@ data class CommentsMoreRow(val text: String, val isLoading: Boolean)
 
 /** One of the grey comments in the place of a page that loads. */
 object CommentSkeletonRow
+
+/** The user's own comment on its way to the server, after the others. */
+data class CommentSendingRow(val user: UserBrief)
 
 /** «Нет комментариев», the page's last row. */
 object NoCommentsRow

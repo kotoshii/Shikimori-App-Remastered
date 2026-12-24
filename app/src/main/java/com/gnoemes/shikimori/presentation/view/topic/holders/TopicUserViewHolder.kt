@@ -16,7 +16,7 @@ class TopicUserViewHolder(
     private lateinit var item: TopicUserViewModel
 
     init {
-        binding.userInfoGroup.setOnClickListener { navigationCallback?.invoke(Type.USER, item.user.id) }
+        navigationCallback?.let { open -> binding.userInfoGroup.setOnClickListener { open(Type.USER, item.user.id) } }
     }
 
     fun bind(item: TopicUserViewModel) {

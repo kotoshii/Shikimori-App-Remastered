@@ -41,6 +41,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputAccess
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PictureRow
@@ -318,6 +319,9 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     /** «Изменить», for an own comment. */
     fun edit(commentId: Long) = presenter.onEditAsked(commentId)
+
+    /** Whether the user may write a new comment here: until the screen knows, and when they may not, something else stands in the input's place. */
+    fun showAccess(access: InputAccess) = presenter.onAccessChanged(access)
 
     /**
      * The screen is about to open a sheet of its own. While the user types, the keyboard goes down before the sheet comes, and
@@ -674,6 +678,10 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         }
         showContext(state)
         with(binding) {
+            state.access.reason?.let { closedLine.setText(it) }
+            closedLine.visibleIf { state.access.reason != null }
+            accessSkeleton.visibleIf { state.access == InputAccess.LOADING }
+            inputRows.visibleIf { state.access == InputAccess.OPEN }
             errorLine.text = state.error
             errorLine.visibleIf { state.error != null }
             boxRow.updatePadding(bottom = boxRow.dp(if (errorLine.isVisible() || counter.isVisible()) 6 else 8))

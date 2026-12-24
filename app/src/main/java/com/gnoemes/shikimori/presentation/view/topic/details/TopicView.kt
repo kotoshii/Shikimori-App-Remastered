@@ -6,6 +6,7 @@ import com.arellomobile.mvp.viewstate.strategy.SkipStrategy
 import com.arellomobile.mvp.viewstate.strategy.StateStrategyType
 import com.gnoemes.shikimori.entity.comment.presentation.CommentAction
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
+import com.gnoemes.shikimori.entity.comment.presentation.input.InputAccess
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragmentView
@@ -31,9 +32,12 @@ interface TopicView : BaseFragmentView {
     @StateStrategyType(SkipStrategy::class)
     fun scrollToTop()
 
-    /** The comment input under the list, once the post is here (P15-T1, Q19 a); it shows itself only while signed in. */
+    /**
+     * The comment input under the list, once the post is here (P15-T1, Q19 a); it shows itself only while signed in.
+     * [access]: whether the user may write a new comment in this topic.
+     */
     @StateStrategyType(AddToEndSingleStrategy::class)
-    fun showCommentInput(target: InputTarget)
+    fun showCommentInput(target: InputTarget, access: InputAccess)
 
     /** The «Комментарий» sheet with these rows. Dropped without a view: it answers a tap. */
     @StateStrategyType(SkipStrategy::class)

@@ -4,16 +4,24 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.databinding.ItemCommentSendingBinding
 import com.gnoemes.shikimori.databinding.ItemCommentsHeaderBinding
 import com.gnoemes.shikimori.databinding.ItemCommentsMoreBinding
+import com.gnoemes.shikimori.entity.topic.presentation.CommentSendingRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsHeaderRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsMoreRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
+import com.gnoemes.shikimori.presentation.view.topic.holders.TopicUserViewHolder
 import com.gnoemes.shikimori.utils.grouped
+import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
-/* The rows above the comments on the topic page (TopicAdapter): «Комментарии» with their number, and «Загрузить ещё». */
+/*
+ * The rows around the comments on the topic page (TopicAdapter): «Комментарии» with their number, «Загрузить ещё», and the
+ * user's own comment on its way.
+ */
 
 class CommentsHeaderAdapterDelegate : AbsListItemAdapterDelegate<CommentsHeaderRow, Any, CommentsHeaderAdapterDelegate.ViewHolder>() {
 
@@ -28,6 +36,23 @@ class CommentsHeaderAdapterDelegate : AbsListItemAdapterDelegate<CommentsHeaderR
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val binding = ItemCommentsHeaderBinding.bind(view)
+    }
+}
+
+/** The user's own comment on its way: a tap does nothing with it yet. */
+class CommentSendingAdapterDelegate(
+        private val imageLoader: ImageLoader
+) : AbsListItemAdapterDelegate<CommentSendingRow, Any, CommentSendingAdapterDelegate.ViewHolder>() {
+
+    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is CommentSendingRow
+
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.item_comment_sending))
+
+    override fun onBindViewHolder(item: CommentSendingRow, holder: ViewHolder, payloads: MutableList<Any>) =
+            holder.user.bind(TopicUserViewModel(item.user, holder.itemView.context.getString(R.string.comment_sending)))
+
+    inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val user = TopicUserViewHolder(ItemCommentSendingBinding.bind(view).userLayout.root, imageLoader)
     }
 }
 

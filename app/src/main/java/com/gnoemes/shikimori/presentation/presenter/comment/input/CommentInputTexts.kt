@@ -10,9 +10,10 @@ class CommentInputTexts @Inject constructor(
         private val context: Context
 ) {
 
-    /** A post refused with no words: the archived server's answer to a ban or an account under a day old. */
-    val postRefused: String
-        get() = context.getString(R.string.comment_input_refused)
+    /** A post refused with no words: the archived server's answer to a ban, an account under a day old or a closed topic. */
+    fun postRefused(isTopic: Boolean): String =
+            context.getString(if (isTopic) R.string.comment_input_refused_topic else R.string.comment_input_refused)
+
 
     /** A post the server did not take for its parameters («Invalid parameters», P15-T1 Q25), or for no known reason. */
     val postNotTaken: String
