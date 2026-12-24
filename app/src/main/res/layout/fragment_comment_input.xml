@@ -214,28 +214,39 @@
 
                 </com.gnoemes.shikimori.presentation.view.comment.input.InputScrollView>
 
-                <!-- in the box's place while «Предпросмотр» is on, as high as the box at most -->
+                <!-- in the box's place while «Предпросмотр» is on, as high as the box at most. The gaps around the text scroll with it, up to
+                     the ring, as the typed text's do -->
                 <FrameLayout
                     android:id="@+id/previewBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_text_input_preview"
                     android:minHeight="44dp"
-                    android:paddingStart="12dp"
-                    android:paddingTop="11dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="11dp"
+                    android:paddingTop="1dp"
+                    android:paddingBottom="1dp"
                     android:visibility="gone">
 
                     <include
                         android:id="@+id/previewSkeleton"
-                        layout="@layout/layout_preview_skeleton" />
+                        layout="@layout/layout_preview_skeleton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginEnd="12dp"
+                        android:layout_marginBottom="10dp" />
 
                     <com.gnoemes.shikimori.presentation.view.comment.input.CommentPreviewView
                         android:id="@+id/previewView"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:maxHeight="106dp"
+                        android:clipToPadding="false"
+                        android:maxHeight="126dp"
+                        android:paddingStart="12dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="10dp"
+                        android:scrollbarStyle="outsideOverlay"
                         android:scrollbars="vertical">
 
                         <com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
