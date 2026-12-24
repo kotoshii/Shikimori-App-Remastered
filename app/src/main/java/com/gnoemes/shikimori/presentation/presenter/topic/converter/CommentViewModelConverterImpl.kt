@@ -20,8 +20,7 @@ class CommentViewModelConverterImpl @Inject constructor(
             t.map { convertComment(it) }
 
     override fun convertComment(it: Comment): CommentViewModel {
-        val tag = if (it.isOfftopic) context.getString(R.string.topic_tag_offtopic) else null
-        val userData = TopicUserViewModel(it.user, dateTimeConverter.convertPostTime(it.dateCreated), tag)
+        val userData = TopicUserViewModel(it.user, dateTimeConverter.convertPostTime(it.dateCreated), mark(it.isOfftopic))
         //a comment's page on the site shows it, a poll in it too (BB_CODES.md §6)
         val content = parser.parse(it.bodyHtml, "/comments/${it.id}".appendHostIfNeed())
 
@@ -32,6 +31,7 @@ class CommentViewModelConverterImpl @Inject constructor(
                 it.commentableId,
                 it.commentableType,
                 userData,
+                it.dateCreated,
                 it.body,
                 content,
                 it.isOfftopic,
@@ -39,4 +39,9 @@ class CommentViewModelConverterImpl @Inject constructor(
                 it.isEditable
         )
     }
+
+    override fun withMark(comment: CommentViewModel, isOfftopic: Boolean): CommentViewModel =
+            comment.copy(isOfftopic = isOfftopic, userData = comment.userData.copy(tag = mark(isOfftopic)))
+
+    private fun mark(isOfftopic: Boolean): String? = if (isOfftopic) context.getString(R.string.topic_tag_offtopic) else null
 }

@@ -12,6 +12,11 @@ interface TopicResourceProvider {
     /** «Удалить» came to nothing. */
     val commentNotDeleted: String
 
+    /** The moderators have the report. */
+    val reportSent: String
+
+    val reportFailed: String
+
     fun getListName(type: TopicListType): String
 
     /** The button that loads the next [limit] of the [left] older comments. */

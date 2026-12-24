@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.domain.anime.AnimeInteractor
 import com.gnoemes.shikimori.domain.club.ClubInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.manga.MangaInteractor
+import com.gnoemes.shikimori.domain.report.ReportInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
@@ -28,6 +29,10 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
+import com.gnoemes.shikimori.entity.report.domain.ReportAnswer
+import com.gnoemes.shikimori.entity.report.domain.ReportTarget
+import com.gnoemes.shikimori.entity.report.presentation.ReportAction
+import com.gnoemes.shikimori.entity.report.presentation.ReportQuestion
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.Topic
@@ -58,6 +63,7 @@ import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.functions.BiFunction
 import io.reactivex.schedulers.Schedulers
+import org.joda.time.DateTime
 import javax.inject.Inject
 
 /**
@@ -78,6 +84,7 @@ class TopicPresenter @Inject constructor(
         private val commentConverter: CommentViewModelConverter,
         private val userInteractor: UserInteractor,
         private val clubInteractor: ClubInteractor,
+        private val reportInteractor: ReportInteractor,
         private val animeInteractor: AnimeInteractor,
         private val mangaInteractor: MangaInteractor
 ) : BaseNetworkPresenter<TopicView>(), ViewController<CommentViewModel> {
@@ -399,7 +406,7 @@ class TopicPresenter @Inject constructor(
         CommentAction.EDIT -> comment.isEditable
         //an admin of the club may delete any comment in its topics
         CommentAction.DELETE -> comment.isEditable || club?.isAdmin == true
-        CommentAction.OPEN_PROFILE, CommentAction.COPY_LINK -> true
+        CommentAction.OPEN_PROFILE, CommentAction.COPY_LINK, CommentAction.REPORT -> true
     }
 
     /** There is an input for a new comment. */
@@ -413,6 +420,7 @@ class TopicPresenter @Inject constructor(
             CommentAction.DELETE -> withComment(id) { askToDelete(it.id) }
             CommentAction.OPEN_PROFILE -> withComment(id) { onContentClicked(Type.USER, it.userId) }
             CommentAction.COPY_LINK -> viewState.copyLink("/comments/$id".appendHostIfNeed())
+            CommentAction.REPORT -> withComment(id) { viewState.showReports(ReportTarget(isComment = true, id = it.id), reportsOf(it)) }
         }
     }
 
@@ -445,6 +453,69 @@ class TopicPresenter @Inject constructor(
             Log.e(TAG, "the comment $id was not deleted: $result")
             viewState.showErrorMessage(resourceProvider.commentNotDeleted)
         }
+        showRows()
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // «НА МОДЕРАЦИЮ» (F3 §4.3): the sheet, the dialog, the report
+    ///////////////////////////////////////////////////////////////////////////
+
+    //as the site offers them. In a club only the law counts, not the site's rules
+    private fun reportsOf(comment: CommentViewModel): List<ReportAction> {
+        val type = if (::topic.isInitialized) topic.type else null
+        if (type in CLUB_TOPICS) return listOf(ReportAction.LAWS)
+        return listOfNotNull(
+                ReportAction.RULES,
+                ReportAction.SPOILER,
+                if (comment.isOfftopic) ReportAction.NOT_OFFTOPIC else ReportAction.OFFTOPIC,
+                ReportAction.REVIEW.takeIf { type in TITLE_TOPICS }
+        )
+    }
+
+    fun onReportChosen(action: ReportAction, target: ReportTarget) =
+            withComment(target.id) { askToReport(action, target, it.userId, it.dateCreated) }
+
+    private fun askToReport(action: ReportAction, target: ReportTarget, authorId: Long, dateCreated: DateTime) {
+        val isAtOnce = authorId == userInteractor.getSignedInUserId() && dateCreated.plusMinutes(OWN_CHANGE_MINUTES).isAfterNow
+        viewState.showReportDialog(ReportQuestion(action, target, isAtOnce && action.atOnceText != null))
+    }
+
+    fun onReportCancelled() = viewState.showReportDialog(null)
+
+    fun onReportConfirmed(question: ReportQuestion) {
+        viewState.showReportDialog(null)
+        //not dropped with the page, as a delete
+        reportInteractor.send(question.action.kind, question.target, question.reason.trim().ifEmpty { null })
+                .subscribe({ onReportAnswer(question, it) }, { onReportAnswer(question, WriteResult.Failed(it)) })
+    }
+
+    private fun onReportAnswer(question: ReportQuestion, result: WriteResult<ReportAnswer>) {
+        when (result) {
+            is WriteResult.Done -> onReported(question, result.value)
+            is WriteResult.TargetGone -> onCommentGone(question.target.id)
+            else -> {
+                Log.e(TAG, "the report ${question.action} on ${question.target} was not sent: $result")
+                viewState.showErrorMessage(resourceProvider.reportFailed)
+            }
+        }
+    }
+
+    private fun onReported(question: ReportQuestion, answer: ReportAnswer) {
+        val isOfftopic = answer.isOfftopic
+        when {
+            isOfftopic != null -> {
+                showMark(answer.changedIds + question.target.id, isOfftopic)
+                //the mark is not as asked for: the moderators will decide
+                if (isOfftopic != (question.action == ReportAction.OFFTOPIC)) viewState.showErrorMessage(resourceProvider.reportSent)
+            }
+            //the comment is a review now, and its replies went with it (P15-T5 Q19)
+            question.isAtOnce -> onRefresh()
+            else -> viewState.showErrorMessage(resourceProvider.reportSent)
+        }
+    }
+
+    private fun showMark(ids: List<Long>, isOfftopic: Boolean) {
+        shownComments().filter { it.id in ids }.forEach { edited[it.id] = commentConverter.withMark(it, isOfftopic) }
         showRows()
     }
 
@@ -487,7 +558,10 @@ class TopicPresenter @Inject constructor(
         return (comments.asReversed() + posted.filterNot { it.id in loaded })
                 .filterNot { it.id in gone }
                 .map { edited[it.id] ?: it }
-                .map { if (it.id in deleting) it.copy(isBeingDeleted = true) else it }
+                .map {
+                    val isBeingDeleted = it.id in deleting
+                    if (it.isBeingDeleted == isBeingDeleted) it else it.copy(isBeingDeleted = isBeingDeleted)
+                }
     }
 
     //the comments' HTML is read on a background thread (P8-T4 plan §3.2)
@@ -619,6 +693,14 @@ class TopicPresenter @Inject constructor(
         const val TAG = "TopicPresenter"
         const val HTTP_NOT_FOUND = 404
         const val FIRST_PAGE = 1
+
+        //how long the server lets an author change the mark of their comment, or make it a review, without the moderators
+        const val OWN_CHANGE_MINUTES = 5
+
+        val CLUB_TOPICS = setOf(TopicType.CLUB, TopicType.CLUB_PAGE, TopicType.CLUB_USER)
+
+        /** A title's own discussion: a comment there can be a review. */
+        val TITLE_TOPICS = setOf(TopicType.ANIME, TopicType.MANGA, TopicType.RANOBE)
 
         //how many grey comments stand for the first page, and for an older one over those that are there
         const val FIRST_SKELETONS = 2

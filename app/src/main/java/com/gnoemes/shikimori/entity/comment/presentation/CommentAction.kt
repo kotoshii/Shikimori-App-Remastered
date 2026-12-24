@@ -13,5 +13,6 @@ enum class CommentAction(@StringRes val label: Int, @DrawableRes val icon: Int, 
 
     /** Of the comment's author. */
     OPEN_PROFILE(R.string.comment_open_profile, R.drawable.ic_profile),
-    COPY_LINK(R.string.comment_action_copy_link, R.drawable.ic_links)
+    COPY_LINK(R.string.comment_action_copy_link, R.drawable.ic_links),
+    REPORT(R.string.report_title, R.drawable.ic_flag)
 }

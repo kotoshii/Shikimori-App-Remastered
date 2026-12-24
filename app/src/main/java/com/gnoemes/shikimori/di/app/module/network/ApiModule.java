@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.di.app.module.network;
 
+import com.gnoemes.shikimori.data.network.AbuseApi;
 import com.gnoemes.shikimori.data.network.AnimeApi;
 import com.gnoemes.shikimori.data.network.AuthApi;
 import com.gnoemes.shikimori.data.network.CalendarApi;
@@ -76,6 +77,12 @@ public interface ApiModule {
     @Provides
     static CommentWriteApi bindCommentWriteApi(@AuthWriteApi Retrofit retrofit) {
         return retrofit.create(CommentWriteApi.class);
+    }
+
+    @Singleton
+    @Provides
+    static AbuseApi bindAbuseApi(@AuthWriteApi Retrofit retrofit) {
+        return retrofit.create(AbuseApi.class);
     }
 
     @Singleton

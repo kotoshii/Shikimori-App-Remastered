@@ -719,6 +719,26 @@
     <string name="comment_delete_title">Удалить комментарий?</string>
     <string name="comment_delete_message">Его нельзя будет восстановить.</string>
     <string name="comment_delete_failed">Не удалось удалить комментарий</string>
+    <!--the «На модерацию» sheet and its dialogs (P15-T5)-->
+    <string name="report_title">На модерацию</string>
+    <string name="report_rules">Нарушение правил</string>
+    <string name="report_rules_prompt">Уточни, что за нарушение (заполнять не обязательно)</string>
+    <string name="report_laws">Нарушение законодательства РФ</string>
+    <string name="report_spoiler">Это спойлер</string>
+    <string name="report_spoiler_prompt">Уточни, что именно является спойлером (заполнять не обязательно)</string>
+    <string name="report_reason">Причина</string>
+    <string name="report_offtopic">Это оффтопик</string>
+    <string name="report_offtopic_title">Добавить метку оффтопика?</string>
+    <string name="report_not_offtopic">Это не оффтопик</string>
+    <string name="report_not_offtopic_title">Снять метку оффтопика?</string>
+    <string name="report_offtopic_at_once">Метка изменится сразу.</string>
+    <string name="report_review">Это отзыв</string>
+    <string name="report_review_title">Преобразовать комментарий в отзыв?</string>
+    <string name="report_review_at_once">Комментарий сразу станет отзывом.</string>
+    <string name="report_to_moderators">Запрос получат модераторы.</string>
+    <string name="report_send">Отправить</string>
+    <string name="report_sent">Запрос отправлен модераторам</string>
+    <string name="report_failed">Не удалось отправить запрос</string>
     <!--a spoiler's label when the text gives none, as on the site-->
     <string name="spoiler_label">спойлер</string>
     <!--a poll in a post: the app cannot show it, the link opens the post on the site-->

@@ -5,6 +5,7 @@ import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.comment.data.CommentResponse
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.report.domain.ReportAnswer
 import com.gnoemes.shikimori.utils.network.DateTimeResponseConverterImpl
 import com.google.gson.GsonBuilder
 import org.joda.time.DateTime
@@ -151,6 +152,19 @@ class WriteAnswerReaderTest {
                 ((reader.failed(SocketTimeoutException()) as WriteResult.Failed).error as NetworkException).kind)
         assertEquals(NetworkException.Kind.NO_CONNECTION,
                 ((reader.failed(IOException()) as WriteResult.Failed).error as NetworkException).kind)
+    }
+
+    @Test
+    fun `a changed mark is done with what it is now`() {
+        //the live answers to an own new comment's mark, 2026-12-24
+        assertEquals(WriteResult.Done(ReportAnswer(true, listOf(14322945))),
+                reader.read(200, """{"kind": "offtopic", "value": true, "affected_ids": [14322945]}""", reader::offtopic))
+        assertEquals(WriteResult.Done(ReportAnswer(false, listOf(14322945))),
+                reader.read(200, """{"kind": "offtopic", "value": false, "affected_ids": [14322945]}""", reader::offtopic))
+        //the archived server's to a mark that the moderators will decide on
+        assertEquals(WriteResult.Done(ReportAnswer(false, emptyList())),
+                reader.read(200, """{"kind": "offtopic", "value": false, "affected_ids": []}""", reader::offtopic))
+        assertEquals(WriteResult.Refused(null), reader.read(200, "{}", reader::offtopic))
     }
 
     @Test

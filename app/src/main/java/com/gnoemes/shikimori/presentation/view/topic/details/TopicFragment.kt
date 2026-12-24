@@ -20,6 +20,9 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.PendingPost
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
+import com.gnoemes.shikimori.entity.report.domain.ReportTarget
+import com.gnoemes.shikimori.entity.report.presentation.ReportAction
+import com.gnoemes.shikimori.entity.report.presentation.ReportQuestion
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.presentation.presenter.topic.details.TopicPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
@@ -27,6 +30,8 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.comment.CommentActionsSheet
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputHost
+import com.gnoemes.shikimori.presentation.view.report.ReportSheet
+import com.gnoemes.shikimori.presentation.view.report.reportDialog
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.CommentFold
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAdapter
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicLayoutManager
@@ -43,7 +48,7 @@ import javax.inject.Inject
  * A topic: its post and its comments, as one list (TopicAdapter, rows from TopicPresenter), and under it the comment
  * input for a signed-in user (P15-T1; P15-T5 reworks the page around it).
  */
-class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, CommentInputHost, CommentActionsSheet.Callback {
+class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, CommentInputHost, CommentActionsSheet.Callback, ReportSheet.Callback {
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -108,11 +113,14 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     }
 
     private var deleteDialog: MaterialDialog? = null
+    private var closeReportDialog: (() -> Unit)? = null
 
     //the adapter outlives this view: let go of the list, or the adapter keeps the old view tree
     override fun onDestroyView() {
         deleteDialog?.dismiss()
         deleteDialog = null
+        closeReportDialog?.invoke()
+        closeReportDialog = null
         binding.recyclerView.adapter = null
         super.onDestroyView()
     }
@@ -267,6 +275,19 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
             destructiveButton(R.string.common_delete) { getPresenter().onDeleteConfirmed() }
             onCancel { getPresenter().onDeleteCancelled() }
         }
+    }
+
+    override fun showReports(target: ReportTarget, actions: List<ReportAction>) {
+        if (childFragmentManager.findFragmentByTag(ReportSheet.TAG) != null) return
+        commentInput?.makeWayForSheet()
+        ReportSheet.newInstance(target, actions).show(childFragmentManager, ReportSheet.TAG)
+    }
+
+    override fun onReportChosen(action: ReportAction, target: ReportTarget) = getPresenter().onReportChosen(action, target)
+
+    override fun showReportDialog(question: ReportQuestion?) {
+        closeReportDialog?.invoke()
+        closeReportDialog = question?.let { context?.reportDialog(it, getPresenter()::onReportConfirmed, getPresenter()::onReportCancelled) }
     }
 
     //the toast always: Android's own does not show for this app (SeriesFragment.copyHostingUrl)

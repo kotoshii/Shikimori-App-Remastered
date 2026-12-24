@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.data.repository.common
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.comment.data.CommentResponse
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.report.domain.ReportAnswer
 import com.gnoemes.shikimori.utils.rx.ErrorProcessing
 import com.google.gson.Gson
 import com.google.gson.JsonElement
@@ -66,6 +67,14 @@ class WriteAnswerReader @Inject constructor(
 
     /** A preview's rendered text. */
     fun html(json: JsonElement): String? = string(json, "html")
+
+    /** A comment's «оффтоп» mark after it was asked to be changed. */
+    fun offtopic(json: JsonElement): ReportAnswer? {
+        val answer = json.takeIf { it.isJsonObject }?.asJsonObject ?: return null
+        val value = answer.get("value")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean ?: return null
+        val changed = answer.get("affected_ids")?.takeIf { it.isJsonArray }?.asJsonArray
+        return ReportAnswer(value, changed?.map { it.asLong }.orEmpty())
+    }
 
     private fun string(json: JsonElement, name: String): String? =
             json.takeIf { it.isJsonObject }?.asJsonObject?.get(name)

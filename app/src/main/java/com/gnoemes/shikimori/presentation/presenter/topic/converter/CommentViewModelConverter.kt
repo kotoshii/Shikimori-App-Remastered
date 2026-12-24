@@ -7,4 +7,7 @@ import io.reactivex.functions.Function
 interface CommentViewModelConverter : Function<List<Comment>, List<CommentViewModel>> {
 
     fun convertComment(it : Comment) : CommentViewModel
+
+    /** The [comment] with the «оффтоп» mark, or without it. */
+    fun withMark(comment: CommentViewModel, isOfftopic: Boolean): CommentViewModel
 }
