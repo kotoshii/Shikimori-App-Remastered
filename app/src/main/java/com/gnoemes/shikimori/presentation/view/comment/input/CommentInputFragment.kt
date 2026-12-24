@@ -396,7 +396,12 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         isPicking = false
         release(overlay.views)
         overlay.close(animated) {
-            if (animated && hadFocus) small?.let { takeFocus(it.box) }
+            if (animated && hadFocus) small?.let {
+                takeFocus(it.box)
+                //old Android (seen on 8.1) only notes the box that the keyboard is for now, and the full one, as it leaves the window,
+                //clears that note: the keyboard closed, and opened for no box any more. Asked about the box, Android takes it at once
+                it.box.context.inputMethodManager()?.isActive(it.box)
+            }
         }
     }
 
