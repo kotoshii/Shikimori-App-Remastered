@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.di.app.module.network;
 import com.gnoemes.shikimori.data.network.AnimeApi;
 import com.gnoemes.shikimori.data.network.AuthApi;
 import com.gnoemes.shikimori.data.network.CalendarApi;
+import com.gnoemes.shikimori.data.network.ClubApi;
 import com.gnoemes.shikimori.data.network.CommentApi;
 import com.gnoemes.shikimori.data.network.CommentWriteApi;
 import com.gnoemes.shikimori.data.network.MangaApi;
@@ -75,6 +76,13 @@ public interface ApiModule {
     @Provides
     static CommentWriteApi bindCommentWriteApi(@AuthWriteApi Retrofit retrofit) {
         return retrofit.create(CommentWriteApi.class);
+    }
+
+    @Singleton
+    @Provides
+    //with the token: the user's own role in the club comes only to a signed-in one
+    static ClubApi bindClubApi(@AuthCommonApi Retrofit retrofit) {
+        return retrofit.create(ClubApi.class);
     }
 
     @Singleton

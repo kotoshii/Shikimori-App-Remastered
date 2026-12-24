@@ -35,10 +35,9 @@ class UserClubViewModelConverterImpl @Inject constructor(
     private fun getLocalizedPolicy(join: ClubPolicy, disc: ClubCommentPolicy): String {
         return when {
             join == ClubPolicy.FREE && disc == ClubCommentPolicy.FREE -> context.getString(R.string.club_free)
-            join == ClubPolicy.FREE && disc == ClubCommentPolicy.MEMBERS -> context.getString(R.string.club_free_join)
+            join == ClubPolicy.FREE -> context.getString(R.string.club_free_join)
             disc == ClubCommentPolicy.FREE -> context.getString(R.string.club_free_discussion)
-            join != ClubPolicy.FREE -> context.getString(R.string.club_invite)
-            else -> ""
+            else -> context.getString(R.string.club_invite)
         }
     }
 }
