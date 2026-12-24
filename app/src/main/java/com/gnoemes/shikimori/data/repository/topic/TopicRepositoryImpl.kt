@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.data.repository.topic
 
+import com.gnoemes.shikimori.data.local.topic.WrittenTopics
 import com.gnoemes.shikimori.data.network.TopicApi
 import com.gnoemes.shikimori.data.network.TopicWriteApi
 import com.gnoemes.shikimori.data.repository.common.WriteAnswerReader
@@ -33,6 +34,7 @@ class TopicRepositoryImpl @Inject constructor(
         private val reader: WriteAnswerReader,
         private val ignored: IgnoredTopics,
         private val userRepository: UserRepository,
+        private val written: WrittenTopics,
         private val converter: TopicResponseConverter,
         private val forumConverter: ForumResponseConverter
 ) : TopicRepository {
@@ -76,6 +78,7 @@ class TopicRepositoryImpl @Inject constructor(
             })
                     .flatMap(writeApi::create)
                     .map { reader.read(it, reader::topicId) }
+                    .doOnSuccess { if (it is WriteResult.Done) written.add(section) }
                     .onErrorReturn(reader::failed)
 
     //a section that the site no longer has fails here, before anything is written

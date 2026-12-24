@@ -27,6 +27,7 @@ import com.gnoemes.shikimori.di.tierlist.TierlistsModule;
 import com.gnoemes.shikimori.di.topic.TopicInteractorModule;
 import com.gnoemes.shikimori.di.topic.list.TopicListModule;
 import com.gnoemes.shikimori.di.topic.updates.AnimeUpdatesModule;
+import com.gnoemes.shikimori.di.user.UserInteractorModule;
 import com.gnoemes.shikimori.di.user.UserModule;
 import com.gnoemes.shikimori.di.userhistory.UserHistoryModule;
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment;
@@ -101,7 +102,7 @@ public interface FragmentInjectionModule {
     HomeFragment homeFragment();
 
     @BottomChildScope
-    @ContributesAndroidInjector
+    @ContributesAndroidInjector(modules = UserInteractorModule.class)
     ForumFragment forumFragment();
 
     @BottomChildScope

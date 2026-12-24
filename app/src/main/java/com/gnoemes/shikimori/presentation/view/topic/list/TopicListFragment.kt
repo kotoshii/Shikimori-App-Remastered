@@ -54,7 +54,8 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
         fun newInstance(type: TopicListType) = TopicListFragment().withArgs { putSerializable(AppExtras.ARGUMENT_TOPIC_LIST_TYPE, type) }
     }
 
-    private val topicAdapter by lazy { TopicListAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter()::onSiteFormClicked, getPresenter().hasPictures) }
+    private val topicAdapter by lazy { TopicListAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter()::onSiteFormClicked, getPresenter().hasPictures,
+            newTopicCallback = getPresenter()::onNewTopicClicked) }
 
     override val adapter: BasePaginationAdapter
         get() = topicAdapter

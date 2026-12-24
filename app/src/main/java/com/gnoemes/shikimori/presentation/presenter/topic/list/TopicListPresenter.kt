@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.list
 import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.data.local.topic.WrittenTopics
 import com.gnoemes.shikimori.domain.tierlist.TierlistInteractor
 import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
@@ -17,6 +18,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
+import com.gnoemes.shikimori.entity.topic.presentation.NewTopicRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
@@ -24,6 +26,7 @@ import com.gnoemes.shikimori.presentation.presenter.base.BasePaginationPresenter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListView
+import com.gnoemes.shikimori.utils.NEW_TOPIC_SECTIONS
 import com.gnoemes.shikimori.utils.siteForm
 import com.gnoemes.shikimori.utils.siteUrl
 import io.reactivex.Single
@@ -38,6 +41,7 @@ class TopicListPresenter @Inject constructor(
         private val contentInteractor: ContentTopicsInteractor,
         private val tierlistInteractor: TierlistInteractor,
         private val userInteractor: UserInteractor,
+        private val writtenTopics: WrittenTopics,
         private val converter: TopicViewModelConverter,
         private val topicResourceProvider: TopicResourceProvider
 ) : BasePaginationPresenter<TopicCardViewModel, TopicListView>() {
@@ -50,6 +54,11 @@ class TopicListPresenter @Inject constructor(
 
     //whether the list on screen was loaded for a guest; null before the first load
     private var loadedForGuest: Boolean? = null
+
+    //the user's own topics here since the app was opened, as the list on screen was loaded
+    private var loadedWritten = 0
+    private val written: Int
+        get() = forum?.let(writtenTopics::count) ?: 0
 
     //the tierlists of every page read so far, by their topics' ids; null in every other list. Without the site's own login
     //its list has no 18+ ones, which the api's list for a signed-in user has, and then the rest stand further down here
@@ -93,9 +102,14 @@ class TopicListPresenter @Inject constructor(
     override val firstLoadRows: List<SkeletonItem>
         get() = List(FIRST_LOAD_CARDS) { TopicCardSkeleton(it, hasPictures) }
 
-    /** The site lets only a signed-in user fill in its form. */
+    //a section, or the list of them all
+    private val isForNewTopics: Boolean
+        get() = forum == ForumType.ALL || forum in NEW_TOPIC_SECTIONS
+
+    /** The app's own form, or the site's for the other kinds. Both let only a signed-in user fill them in. */
     override val headerRows: List<Any>
-        get() = if (isGuest) emptyList() else listOfNotNull(forum?.siteForm?.let { TopicSiteFormRow(it.name) })
+        get() = if (isGuest) emptyList()
+        else listOfNotNull(forum?.siteForm?.let { TopicSiteFormRow(it.name) }, NewTopicRow.takeIf { isForNewTopics })
 
     override fun initData() {
         super.initData()
@@ -108,16 +122,17 @@ class TopicListPresenter @Inject constructor(
 
     override fun loadData() {
         loadedForGuest = isGuest
+        loadedWritten = written
         if (isGuest) showSiteLogin()
         super.loadData()
     }
 
     //the user signed in or out meanwhile: the site's form is for a signed-in user, and so is the site's 18+ setting,
-    //which decides the topics the api sends
+    //which decides the topics the api sends. Or the user is back from a topic of their own, which the list lacks
     override fun onViewReattached() {
         val wasSigningIn = isSigningInOnSite
         isSigningInOnSite = false
-        if (loadedForGuest != null && (loadedForGuest != isGuest || wasSigningIn)) loadAnew()
+        if (loadedForGuest != null && (loadedForGuest != isGuest || wasSigningIn || loadedWritten != written)) loadAnew()
     }
 
     //the cards' previews are read from the topics' HTML, which takes a while on a long post: off the main thread
@@ -232,6 +247,9 @@ class TopicListPresenter @Inject constructor(
             else load().map { Page(it, isLast = true) }
 
     fun onOpenSite() = onOpenWeb(forum?.siteUrl)
+
+    //a list open to all sections picks none
+    fun onNewTopicClicked() = router.navigateTo(Screens.NEW_TOPIC, forum.takeIf { it in NEW_TOPIC_SECTIONS })
 
     fun onSiteFormClicked() {
         forum?.siteForm?.let { openSiteForm(it, userInteractor, ::loadAnew) }

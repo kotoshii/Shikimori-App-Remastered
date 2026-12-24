@@ -2,21 +2,32 @@ package com.gnoemes.shikimori.presentation.presenter.forum
 
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.presentation.ListDividerItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.forum.presentation.ForumRow
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
+import com.gnoemes.shikimori.entity.topic.presentation.NewTopicRow
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.view.forum.ForumView
 import com.gnoemes.shikimori.utils.siteUrl
 import javax.inject.Inject
 
-/** The forum's sections, in the groups of the site's menu. The list is the app's own: no request. */
+/** The forum's sections, in the groups of the site's menu, under the button for a new topic. The list is the app's own: no request. */
 @InjectViewState
-class ForumPresenter @Inject constructor() : BaseNetworkPresenter<ForumView>() {
+class ForumPresenter @Inject constructor(
+        private val userInteractor: UserInteractor
+) : BaseNetworkPresenter<ForumView>() {
 
-    override fun initData() = viewState.showRows(ROWS)
+    override fun initData() = showRows()
+
+    //the user can have signed in or out meanwhile
+    override fun onViewReattached() = showRows()
+
+    private fun showRows() = viewState.showRows(if (userInteractor.isSignedIn()) listOf(NewTopicRow) + ROWS else ROWS)
+
+    fun onNewTopicClicked() = router.navigateTo(Screens.NEW_TOPIC)
 
     fun onForumClicked(type: ForumType) = router.navigateTo(Screens.TOPICS, TopicListType.Forum(type))
 

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «+ Создать топик» at the top of «Форум» and of a topic list, with the gaps of the site forms' row
+     (item_topic_site_form), whose place it takes. «Форум» has other gaps (NewTopicAdapterDelegate) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="8dp">
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/newTopicView"
+        style="@style/ActionIconChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:text="@string/topic_create"
+        app:chipIcon="@drawable/ic_plus" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="4dp"
+        android:background="?attr/colorDivider" />
+
+</LinearLayout>
