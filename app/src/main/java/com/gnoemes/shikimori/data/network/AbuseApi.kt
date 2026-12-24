@@ -10,7 +10,7 @@ import retrofit2.http.Path
 
 /**
  * The reports to the site's moderators, on the client that never sends a write twice by itself (`@AuthWriteApi`). The site's
- * own pages send a comment's to `/api/v3`, which does not take the app's login; this address does (live 2026-12-24).
+ * own pages send a comment's to `/api/v3`; this address, the documented one, works with the app's login (live 2026-12-24).
  */
 interface AbuseApi {
 
