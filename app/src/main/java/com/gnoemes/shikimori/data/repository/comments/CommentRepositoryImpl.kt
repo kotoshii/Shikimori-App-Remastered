@@ -26,7 +26,7 @@ class CommentRepositoryImpl @Inject constructor(
 
     override fun getList(id: Long, type: CommentableType, page: Int, limit: Int, desc: Int): Single<Page<Comment>> =
             api.getComments(id, type.type, page, limit, desc)
-                    .map { Page.withExtraRow(it, limit) }
+                    .map { rows -> Page.withExtraRow(rows, limit) { it.id } }
                     .map { it.map(converter::apply) }
 
     override fun getComment(id: Long): Single<Comment> =

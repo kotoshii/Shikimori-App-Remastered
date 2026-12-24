@@ -45,6 +45,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
+import com.gnoemes.shikimori.presentation.presenter.common.paginator.GaplessPages
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetPaginator
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.CommentViewModelConverter
@@ -130,6 +131,7 @@ class TopicPresenter @Inject constructor(
     private val commentLoad = loadSlot()
 
     private var paginator: PageOffsetPaginator<CommentViewModel>? = null
+    private val pages = GaplessPages(::loadComments) { it.id }
 
     //one topic load at a time, closed with the screen: it was never disposed (T5-17)
     private val topicLoad = loadSlot()
@@ -162,7 +164,7 @@ class TopicPresenter @Inject constructor(
         viewState.showRows(listOf(TopicSkeletonRow))
         loadTopic()
         paginator?.release()
-        paginator = PageOffsetPaginator(::loadComments, this).apply { refresh() }
+        paginator = PageOffsetPaginator(pages::load, this).apply { refresh() }
     }
 
     //the user signed in or out on a screen in another tab
@@ -203,6 +205,7 @@ class TopicPresenter @Inject constructor(
 
         viewState.onHideLoading()
         showTopic(loaded.first, loaded.second)
+        pages.startFrom(firstPage)
         paginator?.restart(firstPage)
     }
 
