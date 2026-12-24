@@ -549,6 +549,18 @@
     <string name="tierlist_description_failed">Не удалось загрузить описание.</string>
     <string name="tierlist_refresh_failed">Не удалось обновить тирлист</string>
 
+    <!--the form of a new topic-->
+    <string name="topic_new">Новый топик</string>
+    <string name="topic_new_name">Название</string>
+    <string name="topic_new_name_hint">Название топика</string>
+    <string name="topic_new_section">Раздел</string>
+    <string name="topic_new_section_hint">Выберите раздел</string>
+    <string name="topic_new_text_hint">Текст топика</string>
+    <string name="topic_created">Топик создан</string>
+    <string name="topic_create_refused">Нельзя создать топик: аккаунт зарегистрирован меньше недели назад или забанен</string>
+    <string name="topic_create_failed">Не удалось создать топик</string>
+    <string name="topic_create_still_sending">Топик ещё отправляется</string>
+
     <!--the site's forms, opened from the top of a topic list-->
     <string name="topic_write_news">Написать новость</string>
     <string name="topic_write_critique">Написать рецензию</string>

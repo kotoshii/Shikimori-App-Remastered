@@ -55,6 +55,7 @@ import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.results.TierlistResultsFragment;
+import com.gnoemes.shikimori.presentation.view.topic.create.NewTopicFragment;
 import com.gnoemes.shikimori.presentation.view.topic.details.CollectionNoteSheet;
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment;
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment;
@@ -114,6 +115,10 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = TopicModule.class)
     TopicFragment topicFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = TopicInteractorModule.class)
+    NewTopicFragment newTopicFragment();
 
     //the comment input, a child fragment of the screens that show it (P15-T1)
     @BottomChildScope

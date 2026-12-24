@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Screens
+import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
@@ -46,6 +47,7 @@ import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.results.TierlistResultsFragment
+import com.gnoemes.shikimori.presentation.view.topic.create.NewTopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
 import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment
@@ -70,6 +72,7 @@ object RouteHolder {
             Screens.USER_DETAILS -> UserFragment.newInstance(data as Long)
             Screens.FORUM -> ForumFragment.newInstance()
             Screens.TOPICS -> TopicListFragment.newInstance(data as TopicListType)
+            Screens.NEW_TOPIC -> NewTopicFragment.newInstance(data as? ForumType)
             Screens.TIERLISTS -> TierlistsFragment.newInstance()
             Screens.TIERLIST -> TierlistFragment.newInstance(data as TierlistNavigationData)
             Screens.TIERLIST_RESULTS -> TierlistResultsFragment.newInstance(data as TierlistResultsNavigationData)
