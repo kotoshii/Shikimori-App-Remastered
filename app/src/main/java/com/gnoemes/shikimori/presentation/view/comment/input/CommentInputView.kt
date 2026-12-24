@@ -116,6 +116,14 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(OneExecutionStateStrategy::class)
     fun hideKeyboard()
 
+    //what a form's screen hears (FormInputHost). The first is dropped without a view: it follows the user's typing
+
+    @StateStrategyType(SkipStrategy::class)
+    fun reportFormChange()
+
+    @StateStrategyType(OneExecutionStateStrategy::class)
+    fun submitForm(text: String)
+
     //the three events for the screen that shows the input (CommentInputHost): each reaches it once, also when it
     //was being rebuilt as the answer came (P15-T1 spec §2)
 

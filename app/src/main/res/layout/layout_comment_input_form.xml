@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The comment input as the whole page of a form (E1, InputTarget.Form): the full-screen look with the screen's own fields
+     over the text. The alert, the fields and the text scroll together; the bar and the format row stay. The views it has in
+     common with the other two looks are in CommentInputViews. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/bar"
+        layout="@layout/layout_full_input_bar" />
+
+    <!-- Android draws this bar's line 2/10 of the view's height, in its middle: 15 dp give a line of 3, and the margins put
+         it on the last 3 dp of the bar above -->
+    <ProgressBar
+        android:id="@+id/sendProgress"
+        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="15dp"
+        android:layout_marginTop="-9dp"
+        android:layout_marginBottom="-6dp"
+        android:elevation="4dp"
+        android:indeterminate="true"
+        android:indeterminateTint="?attr/colorSecondary"
+        android:visibility="gone" />
+
+    <com.gnoemes.shikimori.presentation.view.comment.input.InputScrollView
+        android:id="@+id/pageScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/alert"
+                layout="@layout/layout_alert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                android:visibility="gone" />
+
+            <!-- the screen puts its fields in (FormInputHost) -->
+            <FrameLayout
+                android:id="@+id/fieldsFrame"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?attr/colorDivider" />
+
+            <include
+                android:id="@+id/boxFrame"
+                layout="@layout/layout_full_input_text"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+        </LinearLayout>
+
+    </com.gnoemes.shikimori.presentation.view.comment.input.InputScrollView>
+
+    <!-- as in the full-screen look -->
+    <include
+        android:id="@+id/pictureRow"
+        layout="@layout/layout_picture_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/formatRow"
+        layout="@layout/layout_full_input_tools" />
+
+</LinearLayout>

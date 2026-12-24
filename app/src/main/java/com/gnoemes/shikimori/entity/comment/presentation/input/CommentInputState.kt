@@ -4,11 +4,12 @@ package com.gnoemes.shikimori.entity.comment.presentation.input
  * The comment input's look apart from its text (S9 §3.2, §3.7, §5), one kept view command.
  *
  * @param access anything but [InputAccess.OPEN] stands in the place of the whole input
- * @param isLocked a send runs, or the comment to be changed is being loaded: the box is empty and takes no typing
+ * @param isLocked a send runs, or the comment to be changed is being loaded: the box takes no typing. It is empty meanwhile,
+ * but in a form the text stays
  * @param isPosting the lock is for a new comment on its way: the keyboard stays open for the next one
  * @param canSend the send button works: a text of an allowed length, no send running and no picture being uploaded
  * @param canPreview «Предпросмотр» works: there is a text to show
- * @param error the refusal or failure under the box, with the error ring; null when there is none
+ * @param error the refusal or failure under the box, with the error ring, or in a form's alert; null when there is none
  * @param counter «9 412 / 10 000» once the text passes 90% of the limit (P15-T1 spec §4.4); null below it
  * @param isOverLimit the counter is in the error colour
  * @param hasOfftopic the place has the «Оффтоп» toggle; [isOfftopic] is its state

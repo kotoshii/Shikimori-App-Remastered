@@ -181,26 +181,38 @@
                 android:layout_weight="1">
 
                 <!-- the presenter owns the text and gives it back to a rebuilt view, so the box does not save its own -->
-                <com.gnoemes.shikimori.presentation.view.comment.input.BbEditText
-                    android:id="@+id/box"
+                <!-- the scroll has the ring, with the box's states (focused, refused); its 1 dp keeps the text off the ring -->
+                <com.gnoemes.shikimori.presentation.view.comment.input.InputScrollView
+                    android:id="@+id/boxScroll"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:addStatesFromChildren="true"
                     android:background="@drawable/bg_text_input_box"
-                    android:gravity="top|start"
-                    android:hint="@string/comment_input_hint"
-                    android:inputType="textMultiLine|textCapSentences"
                     android:maxHeight="128dp"
-                    android:minHeight="44dp"
-                    android:paddingStart="12dp"
-                    android:paddingTop="11dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="11dp"
-                    android:saveEnabled="false"
-                    android:scrollbars="vertical"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textColorHint="?attr/colorOnPrimarySecondary"
-                    android:textSize="14sp"
-                    app:lineHeight="20sp" />
+                    android:paddingTop="1dp"
+                    android:paddingBottom="1dp"
+                    android:scrollbars="vertical">
+
+                    <com.gnoemes.shikimori.presentation.view.comment.input.BbEditText
+                        android:id="@+id/box"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:gravity="top|start"
+                        android:hint="@string/comment_input_hint"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minHeight="42dp"
+                        android:paddingStart="12dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="10dp"
+                        android:saveEnabled="false"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textColorHint="?attr/colorOnPrimarySecondary"
+                        android:textSize="14sp"
+                        app:lineHeight="20sp" />
+
+                </com.gnoemes.shikimori.presentation.view.comment.input.InputScrollView>
 
                 <!-- in the box's place while «Предпросмотр» is on, as high as the box at most -->
                 <FrameLayout

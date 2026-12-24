@@ -239,8 +239,8 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
     private var onKeyboardClosed: (() -> Unit)? = null
 
     private val keyboardListener = ViewTreeObserver.OnGlobalLayoutListener {
-        val open = isKeyboardOpen()
-        if (showBottomBar(!open)) skipFrame()
+        val open = isKeyboardOpen
+        if (showBottomBar(!open && hasBottomBar)) skipFrame()
         if (isKeyboardShown && !open) onKeyboardClosed?.invoke()
         isKeyboardShown = open
     }
@@ -260,8 +260,14 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
         window.decorView.viewTreeObserver.removeOnGlobalLayoutListener(keyboardListener)
         onKeyboardClosed = null
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
-        showBottomBar(true)
+        showBottomBar(hasBottomBar)
     }
+
+    override var hasBottomBar: Boolean = true
+        set(value) {
+            field = value
+            showBottomBar(value)
+        }
 
     //the layout just made has the bottom bar as it was: drawn, it showed the comment input a bar's height off its place for one
     //frame (P15-T1 Q61). The next layout, with the bar changed, is the one drawn
@@ -275,11 +281,12 @@ class MainActivity : BaseActivity<MainPresenter, MainView>(), MainView, RouterPr
         })
     }
 
-    private fun isKeyboardOpen(): Boolean {
-        val root = window.decorView
-        val visible = Rect().also { root.getWindowVisibleDisplayFrame(it) }
-        return root.height - visible.bottom > root.height * KEYBOARD_SHARE
-    }
+    override val isKeyboardOpen: Boolean
+        get() {
+            val root = window.decorView
+            val visible = Rect().also { root.getWindowVisibleDisplayFrame(it) }
+            return root.height - visible.bottom > root.height * KEYBOARD_SHARE
+        }
 
     /** False when the bar is so already. */
     private fun showBottomBar(show: Boolean): Boolean {

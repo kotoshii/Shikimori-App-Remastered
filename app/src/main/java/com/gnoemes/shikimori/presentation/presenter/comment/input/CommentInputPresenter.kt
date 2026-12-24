@@ -15,6 +15,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
+import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormatKind
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputAccess
@@ -59,6 +60,11 @@ class CommentInputPresenter @Inject constructor(
 ) : BaseNetworkPresenter<CommentInputView>() {
 
     lateinit var target: InputTarget
+
+    //what the screen of a form says of it (FormInputHost), which keeps the text and sends it; the comments have none of this
+    private var form = FormState()
+    private val isForm: Boolean
+        get() = target is InputTarget.Form
 
     //whether a new comment may be written here, as the screen found out
     private var access = InputAccess.OPEN
@@ -121,6 +127,9 @@ class CommentInputPresenter @Inject constructor(
     private var preview: CommentPreview? = null
     private val previewLoad = loadSlot()
 
+    //the user was typing as the preview opened: only then the keyboard comes back with the text
+    private var wasTyping = false
+
     //the text that the preview shows, or is being loaded for
     private var previewedBody = ""
 
@@ -128,9 +137,10 @@ class CommentInputPresenter @Inject constructor(
     private var draftsClears = 0
 
     override fun initData() {
-        viewState.showInput(userInteractor.isSignedIn())
+        //whether a form is for this user is its screen's to know
+        viewState.showInput(isForm || userInteractor.isSignedIn())
         draftsClears = drafts.clears
-        val draft = restored ?: drafts.get(target.draftKey)
+        val draft = restored ?: target.draftKey?.let(drafts::get)
         restored = null
         editOf = draft?.editOf
         take(draft)
@@ -162,6 +172,7 @@ class CommentInputPresenter @Inject constructor(
     //other login's, so it goes (P15-T1 spec §6.3), and the answer of a send that ran meanwhile is not waited for: it
     //would bring the text back
     override fun onViewReattached() {
+        if (isForm) return
         viewState.showInput(userInteractor.isSignedIn())
         if (drafts.clears == draftsClears) return
         draftsClears = drafts.clears
@@ -201,7 +212,7 @@ class CommentInputPresenter @Inject constructor(
         return CommentDraft(sent, sent.length, sent.length, isOfftopic, answered, editOf)
     }
 
-    private val draftKey: String
+    private val draftKey: String?
         get() = editOf?.let(::editKey) ?: target.draftKey
 
     private fun editKey(commentId: Long): String = "edit:$commentId"
@@ -210,9 +221,15 @@ class CommentInputPresenter @Inject constructor(
     private val body: String
         get() = CommentLimits.body(text)
 
-    //the box is empty for a moment, and nothing may write into it
+    //nothing may write into the box: it is empty for a moment, or a form is on its way with the text that it shows
     private val isLocked: Boolean
-        get() = sending != null || isEditLoading
+        get() = sending != null || isEditLoading || form.isSending
+
+    private val canSend: Boolean
+        get() = !isLocked && !pictures.isRunning && when (target) {
+            is InputTarget.Comments -> CommentLimits.fits(CommentLimits.length(body))
+            is InputTarget.Form -> form.canSend && body.isNotEmpty()
+        }
 
     ///////////////////////////////////////////////////////////////////////////
     // THE BOX
@@ -223,6 +240,7 @@ class CommentInputPresenter @Inject constructor(
         pictures.onTextChanged(text, start, start + before, changed)
         text = text.withChange(start, before, changed)
         keepDraft()
+        if (isForm) viewState.reportFormChange()
         showState()
         //a keyboard can still correct its last word as the preview opens
         refreshPreview()
@@ -249,8 +267,9 @@ class CommentInputPresenter @Inject constructor(
     //an empty box keeps no draft (P15-T1 spec §6.3), and neither does a comment opened to be changed and left as it was: the
     //next time it is loaded fresh
     private fun keepDraft() {
+        val key = draftKey ?: return
         val isNothing = text.isEmpty() || editOf != null && text == loadedText
-        if (isNothing) drafts.remove(draftKey) else drafts.put(draftKey, draft())
+        if (isNothing) drafts.remove(key) else drafts.put(key, draft())
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -361,7 +380,7 @@ class CommentInputPresenter @Inject constructor(
     }
 
     private fun endEdit() {
-        drafts.remove(draftKey)
+        draftKey?.let(drafts::remove)
         open(null)
     }
 
@@ -376,7 +395,7 @@ class CommentInputPresenter @Inject constructor(
         error = null
         loadedText = null
         editOf = id
-        val draft = drafts.get(draftKey)
+        val draft = draftKey?.let(drafts::get)
         take(draft)
         if (id != null && draft == null) loadEdited(id)
         if (isClosed) viewState.hideKeyboard()
@@ -414,13 +433,14 @@ class CommentInputPresenter @Inject constructor(
     // THE PREVIEW AND THE FULL SCREEN (S9 §6.3, §6.5)
     ///////////////////////////////////////////////////////////////////////////
 
-    /** The eye, which turns the preview on and off, or a tap on the preview. */
-    fun onPreviewClicked() {
+    /** The eye, which turns the preview on and off, or a tap on the preview; [isTyping]: with the keyboard open for the text. */
+    fun onPreviewClicked(isTyping: Boolean) {
         if (preview != null) {
             closePreview()
             return
         }
         if (isLocked || body.isEmpty()) return
+        wasTyping = isTyping
         forgetMention()
         showPreview(CommentPreview.Loading)
         loadPreview()
@@ -455,7 +475,7 @@ class CommentInputPresenter @Inject constructor(
 
     private fun closePreview() {
         endPreview()
-        viewState.focusBox()
+        if (wasTyping) viewState.focusBox()
     }
 
     private fun endPreview() {
@@ -473,14 +493,14 @@ class CommentInputPresenter @Inject constructor(
 
     private fun showInPlaceOfText() = viewState.showPreview(if (isEditLoading) CommentPreview.TextLoading else preview)
 
-    fun onExpandClicked() {
-        if (!isLocked) changeSize(toFull = true)
+    fun onExpandClicked(isTyping: Boolean) {
+        if (!isLocked) changeSize(toFull = true, isTyping)
     }
 
     /** «Свернуть», or back. */
-    fun onCollapseClicked() = changeSize(toFull = false)
+    fun onCollapseClicked(isTyping: Boolean) = changeSize(toFull = false, isTyping)
 
-    private fun changeSize(toFull: Boolean) {
+    private fun changeSize(toFull: Boolean, isTyping: Boolean) {
         if (isFull == toFull) return
         forgetMention()
         isFull = toFull
@@ -490,7 +510,7 @@ class CommentInputPresenter @Inject constructor(
         showInPlaceOfText()
         showPictures()
         showState()
-        if (preview == null) viewState.focusBox()
+        if (preview == null && isTyping) viewState.focusBox()
     }
 
     //a send and a sign-out end both the preview and the full screen
@@ -680,6 +700,7 @@ class CommentInputPresenter @Inject constructor(
         selectionStart = edit.selectionStart
         selectionEnd = edit.selectionEnd
         keepDraft()
+        if (isForm) viewState.reportFormChange()
         forgetMention()
         showState()
         viewState.replaceText(edit)
@@ -825,7 +846,7 @@ class CommentInputPresenter @Inject constructor(
         val current = pictures.current
         viewState.showPictures(when {
             //the send took the text without them; a refusal brings both back
-            sending != null -> null
+            sending != null || form.isSending -> null
             current != null -> runPercent().let {
                 val number = pictures.finished + 1
                 //all of it went out, and the server makes its own copies before it answers (P15-T1 Q41)
@@ -844,10 +865,33 @@ class CommentInputPresenter @Inject constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     fun onSendClicked() {
-        val comments = target as? InputTarget.Comments ?: return
+        if (!canSend) return
+        when (val target = target) {
+            is InputTarget.Comments -> post(target)
+            is InputTarget.Form -> submitForm()
+        }
+    }
+
+    //the screen sends it together with its fields, and says that it does (onFormStateChanged): the text stays here meanwhile.
+    //The keyboard first, as below
+    private fun submitForm() {
+        forgetMention()
+        viewState.hideKeyboard()
+        endPreview()
+        viewState.submitForm(body)
+    }
+
+    /** The screen of the form: its fields, its send and what came of it. */
+    fun onFormStateChanged(state: FormState) {
+        if (form == state) return
+        form = state
+        showState()
+        showPictures()
+    }
+
+    private fun post(comments: InputTarget.Comments) {
         val body = body
         val edited = editOf
-        if (isLocked || pictures.isRunning || !CommentLimits.fits(CommentLimits.length(body))) return
 
         forgetMention()
         //a change is done with the box; after a new comment the user may write the next one (P15-T5 Q12). First: the box can move its
@@ -878,7 +922,7 @@ class CommentInputPresenter @Inject constructor(
                 //the site's editor turns «Оффтоп» off after a send (P15-T1 spec §4)
                 isOfftopic = false
                 answered = emptyList()
-                drafts.remove(target.draftKey)
+                target.draftKey?.let(drafts::remove)
                 //sent without the pictures that failed
                 deleteFiles(pictures.dropFailed())
                 showState()
@@ -927,10 +971,10 @@ class CommentInputPresenter @Inject constructor(
                 access = if (isClosed) access else InputAccess.OPEN,
                 isLocked = isLocked,
                 isPosting = sending != null && editOf == null,
-                canSend = !isLocked && !pictures.isRunning && CommentLimits.fits(length),
+                canSend = canSend,
                 canPreview = !isLocked && length > 0,
-                error = error,
-                counter = if (!isLocked && CommentLimits.showsCounter(length)) texts.counter(length, CommentLimits.COMMENT_MAX) else null,
+                error = if (isForm) form.error else error,
+                counter = if (!isForm && !isLocked && CommentLimits.showsCounter(length)) texts.counter(length, CommentLimits.COMMENT_MAX) else null,
                 isOverLimit = length > CommentLimits.COMMENT_MAX,
                 //the mark of a posted comment is not changed with its text (S9 §6.4)
                 hasOfftopic = target is InputTarget.Comments && editOf == null,

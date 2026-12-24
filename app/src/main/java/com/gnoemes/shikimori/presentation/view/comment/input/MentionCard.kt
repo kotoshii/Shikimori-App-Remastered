@@ -4,6 +4,7 @@ import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.PopupWindow
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -26,7 +27,7 @@ import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
  * input's screen cuts whatever stands out of the input. It never takes the focus: the keyboard and the box go on as they were.
  *
  * @param side the space between the box's sides and the list's, in dp
- * @param area the part of the screen the list may cover: the page under its toolbar, or the full-screen box
+ * @param area the part of the screen the list may cover: the page under its toolbar, or the full-screen page
  */
 class MentionCard(
         private val box: BbEditText,
@@ -61,6 +62,8 @@ class MentionCard(
 
     //the box grows as it is typed into, and the keyboard changes the page's height
     private val follow = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> box.post { place() } }
+    //the text is scrolled: the list goes with its line
+    private val followScroll = ViewTreeObserver.OnScrollChangedListener { place() }
 
     /** Rows in the users' places: for the first search only, a later one leaves the users it had. */
     fun showLoading() {
@@ -73,6 +76,7 @@ class MentionCard(
         if (!isOpen) return
         isOpen = false
         box.removeOnLayoutChangeListener(follow)
+        box.viewTreeObserver.removeOnScrollChangedListener(followScroll)
         page?.removeOnLayoutChangeListener(follow)
         page = null
         popup.dismiss()
@@ -84,6 +88,7 @@ class MentionCard(
         if (!isOpen) {
             isOpen = true
             box.addOnLayoutChangeListener(follow)
+            box.viewTreeObserver.addOnScrollChangedListener(followScroll)
             page = area().also { it.addOnLayoutChangeListener(follow) }
         }
         place()
@@ -92,6 +97,11 @@ class MentionCard(
     private fun place() {
         val page = page
         if (page == null || !box.isAttachedToWindow) return
+        if (!box.isCaretLineSeen()) {
+            //the line was scrolled away: the list comes back with it
+            popup.dismiss()
+            return
+        }
         val clear = box.caretLine().apply { inset(0, -box.dp(LINE_GAP)) }
         val row = box.dp(ROW)
         val pageTop = page.topOnScreen() - box.topOnScreen()

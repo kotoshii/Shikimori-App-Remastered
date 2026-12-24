@@ -59,6 +59,7 @@
     <string name="common_cancel_variant">Отменить</string>
     <string name="common_sign_in">Войти</string>
     <string name="common_close">Закрыть</string>
+    <string name="common_back">Назад</string>
     <string name="common_clear">Очистить</string>
     <string name="common_yes">Да</string>
     <string name="common_no">Нет</string>
