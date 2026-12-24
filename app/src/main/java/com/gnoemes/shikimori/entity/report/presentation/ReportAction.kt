@@ -32,5 +32,9 @@ enum class ReportAction(
 
     /** Of a comment in a title's discussion. */
     REVIEW(ReportKind.CONVERT_REVIEW, R.string.report_review, R.drawable.ic_message,
-            title = R.string.report_review_title, atOnceText = R.string.report_review_at_once)
+            title = R.string.report_review_title, atOnceText = R.string.report_review_at_once),
+
+    /** Of a review's topic. */
+    NOT_REVIEW(ReportKind.CONVERT_REVIEW, R.string.report_not_review, R.drawable.ic_message,
+            title = R.string.report_not_review_title, atOnceText = R.string.report_not_review_at_once)
 }

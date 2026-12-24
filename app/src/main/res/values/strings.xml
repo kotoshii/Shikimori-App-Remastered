@@ -735,6 +735,9 @@
     <string name="report_review">Это отзыв</string>
     <string name="report_review_title">Преобразовать комментарий в отзыв?</string>
     <string name="report_review_at_once">Комментарий сразу станет отзывом.</string>
+    <string name="report_not_review">Это не отзыв</string>
+    <string name="report_not_review_title">Преобразовать отзыв в комментарий?</string>
+    <string name="report_not_review_at_once">Отзыв сразу станет комментарием.</string>
     <string name="report_to_moderators">Запрос получат модераторы.</string>
     <string name="report_send">Отправить</string>
     <string name="report_sent">Запрос отправлен модераторам</string>

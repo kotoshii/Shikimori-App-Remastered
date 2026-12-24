@@ -11,4 +11,12 @@
         app:iconTint="?attr/colorOnPrimary"
         app:showAsAction="always" />
 
+    <item
+        android:id="@+id/item_report"
+        android:icon="@drawable/ic_flag"
+        android:title="@string/report_title"
+        android:visible="false"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+
 </menu>

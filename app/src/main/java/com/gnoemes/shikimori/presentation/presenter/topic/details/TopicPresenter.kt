@@ -167,7 +167,7 @@ class TopicPresenter @Inject constructor(
 
         viewState.onHideLoading()
         viewState.hideNetworkView()
-        viewState.showMenu(false)
+        viewState.showMenu(show = false, canReport = false)
         viewState.showContent(true)
         viewState.showRows(listOf(TopicSkeletonRow))
         loadTopic()
@@ -244,7 +244,8 @@ class TopicPresenter @Inject constructor(
         topic = loaded
         post = item
         viewState.setTitle(loaded.forumName)
-        viewState.showMenu(true)
+        //as on the site, where the bots' topics have no reports
+        viewState.showMenu(show = true, canReport = userInteractor.isSignedIn() && loaded.user.id !in SITE_BOTS)
         loadClub(loaded, isFirstLoad)
         showCommentInput()
         item.reviewed?.let { loadReviewed(it) }
@@ -457,8 +458,14 @@ class TopicPresenter @Inject constructor(
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // «НА МОДЕРАЦИЮ» (F3 §4.3): the sheet, the dialog, the report
+    // «НА МОДЕРАЦИЮ» (F3 §4.3, §6.6): the sheet, the dialog, the report
     ///////////////////////////////////////////////////////////////////////////
+
+    /** ⋮ «На модерацию». */
+    fun onReportTopicClicked() = viewState.showReports(
+            ReportTarget(isComment = false, id = id),
+            listOfNotNull(ReportAction.RULES, ReportAction.SPOILER, ReportAction.NOT_REVIEW.takeIf { topic.type == TopicType.REVIEW })
+    )
 
     //as the site offers them. In a club only the law counts, not the site's rules
     private fun reportsOf(comment: CommentViewModel): List<ReportAction> {
@@ -478,8 +485,13 @@ class TopicPresenter @Inject constructor(
         askToReport(ReportAction.NOT_OFFTOPIC, ReportTarget(isComment = true, id = comment.id), comment.userId, comment.dateCreated)
     }
 
-    fun onReportChosen(action: ReportAction, target: ReportTarget) =
-            withComment(target.id) { askToReport(action, target, it.userId, it.dateCreated) }
+    fun onReportChosen(action: ReportAction, target: ReportTarget) {
+        when {
+            target.isComment -> withComment(target.id) { askToReport(action, target, it.userId, it.dateCreated) }
+            //else a sheet that Android brought back before the topic is here
+            ::topic.isInitialized -> askToReport(action, target, topic.user.id, topic.dateCreated)
+        }
+    }
 
     private fun askToReport(action: ReportAction, target: ReportTarget, authorId: Long, dateCreated: DateTime) {
         val isAtOnce = authorId == userInteractor.getSignedInUserId() && dateCreated.plusMinutes(OWN_CHANGE_MINUTES).isAfterNow
@@ -498,7 +510,7 @@ class TopicPresenter @Inject constructor(
     private fun onReportAnswer(question: ReportQuestion, result: WriteResult<ReportAnswer>) {
         when (result) {
             is WriteResult.Done -> onReported(question, result.value)
-            is WriteResult.TargetGone -> onCommentGone(question.target.id)
+            is WriteResult.TargetGone -> if (question.target.isComment) onCommentGone(question.target.id) else initData()
             else -> {
                 Log.e(TAG, "the report ${question.action} on ${question.target} was not sent: $result")
                 viewState.showErrorMessage(resourceProvider.reportFailed)
@@ -514,8 +526,8 @@ class TopicPresenter @Inject constructor(
                 //the mark is not as asked for: the moderators will decide
                 if (isOfftopic != (question.action == ReportAction.OFFTOPIC)) viewState.showErrorMessage(resourceProvider.reportSent)
             }
-            //the comment is a review now, and its replies went with it (P15-T5 Q19)
-            question.isAtOnce -> onRefresh()
+            //the comment is a review now, and its replies went with it; or the review is a comment, and this topic is gone (P15-T5 Q19)
+            question.isAtOnce -> if (question.target.isComment) onRefresh() else initData()
             else -> viewState.showErrorMessage(resourceProvider.reportSent)
         }
     }
@@ -704,6 +716,9 @@ class TopicPresenter @Inject constructor(
         const val OWN_CHANGE_MINUTES = 5
 
         val CLUB_TOPICS = setOf(TopicType.CLUB, TopicType.CLUB_PAGE, TopicType.CLUB_USER)
+
+        /** The accounts the site itself writes from: news, a title's discussion (archived `user.rb`, BOT_IDS). */
+        val SITE_BOTS = setOf(13L, 14L, 15L, 16L, 1680L, 2357L, 6942L)
 
         /** A title's own discussion: a comment there can be a review. */
         val TITLE_TOPICS = setOf(TopicType.ANIME, TopicType.MANGA, TopicType.RANOBE)

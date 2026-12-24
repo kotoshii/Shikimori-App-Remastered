@@ -87,9 +87,11 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         //until the topic is here
         screenToolbar?.title = getPresenter().data.forumName ?: getString(R.string.topic)
         screenToolbar?.inflateMenu(R.menu.menu_topic)
+        screenToolbar?.showMenuIcons()
         screenToolbar?.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.item_refresh -> getPresenter().onRefresh()
+                R.id.item_report -> getPresenter().onReportTopicClicked()
             }
             true
         }
@@ -160,8 +162,9 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         if (!show) binding.commentInputContainer.gone()
     }
 
-    override fun showMenu(show: Boolean) {
+    override fun showMenu(show: Boolean, canReport: Boolean) {
         screenToolbar?.menuVisibleIf { show }
+        screenToolbar?.menu?.findItem(R.id.item_report)?.isVisible = show && canReport
     }
 
     override fun onShowLoading() = binding.refreshLayout.showRefresh()

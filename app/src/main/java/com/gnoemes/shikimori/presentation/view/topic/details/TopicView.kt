@@ -20,9 +20,9 @@ interface TopicView : BaseFragmentView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showRows(rows: List<Any>)
 
-    /** The toolbar's buttons: only while the topic is on screen. */
+    /** The toolbar's buttons: only while the topic is on screen. [canReport]: «На модерацию» is among them. */
     @StateStrategyType(AddToEndSingleStrategy::class)
-    fun showMenu(show: Boolean)
+    fun showMenu(show: Boolean, canReport: Boolean)
 
     /** The page stays as it was. */
     @StateStrategyType(SkipStrategy::class)
