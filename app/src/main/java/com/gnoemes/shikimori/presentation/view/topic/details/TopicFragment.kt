@@ -77,7 +77,7 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         val presenter = getPresenter()
         TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onOpenSite, presenter::onTierlistClicked,
                 presenter::onGroupClicked, presenter::onNoteClicked, presenter::onMoreClicked, presenter::onRetryBlock, presenter::onCommentClicked,
-                presenter::canReply, presenter::onCommentQuoted, presenter::onPostQuoted)
+                presenter::onMarkClicked, presenter::canReply, presenter::onCommentQuoted, presenter::onPostQuoted)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

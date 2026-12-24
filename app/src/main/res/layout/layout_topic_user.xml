@@ -92,4 +92,16 @@
         tools:text="оффтоп"
         tools:visibility="visible" />
 
+    <!--takes the taps on the mark, which is too low for a finger: as high as the row, to the row's end-->
+    <View
+        android:id="@+id/tagTapView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:contentDescription="@string/report_not_offtopic_title"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/tagView"
+        app:layout_constraintTop_toTopOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

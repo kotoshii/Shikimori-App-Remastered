@@ -472,6 +472,12 @@ class TopicPresenter @Inject constructor(
         )
     }
 
+    /** A tap on a comment's «оффтоп» (S7 §3.2). */
+    fun onMarkClicked(comment: CommentViewModel) {
+        if (!userInteractor.isSignedIn() || comment.isBeingDeleted) return
+        askToReport(ReportAction.NOT_OFFTOPIC, ReportTarget(isComment = true, id = comment.id), comment.userId, comment.dateCreated)
+    }
+
     fun onReportChosen(action: ReportAction, target: ReportTarget) =
             withComment(target.id) { askToReport(action, target, it.userId, it.dateCreated) }
 

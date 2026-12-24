@@ -18,7 +18,8 @@ import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /**
  * A comment on the topic page; [stateOf] gives what the user opened in it, kept by the list (TopicAdapter). A tap on its plain
- * words or empty space is [onCommentClicked]; on a cut text it opens the text, as everywhere (P15-T1 Q63, Q64).
+ * words or empty space is [onCommentClicked]; on a cut text it opens the text, as everywhere (P15-T1 Q63, Q64). One on its
+ * «оффтоп» is [onMarkClicked].
  */
 class CommentAdapterDelegate(
         private val imageLoader: ImageLoader,
@@ -26,6 +27,7 @@ class CommentAdapterDelegate(
         private val textListener: RichTextListener,
         private val stateOf: (CommentViewModel) -> RichTextState,
         private val onCommentClicked: (CommentViewModel) -> Unit,
+        private val onMarkClicked: (CommentViewModel) -> Unit,
         private val canQuote: () -> Boolean,
         private val onCommentQuoted: (CommentViewModel, String) -> Unit
 ) : AbsListItemAdapterDelegate<CommentViewModel, Any, CommentAdapterDelegate.ViewHolder>() {
@@ -54,7 +56,7 @@ class CommentAdapterDelegate(
 
         private lateinit var item: CommentViewModel
 
-        private val userHolder by lazy { TopicUserViewHolder(binding.userLayout.root, imageLoader, navigationCallback) }
+        private val userHolder by lazy { TopicUserViewHolder(binding.userLayout.root, imageLoader, navigationCallback) { onMarkClicked(item) } }
 
         init {
             binding.contentView.setup(imageLoader, textListener, TextQuoter(canQuote) { onCommentQuoted(item, it) })

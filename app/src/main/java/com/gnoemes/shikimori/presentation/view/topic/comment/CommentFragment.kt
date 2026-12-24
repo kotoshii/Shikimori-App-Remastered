@@ -76,7 +76,7 @@ class CommentFragment : BaseBottomSheetInjectionDialogFragment<CommentPresenter,
             addBackButton(R.drawable.ic_close) { dismiss() }
         }
 
-        userHolder = TopicUserViewHolder(binding.userLayout.root, imageLoader) { type, id -> listener.onLinkClicked(LinkTarget.Screen(type, id)) }
+        userHolder = TopicUserViewHolder(binding.userLayout.root, imageLoader, { type, id -> listener.onLinkClicked(LinkTarget.Screen(type, id)) })
         binding.contentView.setup(imageLoader, listener)
 
         with(binding.networkErrorView) {
