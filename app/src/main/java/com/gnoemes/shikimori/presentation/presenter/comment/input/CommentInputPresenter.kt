@@ -850,9 +850,9 @@ class CommentInputPresenter @Inject constructor(
         if (isLocked || pictures.isRunning || !CommentLimits.fits(CommentLimits.length(body))) return
 
         forgetMention()
-        //first: the box can move its selection as it loses the focus, and the full screen's keyboard goes down only while its
-        //window is there
-        viewState.hideKeyboard()
+        //a change is done with the box; after a new comment the user may write the next one (P15-T5 Q12). First: the box can move its
+        //selection as it loses the focus, and the full screen's keyboard goes down only while its window is there
+        if (edited != null) viewState.hideKeyboard()
         sending = text
         error = null
         text = ""
@@ -926,6 +926,7 @@ class CommentInputPresenter @Inject constructor(
         viewState.showState(CommentInputState(
                 access = if (isClosed) access else InputAccess.OPEN,
                 isLocked = isLocked,
+                isPosting = sending != null && editOf == null,
                 canSend = !isLocked && !pictures.isRunning && CommentLimits.fits(length),
                 canPreview = !isLocked && length > 0,
                 error = error,

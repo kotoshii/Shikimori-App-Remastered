@@ -634,7 +634,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     override fun showText(text: String, selectionStart: Int, selectionEnd: Int) {
         val box = shown.box
         reporting = false
-        if (box.text?.toString() != text) box.setText(text)
+        if (box.text?.toString() != text) box.put(text)
         box.setSelection(selectionStart.coerceIn(0, text.length), selectionEnd.coerceIn(0, text.length))
         reporting = true
     }
@@ -659,7 +659,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     override fun showState(state: CommentInputState) {
         with(shown) {
-            box.isEnabled = !state.isLocked
+            box.isEnabled = !state.isLocked || state.isPosting
+            box.isLocked = state.isPosting
             box.isActivated = state.error != null
             previewBox.isActivated = state.error != null
             sendButton.setUsable(state.canSend)
