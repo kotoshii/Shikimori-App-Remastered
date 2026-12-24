@@ -1,21 +1,22 @@
 package com.gnoemes.shikimori.presentation.presenter.topic.provider
 
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
+import com.gnoemes.shikimori.entity.topic.presentation.DeleteTarget
 
 interface TopicResourceProvider {
 
     val tierlistNamesFailed: String
 
-    /** A comment that is not on the server any more. */
-    val commentDeleted: String
-
-    /** «Удалить» came to nothing. */
-    val commentNotDeleted: String
-
     /** The moderators have the report. */
     val reportSent: String
 
     val reportFailed: String
+
+    /** It is not on the server any more. */
+    fun getDeleted(target: DeleteTarget): String
+
+    /** «Удалить» came to nothing. */
+    fun getNotDeleted(target: DeleteTarget): String
 
     fun getListName(type: TopicListType): String
 

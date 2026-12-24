@@ -5,6 +5,7 @@ import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import io.reactivex.Single
 
 interface TopicInteractor {
@@ -15,6 +16,11 @@ interface TopicInteractor {
     fun getHotTopics(limit: Int = 10): Single<List<Topic>>
 
     fun getDetails(id: Long): Single<Topic>
+
+    fun delete(id: Long): Single<WriteResult<Unit>>
+
+    /** The review with its topic; [id] is the review's own. */
+    fun deleteReview(id: Long): Single<WriteResult<Unit>>
 
     fun getForums(): Single<List<Forum>>
 

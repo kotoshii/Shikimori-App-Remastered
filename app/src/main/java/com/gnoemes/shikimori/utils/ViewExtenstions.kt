@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.utils
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
@@ -18,6 +19,7 @@ import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.iterator
 import androidx.fragment.app.Fragment
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -63,6 +65,15 @@ fun Chip.onSiteClick(action: () -> Unit) {
     setOnCloseIconClickListener { performClick() }
     //TalkBack reads the close icon as «Remove …» otherwise
     closeIconContentDescription = text
+}
+
+/** The design system's `tone`, for a ToneChipStyle chip: the text in the colour, the ring and the fill in its shades. */
+fun Chip.setTone(@ColorInt tone: Int) {
+    fun shade(opacity: Float) = ColorStateList.valueOf(ColorUtils.setAlphaComponent(tone, (opacity * 255).toInt()))
+    setTextColor(tone)
+    chipStrokeColor = shade(0.45f)
+    chipBackgroundColor = shade(0.1f)
+    rippleColor = shade(0.25f)
 }
 
 inline fun View.onClick(mills: Long = Constants.DEFAULT_DEBOUNCE_INTERVAL, crossinline l: (v: View) -> Unit) {

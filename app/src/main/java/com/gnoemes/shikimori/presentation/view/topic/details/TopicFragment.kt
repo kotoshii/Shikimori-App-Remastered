@@ -25,6 +25,7 @@ import com.gnoemes.shikimori.entity.report.domain.ReportTarget
 import com.gnoemes.shikimori.entity.report.presentation.ReportAction
 import com.gnoemes.shikimori.entity.report.presentation.ReportQuestion
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
+import com.gnoemes.shikimori.entity.topic.presentation.DeleteQuestion
 import com.gnoemes.shikimori.presentation.presenter.topic.details.TopicPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
@@ -76,8 +77,8 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     //(a page opened over this one, then back)
     private val topicAdapter by lazy {
         val presenter = getPresenter()
-        TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onOpenSite, presenter::onTierlistClicked,
-                presenter::onGroupClicked, presenter::onNoteClicked, presenter::onMoreClicked, presenter::onRetryBlock, presenter::onCommentClicked,
+        TopicAdapter(imageLoader, presenter::onContentClicked, presenter, presenter::onEditOnSiteClicked, presenter::onDeleteTopicClicked,
+                presenter::onOpenSite, presenter::onTierlistClicked, presenter::onGroupClicked, presenter::onNoteClicked, presenter::onMoreClicked, presenter::onRetryBlock, presenter::onCommentClicked,
                 presenter::onMarkClicked, presenter::canReply, presenter::onCommentQuoted, presenter::onPostQuoted)
     }
 
@@ -271,15 +272,15 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
 
     //Android does not bring a plain dialog back with the screen: the kept command shows it again, and closing it with the view
     //is not an answer
-    override fun showDeleteDialog(show: Boolean) {
+    override fun showDeleteDialog(question: DeleteQuestion?) {
         deleteDialog?.dismiss()
         deleteDialog = null
-        if (!show) return
+        if (question == null) return
         deleteDialog = context?.materialDialog()?.show {
-            title(R.string.comment_delete_title)
-            message(R.string.comment_delete_message)
+            title(question.target.title)
+            message(R.string.common_delete_message)
             cancelButton { getPresenter().onDeleteCancelled() }
-            destructiveButton(R.string.common_delete) { getPresenter().onDeleteConfirmed() }
+            destructiveButton(R.string.common_delete) { getPresenter().onDeleteConfirmed(question) }
             onCancel { getPresenter().onDeleteCancelled() }
         }
     }

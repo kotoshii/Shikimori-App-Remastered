@@ -12,6 +12,7 @@ import com.gnoemes.shikimori.data.network.ShikiEditorApi;
 import com.gnoemes.shikimori.data.network.ShikicinemaVideoApi;
 import com.gnoemes.shikimori.data.network.RolesApi;
 import com.gnoemes.shikimori.data.network.TopicApi;
+import com.gnoemes.shikimori.data.network.TopicWriteApi;
 import com.gnoemes.shikimori.data.network.UserApi;
 import com.gnoemes.shikimori.data.network.UserImageApi;
 import com.gnoemes.shikimori.data.network.VideoApi;
@@ -77,6 +78,12 @@ public interface ApiModule {
     @Provides
     static CommentWriteApi bindCommentWriteApi(@AuthWriteApi Retrofit retrofit) {
         return retrofit.create(CommentWriteApi.class);
+    }
+
+    @Singleton
+    @Provides
+    static TopicWriteApi bindTopicWriteApi(@AuthWriteApi Retrofit retrofit) {
+        return retrofit.create(TopicWriteApi.class);
     }
 
     @Singleton

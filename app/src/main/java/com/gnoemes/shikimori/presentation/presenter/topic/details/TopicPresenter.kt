@@ -42,12 +42,17 @@ import com.gnoemes.shikimori.entity.topic.presentation.CommentSendingRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsHeaderRow
 import com.gnoemes.shikimori.entity.topic.presentation.CommentsMoreRow
+import com.gnoemes.shikimori.entity.topic.presentation.DeleteQuestion
+import com.gnoemes.shikimori.entity.topic.presentation.DeleteTarget
 import com.gnoemes.shikimori.entity.topic.presentation.NoCommentsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicBlock
 import com.gnoemes.shikimori.entity.topic.presentation.TopicGroupsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicOwnRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicTagsRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.GaplessPages
@@ -55,7 +60,9 @@ import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetP
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewController
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.CommentViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
+import com.gnoemes.shikimori.presentation.presenter.topic.converter.canDeleteTopic
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.pageClub
+import com.gnoemes.shikimori.presentation.presenter.topic.converter.topicEditPage
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicView
 import com.gnoemes.shikimori.utils.appendHostIfNeed
@@ -133,8 +140,11 @@ class TopicPresenter @Inject constructor(
     //those the server has been asked to delete: they stay, faded, until it answers, so the list does not move for nothing
     private val deleting = HashSet<Long>()
 
-    //the comment that the dialog «Удалить комментарий?» asks about
-    private var toDelete: Long? = null
+    //the server has been asked to delete the topic itself
+    private var isTopicBeingDeleted = false
+
+    //it was deleted while the user was on another page, opened over this one
+    private var isTopicGone = false
 
     private val commentLoad = loadSlot()
 
@@ -162,6 +172,8 @@ class TopicPresenter @Inject constructor(
         edited.clear()
         gone.clear()
         deleting.clear()
+        isTopicBeingDeleted = false
+        isTopicGone = false
         haveCommentsFailed = false
         areAllLoaded = false
 
@@ -175,9 +187,9 @@ class TopicPresenter @Inject constructor(
         paginator = PageOffsetPaginator(pages::load, this).apply { refresh() }
     }
 
-    //the user signed in or out on a screen in another tab
+    //or the user signed in or out on a screen in another tab
     override fun onViewReattached() {
-        if (loadedFor != userInteractor.getSignedInUserId()) initData()
+        if (isTopicGone || loadedFor != userInteractor.getSignedInUserId()) initData()
     }
 
     override fun onDestroy() {
@@ -266,6 +278,8 @@ class TopicPresenter @Inject constructor(
             clubInteractor.getAccess(id).subscribe({
                 club = it
                 onClubAnswered()
+                //its admin may delete the topic
+                if (it.isAdmin) showRows()
             }, {
                 Log.e(TAG, "what the club $id lets the user do: $it")
                 onClubAnswered()
@@ -381,7 +395,7 @@ class TopicPresenter @Inject constructor(
     fun onCommentGone(id: Long) {
         gone += id
         showRows()
-        viewState.showErrorMessage(resourceProvider.commentDeleted)
+        viewState.showErrorMessage(resourceProvider.getDeleted(DeleteTarget.COMMENT))
     }
 
     private fun convert(comment: Comment, onConverted: (CommentViewModel) -> Unit) {
@@ -422,26 +436,25 @@ class TopicPresenter @Inject constructor(
             CommentAction.REPLY -> withComment(id) { viewState.replyTo(CommentReply(it.id, it.userId, it.userData.user.nickname), it.isOfftopic) }
             CommentAction.QUOTE -> withComment(id) { onCommentQuoted(it, it.body.orEmpty()) }
             CommentAction.EDIT -> viewState.editComment(id)
-            CommentAction.DELETE -> withComment(id) { askToDelete(it.id) }
+            CommentAction.DELETE -> withComment(id) { viewState.showDeleteDialog(DeleteQuestion(DeleteTarget.COMMENT, it.id)) }
             CommentAction.OPEN_PROFILE -> withComment(id) { onContentClicked(Type.USER, it.userId) }
             CommentAction.COPY_LINK -> viewState.copyLink(R.string.comment_title, "/comments/$id".appendHostIfNeed())
             CommentAction.REPORT -> withComment(id) { viewState.showReports(ReportTarget(isComment = true, id = it.id), reportsOf(it)) }
         }
     }
 
-    private fun askToDelete(id: Long) {
-        toDelete = id
-        viewState.showDeleteDialog(true)
-    }
+    fun onDeleteCancelled() = viewState.showDeleteDialog(null)
 
-    fun onDeleteCancelled() {
-        toDelete = null
-        viewState.showDeleteDialog(false)
-    }
-
-    fun onDeleteConfirmed() {
-        val id = toDelete ?: return
+    fun onDeleteConfirmed(question: DeleteQuestion) {
         onDeleteCancelled()
+        when (question.target) {
+            DeleteTarget.COMMENT -> deleteComment(question.id)
+            DeleteTarget.TOPIC -> deleteTopic(question.target, interactor.delete(question.id))
+            DeleteTarget.REVIEW -> deleteTopic(question.target, interactor.deleteReview(question.id))
+        }
+    }
+
+    private fun deleteComment(id: Long) {
         deleting += id
         showRows()
         //not dropped with the page: the user can leave right after this, and the comment still has to go
@@ -456,9 +469,50 @@ class TopicPresenter @Inject constructor(
             viewState.forgetEdit(id)
         } else {
             Log.e(TAG, "the comment $id was not deleted: $result")
-            viewState.showErrorMessage(resourceProvider.commentNotDeleted)
+            viewState.showErrorMessage(resourceProvider.getNotDeleted(DeleteTarget.COMMENT))
         }
         showRows()
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // THE TOPIC'S AUTHOR (F3 §6.5), and an admin of its club
+    ///////////////////////////////////////////////////////////////////////////
+
+    private fun ownRow(): TopicOwnRow? {
+        val userId = userInteractor.getSignedInUserId() ?: return null
+        val canEditOnSite = topic.user.id == userId && topicEditPage(topic) != null
+        val canDelete = canDeleteTopic(topic, userId, club?.isAdmin == true)
+        return if (canEditOnSite || canDelete) TopicOwnRow(canEditOnSite, canDelete, isTopicBeingDeleted) else null
+    }
+
+    fun onEditOnSiteClicked() = onOpenWeb(topicEditPage(topic))
+
+    fun onDeleteTopicClicked() {
+        val reviewId = topic.linkedId.takeIf { topic.type == TopicType.REVIEW }
+        viewState.showDeleteDialog(
+                if (reviewId != null) DeleteQuestion(DeleteTarget.REVIEW, reviewId) else DeleteQuestion(DeleteTarget.TOPIC, id)
+        )
+    }
+
+    //not dropped with the page, as a comment's
+    private fun deleteTopic(target: DeleteTarget, request: Single<WriteResult<Unit>>) {
+        isTopicBeingDeleted = true
+        showRows()
+        request.subscribe({ onTopicDeleteAnswer(target, it) }, { onTopicDeleteAnswer(target, WriteResult.Failed(it)) })
+    }
+
+    //one that is gone already is deleted just the same
+    private fun onTopicDeleteAnswer(target: DeleteTarget, result: WriteResult<Unit>) {
+        isTopicBeingDeleted = false
+        if (result is WriteResult.Done || result is WriteResult.TargetGone) {
+            viewState.showErrorMessage(resourceProvider.getDeleted(target))
+            //the user can have left this page, or opened another over it: then the page to close is not this one
+            if (attachedViews.isEmpty()) isTopicGone = true else onBackPressed()
+        } else {
+            Log.e(TAG, "the topic $id was not deleted: $result")
+            viewState.showErrorMessage(resourceProvider.getNotDeleted(target))
+            showRows()
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -568,7 +622,7 @@ class TopicPresenter @Inject constructor(
                     .map { commentConverter.convertComment(it) }
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe({ act(it) }, {
-                        if (isNotFound(it)) viewState.showErrorMessage(resourceProvider.commentDeleted)
+                        if (isNotFound(it)) viewState.showErrorMessage(resourceProvider.getDeleted(DeleteTarget.COMMENT))
                         else showErrorText(it)
                     })
         }
@@ -618,15 +672,16 @@ class TopicPresenter @Inject constructor(
         get() = if (::topic.isInitialized) topic.title else ""
 
     /**
-     * The whole page in reading order: the post's rows (its text one row a part, so a long post is
-     * built as it scrolls in: P8-T4 Q29), «Комментарии», then «Загрузить ещё» while older comments are left, with grey
+     * The whole page in reading order: the post's rows, with its author's buttons under its tags (its text one row a part, so a
+     * long post is built as it scrolls in: P8-T4 Q29), «Комментарии», then «Загрузить ещё» while older comments are left, with grey
      * comments under it while they load, or the line of a page that did not, then the comments, oldest first, and the
      * user's own one on its way.
      */
     private fun showRows() {
         val post = post ?: return
         val rows = ArrayList<Any>(post.rows.size + comments.size + 8)
-        post.rows.forEach { row ->
+        val headEnd = post.rows.indexOfLast { it is TopicUserViewModel || it is TopicTagsRow }
+        post.rows.forEachIndexed { index, row ->
             when {
                 row === TopicLinkedSkeletonRow -> rows.add(reviewed ?: row)
                 row is TopicGroupsRow -> {
@@ -637,6 +692,7 @@ class TopicPresenter @Inject constructor(
                 }
                 else -> rows.add(row)
             }
+            if (index == headEnd) ownRow()?.let { rows.add(it) }
         }
         rows.add(CommentsHeaderRow(post.commentsCount))
         val shown = shownComments()

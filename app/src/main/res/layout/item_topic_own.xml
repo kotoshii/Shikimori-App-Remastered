@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the buttons of the topic's author, and of an admin of its club (TopicOwnAdapterDelegate). A chip is 32 dp high in its 48, so it
+stands 12 dp under the row above; the margin takes its empty 8 dp out of the gap to the row below-->
+<com.google.android.material.chip.ChipGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="-8dp"
+    android:paddingLeft="16dp"
+    android:paddingTop="4dp"
+    android:paddingRight="16dp"
+    app:chipSpacingHorizontal="8dp"
+    app:chipSpacingVertical="0dp">
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/editOnSiteView"
+        style="@style/SiteChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/topic_edit_on_site" />
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/deleteView"
+        style="@style/ToneChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/common_delete"
+        app:chipEndPadding="4dp"
+        app:chipIcon="@drawable/ic_delete_outline"
+        app:chipIconSize="18dp"
+        app:chipIconTint="?attr/colorError"
+        app:chipStartPadding="4dp"
+        app:iconEndPadding="0dp"
+        app:iconStartPadding="4dp"
+        app:textEndPadding="8dp"
+        app:textStartPadding="4dp" />
+
+</com.google.android.material.chip.ChipGroup>

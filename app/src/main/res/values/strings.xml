@@ -55,6 +55,7 @@
     <string name="common_description">Описание</string>
     <string name="common_cancel">Отмена</string>
     <string name="common_delete">Удалить</string>
+    <string name="common_delete_message">Его нельзя будет восстановить.</string>
     <string name="common_cancel_variant">Отменить</string>
     <string name="common_sign_in">Войти</string>
     <string name="common_close">Закрыть</string>
@@ -468,6 +469,14 @@
     <string name="topic">Топик</string>
     <string name="topic_refresh_failed">Не удалось обновить топик</string>
     <string name="topic_comments_failed">Не удалось загрузить комментарии.</string>
+    <!--the buttons of its author (P15-T5)-->
+    <string name="topic_edit_on_site">Изменить на сайте</string>
+    <string name="topic_delete_title">Удалить топик?</string>
+    <string name="topic_deleted">Топик удалён</string>
+    <string name="topic_delete_failed">Не удалось удалить топик</string>
+    <string name="review_delete_title">Удалить отзыв?</string>
+    <string name="review_deleted">Отзыв удалён</string>
+    <string name="review_delete_failed">Не удалось удалить отзыв</string>
     <string name="topic_unavailable">Топик недоступен</string>
     <string name="topic_unavailable_description">Возможно, его удалили или доступ к нему ограничен: 18+ или только для участников клуба.</string>
     <string name="tierlist_open">Открыть тирлист</string>
@@ -717,7 +726,6 @@
     <string name="comment_action_quote">Цитировать</string>
     <string name="comment_action_edit">Изменить</string>
     <string name="comment_delete_title">Удалить комментарий?</string>
-    <string name="comment_delete_message">Его нельзя будет восстановить.</string>
     <string name="comment_delete_failed">Не удалось удалить комментарий</string>
     <!--the «На модерацию» sheet and its dialogs (P15-T5)-->
     <string name="report_title">На модерацию</string>

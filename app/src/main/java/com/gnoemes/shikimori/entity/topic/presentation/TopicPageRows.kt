@@ -20,6 +20,9 @@ object TopicSkeletonRow
 /** The topic's kind, and a news's own tags, which are plain. */
 data class TopicTagsRow(val tags: List<TopicTagViewModel>, val plainTags: List<String>)
 
+/** The buttons of the topic's author, and of an admin of its club: one at least. */
+data class TopicOwnRow(val canEditOnSite: Boolean, val canDelete: Boolean, val isBeingDeleted: Boolean)
+
 /** The post's title. */
 data class TopicTitleRow(val title: String)
 

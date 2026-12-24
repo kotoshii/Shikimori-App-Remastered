@@ -5,7 +5,9 @@ import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
+import com.gnoemes.shikimori.utils.applySingleSchedulers
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import io.reactivex.Single
 import javax.inject.Inject
 
@@ -24,6 +26,15 @@ class TopicInteractorImpl @Inject constructor(
     override fun getDetails(id: Long): Single<Topic> =
             repository.getDetails(id)
                     .applyErrorHandlerAndSchedulers()
+
+    //the writes fold their errors into the result, so only the threads are set here
+    override fun delete(id: Long): Single<WriteResult<Unit>> =
+            repository.delete(id)
+                    .applySingleSchedulers()
+
+    override fun deleteReview(id: Long): Single<WriteResult<Unit>> =
+            repository.deleteReview(id)
+                    .applySingleSchedulers()
 
     override fun getForums(): Single<List<Forum>> =
             repository.getForums()

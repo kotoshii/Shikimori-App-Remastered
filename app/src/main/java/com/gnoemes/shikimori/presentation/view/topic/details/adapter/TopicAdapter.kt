@@ -26,7 +26,7 @@ import com.gnoemes.shikimori.presentation.view.search.adapter.SearchItemAdapterD
 import com.gnoemes.shikimori.utils.images.ImageLoader
 
 /**
- * The whole topic page as one list, in reading order: the post (author, tags, title, what it is about, its parts),
+ * The whole topic page as one list, in reading order: the post (author, tags, the author's buttons, title, what it is about, its parts),
  * then the comments' header, «Загрузить ещё» or what stands in its place, and the comments, oldest first. Only the rows on
  * screen are built; until P8-T4 the comments were a list inside a scroll view, which built every row at once.
  * The rows: TopicPageRows.kt.
@@ -37,6 +37,8 @@ class TopicAdapter(
         imageLoader: ImageLoader,
         navigationCallback: (Type, Long) -> Unit,
         textListener: RichTextListener,
+        onEditOnSite: () -> Unit,
+        onDelete: () -> Unit,
         onOpenSite: () -> Unit,
         onTierlistClicked: () -> Unit,
         onGroupClicked: (Int) -> Unit,
@@ -71,6 +73,7 @@ class TopicAdapter(
             addDelegate(LayoutRowAdapterDelegate(TopicSkeletonRow, R.layout.item_topic_skeleton))
             addDelegate(TopicAuthorAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(TopicTagsAdapterDelegate())
+            addDelegate(TopicOwnAdapterDelegate(onEditOnSite, onDelete))
             addDelegate(TopicTitleAdapterDelegate())
             addDelegate(TopicLinkedAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(LayoutRowAdapterDelegate(TopicLinkedSkeletonRow, R.layout.item_topic_linked_skeleton))

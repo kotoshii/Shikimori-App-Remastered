@@ -13,6 +13,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.entity.report.domain.ReportTarget
 import com.gnoemes.shikimori.entity.report.presentation.ReportAction
 import com.gnoemes.shikimori.entity.report.presentation.ReportQuestion
+import com.gnoemes.shikimori.entity.topic.presentation.DeleteQuestion
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragmentView
 
 interface TopicView : BaseFragmentView {
@@ -47,9 +48,9 @@ interface TopicView : BaseFragmentView {
     @StateStrategyType(SkipStrategy::class)
     fun showCommentActions(commentId: Long, actions: List<CommentAction>)
 
-    /** «Удалить комментарий?», shown again on a rebuilt view until it is answered. */
+    /** «Удалить комментарий?», «Удалить топик?», shown again on a rebuilt view until it is answered; null closes it. */
     @StateStrategyType(AddToEndSingleStrategy::class)
-    fun showDeleteDialog(show: Boolean)
+    fun showDeleteDialog(question: DeleteQuestion?)
 
     /** The «На модерацию» sheet with these rows. Dropped without a view: it answers a tap. */
     @StateStrategyType(SkipStrategy::class)

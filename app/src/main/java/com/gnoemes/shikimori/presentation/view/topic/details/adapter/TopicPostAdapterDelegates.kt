@@ -11,6 +11,7 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemTopicLinkedBinding
+import com.gnoemes.shikimori.databinding.ItemTopicOwnBinding
 import com.gnoemes.shikimori.databinding.ItemTopicScoreBinding
 import com.gnoemes.shikimori.databinding.ItemTopicScoresBinding
 import com.gnoemes.shikimori.databinding.ItemTopicVotesBinding
@@ -19,6 +20,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicOwnRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostEndRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicScoresRow
@@ -31,17 +33,21 @@ import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuote
 import com.gnoemes.shikimori.presentation.view.topic.holders.LinkedTitleViewHolder
 import com.gnoemes.shikimori.presentation.view.topic.holders.TopicUserViewHolder
 import com.gnoemes.shikimori.utils.bindTag
+import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.nameRes
+import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.onSiteClick
+import com.gnoemes.shikimori.utils.setTone
+import com.gnoemes.shikimori.utils.setUsable
 import com.gnoemes.shikimori.utils.visibleIf
 import com.google.android.material.chip.Chip
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /*
- * The post's rows on the topic page (TopicAdapter): its author, its tags, its title, what it is about, its buttons, a
+ * The post's rows on the topic page (TopicAdapter): its author, its tags, the author's buttons, its title, what it is about, its buttons, a
  * critique's scores and votes, its parts and the line under it. A collection's titles are the catalog's cards.
  */
 
@@ -139,6 +145,36 @@ class TopicPostEndAdapterDelegate : AbsListItemAdapterDelegate<TopicPostEndRow, 
             holder.itemView.updatePadding(top = holder.itemView.dp(item.gapDp))
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view)
+}
+
+/** «Изменить на сайте», «Удалить»; the second takes no tap while the topic is being deleted. */
+class TopicOwnAdapterDelegate(
+        private val onEditOnSite: () -> Unit,
+        private val onDelete: () -> Unit
+) : AbsListItemAdapterDelegate<TopicOwnRow, Any, TopicOwnAdapterDelegate.ViewHolder>() {
+
+    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicOwnRow
+
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.item_topic_own))
+
+    override fun onBindViewHolder(item: TopicOwnRow, holder: ViewHolder, payloads: MutableList<Any>) = holder.bind(item)
+
+    inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+
+        private val binding = ItemTopicOwnBinding.bind(view)
+
+        init {
+            binding.editOnSiteView.onSiteClick(onEditOnSite)
+            binding.deleteView.setTone(view.context.colorAttr(R.attr.colorError))
+            binding.deleteView.onClick { onDelete() }
+        }
+
+        fun bind(item: TopicOwnRow) {
+            binding.editOnSiteView.visibleIf { item.canEditOnSite }
+            binding.deleteView.visibleIf { item.canDelete }
+            binding.deleteView.setUsable(!item.isBeingDeleted)
+        }
+    }
 }
 
 /** What the topic is about; a tap opens it. */
