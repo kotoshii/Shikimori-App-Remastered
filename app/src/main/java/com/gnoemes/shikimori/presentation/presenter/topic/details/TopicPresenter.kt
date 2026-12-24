@@ -238,6 +238,11 @@ class TopicPresenter @Inject constructor(
     private fun onRefreshFailed(throwable: Throwable) {
         Log.e(TAG, "topic $id did not load again", throwable)
         viewState.onHideLoading()
+        //gone meanwhile: the page says so, as when it is opened (P15-T5 Q25)
+        if (isNotFound(throwable)) {
+            initData()
+            return
+        }
         viewState.showRefreshFailed()
         showSignedOutMessage(throwable)
     }
