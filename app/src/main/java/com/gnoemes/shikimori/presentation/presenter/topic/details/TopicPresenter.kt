@@ -190,17 +190,16 @@ class TopicPresenter @Inject constructor(
         }
         refreshLoad.start {
             viewState.onShowLoading()
-            val editedBefore = HashMap(edited)
             Single.zip(getTopic(), loadComments(FIRST_PAGE), BiFunction { topic, page -> topic to page })
-                    .subscribe({ (topic, page) -> onRefreshed(topic, page, editedBefore) }, this::onRefreshFailed)
+                    .subscribe({ (topic, page) -> onRefreshed(topic, page) }, this::onRefreshFailed)
         }
     }
 
-    //what the user wrote while the answers were on their way can be newer than they are
-    private fun onRefreshed(loaded: Pair<Topic, TopicViewModel>, firstPage: Page<CommentViewModel>, editedBefore: Map<Long, CommentViewModel>) {
-        val newest = firstPage.items.firstOrNull()?.id ?: 0
-        posted = posted.filter { it.id > newest }
-        edited.entries.removeAll { (id, comment) -> comment === editedBefore[id] }
+    //the comments are the server's now. What was posted here is not kept, also when it is not among them: it can be deleted on the
+    //site (P15-T5 Q16)
+    private fun onRefreshed(loaded: Pair<Topic, TopicViewModel>, firstPage: Page<CommentViewModel>) {
+        posted = emptyList()
+        edited.clear()
 
         viewState.onHideLoading()
         showTopic(loaded.first, loaded.second)
