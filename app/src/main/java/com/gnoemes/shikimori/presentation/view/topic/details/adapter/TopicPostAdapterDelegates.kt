@@ -71,7 +71,7 @@ class TopicAuthorAdapterDelegate(
     }
 }
 
-/** The kind of the topic, then a news's own tags; a tap on them does nothing. */
+/** The kind of the topic, a review's opinion or a grey tag while it loads, then a news's own tags; a tap on them does nothing. */
 class TopicTagsAdapterDelegate : AbsListItemAdapterDelegate<TopicTagsRow, Any, TopicTagsAdapterDelegate.ViewHolder>() {
 
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TopicTagsRow
@@ -81,7 +81,10 @@ class TopicTagsAdapterDelegate : AbsListItemAdapterDelegate<TopicTagsRow, Any, T
     override fun onBindViewHolder(item: TopicTagsRow, holder: ViewHolder, payloads: MutableList<Any>) {
         val group = holder.itemView as ViewGroup
         group.removeAllViews()
-        item.tags.forEach { tag -> group.addView((group.inflate(R.layout.item_type_tag) as TextView).apply { bindTag(tag) }) }
+        item.tags.forEachIndexed { index, tag ->
+            group.addView((group.inflate(R.layout.item_type_tag) as TextView).apply { bindTag(tag) })
+            if (index == 0 && item.isOpinionLoading) group.addView(group.inflate(R.layout.item_type_tag_skeleton))
+        }
         item.plainTags.forEach { tag -> group.addView((group.inflate(R.layout.item_plain_tag) as TextView).apply { text = tag }) }
     }
 
@@ -194,7 +197,7 @@ class TopicLinkedAdapterDelegate(
     }
 }
 
-/** A row with one button, [row]: «Открыть на сайте», «Открыть тирлист». */
+/** A row with one button, [row]: «Открыть на сайте», «Открыть тирлист», «Оценить на сайте» while the votes load. */
 class TopicChipAdapterDelegate(
         private val row: Any,
         @LayoutRes private val layout: Int,

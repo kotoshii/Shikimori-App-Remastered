@@ -461,6 +461,9 @@
     <string name="topic_tag_contest">турнир</string>
     <string name="topic_tag_offtopic">оффтоп</string>
     <string name="topic_tag_summary">отзыв</string>
+    <string name="topic_tag_positive">положительный</string>
+    <string name="topic_tag_neutral">нейтральный</string>
+    <string name="topic_tag_negative">отрицательный</string>
     <string name="topic_tag_spoilers">спойлеры</string>
     <string name="topic_tag_censored">18+</string>
     <string name="topic_tag_ignored">в игноре</string>
@@ -480,6 +483,7 @@
     <string name="topic_delete_title">Удалить топик?</string>
     <string name="topic_deleted">Топик удалён</string>
     <string name="topic_delete_failed">Не удалось удалить топик</string>
+    <string name="review_failed">Не удалось загрузить данные отзыва.</string>
     <string name="review_delete_title">Удалить отзыв?</string>
     <string name="review_deleted">Отзыв удалён</string>
     <string name="review_delete_failed">Не удалось удалить отзыв</string>

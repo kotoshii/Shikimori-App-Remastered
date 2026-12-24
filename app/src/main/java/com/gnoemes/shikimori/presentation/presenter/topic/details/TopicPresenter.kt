@@ -8,6 +8,7 @@ import com.gnoemes.shikimori.domain.club.ClubInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.manga.MangaInteractor
 import com.gnoemes.shikimori.domain.report.ReportInteractor
+import com.gnoemes.shikimori.domain.review.ReviewInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.Constants
@@ -33,6 +34,7 @@ import com.gnoemes.shikimori.entity.report.domain.ReportAnswer
 import com.gnoemes.shikimori.entity.report.domain.ReportTarget
 import com.gnoemes.shikimori.entity.report.presentation.ReportAction
 import com.gnoemes.shikimori.entity.report.presentation.ReportQuestion
+import com.gnoemes.shikimori.entity.review.domain.ReviewCard
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.Topic
@@ -54,6 +56,9 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTagsRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesViewModel
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.GaplessPages
 import com.gnoemes.shikimori.presentation.presenter.common.paginator.PageOffsetPaginator
@@ -66,6 +71,7 @@ import com.gnoemes.shikimori.presentation.presenter.topic.converter.topicEditPag
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicView
 import com.gnoemes.shikimori.utils.appendHostIfNeed
+import io.reactivex.Maybe
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.functions.BiFunction
@@ -92,6 +98,7 @@ class TopicPresenter @Inject constructor(
         private val userInteractor: UserInteractor,
         private val clubInteractor: ClubInteractor,
         private val reportInteractor: ReportInteractor,
+        private val reviewInteractor: ReviewInteractor,
         private val animeInteractor: AnimeInteractor,
         private val mangaInteractor: MangaInteractor
 ) : BaseNetworkPresenter<TopicView>(), ViewController<CommentViewModel> {
@@ -110,6 +117,9 @@ class TopicPresenter @Inject constructor(
 
     //what a review is about, which comes after the post
     private var reviewed: TopicLinkedRow? = null
+
+    //a review's opinion and votes, which only the site has
+    private var card: CardState = CardState.Loading
 
     //what the club lets the user do in its topic; null on other topics, for a guest, and until it is known
     private var club: ClubAccess? = null
@@ -155,6 +165,7 @@ class TopicPresenter @Inject constructor(
     private val topicLoad = loadSlot()
     private val refreshLoad = loadSlot()
     private val reviewedLoad = loadSlot()
+    private val cardLoad = loadSlot()
     private val clubLoad = loadSlot()
     private val ignoredLoad = loadSlot()
 
@@ -164,8 +175,10 @@ class TopicPresenter @Inject constructor(
         refreshLoad.cancel()
         clubLoad.cancel()
         ignoredLoad.cancel()
+        cardLoad.cancel()
         post = null
         reviewed = null
+        card = CardState.Loading
         club = null
         isClubAwaited = false
         comments = emptyList()
@@ -267,6 +280,7 @@ class TopicPresenter @Inject constructor(
         loadClub(loaded, isFirstLoad)
         showCommentInput()
         item.reviewed?.let { loadReviewed(it) }
+        if (loaded.type == TopicType.REVIEW) loadCard()
     }
 
     //as on the site, where the bots' topics have no reports
@@ -356,6 +370,7 @@ class TopicPresenter @Inject constructor(
         clubLoad.cancel()
         ignoredLoad.cancel()
         reviewedLoad.cancel()
+        cardLoad.cancel()
         paginator?.release()
         paginator = null
         post = null
@@ -381,6 +396,30 @@ class TopicPresenter @Inject constructor(
 
     private fun showReviewed(row: TopicLinkedRow) {
         reviewed = row
+        showRows()
+    }
+
+    //what a refresh finds there stays until the new one comes
+    private fun loadCard() {
+        if (card !is CardState.Loaded) card = CardState.Loading
+        cardLoad.start {
+            val load = topic.linkedId?.let { reviewInteractor.getCard(it, topic.user.nickname, topic.dateCreated) } ?: Maybe.empty()
+            load.subscribe({ showCard(CardState.Loaded(it)) }, this::onCardFailed, { showCard(CardState.Failed(canRetry = false)) })
+        }
+    }
+
+    private fun onCardFailed(throwable: Throwable) {
+        Log.e(TAG, "the opinion and the votes of the review ${topic.linkedId}", throwable)
+        if (card is CardState.Loaded) {
+            viewState.showErrorMessage(resourceProvider.reviewFailed)
+            return
+        }
+        showCard(CardState.Failed(canRetry = true))
+        showErrorText(throwable)
+    }
+
+    private fun showCard(state: CardState) {
+        card = state
         showRows()
     }
 
@@ -718,6 +757,10 @@ class TopicPresenter @Inject constructor(
     /** «Повторить» in the place of a part of the page. */
     fun onRetryBlock(block: TopicBlock) {
         when (block) {
+            TopicBlock.REVIEW -> {
+                loadCard()
+                showRows()
+            }
             TopicBlock.COMMENTS -> if (comments.isEmpty()) paginator?.refresh() else paginator?.loadNewPage()
         }
     }
@@ -748,7 +791,8 @@ class TopicPresenter @Inject constructor(
         post.rows.forEachIndexed { index, row ->
             when {
                 row === TopicLinkedSkeletonRow -> rows.add(reviewed ?: row)
-                row is TopicTagsRow && isIgnored == true -> rows.add(row.copy(tags = row.tags + converter.ignoredTag))
+                row === TopicVotesSkeletonRow -> rows.add(votesRow())
+                row is TopicTagsRow -> rows.add(withLateTags(row))
                 row is TopicGroupsRow -> {
                     //the topic loaded again can have fewer groups
                     val chosen = chosenGroup.coerceAtMost(row.groups.lastIndex)
@@ -778,6 +822,21 @@ class TopicPresenter @Inject constructor(
         rows.addAll(shown)
         sending?.let { rows.add(it) }
         viewState.showRows(rows)
+    }
+
+    //those that the post's own answer does not have, in the site's order
+    private fun withLateTags(row: TopicTagsRow): TopicTagsRow {
+        val opinion = (card as? CardState.Loaded)?.let { converter.convertOpinion(it.card.opinion) }
+        return row.copy(
+                tags = row.tags + listOfNotNull(opinion, converter.ignoredTag.takeIf { isIgnored == true }),
+                isOpinionLoading = row.isOpinionLoading && card is CardState.Loading
+        )
+    }
+
+    private fun votesRow(): Any = when (val state = card) {
+        is CardState.Loading -> TopicVotesSkeletonRow
+        is CardState.Loaded -> TopicVotesRow(TopicVotesViewModel(state.card.votesFor, state.card.votesAgainst))
+        is CardState.Failed -> BlockErrorRow(TopicBlock.REVIEW, R.string.review_failed, state.canRetry)
     }
 
     /**
@@ -834,6 +893,14 @@ class TopicPresenter @Inject constructor(
     override fun showPageError(show: Boolean, throwable: Throwable?) = showEmptyError(show, throwable)
 
     override fun showError(throwable: Throwable) = showErrorText(throwable)
+
+    private sealed class CardState {
+        object Loading : CardState()
+        class Loaded(val card: ReviewCard) : CardState()
+
+        /** Without [canRetry]: the site does not give it. */
+        class Failed(val canRetry: Boolean) : CardState()
+    }
 
     private companion object {
         const val TAG = "TopicPresenter"

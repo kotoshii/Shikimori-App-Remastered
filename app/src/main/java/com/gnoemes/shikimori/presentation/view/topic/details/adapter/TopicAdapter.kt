@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.view.topic.details.adapter
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
@@ -17,6 +18,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenSiteRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicOpenTierlistRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPostPartRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSkeletonRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesSkeletonRow
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
 import com.gnoemes.shikimori.presentation.view.common.adapter.BlockErrorAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDelegate
@@ -81,6 +83,7 @@ class TopicAdapter(
             addDelegate(TopicChipAdapterDelegate(TopicOpenTierlistRow, R.layout.item_topic_open_tierlist, onTierlistClicked))
             addDelegate(TopicScoresAdapterDelegate())
             addDelegate(TopicVotesAdapterDelegate(onOpenSite))
+            addDelegate(TopicChipAdapterDelegate(TopicVotesSkeletonRow, R.layout.item_topic_votes_skeleton, onOpenSite))
             addDelegate(TopicPostPartAdapterDelegate(imageLoader, textListener, TextQuoter(canQuote, onPostQuoted), ::postState))
             addDelegate(TopicGroupsAdapterDelegate(onGroupClicked))
             addDelegate(posters)
@@ -112,6 +115,7 @@ class TopicAdapter(
         oldItem is CommentViewModel && newItem is CommentViewModel -> oldItem.id == newItem.id
         oldItem is TopicPostPartRow && newItem is TopicPostPartRow -> oldItem.index == newItem.index
         oldItem is SearchItem && newItem is SearchItem -> oldItem.id == newItem.id && oldItem.type == newItem.type
+        oldItem is BlockErrorRow<*> && newItem is BlockErrorRow<*> -> oldItem.block == newItem.block
         //every other row is one of a kind, or like the others of its kind
         else -> oldItem.javaClass == newItem.javaClass
     }

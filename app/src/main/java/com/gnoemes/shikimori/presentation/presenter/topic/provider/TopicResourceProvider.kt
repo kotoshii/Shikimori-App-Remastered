@@ -9,6 +9,9 @@ interface TopicResourceProvider {
 
     val ignoredTopicsFailed: String
 
+    /** A review's opinion and votes did not load again. */
+    val reviewFailed: String
+
     /** The moderators have the report. */
     val reportSent: String
 

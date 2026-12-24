@@ -15,6 +15,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.manga.domain.Manga
 import com.gnoemes.shikimori.entity.manga.domain.MangaDetails
+import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.search.presentation.PosterNote
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
@@ -41,6 +42,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicTitleRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicUserViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesRow
+import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesViewModel
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.common.converter.HtmlContentParser
@@ -62,7 +64,11 @@ class TopicViewModelConverterImpl @Inject constructor(
     override val ignoredTag: TopicTagViewModel
         get() = TopicTagViewModel(context.getString(R.string.topic_tag_ignored), R.color.topic_ignored)
 
+    override fun convertOpinion(opinion: ReviewOpinion): TopicTagViewModel =
+            opinion.tag.let { TopicTagViewModel(context.getString(it.text), it.color) }
+
     override fun convertTopic(topic: Topic, listTitle: String?): TopicViewModel {
+        val isReview = topic.type == TopicType.REVIEW
         val reviewed = reviewedTitle(topic)
         val rows = ArrayList<Any>()
 
@@ -70,7 +76,7 @@ class TopicViewModelConverterImpl @Inject constructor(
 
         val tags = listOfNotNull(convertTag(topic))
         val ownTags = topic.tags.orEmpty().filter { it.isNotBlank() }
-        if (tags.isNotEmpty() || ownTags.isNotEmpty()) rows.add(TopicTagsRow(tags, ownTags))
+        if (tags.isNotEmpty() || ownTags.isNotEmpty()) rows.add(TopicTagsRow(tags, ownTags, isOpinionLoading = isReview))
 
         if (!isNamedByLinked(topic) && reviewed == null) {
             topicTitle(topic.title, listTitle)?.let { rows.add(TopicTitleRow(it)) }
@@ -84,6 +90,7 @@ class TopicViewModelConverterImpl @Inject constructor(
             rows.add(TopicScoresRow(overall.firstOrNull()?.value, others))
         }
         topic.critique?.let { rows.add(TopicVotesRow(TopicVotesViewModel(it.votesFor, it.votesAgainst))) }
+        if (isReview) rows.add(TopicVotesSkeletonRow)
         if (topic.type == TopicType.COLLECTION) rows.add(TopicOpenSiteRow)
         if (topic.type == TopicType.TIERLIST && topic.linkedId != null) rows.add(TopicOpenTierlistRow)
 
@@ -127,7 +134,7 @@ class TopicViewModelConverterImpl @Inject constructor(
     /** [gapDp] to what is drawn: some rows have empty space of their own at the bottom. */
     private fun gapUnder(row: Any, gapDp: Int): Int = when (row) {
         //a chip is drawn 32 dp high in its 48
-        is TopicVotesRow, is TopicOpenSiteRow, is TopicOpenTierlistRow -> gapDp - 8
+        is TopicVotesRow, is TopicVotesSkeletonRow, is TopicOpenSiteRow, is TopicOpenTierlistRow -> gapDp - 8
         //the posters of a group follow its tabs
         is SearchItem, is TopicGroupsRow -> gapDp - 4
         else -> gapDp

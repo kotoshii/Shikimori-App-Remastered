@@ -9,6 +9,7 @@ import com.gnoemes.shikimori.di.manga.MangaInteractorModule
 import com.gnoemes.shikimori.di.manga.MangaRepositoryModule
 import com.gnoemes.shikimori.di.manga.MangaUtilModule
 import com.gnoemes.shikimori.di.report.ReportInteractorModule
+import com.gnoemes.shikimori.di.review.ReviewInteractorModule
 import com.gnoemes.shikimori.di.studio.StudioUtilModule
 import com.gnoemes.shikimori.di.topic.TopicInteractorModule
 import com.gnoemes.shikimori.di.topic.TopicUtilModule
@@ -22,6 +23,7 @@ import dagger.Module
     UserInteractorModule::class,
     ClubInteractorModule::class,
     ReportInteractorModule::class,
+    ReviewInteractorModule::class,
     //the title a review is about
     AnimeInteractorModule::class,
     AnimeRepositoryModule::class,

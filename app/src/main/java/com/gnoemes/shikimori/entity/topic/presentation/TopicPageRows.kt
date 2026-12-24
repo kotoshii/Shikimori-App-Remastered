@@ -12,13 +12,17 @@ import com.gnoemes.shikimori.entity.user.domain.UserBrief
  */
 
 /** The parts of the page that load apart from the post. */
-enum class TopicBlock { COMMENTS }
+enum class TopicBlock {
+    /** A review's opinion and votes. */
+    REVIEW,
+    COMMENTS
+}
 
 /** The whole page until the topic loads. */
 object TopicSkeletonRow
 
-/** The topic's kind, and a news's own tags, which are plain. */
-data class TopicTagsRow(val tags: List<TopicTagViewModel>, val plainTags: List<String>)
+/** The topic's kind, and a news's own tags, which are plain. [isOpinionLoading]: a grey tag stands for a review's opinion, after the kind. */
+data class TopicTagsRow(val tags: List<TopicTagViewModel>, val plainTags: List<String>, val isOpinionLoading: Boolean = false)
 
 /** The buttons of the topic's author, and of an admin of its club: one at least. */
 data class TopicOwnRow(val canEditOnSite: Boolean, val canDelete: Boolean, val isBeingDeleted: Boolean)
@@ -47,6 +51,9 @@ data class TopicScoresRow(
 
 /** The readers' votes, with «Оценить на сайте». */
 data class TopicVotesRow(val votes: TopicVotesViewModel)
+
+/** The same while they load: a review's come apart from the post, as the api does not have them. */
+object TopicVotesSkeletonRow
 
 /**
  * One top-level part of the post: [index] in [text]'s blocks. A long post is built part by part as it

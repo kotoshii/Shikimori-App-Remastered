@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.converter
 import com.gnoemes.shikimori.entity.anime.domain.AnimeDetails
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.manga.domain.MangaDetails
+import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
@@ -16,6 +17,9 @@ interface TopicViewModelConverter {
 
     /** «в игноре», after a topic's other tags. */
     val ignoredTag: TopicTagViewModel
+
+    /** «положительный»…, after «отзыв». */
+    fun convertOpinion(opinion: ReviewOpinion): TopicTagViewModel
 
     /**
      * The topic page's post, with the wall the api sends apart (`html_footer`). [listTitle]: what the list called it, for a

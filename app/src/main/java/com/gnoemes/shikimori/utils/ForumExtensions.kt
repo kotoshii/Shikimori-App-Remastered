@@ -6,6 +6,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
@@ -94,6 +95,13 @@ val TopicType.tag: TopicTag?
         TopicType.ARTICLE -> TopicTag(R.string.topic_tag_article, R.color.topic_article)
         TopicType.CONTEST, TopicType.CONTEST_STATUS -> TopicTag(R.string.topic_tag_contest, R.color.topic_contest)
         else -> null
+    }
+
+val ReviewOpinion.tag: TopicTag
+    get() = when (this) {
+        ReviewOpinion.POSITIVE -> TopicTag(R.string.topic_tag_positive, R.color.topic_positive)
+        ReviewOpinion.NEUTRAL -> TopicTag(R.string.topic_tag_neutral, R.color.topic_neutral)
+        ReviewOpinion.NEGATIVE -> TopicTag(R.string.topic_tag_negative, R.color.topic_negative)
     }
 
 /** A tag in a view of TypeTagStyle; null hides it. */

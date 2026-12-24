@@ -18,6 +18,9 @@ class TopicResourceProviderImpl @Inject constructor(
     override val ignoredTopicsFailed: String
         get() = context.getString(R.string.topic_ignored_failed)
 
+    override val reviewFailed: String
+        get() = context.getString(R.string.review_failed)
+
     override val reportSent: String
         get() = context.getString(R.string.report_sent)
 
