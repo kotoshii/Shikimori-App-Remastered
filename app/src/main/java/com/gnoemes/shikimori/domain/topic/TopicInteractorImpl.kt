@@ -4,6 +4,8 @@ import com.gnoemes.shikimori.data.repository.topic.TopicRepository
 import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicLink
+import com.gnoemes.shikimori.entity.topic.domain.TopicLinkEdit
 import com.gnoemes.shikimori.utils.applyCompleteSchedulers
 import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
 import com.gnoemes.shikimori.utils.applySingleSchedulers
@@ -51,6 +53,14 @@ class TopicInteractorImpl @Inject constructor(
     //the writes fold their errors into the result, so only the threads are set here
     override fun setIgnored(id: Long, isIgnored: Boolean): Single<WriteResult<Boolean>> =
             repository.setIgnored(id, isIgnored)
+                    .applySingleSchedulers()
+
+    override fun create(title: String, body: String, section: ForumType, link: TopicLink?): Single<WriteResult<Long>> =
+            repository.create(title, body, section, link)
+                    .applySingleSchedulers()
+
+    override fun update(id: Long, title: String, body: String, link: TopicLinkEdit): Single<WriteResult<Long>> =
+            repository.update(id, title, body, link)
                     .applySingleSchedulers()
 
     override fun delete(id: Long): Single<WriteResult<Unit>> =

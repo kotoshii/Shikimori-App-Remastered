@@ -5,16 +5,24 @@ import com.gnoemes.shikimori.data.network.TopicWriteApi
 import com.gnoemes.shikimori.data.repository.common.WriteAnswerReader
 import com.gnoemes.shikimori.data.repository.topic.converter.ForumResponseConverter
 import com.gnoemes.shikimori.data.repository.topic.converter.TopicResponseConverter
+import com.gnoemes.shikimori.data.repository.user.UserRepository
 import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.data.TopicCreateBody
+import com.gnoemes.shikimori.entity.topic.data.TopicCreateRequest
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicLink
+import com.gnoemes.shikimori.entity.topic.domain.TopicLinkEdit
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.google.gson.GsonBuilder
 import io.reactivex.Completable
 import io.reactivex.Maybe
 import io.reactivex.Single
 import io.reactivex.functions.BiFunction
+import okhttp3.MediaType
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import javax.inject.Inject
@@ -24,6 +32,7 @@ class TopicRepositoryImpl @Inject constructor(
         private val writeApi: TopicWriteApi,
         private val reader: WriteAnswerReader,
         private val ignored: IgnoredTopics,
+        private val userRepository: UserRepository,
         private val converter: TopicResponseConverter,
         private val forumConverter: ForumResponseConverter
 ) : TopicRepository {
@@ -61,6 +70,33 @@ class TopicRepositoryImpl @Inject constructor(
                     .doOnSuccess { if (it is WriteResult.Done) ignored.set(id, it.value) }
                     .onErrorReturn(reader::failed)
 
+    override fun create(title: String, body: String, section: ForumType, link: TopicLink?): Single<WriteResult<Long>> =
+            Single.zip(userRepository.getMyUserId(), getForumId(section), BiFunction { userId: Long, forumId: Long ->
+                TopicCreateRequest(TopicCreateBody(title, body, forumId, userId, PLAIN_TOPIC, link?.id, link?.type))
+            })
+                    .flatMap(writeApi::create)
+                    .map { reader.read(it, reader::topicId) }
+                    .onErrorReturn(reader::failed)
+
+    //a section that the site no longer has fails here, before anything is written
+    private fun getForumId(section: ForumType): Single<Long> =
+            api.getForums().map { forums -> forums.first { it.type == section }.id }
+
+    override fun update(id: Long, title: String, body: String, link: TopicLinkEdit): Single<WriteResult<Long>> =
+            writeApi.update(id, updateRequest(title, body, link))
+                    .map { reader.read(it, reader::topicId) }
+                    .onErrorReturn(reader::failed)
+
+    //a link that is left out stays, and one that is null goes (live 2026-12-24)
+    private fun updateRequest(title: String, body: String, link: TopicLinkEdit): RequestBody {
+        val topic = linkedMapOf<String, Any?>("title" to title, "body" to body)
+        if (link is TopicLinkEdit.Set) {
+            topic["linked_id"] = link.link?.id
+            topic["linked_type"] = link.link?.type
+        }
+        return RequestBody.create(JSON, WITH_NULLS.toJson(mapOf("topic" to topic)))
+    }
+
     override fun delete(id: Long): Single<WriteResult<Unit>> = readDelete(writeApi.delete(id))
 
     override fun deleteReview(id: Long): Single<WriteResult<Unit>> = readDelete(writeApi.deleteReview(id))
@@ -88,6 +124,12 @@ class TopicRepositoryImpl @Inject constructor(
     private companion object {
         /** As many as the api has. */
         const val HOT_TOPICS = 10
+
+        /** The kind of a topic that a user writes in a section of the forum. */
+        const val PLAIN_TOPIC = "Topic"
+
+        val JSON = MediaType.parse("application/json; charset=UTF-8")
+        val WITH_NULLS = GsonBuilder().serializeNulls().create()
     }
 }
 
