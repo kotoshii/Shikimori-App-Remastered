@@ -12,6 +12,30 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/item_open_in_browser"
+        android:icon="@drawable/ic_open_site"
+        android:title="@string/common_open_in_browser"
+        android:visible="false"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/item_share"
+        android:icon="@drawable/ic_sharing"
+        android:title="@string/common_share"
+        android:visible="false"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/item_copy_link"
+        android:icon="@drawable/ic_links"
+        android:title="@string/common_copy_link"
+        android:visible="false"
+        app:iconTint="?attr/colorOnPrimarySecondary"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/item_report"
         android:icon="@drawable/ic_flag"
         android:title="@string/report_title"

@@ -103,6 +103,7 @@
     <string name="common_apply">Применить</string>
     <string name="common_ok">ОК</string>
     <string name="common_share">Поделиться</string>
+    <string name="common_copy_link">Скопировать ссылку</string>
     <string name="common_statistic">Статистика</string>
     <string name="common_web_version">Веб-версия</string>
     <string name="common_count_format">%d из %d</string>
@@ -715,7 +716,6 @@
     <string name="comment_action_reply">Ответить</string>
     <string name="comment_action_quote">Цитировать</string>
     <string name="comment_action_edit">Изменить</string>
-    <string name="comment_action_copy_link">Скопировать ссылку</string>
     <string name="comment_delete_title">Удалить комментарий?</string>
     <string name="comment_delete_message">Его нельзя будет восстановить.</string>
     <string name="comment_delete_failed">Не удалось удалить комментарий</string>

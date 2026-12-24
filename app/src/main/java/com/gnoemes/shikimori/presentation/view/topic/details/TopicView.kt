@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.view.topic.details
 
+import androidx.annotation.StringRes
 import com.arellomobile.mvp.viewstate.strategy.AddToEndSingleStrategy
 import com.arellomobile.mvp.viewstate.strategy.OneExecutionStateStrategy
 import com.arellomobile.mvp.viewstate.strategy.SkipStrategy
@@ -73,8 +74,9 @@ interface TopicView : BaseFragmentView {
     @StateStrategyType(OneExecutionStateStrategy::class)
     fun forgetEdit(commentId: Long)
 
+    /** [label]: what the link is to. */
     @StateStrategyType(SkipStrategy::class)
-    fun copyLink(address: String)
+    fun copyLink(@StringRes label: Int, address: String)
 
     /** The note on a title of a collection, [html]. */
     @StateStrategyType(SkipStrategy::class)

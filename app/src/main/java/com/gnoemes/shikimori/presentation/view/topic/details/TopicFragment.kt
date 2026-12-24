@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.callbacks.onCancel
@@ -91,6 +92,9 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         screenToolbar?.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.item_refresh -> getPresenter().onRefresh()
+                R.id.item_open_in_browser -> getPresenter().onOpenSite()
+                R.id.item_share -> getPresenter().onShareClicked()
+                R.id.item_copy_link -> getPresenter().onCopyLinkClicked()
                 R.id.item_report -> getPresenter().onReportTopicClicked()
             }
             true
@@ -294,9 +298,9 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     }
 
     //the toast always: Android's own does not show for this app (SeriesFragment.copyHostingUrl)
-    override fun copyLink(address: String) {
+    override fun copyLink(@StringRes label: Int, address: String) {
         val context = context ?: return
-        context.clipboardManager().setPrimaryClip(ClipData.newPlainText(getString(R.string.comment_title), address))
+        context.clipboardManager().setPrimaryClip(ClipData.newPlainText(getString(label), address))
         Toast.makeText(context, R.string.series_link_copied, Toast.LENGTH_SHORT).show()
     }
 

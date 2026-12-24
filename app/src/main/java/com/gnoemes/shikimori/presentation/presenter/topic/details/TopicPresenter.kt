@@ -313,6 +313,10 @@ class TopicPresenter @Inject constructor(
      */
     fun onOpenSite() = onOpenWeb(if (::topic.isInitialized) topic.url else "/forum/site/$id".appendHostIfNeed())
 
+    fun onShareClicked() = router.navigateTo(Screens.SHARE, topic.url)
+
+    fun onCopyLinkClicked() = viewState.copyLink(R.string.topic, topic.url)
+
     /** «Заметка» on a poster of a collection. */
     fun onNoteClicked(item: SearchItem) {
         item.note?.let { viewState.showNote(item.name, it.html) }
@@ -420,7 +424,7 @@ class TopicPresenter @Inject constructor(
             CommentAction.EDIT -> viewState.editComment(id)
             CommentAction.DELETE -> withComment(id) { askToDelete(it.id) }
             CommentAction.OPEN_PROFILE -> withComment(id) { onContentClicked(Type.USER, it.userId) }
-            CommentAction.COPY_LINK -> viewState.copyLink("/comments/$id".appendHostIfNeed())
+            CommentAction.COPY_LINK -> viewState.copyLink(R.string.comment_title, "/comments/$id".appendHostIfNeed())
             CommentAction.REPORT -> withComment(id) { viewState.showReports(ReportTarget(isComment = true, id = it.id), reportsOf(it)) }
         }
     }
