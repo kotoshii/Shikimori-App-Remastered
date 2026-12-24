@@ -592,8 +592,10 @@ class TopicPresenter @Inject constructor(
     // user, checked at the tap: a page left open over a sign-out stays (P15-T1 Q29 a)
     ///////////////////////////////////////////////////////////////////////////
 
+    fun hasActions(comment: CommentViewModel): Boolean = userInteractor.isSignedIn() && !comment.isBeingDeleted
+
     fun onCommentClicked(comment: CommentViewModel) {
-        if (!userInteractor.isSignedIn() || comment.isBeingDeleted) return
+        if (!hasActions(comment)) return
         viewState.showCommentActions(comment.id, CommentAction.values().filter { isOffered(it, comment) })
     }
 

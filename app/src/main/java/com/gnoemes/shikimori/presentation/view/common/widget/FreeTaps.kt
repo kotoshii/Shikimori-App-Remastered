@@ -10,14 +10,32 @@ import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.Shikimori
  * The taps on [view] that nothing in it answers: not a link, a spoiler or a picture in its user text, nor a view with a tap
  * of its own. [view] asks about every touch in its `dispatchTouchEvent`, before its children get it. Not a click listener:
  * text that can be selected takes the touches itself, and its first tap only gives it the focus.
+ *
+ * @param onHeld the finger stays where such a tap would be, long enough not to be a scroll
+ * @param onLetGo it is a scroll or a long press after all
  */
-class FreeTaps(private val view: ViewGroup) {
+class FreeTaps(
+        private val view: ViewGroup,
+        private val onHeld: (MotionEvent) -> Unit = {},
+        private val onLetGo: () -> Unit = {}
+) {
 
     //the touch that goes on now has nothing else to do
     private var isFree = false
 
     private val taps = GestureDetector(view.context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onSingleTapUp(e: MotionEvent): Boolean = isFree
+
+        override fun onShowPress(e: MotionEvent) {
+            if (isFree) onHeld(e)
+        }
+
+        override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
+            onLetGo()
+            return false
+        }
+
+        override fun onLongPress(e: MotionEvent) = onLetGo()
     })
 
     /** True as [ev] ends such a tap. */

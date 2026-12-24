@@ -48,6 +48,7 @@ class TopicAdapter(
         onMoreClicked: () -> Unit,
         onRetryBlock: (TopicBlock) -> Unit,
         onCommentClicked: (CommentViewModel) -> Unit,
+        hasActions: (CommentViewModel) -> Boolean,
         onMarkClicked: (CommentViewModel) -> Unit,
         canQuote: () -> Boolean,
         onCommentQuoted: (CommentViewModel, String) -> Unit,
@@ -61,7 +62,7 @@ class TopicAdapter(
     //a collection's titles
     private val posters = SearchItemAdapterDelegate(imageLoader, navigationCallback, onNoteClicked = onNoteClicked)
 
-    private val comments = CommentAdapterDelegate(imageLoader, navigationCallback, textListener, ::commentState, onCommentClicked, onMarkClicked,
+    private val comments = CommentAdapterDelegate(imageLoader, navigationCallback, textListener, ::commentState, onCommentClicked, hasActions, onMarkClicked,
             canQuote, onCommentQuoted)
 
     /** The sizes on a collection's posters, for the width they have on this screen; set before the list is shown. */

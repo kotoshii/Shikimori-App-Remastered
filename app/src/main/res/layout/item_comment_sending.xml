@@ -40,9 +40,8 @@
 
     </com.facebook.shimmer.ShimmerFrameLayout>
 
-    <View
+    <com.gnoemes.shikimori.presentation.view.common.widget.DashedDividerView
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="?android:attr/listDivider" />
+        android:layout_height="1dp" />
 
 </LinearLayout>

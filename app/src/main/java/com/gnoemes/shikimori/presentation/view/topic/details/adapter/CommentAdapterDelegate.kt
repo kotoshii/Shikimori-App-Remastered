@@ -27,6 +27,7 @@ class CommentAdapterDelegate(
         private val textListener: RichTextListener,
         private val stateOf: (CommentViewModel) -> RichTextState,
         private val onCommentClicked: (CommentViewModel) -> Unit,
+        private val hasActions: (CommentViewModel) -> Boolean,
         private val onMarkClicked: (CommentViewModel) -> Unit,
         private val canQuote: () -> Boolean,
         private val onCommentQuoted: (CommentViewModel, String) -> Unit
@@ -62,6 +63,7 @@ class CommentAdapterDelegate(
             binding.contentView.setup(imageLoader, textListener, TextQuoter(canQuote) { onCommentQuoted(item, it) })
             binding.contentView.setFold(over = view.dp(fold.overDp), cut = view.dp(fold.cutDp))
             binding.root.onFreeTap = { onCommentClicked(item) }
+            binding.root.hasFreeTap = { hasActions(item) }
         }
 
         fun bind(item: CommentViewModel) {
