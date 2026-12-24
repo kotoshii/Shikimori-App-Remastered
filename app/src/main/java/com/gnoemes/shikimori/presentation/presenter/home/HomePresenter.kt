@@ -470,7 +470,7 @@ class HomePresenter @Inject constructor(
                 .mapNotNull { (it as? BlockState.Loaded)?.block?.content as? HomeContent.Topics }
                 .flatMap { it.items }
                 .find { it.id == id }
-        router.navigateTo(Screens.TOPIC_DETAILS, topic?.let { TopicNavigationData(it) } ?: TopicNavigationData(id))
+        router.navigateTo(Screens.TOPIC_DETAILS, topic?.let { TopicNavigationData(it, topicConverter.marksOf(it)) } ?: TopicNavigationData(id))
     }
 
     private fun openTopics(forum: ForumType) = openTopics(TopicListType.Forum(forum))

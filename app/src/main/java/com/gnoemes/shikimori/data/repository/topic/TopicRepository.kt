@@ -39,6 +39,9 @@ interface TopicRepository {
      */
     fun getLinkedTopicId(linkedType: String, linkedId: Long): Maybe<Long>
 
+    /** A collection's topic as the lists have it: with the collection's marks, which [getDetails] does not have. */
+    fun getCollectionTopic(collectionId: Long): Maybe<Topic>
+
     /** The topic where a contest is discussed; empty when the api gives none, and when the user ignores it. */
     fun getContestTopic(contestId: Long): Maybe<Topic>
 

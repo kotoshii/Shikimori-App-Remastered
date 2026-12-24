@@ -8,6 +8,7 @@ import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
 import com.gnoemes.shikimori.utils.applySingleSchedulers
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import io.reactivex.Maybe
 import io.reactivex.Single
 import javax.inject.Inject
 
@@ -29,6 +30,10 @@ class TopicInteractorImpl @Inject constructor(
 
     override fun getDetails(id: Long): Single<Topic> =
             repository.getDetails(id)
+                    .applyErrorHandlerAndSchedulers()
+
+    override fun getCollectionTopic(collectionId: Long): Maybe<Topic> =
+            repository.getCollectionTopic(collectionId)
                     .applyErrorHandlerAndSchedulers()
 
     override fun isIgnored(id: Long): Single<Boolean> =

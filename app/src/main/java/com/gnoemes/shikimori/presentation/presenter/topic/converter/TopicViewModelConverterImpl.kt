@@ -22,6 +22,7 @@ import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardAuthor
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardLinkedViewModel
@@ -50,6 +51,8 @@ import com.gnoemes.shikimori.presentation.presenter.common.converter.TitleTextCo
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.tag
 import com.gnoemes.shikimori.utils.tagViewModel
+import com.gnoemes.shikimori.utils.tags
+import com.gnoemes.shikimori.utils.toViewModel
 import javax.inject.Inject
 
 class TopicViewModelConverterImpl @Inject constructor(
@@ -64,8 +67,14 @@ class TopicViewModelConverterImpl @Inject constructor(
     override val ignoredTag: TopicTagViewModel
         get() = TopicTagViewModel(context.getString(R.string.topic_tag_ignored), R.color.topic_ignored)
 
-    override fun convertOpinion(opinion: ReviewOpinion): TopicTagViewModel =
-            opinion.tag.let { TopicTagViewModel(context.getString(it.text), it.color) }
+    override fun convertOpinion(opinion: ReviewOpinion): TopicTagViewModel = opinion.tag.toViewModel(context)
+
+    override fun convertMarks(marks: TopicMarks?): List<TopicTagViewModel> = marks?.tags.orEmpty().map { it.toViewModel(context) }
+
+    override fun marksOf(topic: Topic): TopicMarks? = when (topic.type) {
+        TopicType.COLLECTION, TopicType.TIERLIST -> (previews.convert(topic) as? TopicPreview.Posters)?.marks
+        else -> null
+    }
 
     override fun convertTopic(topic: Topic, listTitle: String?): TopicViewModel {
         val isReview = topic.type == TopicType.REVIEW
@@ -199,7 +208,7 @@ class TopicViewModelConverterImpl @Inject constructor(
         val preview = previews.convertPosters(it.postersHtml)
         TopicCardViewModel(
                 it.id,
-                tags = listOfNotNull(convertTag(TopicType.TIERLIST)) + convertMarks(preview),
+                tags = listOfNotNull(convertTag(TopicType.TIERLIST)) + convertMarks(preview?.marks),
                 forum = null,
                 title = it.name,
                 linked = null,
@@ -232,7 +241,7 @@ class TopicViewModelConverterImpl @Inject constructor(
     private fun convertCard(topic: Topic, withForum: Boolean, isCompact: Boolean = false): TopicCardViewModel {
         //a compact card needs it too: only the preview knows that a collection or a tierlist has spoilers or is 18+
         val preview = previews.convert(topic)
-        val tags = listOfNotNull(convertTag(topic)) + convertMarks(preview as? TopicPreview.Posters)
+        val tags = listOfNotNull(convertTag(topic)) + convertMarks((preview as? TopicPreview.Posters)?.marks)
         val isNamedByLinked = isNamedByLinked(topic)
 
         return TopicCardViewModel(
@@ -253,14 +262,6 @@ class TopicViewModelConverterImpl @Inject constructor(
     private fun isNamedByLinked(topic: Topic) = topic.linked != null && topic.type in NAMED_BY_LINKED
 
     private fun convertAuthor(user: UserBrief) = TopicCardAuthor(user.id, user.nickname, user.avatar)
-
-    /** «спойлеры» and «18+» of a collection or a tierlist. */
-    private fun convertMarks(posters: TopicPreview.Posters?): List<TopicTagViewModel> = listOfNotNull(
-            TopicTagViewModel(context.getString(R.string.topic_tag_spoilers), R.color.topic_spoilers)
-                    .takeIf { posters?.isSpoiler == true },
-            TopicTagViewModel(context.getString(R.string.topic_tag_censored), R.color.topic_censored)
-                    .takeIf { posters?.isCensored == true }
-    )
 
     //the line about the title has plain text: colour on a card is only in its tags and its preview
     private fun convertCardLinked(linked: LinkedContent, isNamedByLinked: Boolean, isCompact: Boolean): TopicCardLinkedViewModel {
@@ -292,7 +293,7 @@ class TopicViewModelConverterImpl @Inject constructor(
                     ?: convertTag(topic.type)
 
     private fun convertTag(type: TopicType): TopicTagViewModel? =
-            type.tag?.let { TopicTagViewModel(context.getString(it.text), it.color) }
+            type.tag?.toViewModel(context)
 
     private companion object {
         /** The kinds whose title in the api is only the name of what they are about (P15-T2 Q56 a). */

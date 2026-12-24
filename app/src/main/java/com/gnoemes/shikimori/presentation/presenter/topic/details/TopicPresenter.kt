@@ -38,6 +38,7 @@ import com.gnoemes.shikimori.entity.review.domain.ReviewCard
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.CommentSendingRow
@@ -121,6 +122,9 @@ class TopicPresenter @Inject constructor(
     //a review's opinion and votes, which only the site has
     private var card: CardState = CardState.Loading
 
+    //of a collection or a tierlist, when they are known
+    private var marks: TopicMarks? = null
+
     //what the club lets the user do in its topic; null on other topics, for a guest, and until it is known
     private var club: ClubAccess? = null
 
@@ -166,6 +170,7 @@ class TopicPresenter @Inject constructor(
     private val refreshLoad = loadSlot()
     private val reviewedLoad = loadSlot()
     private val cardLoad = loadSlot()
+    private val marksLoad = loadSlot()
     private val clubLoad = loadSlot()
     private val ignoredLoad = loadSlot()
 
@@ -176,9 +181,11 @@ class TopicPresenter @Inject constructor(
         clubLoad.cancel()
         ignoredLoad.cancel()
         cardLoad.cancel()
+        marksLoad.cancel()
         post = null
         reviewed = null
         card = CardState.Loading
+        marks = data.marks
         club = null
         isClubAwaited = false
         comments = emptyList()
@@ -281,6 +288,7 @@ class TopicPresenter @Inject constructor(
         showCommentInput()
         item.reviewed?.let { loadReviewed(it) }
         if (loaded.type == TopicType.REVIEW) loadCard()
+        if (loaded.type == TopicType.COLLECTION && marks == null) loadMarks()
     }
 
     //as on the site, where the bots' topics have no reports
@@ -371,6 +379,7 @@ class TopicPresenter @Inject constructor(
         ignoredLoad.cancel()
         reviewedLoad.cancel()
         cardLoad.cancel()
+        marksLoad.cancel()
         paginator?.release()
         paginator = null
         post = null
@@ -421,6 +430,22 @@ class TopicPresenter @Inject constructor(
     private fun showCard(state: CardState) {
         card = state
         showRows()
+    }
+
+    //a collection opened from a link, not from its card. A tierlist's topic opens from the tierlist, which knows them, and the api
+    //has no other way to ask. When they do not load, the page is without them
+    private fun loadMarks() {
+        val collectionId = topic.linkedId ?: return
+        marksLoad.start {
+            interactor.getCollectionTopic(collectionId)
+                    .observeOn(Schedulers.computation())
+                    .flatMap { listed -> converter.marksOf(listed)?.let { Maybe.just(it) } ?: Maybe.empty() }
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe({
+                        marks = it
+                        showRows()
+                    }, { Log.e(TAG, "the marks of the collection $collectionId: $it") })
+        }
     }
 
     /**
@@ -828,7 +853,7 @@ class TopicPresenter @Inject constructor(
     private fun withLateTags(row: TopicTagsRow): TopicTagsRow {
         val opinion = (card as? CardState.Loaded)?.let { converter.convertOpinion(it.card.opinion) }
         return row.copy(
-                tags = row.tags + listOfNotNull(opinion, converter.ignoredTag.takeIf { isIgnored == true }),
+                tags = row.tags + listOfNotNull(opinion) + converter.convertMarks(marks) + listOfNotNull(converter.ignoredTag.takeIf { isIgnored == true }),
                 isOpinionLoading = row.isOpinionLoading && card is CardState.Loading
         )
     }

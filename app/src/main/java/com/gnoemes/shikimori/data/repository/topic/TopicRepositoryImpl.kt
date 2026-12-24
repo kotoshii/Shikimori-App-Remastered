@@ -70,6 +70,10 @@ class TopicRepositoryImpl @Inject constructor(
             api.getList(1, 1, null, linkedType, linkedId)
                     .flatMapMaybe { topics -> topics.firstOrNull()?.let { Maybe.just(it.id) } ?: Maybe.empty() }
 
+    override fun getCollectionTopic(collectionId: Long): Maybe<Topic> =
+            api.getList(1, 1, null, "Collection", collectionId).map(converter)
+                    .flatMapMaybe { topics -> topics.firstOrNull()?.let { Maybe.just(it) } ?: Maybe.empty() }
+
     //the news that the contest started and that it finished are linked to it too
     override fun getContestTopic(contestId: Long): Maybe<Topic> =
             withoutIgnored(ignored.get(), api.getList(1, 10, null, "Contest", contestId).map(converter)) { topics, ids -> topics.filterNot { it.id in ids } }

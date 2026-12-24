@@ -61,6 +61,7 @@ class TierlistRowsConverter @Inject constructor(
 
     private fun convertHead(content: TierlistContent): TierlistHeadRow = with(content.tierlist) {
         TierlistHeadRow(
+                marks,
                 name,
                 TopicVotesViewModel(votesFor, votesAgainst),
                 entriesCount,

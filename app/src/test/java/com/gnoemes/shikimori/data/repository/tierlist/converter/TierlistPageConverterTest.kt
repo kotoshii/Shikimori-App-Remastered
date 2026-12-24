@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.data.repository.tierlist.converter
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tier
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFiller
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import org.joda.time.DateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +43,18 @@ class TierlistPageConverterTest {
         assertEquals(49, tierlist.entriesCount)
         assertEquals(Type.ANIME, tierlist.type)
         assertEquals(DateTime("2026-12-03T00:22:30.933+03:00").millis, tierlist.editedAt?.millis)
+    }
+
+    @Test
+    fun `the marks are the tags of the tierlist itself`() {
+        val tag = """<div class="b-anime_status_tag collection" data-text="тирлист"></div>"""
+        fun marks(html: String) = converter.convert(html, url).marks
+
+        assertEquals(TopicMarks(isSpoiler = false, isCensored = false), marks(page))
+        assertEquals(TopicMarks(isSpoiler = true, isCensored = false),
+                marks(page.replace(tag, "$tag<div class=\"b-anime_status_tag spoilers\" data-text=\"спойлеры\"></div>")))
+        assertEquals(TopicMarks(isSpoiler = false, isCensored = true),
+                marks(page.replace(tag, "$tag<div class=\"b-anime_status_tag censored\" data-text=\"18+\"></div>")))
     }
 
     @Test

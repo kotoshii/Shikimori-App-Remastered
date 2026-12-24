@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
@@ -20,6 +21,12 @@ interface TopicViewModelConverter {
 
     /** «положительный»…, after «отзыв». */
     fun convertOpinion(opinion: ReviewOpinion): TopicTagViewModel
+
+    /** «спойлеры» and «18+», after the kind. */
+    fun convertMarks(marks: TopicMarks?): List<TopicTagViewModel>
+
+    /** The marks of a collection or a tierlist, from the [topic] of a list: the topic's own answer does not have them. */
+    fun marksOf(topic: Topic): TopicMarks?
 
     /**
      * The topic page's post, with the wall the api sends apart (`html_footer`). [listTitle]: what the list called it, for a

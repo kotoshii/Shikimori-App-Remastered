@@ -127,7 +127,11 @@ class TopicListPresenter @Inject constructor(
                     .observeOn(Schedulers.computation())
                     .map { page ->
                         val cards = page.map { converter.convertCards(it, withForum = forum == ForumType.ALL || type is TopicListType.Hot, tierlistCards) }
-                        LoadedPage(cards, page.items.associate { it.id to TopicNavigationData(it) }, getTierlistPages(page.items, cards.items))
+                        LoadedPage(
+                                cards,
+                                page.items.zip(cards.items).associate { (topic, card) -> topic.id to TopicNavigationData(topic, card.marks) },
+                                getTierlistPages(page.items, cards.items)
+                        )
                     }
                     .observeOn(AndroidSchedulers.mainThread())
                     .doOnSuccess {

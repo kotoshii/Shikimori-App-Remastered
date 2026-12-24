@@ -10,8 +10,10 @@ data class TopicNavigationData(
         /** The page's title until the topic is here. */
         val forumName: String? = null,
         /** The page's own answer can call an article only «Обсуждение статьи» (API_COVERAGE.md §0). */
-        val title: String? = null
+        val title: String? = null,
+        /** Null when they are not known, and for a topic that has none. */
+        val marks: TopicMarks? = null
 ) : Parcelable {
 
-    constructor(topic: Topic) : this(topic.id, topic.forumName, topic.title)
+    constructor(topic: Topic, marks: TopicMarks?) : this(topic.id, topic.forumName, topic.title, marks)
 }

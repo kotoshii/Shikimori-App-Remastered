@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.AvatarTileViewModel
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesViewModel
 import kotlinx.parcelize.Parcelize
 
@@ -26,8 +27,9 @@ enum class TierlistBlock {
 /** The whole page until it loads. */
 object TierlistSkeletonRow
 
-/** The tag, the name, the facts and the buttons. */
+/** The tags, the name, the facts and the buttons. */
 data class TierlistHeadRow(
+        val marks: TopicMarks,
         val name: String,
         val votes: TopicVotesViewModel,
         val entriesCount: Int,

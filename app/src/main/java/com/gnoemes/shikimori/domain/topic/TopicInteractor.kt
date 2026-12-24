@@ -6,6 +6,7 @@ import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import io.reactivex.Maybe
 import io.reactivex.Single
 
 interface TopicInteractor {
@@ -19,6 +20,9 @@ interface TopicInteractor {
     fun getHotTopics(limit: Int = 10): Single<List<Topic>>
 
     fun getDetails(id: Long): Single<Topic>
+
+    /** A collection's topic as the lists have it: with the collection's marks, which [getDetails] does not have. */
+    fun getCollectionTopic(collectionId: Long): Maybe<Topic>
 
     /** The lists are without the topics that the user ignores. */
     fun isIgnored(id: Long): Single<Boolean>

@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFiller
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFillers
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistResult
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import com.google.gson.JsonParser
 import org.joda.time.DateTime
 import org.jsoup.Jsoup
@@ -34,6 +35,7 @@ class TierlistPageConverter @Inject constructor() {
                 url,
                 page.first("[data-faye*=/topic-]").attr("data-faye").id(TOPIC_ID),
                 readName(page),
+                TopicMarks(isSpoiler = card.hasTag("spoilers"), isCensored = card.hasTag("censored")),
                 card.first(".votes-for").text().toInt(),
                 card.first(".votes-against").text().toInt(),
                 card.first(".collection-size").text().toInt(),
@@ -74,6 +76,8 @@ class TierlistPageConverter @Inject constructor() {
         val link = page.select(".b-breadcrumbs a[href~=^/tierlists/\\d]").first()
         return (if (link != null) link.attr("title") else page.first("h1").text()).orFail("the name")
     }
+
+    private fun Element.hasTag(tag: String): Boolean = select("> .inner > header .b-anime_status_tag.$tag").isNotEmpty()
 
     private fun readTiers(page: Document): List<Tier> = page.select("#tl-board .tl-row[data-tier]")
             .map { Tier(it.attr("data-tier"), it.first(".tl-label").text().trim(), emptyList()) }

@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.entity.topic.presentation
 
 import androidx.annotation.ColorRes
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 
 /**
  * A topic in a list: the design system's TopicCard, the same for every kind of topic. Each part is shown only when the
@@ -23,9 +24,12 @@ data class TopicCardViewModel(
         val commentsCount: Long,
         val titleLines: Int = 2
 ) {
-    /** Only a collection or a tierlist says so. */
+    /** Of a collection or a tierlist; a compact card has no preview to know them from. */
+    val marks: TopicMarks?
+        get() = (preview as? TopicPreview.Posters)?.marks
+
     val isCensored: Boolean
-        get() = (preview as? TopicPreview.Posters)?.isCensored == true
+        get() = marks?.isCensored == true
 }
 
 /** [id] is null when only the nickname is known (`TierlistAuthor`). */

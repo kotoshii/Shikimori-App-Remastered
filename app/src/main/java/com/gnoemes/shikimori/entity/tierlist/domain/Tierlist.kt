@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.entity.tierlist.domain
 
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import org.joda.time.DateTime
 
 /** A tierlist with the board of one user. Its entries are only ids: their names are the api's ([TierlistEntry]). */
@@ -10,6 +11,7 @@ data class Tierlist(
         /** Where it is discussed. */
         val topicId: Long,
         val name: String,
+        val marks: TopicMarks,
         val votesFor: Int,
         val votesAgainst: Int,
         val entriesCount: Int,

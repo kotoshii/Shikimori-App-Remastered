@@ -32,7 +32,7 @@ import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.RichTextR
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.TextQuoter
 import com.gnoemes.shikimori.presentation.view.topic.holders.LinkedTitleViewHolder
 import com.gnoemes.shikimori.presentation.view.topic.holders.TopicUserViewHolder
-import com.gnoemes.shikimori.utils.bindTag
+import com.gnoemes.shikimori.utils.addTag
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
@@ -82,7 +82,7 @@ class TopicTagsAdapterDelegate : AbsListItemAdapterDelegate<TopicTagsRow, Any, T
         val group = holder.itemView as ViewGroup
         group.removeAllViews()
         item.tags.forEachIndexed { index, tag ->
-            group.addView((group.inflate(R.layout.item_type_tag) as TextView).apply { bindTag(tag) })
+            group.addTag(tag)
             if (index == 0 && item.isOpinionLoading) group.addView(group.inflate(R.layout.item_type_tag_skeleton))
         }
         item.plainTags.forEach { tag -> group.addView((group.inflate(R.layout.item_plain_tag) as TextView).apply { text = tag }) }
