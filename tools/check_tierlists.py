@@ -92,15 +92,15 @@ POSTER = re.compile(r'<a class="cover\b[^>]*?\bhref="/([a-z]+)/')
 NOTHING = "щщъъщщ"
 
 
-def request_site(url):
-    """The text of a page of the site, with its status; every answer that is not a page or a 404 stops the check."""
+def request_site(url, refusals=(404,)):
+    """The text of a page of the site, with its status; every answer that is not a page or one of the refusals stops the check."""
     request = urllib.request.Request(url, headers={"User-Agent": APP_USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             return response.status, response.read().decode("utf-8")
     except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return 404, ""
+        if e.code in refusals:
+            return e.code, "" if e.code == 404 else e.read().decode("utf-8")
         #a 4xx means the request itself no longer works - that must fail, not pass as an outage
         if e.code >= 500:
             raise Unreachable("%s answered %d" % (url, e.code))
