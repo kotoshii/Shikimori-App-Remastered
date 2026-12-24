@@ -5,6 +5,7 @@ import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import io.reactivex.Completable
 import io.reactivex.Maybe
 import io.reactivex.Single
 
@@ -13,14 +14,20 @@ interface TopicRepository {
     /** Every list is without the topics that the user ignores. */
     fun getList(page: Int, limit: Int, type: ForumType): Single<Page<Topic>>
 
-    /** The first [count] topics of a list, for a block of that size: the next ones stand in for those that the user ignores. */
-    fun getFirst(type: ForumType, count: Int): Single<List<Topic>>
+    /**
+     * The first [count] topics of a list, for a block of that size: the next ones stand in for those that the user ignores.
+     * With [spare] ones asked for at once, that mostly takes no second request.
+     */
+    fun getFirst(type: ForumType, count: Int, spare: Int = 0): Single<List<Topic>>
 
     fun getHotTopics(limit: Int): Single<List<Topic>>
 
     fun getDetails(id: Long): Single<Topic>
 
     fun isIgnored(id: Long): Single<Boolean>
+
+    /** Which topics the user ignores, for the lists that load right after it. Never fails: [takeIgnoredFailure] says so. */
+    fun loadIgnored(): Completable
 
     /** Whether it could not be loaded which topics the user ignores, so they are in the lists; true once for each failed load. */
     fun takeIgnoredFailure(): Boolean

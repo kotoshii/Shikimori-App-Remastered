@@ -4,10 +4,12 @@ import com.gnoemes.shikimori.data.repository.topic.TopicRepository
 import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.utils.applyCompleteSchedulers
 import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
 import com.gnoemes.shikimori.utils.applySingleSchedulers
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import io.reactivex.Completable
 import io.reactivex.Maybe
 import io.reactivex.Single
 import javax.inject.Inject
@@ -20,8 +22,8 @@ class TopicInteractorImpl @Inject constructor(
             repository.getList(page, limit, type)
                     .applyErrorHandlerAndSchedulers()
 
-    override fun getFirst(type: ForumType, count: Int): Single<List<Topic>> =
-            repository.getFirst(type, count)
+    override fun getFirst(type: ForumType, count: Int, spare: Int): Single<List<Topic>> =
+            repository.getFirst(type, count, spare)
                     .applyErrorHandlerAndSchedulers()
 
     override fun getHotTopics(limit: Int): Single<List<Topic>> =
@@ -39,6 +41,10 @@ class TopicInteractorImpl @Inject constructor(
     override fun isIgnored(id: Long): Single<Boolean> =
             repository.isIgnored(id)
                     .applySingleSchedulers()
+
+    override fun loadIgnored(): Completable =
+            repository.loadIgnored()
+                    .applyCompleteSchedulers()
 
     override fun takeIgnoredFailure(): Boolean = repository.takeIgnoredFailure()
 

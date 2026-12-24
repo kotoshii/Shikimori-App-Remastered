@@ -103,7 +103,9 @@ class HomePresenter @Inject constructor(
     //the blocks that start when those above «Каталог» have ended, and when their load was asked for. The requests leave one
     //after another (ShikimoriRateLimiter): the second one of «Моя активность» would stand behind all of theirs
     private val waiting = mutableMapOf<HomeBlock, DateTime>()
-    private val waitLimit = loadSlot()
+
+    //the time limit of that, then the ignored topics
+    private val waitingFor = loadSlot()
 
     //the user asked for the page again: the circle is on until every block is done
     private var isRefreshing = false
@@ -192,7 +194,7 @@ class HomePresenter @Inject constructor(
         statuses = emptyMap()
         //what still loads is for another viewer, and may be a block that this one does not have
         slots.values.forEach { it.cancel() }
-        waitLimit.cancel()
+        waitingFor.cancel()
         waiting.clear()
         running.clear()
         lastError = null
@@ -280,7 +282,7 @@ class HomePresenter @Inject constructor(
         below.forEach { waiting[it] = now }
 
         if (!isTopLoading) startWaiting()
-        else waitLimit.start {
+        else waitingFor.start {
             Completable.timer(WAIT_SECONDS, TimeUnit.SECONDS, AndroidSchedulers.mainThread()).subscribe { startWaiting() }
         }
     }
@@ -300,9 +302,12 @@ class HomePresenter @Inject constructor(
         showPage()
     }
 
+    //the topic lists need the ignored topics: asked for along with the lists, that request leaves after most of theirs
     private fun startWaiting() {
-        waitLimit.cancel()
-        waiting.toMap().forEach { (block, askedAt) -> start(block, askedAt) }
+        if (waiting.isEmpty()) return
+        waitingFor.start {
+            topicInteractor.loadIgnored().subscribe { waiting.toMap().forEach { (block, askedAt) -> start(block, askedAt) } }
+        }
     }
 
     private fun start(block: HomeBlock, askedAt: DateTime, isRetry: Boolean = false) {
@@ -324,7 +329,7 @@ class HomePresenter @Inject constructor(
         HomeBlock.ACTIVITY -> activityInteractor.getLast()
                 .map<HomeContent> { HomeContent.Activity(it) }
                 .toSingle(HomeContent.Activity(null))
-        HomeBlock.NEWS -> topicInteractor.getFirst(ForumType.NEWS, NEWS_COUNT).map { toContent(it) }
+        HomeBlock.NEWS -> topicInteractor.getFirst(ForumType.NEWS, NEWS_COUNT, NEWS_SPARE).map { toContent(it) }
         HomeBlock.HOT_TOPICS -> topicInteractor.getHotTopics(HOT_COUNT).map { toContent(it) }
         HomeBlock.UPDATES -> updatesInteractor.getNewest(UPDATES_COUNT).map { HomeContent.Updates(it, updatesWithEpisodes) }
         HomeBlock.CONTENT -> contentInteractor.getNewest().map { toContent(it) }
@@ -525,6 +530,7 @@ class HomePresenter @Inject constructor(
         const val WAIT_SECONDS = 2L
 
         const val NEWS_COUNT = 4
+        const val NEWS_SPARE = 4
         const val HOT_COUNT = 3
         const val UPDATES_COUNT = 3
 

@@ -31,6 +31,12 @@ class FirstTopicsTest {
     }
 
     @Test
+    fun `the spare ones of a page stand in with no second request`() {
+        assertEquals(listOf<Long>(2, 3), first(2, listOf(2, 3, 4), listOf(5)))
+        assertEquals(listOf(1), asked)
+    }
+
+    @Test
     fun `a page with none left is not the end`() {
         assertEquals(listOf<Long>(2), first(1, listOf(), listOf(2)))
     }

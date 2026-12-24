@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import io.reactivex.Completable
 import io.reactivex.Maybe
 import io.reactivex.Single
 import io.reactivex.functions.BiFunction
@@ -35,7 +36,8 @@ class TopicRepositoryImpl @Inject constructor(
                             .map { it.map(converter::apply) }
             ) { topics, ids -> topics.map { rows -> rows.filterNot { it.id in ids } } }
 
-    override fun getFirst(type: ForumType, count: Int): Single<List<Topic>> = firstTopics(count) { page -> getList(page, count, type) }
+    override fun getFirst(type: ForumType, count: Int, spare: Int): Single<List<Topic>> =
+            firstTopics(count) { page -> getList(page, count + spare, type) }
 
     //the ids first: they are asked for on a thread of their own, so both requests run at once
     private fun <T : Any> withoutIgnored(ids: Single<Set<Long>>, topics: Single<T>, drop: (T, Set<Long>) -> T): Single<T> =
@@ -48,6 +50,8 @@ class TopicRepositoryImpl @Inject constructor(
     override fun getDetails(id: Long): Single<Topic> = api.getDetails(id).map { converter.convertResponse(it) }
 
     override fun isIgnored(id: Long): Single<Boolean> = ignored.get().map { id in it }
+
+    override fun loadIgnored(): Completable = ignored.load().ignoreElement()
 
     override fun takeIgnoredFailure(): Boolean = ignored.takeFailure()
 

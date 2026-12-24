@@ -33,10 +33,16 @@ class IgnoredTopics @Inject constructor(
 
     private var known: Known? = null
     private var running: Single<Set<Long>>? = null
+
+    //the last request, by System.nanoTime
+    private var endedAt: Long? = null
     private var hasFailed = false
 
-    /** As the site has them now. One request for all who ask while it runs: the blocks of the homepage load at once. */
-    fun load(): Single<Set<Long>> = Single.defer { joinRequest() }
+    /** As the site has them now. One request for all who ask while it runs or right after it, as the homepage's lists do. */
+    fun load(): Single<Set<Long>> = Single.defer {
+        val userId = userRepository.getSignedInUserId()
+        if (userId != null && knows(userId) && hasJustEnded()) Single.just(idsOf(userId)) else joinRequest()
+    }
 
     /** With no request when they are known. */
     fun get(): Single<Set<Long>> = Single.defer {
@@ -65,7 +71,12 @@ class IgnoredTopics @Inject constructor(
     @Synchronized
     private fun onRequestEnd() {
         running = null
+        endedAt = System.nanoTime()
     }
+
+    //a failed one too: the lists do not wait for a second one
+    @Synchronized
+    private fun hasJustEnded(): Boolean = endedAt?.let { System.nanoTime() - it < JUST_ENDED_NANOS } ?: false
 
     @Synchronized
     private fun onFailed() {
@@ -112,6 +123,8 @@ class IgnoredTopics @Inject constructor(
 
         /** The lists wait for it, but not longer. */
         const val WAIT_SECONDS = 5L
+
+        val JUST_ENDED_NANOS = TimeUnit.SECONDS.toNanos(2)
     }
 }
 
