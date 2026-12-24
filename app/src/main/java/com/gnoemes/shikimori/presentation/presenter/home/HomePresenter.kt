@@ -51,10 +51,12 @@ import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.errorRes
 import com.gnoemes.shikimori.utils.nameRes
 import com.gnoemes.shikimori.utils.siteForm
+import io.reactivex.Completable
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
 import org.joda.time.DateTime
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
@@ -64,6 +66,8 @@ import javax.inject.Inject
  *
  * The page opens with what it had the last time ([HomeCopyStore]). A block that is older than the user's choice loads again
  * each time the page shows, behind its old content, and says nothing when it fails.
+ *
+ * The blocks above «Каталог», which the screen shows first, load first.
  */
 @InjectViewState
 class HomePresenter @Inject constructor(
@@ -93,8 +97,13 @@ class HomePresenter @Inject constructor(
     private val states = mutableMapOf<HomeBlock, BlockState>()
     private val slots = HomeBlock.values().associateWith { loadSlot() }
 
-    //the blocks whose requests have not ended yet
+    //the blocks whose requests have not ended yet, those of [waiting] too
     private val running = mutableSetOf<HomeBlock>()
+
+    //the blocks that start when those above «Каталог» have ended, and when their load was asked for. The requests leave one
+    //after another (ShikimoriRateLimiter): the second one of «Моя активность» would stand behind all of theirs
+    private val waiting = mutableMapOf<HomeBlock, DateTime>()
+    private val waitLimit = loadSlot()
 
     //the user asked for the page again: the circle is on until every block is done
     private var isRefreshing = false
@@ -135,6 +144,9 @@ class HomePresenter @Inject constructor(
 
     private val isNothingLoaded: Boolean
         get() = states.values.none { it is BlockState.Loaded }
+
+    private val isTopLoading: Boolean
+        get() = running.any { it.isAboveCatalog }
 
     ///////////////////////////////////////////////////////////////////////////
     // LOADING
@@ -180,6 +192,8 @@ class HomePresenter @Inject constructor(
         statuses = emptyMap()
         //what still loads is for another viewer, and may be a block that this one does not have
         slots.values.forEach { it.cancel() }
+        waitLimit.cancel()
+        waiting.clear()
         running.clear()
         lastError = null
         opening.cancel()
@@ -218,10 +232,10 @@ class HomePresenter @Inject constructor(
         }
         isRefreshing = true
         viewState.onShowLoading()
-        load(blocks.filter { it !in running })
+        loadPage(blocks.filter { it !in running })
     }
 
-    fun onRetryBlock(block: HomeBlock) = if (loadedFor != viewer) loadAnew() else load(listOf(block), isRetry = true)
+    fun onRetryBlock(block: HomeBlock) = if (loadedFor != viewer) loadAnew() else loadBlock(block, isRetry = true)
 
     fun onSettingsClicked() = viewState.showSettingsSheet(settingsSource.homeSettings)
 
@@ -236,7 +250,7 @@ class HomePresenter @Inject constructor(
     private fun loadSwitchedUpdates() {
         if (updatesWithEpisodes == settingsSource.homeSettings.showEpisodes) return
         states[HomeBlock.UPDATES] = BlockState.Loading
-        load(listOf(HomeBlock.UPDATES))
+        loadBlock(HomeBlock.UPDATES)
     }
 
     /** The blocks that are missing or too old, and what the user can have changed on another screen: a status, the activity. */
@@ -244,7 +258,7 @@ class HomePresenter @Inject constructor(
         val now = DateTime.now()
         val outdated = blocks.filter { it !in running && isOutdated(it, now) }
         if (HomeBlock.ONGOINGS !in outdated) loadStatuses()
-        load(outdated)
+        loadPage(outdated)
     }
 
     private fun isOutdated(block: HomeBlock, now: DateTime): Boolean {
@@ -257,27 +271,52 @@ class HomePresenter @Inject constructor(
         }
     }
 
-    private fun load(blocks: List<HomeBlock>, isRetry: Boolean = false) {
+    /** The blocks above «Каталог» first, then the others: once those have ended, or after [WAIT_SECONDS]. */
+    private fun loadPage(blocks: List<HomeBlock>) {
         val now = DateTime.now()
+        showLoading(blocks)
+        val (above, below) = blocks.partition { it.isAboveCatalog }
+        above.forEach { start(it, now) }
+        below.forEach { waiting[it] = now }
+
+        if (!isTopLoading) startWaiting()
+        else waitLimit.start {
+            Completable.timer(WAIT_SECONDS, TimeUnit.SECONDS, AndroidSchedulers.mainThread()).subscribe { startWaiting() }
+        }
+    }
+
+    /** One block that the user asked for: it waits for no other. */
+    private fun loadBlock(block: HomeBlock, isRetry: Boolean = false) {
+        showLoading(listOf(block))
+        start(block, DateTime.now(), isRetry)
+    }
+
+    private fun showLoading(blocks: List<HomeBlock>) {
         blocks.forEach { if (states[it] !is BlockState.Loaded) states[it] = BlockState.Loading }
         running += blocks
-        if (HomeBlock.UPDATES in blocks) updatesWithEpisodes = settingsSource.homeSettings.showEpisodes
         //back from the error view, if it was there
         viewState.hideNetworkView()
         viewState.showContent(true)
         showPage()
+    }
 
-        blocks.forEach { block ->
-            slots.getValue(block).start {
-                getContent(block)
-                        //the cards read the topics' HTML: off the main thread, as in the topic lists
-                        .observeOn(Schedulers.computation())
-                        .map { BlockState.Loaded(LoadedBlock(it, now), toRows(block, it)) }
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .subscribe({ onLoaded(block, it) }, { onFailed(block, it, isRetry) })
-            }
-            if (block == HomeBlock.ONGOINGS) loadStatuses()
+    private fun startWaiting() {
+        waitLimit.cancel()
+        waiting.toMap().forEach { (block, askedAt) -> start(block, askedAt) }
+    }
+
+    private fun start(block: HomeBlock, askedAt: DateTime, isRetry: Boolean = false) {
+        waiting -= block
+        if (block == HomeBlock.UPDATES) updatesWithEpisodes = settingsSource.homeSettings.showEpisodes
+        slots.getValue(block).start {
+            getContent(block)
+                    //the cards read the topics' HTML: off the main thread, as in the topic lists
+                    .observeOn(Schedulers.computation())
+                    .map { BlockState.Loaded(LoadedBlock(it, askedAt), toRows(block, it)) }
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe({ onLoaded(block, it) }, { onFailed(block, it, isRetry) })
         }
+        if (block == HomeBlock.ONGOINGS) loadStatuses()
     }
 
     private fun getContent(block: HomeBlock): Single<HomeContent> = when (block) {
@@ -329,6 +368,7 @@ class HomePresenter @Inject constructor(
     private fun onEnded(block: HomeBlock) {
         running -= block
         showPage()
+        if (!isTopLoading) startWaiting()
         if (running.isNotEmpty()) return
 
         showUpdateTime()
@@ -479,6 +519,9 @@ class HomePresenter @Inject constructor(
 
     private companion object {
         const val TAG = "HomePresenter"
+
+        /** The blocks below «Каталог» wait for those above it, but not longer. */
+        const val WAIT_SECONDS = 2L
 
         const val NEWS_COUNT = 4
         const val HOT_COUNT = 3
