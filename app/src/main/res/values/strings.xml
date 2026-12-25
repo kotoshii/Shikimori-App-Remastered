@@ -572,6 +572,9 @@
     <string name="topic_edit_section_note">Раздел нельзя изменить после создания</string>
     <string name="topic_edit_refused">Нельзя изменить топик: аккаунт забанен</string>
     <string name="topic_edit_failed">Не удалось изменить топик</string>
+    <string name="topic_edit_leave_title">Не сохранять изменения?</string>
+    <string name="topic_edit_leave_message">Топик останется таким, какой он сейчас на сайте.</string>
+    <string name="topic_edit_leave">Не сохранять</string>
     <string name="topic_edit_not_loaded">Не удалось загрузить топик.</string>
     <string name="topic_edit_title_not_loaded">Не удалось загрузить название топика. Без него изменить топик нельзя.</string>
 

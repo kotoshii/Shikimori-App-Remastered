@@ -103,17 +103,15 @@ class NewTopicPresenter @Inject constructor(
         when (draft) {
             opened -> leave(openedDraft)
             null -> leave(null)
-            else -> viewState.askToKeep(true)
+            else -> viewState.askToLeave(true)
         }
     }
 
     /** «Сохранить», or, with [isKept] false, «Удалить». */
     fun onLeaveConfirmed(isKept: Boolean) {
-        viewState.askToKeep(false)
+        viewState.askToLeave(false)
         leave(if (isKept) draft() else null)
     }
-
-    fun onLeaveCancelled() = viewState.askToKeep(false)
 
     private fun leave(draft: TopicDraft?) {
         finish(draft)

@@ -179,6 +179,9 @@ abstract class TopicFormPresenter<View : TopicFormView>(
         if (isSending) viewState.showErrorMessage(texts.stillSending) else onLeave()
     }
 
+    /** The question on the way out is closed, and the user stays. */
+    fun onLeaveCancelled() = viewState.askToLeave(false)
+
     protected fun leave() = super.onBackPressed()
 
     /** The form is done with, and the draft is as it should be. */

@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.view.topic.create
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import com.afollestad.materialdialogs.MaterialDialog
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -11,6 +12,8 @@ import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
 import com.gnoemes.shikimori.presentation.presenter.topic.create.EditTopicPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.utils.cancelButton
+import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.visible
 import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.withArgs
@@ -85,6 +88,13 @@ class EditTopicFragment : TopicFormFragment<EditTopicPresenter, EditTopicView>()
             skeletonView.visibleIf { text == null }
             if (text == null) skeletonView.startShimmer() else skeletonView.stopShimmer()
         }
+    }
+
+    override fun MaterialDialog.askOnLeave() {
+        title(R.string.topic_edit_leave_title)
+        message(R.string.topic_edit_leave_message)
+        cancelButton { getPresenter().onLeaveCancelled() }
+        destructiveButton(R.string.topic_edit_leave) { getPresenter().onLeaveConfirmed() }
     }
 
     override fun showForm(state: FormState) {

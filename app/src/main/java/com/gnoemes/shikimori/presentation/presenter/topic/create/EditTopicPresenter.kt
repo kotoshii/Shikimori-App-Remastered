@@ -23,8 +23,8 @@ import javax.inject.Inject
  * «Изменение топика». The topic is loaded anew, not taken from its page: the server adds the answers that a topic gets to its text, and
  * an older copy would drop them.
  *
- * Whoever leaves drops the change, with no question, as a change of a comment. It is on the phone only for the time that Android closes
- * the app under the form.
+ * Whoever leaves drops the change, and is asked first when there is one (the user, the test of P15-T6 stage 3). It is on the phone only for
+ * the time that Android closes the app under the form.
  */
 @InjectViewState
 class EditTopicPresenter @Inject constructor(
@@ -131,8 +131,10 @@ class EditTopicPresenter @Inject constructor(
 
     //what the phone has stays there until the form is open
     override fun keep() {
-        if (isOpen) drafts.putChange(topicId, TopicDraft(title, null, linked, text).takeIf { it != opened })
+        if (isOpen) drafts.putChange(topicId, form().takeIf { it != opened })
     }
+
+    private fun form() = TopicDraft(title, null, linked, text)
 
     override fun onCleared() = fill("", null, "")
 
@@ -147,9 +149,19 @@ class EditTopicPresenter @Inject constructor(
     private fun linkTo(row: LinkRow) = TopicLink(row.type, row.id)
 
     //the topic's page sees the change as it comes back (WrittenTopics)
-    override fun onSent(id: Long) = onLeave()
+    override fun onSent(id: Long) = close()
 
     override fun onLeave() {
+        if (isOpen && form() != opened) viewState.askToLeave(true) else close()
+    }
+
+    /** «Не сохранять». */
+    fun onLeaveConfirmed() {
+        viewState.askToLeave(false)
+        close()
+    }
+
+    private fun close() {
         end()
         drafts.putChange(topicId, null)
         leave()

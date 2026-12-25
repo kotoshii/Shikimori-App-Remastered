@@ -26,6 +26,10 @@ interface TopicFormView : BaseNetworkView {
     @StateStrategyType(OneExecutionStateStrategy::class)
     fun showText(text: String)
 
+    /** The question on the way out, shown again on a rebuilt view until it is answered; false closes it. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun askToLeave(isAsked: Boolean)
+
     /** The sheet «Связанное». Dropped without a view: it answers a tap. */
     @StateStrategyType(SkipStrategy::class)
     fun showLinkSheet()
