@@ -62,6 +62,17 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
         filters = arrayOf(LineBreaks, Lock())
     }
 
+    //one that fills its page is measured by its text all the same. Android's text box that is told its height does not ask for another as
+    //the text grows (TextView.checkForResize): the page did not get longer, and the text scrolled inside the box
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (View.MeasureSpec.getMode(heightMeasureSpec) != View.MeasureSpec.EXACTLY) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            return
+        }
+        super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        setMeasuredDimension(measuredWidth, View.MeasureSpec.getSize(heightMeasureSpec))
+    }
+
     /** The app's own text in the place of the box's. */
     fun put(text: String) {
         isPutting = true
