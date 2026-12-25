@@ -92,12 +92,12 @@
     <string name="settings_player_gestures_offset_summary_off">Сейчас перемотка двойным и долгим нажатием</string>
     <string name="settings_player_gestures_offset_blocks">Недоступно при перемотке скольжением</string>
 
-    <string name="settings_player_gestures_controls_title">Яркость и громкость</string>
+    <string name="settings_player_gestures_controls_title">Регулировка яркости и громкости скольжением</string>
     <string name="settings_player_gestures_controls_key" translatable="false">PLAYER_IS_VOLUME_BRIGHTNESS_GESTURES_ENABLED</string>
-    <string name="settings_player_gestures_controls_summary">Проведите вверх или вниз по левой или правой половине экрана</string>
-    <string name="settings_player_gestures_controls_needed">Недоступно, пока выключены яркость и громкость</string>
+    <string name="settings_player_gestures_controls_summary">Проведите вверх или вниз в левой или правой части экрана</string>
+    <string name="settings_player_gestures_controls_needed">Недоступно, пока выключена регулировка яркости и громкости</string>
 
-    <string name="settings_player_gestures_controls_inverted_title">Поменять стороны местами</string>
+    <string name="settings_player_gestures_controls_inverted_title">Поменять области регулировки яркости и громкости местами</string>
     <string name="settings_player_gestures_controls_inverted_key" translatable="false">PLAYER_IS_VOLUME_AND_BRIGHTNESS_INVERTED</string>
     <string name="settings_player_gestures_controls_inverted_summary_on">Яркость слева, громкость справа</string>
     <string name="settings_player_gestures_controls_inverted_summary_off">Яркость справа, громкость слева</string>
@@ -128,8 +128,8 @@
 
     <string name="settings_player_gestures_zoom_type_title">Сохранять пропорции видео</string>
     <string name="settings_player_gestures_zoom_type_key" translatable="false">PLAYER_ZOOM_TYPE</string>
-    <string name="settings_player_gestures_zoom_type_on">При разведении пальцев видео заполняет экран, края обрезаются</string>
-    <string name="settings_player_gestures_zoom_type_off">При разведении пальцев видео растягивается на весь экран</string>
+    <string name="settings_player_gestures_zoom_type_on">При разведении пальцев видео заполняет экран, а края обрезаются</string>
+    <string name="settings_player_gestures_zoom_type_off">При разведении пальцев видео растягивается на весь экран, теряя пропорции</string>
 
     <string name="settings_player_pip_title">Картинка в картинке</string>
     <string name="settings_player_pip_key" translatable="false">PLAYER_AUTO_PIP</string>
