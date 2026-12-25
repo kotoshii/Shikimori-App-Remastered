@@ -1,28 +1,48 @@
 package com.gnoemes.shikimori.presentation.view.settings.fragments
 
+import android.app.Activity
+import android.content.ClipData
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.util.Log
+import android.widget.Toast
+import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.data.local.preference.SettingsBackup
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.utils.appFolder
+import com.gnoemes.shikimori.utils.applySingleSchedulers
 import com.gnoemes.shikimori.utils.askDownloadFolder
 import com.gnoemes.shikimori.utils.askStoragePermission
 import com.gnoemes.shikimori.utils.downloadFolderPicker
 import com.gnoemes.shikimori.utils.navigation.startOutsideActivityForResult
+import com.gnoemes.shikimori.utils.pathDialog
+import com.gnoemes.shikimori.utils.phonePicker
 import com.gnoemes.shikimori.utils.preference
 import com.gnoemes.shikimori.utils.saveDownloadFolder
+import io.reactivex.Single
+import io.reactivex.disposables.Disposable
+import java.io.IOException
 import javax.inject.Inject
 
 /** «Приложение»: the download folder, the settings' backup, the check for updates at start. */
-class SettingsAppFragment : BaseSettingsFragment() {
+class SettingsAppFragment : BaseSettingsFragment(), BackupSheet.Callback {
 
     companion object {
+        private const val TAG = "SettingsAppFragment"
         private const val FOLDER_REQUEST = 1
+        private const val BACKUP_REQUEST = 2
     }
 
     @Inject
     lateinit var settingsSource: SettingsSource
+
+    @Inject
+    lateinit var settingsBackup: SettingsBackup
+
+    private var restoring: Disposable? = null
 
     override val title: Int
         get() = R.string.settings_app
@@ -39,7 +59,7 @@ class SettingsAppFragment : BaseSettingsFragment() {
         }
 
         preference(SettingsExtras.BACKUP_SETTINGS)?.setOnPreferenceClickListener {
-            activity!!.askStoragePermission { BackupDialog().show(childFragmentManager, "BackupDialog") }
+            BackupSheet().show(childFragmentManager, BackupSheet.TAG)
             true
         }
     }
@@ -56,7 +76,15 @@ class SettingsAppFragment : BaseSettingsFragment() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == FOLDER_REQUEST) requireContext().saveDownloadFolder(resultCode, data)
+        when (requestCode) {
+            FOLDER_REQUEST -> requireContext().saveDownloadFolder(resultCode, data)
+            BACKUP_REQUEST -> if (resultCode == Activity.RESULT_OK) data?.data?.let { restoreFrom(it) }
+        }
+    }
+
+    override fun onDestroy() {
+        restoring?.dispose()
+        super.onDestroy()
     }
 
     //the row shows a saved folder by itself: showRows
@@ -68,4 +96,69 @@ class SettingsAppFragment : BaseSettingsFragment() {
     private fun pickFolder() {
         startOutsideActivityForResult(requireContext().downloadFolderPicker(), FOLDER_REQUEST)
     }
+
+    override fun onSaveBackup() = activity!!.askStoragePermission {
+        try {
+            settingsBackup.save()
+            say(R.string.backup_saved)
+        } catch (e: IOException) {
+            Log.w(TAG, "cannot save the backup", e)
+            say(R.string.backup_write_error)
+        }
+    }
+
+    override fun onShareBackup() {
+        try {
+            val file = settingsBackup.fileToShare()
+            val share = Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_STREAM, file)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            share.clipData = ClipData.newRawUri("", file)
+
+            startActivity(Intent.createChooser(share, getString(R.string.common_share))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        } catch (e: IOException) {
+            Log.w(TAG, "cannot write the backup to share", e)
+            say(R.string.backup_write_error)
+        }
+    }
+
+    override fun onRestoreBackup() = activity!!.askStoragePermission {
+        val found = settingsBackup.find()
+        if (found == null) pickBackup()
+        else requireContext().pathDialog(
+                titleRes = R.string.backup_found_title,
+                textRes = R.string.backup_found_message,
+                path = found.absolutePath,
+                confirmRes = R.string.backup_found_restore,
+                onConfirm = { restoreFrom(Uri.fromFile(found)) },
+                otherRes = R.string.backup_found_other,
+                onOther = { pickBackup() })
+    }
+
+    //of any type: phones do not agree on the type of a .json file
+    private fun pickBackup() {
+        startOutsideActivityForResult(phonePicker(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*"), BACKUP_REQUEST)
+    }
+
+    private fun restoreFrom(address: Uri) {
+        restoring?.dispose()
+        restoring = Single.fromCallable { settingsBackup.restore(address) }
+                .applySingleSchedulers()
+                .subscribe { result -> onRestored(result) }
+    }
+
+    private fun onRestored(result: SettingsBackup.Restored) {
+        say(result.text)
+        if (result != SettingsBackup.Restored.DONE) return
+
+        //a switch keeps the value it was made with, so the rows are made again
+        onCreatePreferences(null, null)
+        showRows()
+    }
+
+    private fun say(@StringRes text: Int) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
 }

@@ -349,7 +349,6 @@
     <string name="duration_medium">&lt; 30 мин.</string>
     <string name="duration_long">&gt; 30 мин.</string>
 
-    <string name="filter_select">Выбрать</string>
     <string name="filter_older">До 1980</string>
     <string name="filter_decade">%1$s-е</string>
     <string name="filter_drop">Сбросить</string>
@@ -906,7 +905,6 @@
     <string name="download_folder_ask_confirm">Сохранять сюда</string>
     <string name="download_folder_ask_other">Другая папка</string>
     <string name="download_folder_refused">Приложение не может сохранять в эту папку. Выберите папку в памяти телефона</string>
-    <string name="download_folder_empty">Папка пуста</string>
 
     <string name="chronology_prequel">Начало истории</string>
     <string name="chronology_sequel">Продолжение</string>
@@ -922,18 +920,20 @@
     <string name="chronology_type_linked">Ответвления от истории</string>
     <string name="chronology_type_all">Франшиза</string>
 
-    <string name="backup_save">Сохранение</string>
+    <string name="backup_save">Сохранить на устройство</string>
+    <string name="backup_save_hint">В папку загрузки</string>
+    <string name="backup_share">Поделиться файлом</string>
+    <string name="backup_restore">Восстановить из файла</string>
     <string name="backup_saved">Сохранено</string>
     <string name="backup_write_error">Не удалось создать файл</string>
     <string name="backup_read_error">Не удалось открыть файл</string>
-    <string name="backup_on_device">На устройство</string>
-    <string name="backup_share">Поделиться</string>
-    <string name="backup_from_device">С устройства</string>
-    <string name="backup_download">Восстановление</string>
+    <string name="backup_not_json">Выберите файл резервной копии в формате .json</string>
     <string name="backup_empty_file">Настройки приложения не найдены</string>
     <string name="backup_read_success">Настройки успешно восстановлены</string>
-    <string name="backup_found_title">Восстановление</string>
-    <string name="backup_found_message">Найден файл настроек приложения</string>
+    <string name="backup_found_title">Найдена резервная копия</string>
+    <string name="backup_found_message">Восстановить настройки из этого файла?</string>
+    <string name="backup_found_restore">Восстановить</string>
+    <string name="backup_found_other">Другой файл</string>
 
     <string name="month_jan_short">янв</string>
     <string name="month_feb_short">фев</string>
