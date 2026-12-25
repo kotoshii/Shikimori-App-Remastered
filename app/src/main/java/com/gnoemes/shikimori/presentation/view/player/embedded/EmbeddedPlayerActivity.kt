@@ -145,6 +145,16 @@ class EmbeddedPlayerActivity : BaseActivity<EmbeddedPlayerPresenter, EmbeddedPla
         controller.onStart()
     }
 
+    override fun onResume() {
+        super.onResume()
+        levels.onResume()
+    }
+
+    override fun onPause() {
+        levels.onPause()
+        super.onPause()
+    }
+
     override fun onStop() {
         super.onStop()
         controller.onStop()
