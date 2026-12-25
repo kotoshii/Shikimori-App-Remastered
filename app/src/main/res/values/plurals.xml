@@ -63,4 +63,12 @@
         <item quantity="other">%1$d глав</item>
     </plurals>
 
+    <!--how far a skip of the built-in player goes, in the settings-->
+    <plurals name="settings_player_skip">
+        <item quantity="one">На %1$d секунду</item>
+        <item quantity="few">На %1$d секунды</item>
+        <item quantity="many">На %1$d секунд</item>
+        <item quantity="other">На %1$d секунд</item>
+    </plurals>
+
 </resources>

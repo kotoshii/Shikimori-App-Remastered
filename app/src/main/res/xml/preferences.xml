@@ -22,9 +22,15 @@
 
     <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingPagePreference
         android:icon="@drawable/ic_tv"
-        android:summary="@string/settings_anime_summary"
-        android:title="@string/settings_anime"
-        app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsAnimeFragment" />
+        android:summary="@string/settings_watch_summary"
+        android:title="@string/settings_watch"
+        app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsWatchFragment" />
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingPagePreference
+        android:icon="@drawable/ic_play"
+        android:summary="@string/settings_player_summary"
+        android:title="@string/settings_player"
+        app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsPlayerFragment" />
 
     <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingPagePreference
         android:icon="@drawable/ic_theme"

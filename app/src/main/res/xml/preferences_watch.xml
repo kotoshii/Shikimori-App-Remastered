@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference
+        android:title="@string/settings_watch_translation">
+
+        <!--its line, the kind chosen, comes from SettingsWatchFragment-->
+        <Preference
+            android:key="@string/settings_anime_translation_type_key"
+            android:title="@string/settings_anime_translation_type_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="true"
+            android:key="@string/settings_anime_remember_translation_settings_key"
+            android:summaryOff="@string/settings_anime_remember_translation_settings_summary_off"
+            android:summaryOn="@string/settings_anime_remember_translation_settings_summary_on"
+            android:title="@string/settings_anime_remember_translation_settings_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="false"
+            android:key="@string/settings_anime_alt_source_by_default_key"
+            android:summaryOff="@string/settings_anime_alt_source_by_default_summary_off"
+            android:summaryOn="@string/settings_anime_alt_source_by_default_summary_on"
+            android:title="@string/settings_anime_alt_source_by_default_title" />
+
+        <Preference
+            android:key="@string/settings_hosting_filter_key"
+            android:summary="@string/settings_hosting_filter_summary"
+            android:title="@string/settings_hosting_filter_title"
+            android:widgetLayout="@layout/layout_preference_chevron"
+            app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.HostingFilterFragment" />
+
+    </com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference>
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference
+        android:title="@string/settings_anime_365">
+
+        <!--the key only finds the card on its page: nothing is saved under it-->
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingAnime365Preference android:key="anime_365_card" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="false"
+            android:key="@string/settings_hide_anime_365_key"
+            android:summary="@string/settings_hide_anime_365_summary"
+            android:title="@string/settings_hide_anime_365_title" />
+
+    </com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference>
+
+</PreferenceScreen>

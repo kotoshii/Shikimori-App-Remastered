@@ -26,6 +26,6 @@
         android:paddingRight="16dp"
         android:textColor="?attr/colorSecondary"
         android:textSize="14sp"
-        tools:text="@string/settings_player_embedded" />
+        tools:text="@string/player_embedded" />
 
 </LinearLayout>

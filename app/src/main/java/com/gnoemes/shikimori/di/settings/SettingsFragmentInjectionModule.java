@@ -1,13 +1,14 @@
 package com.gnoemes.shikimori.di.settings;
 
 import com.gnoemes.shikimori.presentation.view.settings.fragments.BackupDialog;
-import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsAnimeFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsAppFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsContentFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsInfoFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsListsFragment;
+import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsPlayerFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsThemeFragment;
+import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsWatchFragment;
 
 import dagger.Module;
 import dagger.android.ContributesAndroidInjector;
@@ -32,7 +33,10 @@ public interface SettingsFragmentInjectionModule {
     SettingsListsFragment settingsListsFragmentInjector();
 
     @ContributesAndroidInjector
-    SettingsAnimeFragment settingsAnimeFragmentInjector();
+    SettingsWatchFragment settingsWatchFragmentInjector();
+
+    @ContributesAndroidInjector
+    SettingsPlayerFragment settingsPlayerFragmentInjector();
 
     @ContributesAndroidInjector
     SettingsThemeFragment settingsThemeFragmentInjector();

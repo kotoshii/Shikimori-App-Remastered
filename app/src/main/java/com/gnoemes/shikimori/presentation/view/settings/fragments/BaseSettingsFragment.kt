@@ -6,17 +6,13 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
-import androidx.annotation.ArrayRes
 import androidx.preference.PreferenceFragmentCompat
-import com.afollestad.materialdialogs.list.ItemListener
-import com.afollestad.materialdialogs.list.listItems
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.presentation.view.common.fragment.ChoiceDialog
 import com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference
 import com.gnoemes.shikimori.presentation.view.settings.SettingsPage
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
-import com.gnoemes.shikimori.utils.materialDialog
 import com.gnoemes.shikimori.utils.preference
 import com.gnoemes.shikimori.utils.prefs
 import com.gnoemes.shikimori.utils.putString
@@ -81,13 +77,6 @@ abstract class BaseSettingsFragment : PreferenceFragmentCompat(), SettingsPage, 
     }
 
     override fun onChoiceClicked(requestKey: String, key: String) = prefs().putString(requestKey, key)
-
-    protected fun showListDialog(@ArrayRes items: Int, listener: ItemListener): Boolean {
-        context!!.materialDialog().show {
-            listItems(items, selection = listener)
-        }
-        return true
-    }
 
     abstract val preferenceScreen : Int
 }
