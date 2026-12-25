@@ -2,7 +2,8 @@
 # (tools/check_enums.py), that every forum the app opens still opens (tools/check_forums.py), that article and
 # collection topics carry their names (tools/check_topic_names.py), that the tierlists can still be read from
 # the site's own pages (tools/check_tierlists.py), a review's opinion and votes from its author's list
-# (tools/check_reviews.py), and a user's ignored topics (tools/check_ignored_topics.py), the GraphQL schema
+# (tools/check_reviews.py), a user's ignored topics (tools/check_ignored_topics.py), and the own title of a topic with
+# a link (tools/check_own_titles.py), the GraphQL schema
 # (tools/refresh_graphql_schema.py), the catalog's licensor lists, which the api does not have
 # (tools/check_licensors.py), and the smileys the app carries (tools/check_smileys.py). A red run here means
 # shikimori changed, not the code. Weekly, because shikimori changes without notice; on every push too,
@@ -54,6 +55,10 @@ jobs:
       - name: Ignored topics
         if: ${{ !cancelled() }}
         run: python3 tools/check_ignored_topics.py
+
+      - name: Own titles
+        if: ${{ !cancelled() }}
+        run: python3 tools/check_own_titles.py
 
       - name: GraphQL schema
         # runs even when the enums failed: both results are worth seeing

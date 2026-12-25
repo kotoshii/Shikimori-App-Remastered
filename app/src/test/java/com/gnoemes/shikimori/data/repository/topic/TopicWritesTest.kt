@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.data.repository.topic
 import com.gnoemes.shikimori.data.local.topic.WrittenTopics
 import com.gnoemes.shikimori.data.network.TopicApi
 import com.gnoemes.shikimori.data.network.TopicWriteApi
+import com.gnoemes.shikimori.data.repository.common.SiteLogin
 import com.gnoemes.shikimori.data.repository.common.WriteAnswerReader
 import com.gnoemes.shikimori.data.repository.topic.converter.ForumResponseConverter
 import com.gnoemes.shikimori.data.repository.topic.converter.TopicResponseConverter
@@ -70,6 +71,7 @@ class TopicWritesTest {
             ),
             WriteAnswerReader(gson),
             IgnoredTopics(only(), ShikimoriSiteCookies(), only()),
+            OwnTopicTitles(only(), SiteLogin(only(), ShikimoriSiteCookies())),
             only<UserRepository>("getMyUserId" to { _ -> Single.just(1415938L) }),
             written,
             only<TopicResponseConverter>(),

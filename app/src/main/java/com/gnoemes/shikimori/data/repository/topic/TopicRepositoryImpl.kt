@@ -33,6 +33,7 @@ class TopicRepositoryImpl @Inject constructor(
         private val writeApi: TopicWriteApi,
         private val reader: WriteAnswerReader,
         private val ignored: IgnoredTopics,
+        private val ownTitles: OwnTopicTitles,
         private val userRepository: UserRepository,
         private val written: WrittenTopics,
         private val converter: TopicResponseConverter,
@@ -59,6 +60,8 @@ class TopicRepositoryImpl @Inject constructor(
             withoutIgnored(ignored.load(), api.getHot(HOT_TOPICS).map(converter)) { topics, ids -> topics.filterNot { it.id in ids }.take(limit) }
 
     override fun getDetails(id: Long): Single<Topic> = api.getDetails(id).map { converter.convertResponse(it) }
+
+    override fun getOwnTitle(id: Long): Single<String> = ownTitles.get(id)
 
     override fun isIgnored(id: Long): Single<Boolean> = ignored.get().map { id in it }
 

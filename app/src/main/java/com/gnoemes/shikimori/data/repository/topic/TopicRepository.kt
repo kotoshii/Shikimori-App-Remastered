@@ -26,6 +26,9 @@ interface TopicRepository {
 
     fun getDetails(id: Long): Single<Topic>
 
+    /** The author's own title of a topic with a link, which every other call here names after what it is linked to ([OwnTopicTitles]). */
+    fun getOwnTitle(id: Long): Single<String>
+
     fun isIgnored(id: Long): Single<Boolean>
 
     /** Which topics the user ignores, for the lists that load right after it. Never fails: [takeIgnoredFailure] says so. */

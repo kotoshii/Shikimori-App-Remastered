@@ -36,6 +36,10 @@ class TopicInteractorImpl @Inject constructor(
             repository.getDetails(id)
                     .applyErrorHandlerAndSchedulers()
 
+    override fun getOwnTitle(id: Long): Single<String> =
+            repository.getOwnTitle(id)
+                    .applyErrorHandlerAndSchedulers()
+
     override fun getCollectionTopic(collectionId: Long): Maybe<Topic> =
             repository.getCollectionTopic(collectionId)
                     .applyErrorHandlerAndSchedulers()

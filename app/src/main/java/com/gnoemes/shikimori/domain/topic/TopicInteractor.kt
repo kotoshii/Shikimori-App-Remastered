@@ -24,6 +24,9 @@ interface TopicInteractor {
 
     fun getDetails(id: Long): Single<Topic>
 
+    /** The author's own title of a topic with a link: [getDetails] has the name of what it is linked to in its place. */
+    fun getOwnTitle(id: Long): Single<String>
+
     /** A collection's topic as the lists have it: with the collection's marks, which [getDetails] does not have. */
     fun getCollectionTopic(collectionId: Long): Maybe<Topic>
 
