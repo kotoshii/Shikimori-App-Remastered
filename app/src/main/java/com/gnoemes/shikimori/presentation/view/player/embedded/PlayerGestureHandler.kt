@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
  * double tap or a long press on a side seeks; a vertical swipe on a side changes the brightness or
  * the volume, or a horizontal swipe seeks; a pinch zooms. [callback] does the work.
  *
- * Touches on the top strip and the right edge are left to the controls there; [edge] is their size.
+ * Touches on the top strip are left to the controls there; [edge] is its size.
  */
 class PlayerGestureHandler(
         context: Context,
@@ -67,7 +67,7 @@ class PlayerGestureHandler(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-        if (event == null || event.y < edge / 2 || event.x > view.width - edge) return false
+        if (event == null || event.y < edge / 2) return false
 
         if (callback.isLocked) {
             callback.onLockedTouch()
