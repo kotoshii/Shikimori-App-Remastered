@@ -31,6 +31,8 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
 import androidx.transition.Fade
 import androidx.transition.TransitionManager
+import com.afollestad.materialdialogs.MaterialDialog
+import com.afollestad.materialdialogs.callbacks.onCancel
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -38,6 +40,7 @@ import com.gnoemes.shikimori.databinding.FragmentCommentInputBinding
 import com.gnoemes.shikimori.databinding.LayoutCommentInputFormBinding
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbColor
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
+import com.gnoemes.shikimori.entity.comment.presentation.input.ClearQuestion
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
@@ -64,12 +67,15 @@ import com.gnoemes.shikimori.presentation.view.common.fragment.ChoiceDialog
 import com.gnoemes.shikimori.presentation.view.link.LinkSheet
 import com.gnoemes.shikimori.presentation.view.main.KeyboardHost
 import com.gnoemes.shikimori.utils.FieldsDialog
+import com.gnoemes.shikimori.utils.cancelButton
 import com.gnoemes.shikimori.utils.colorAttr
+import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.hideSoftInput
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inputMethodManager
 import com.gnoemes.shikimori.utils.isVisible
+import com.gnoemes.shikimori.utils.materialDialog
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.setUsable
 import com.gnoemes.shikimori.utils.visibleIf
@@ -177,6 +183,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     private var scrollBeforePreview: Int? = null
 
     private var askDialog: FieldsDialog? = null
+    private var clearDialog: MaterialDialog? = null
 
     private var progressAnimator: ObjectAnimator? = null
 
@@ -250,6 +257,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
             }
         }
         views.offtopicChip.onClick { presenter.onOfftopicClicked() }
+        views.clearButton?.onClick { presenter.onClearClicked() }
         views.previewButton.onClick { presenter.onPreviewClicked(isTyping(views)) }
         views.sizeButton.onClick {
             when {
@@ -319,6 +327,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         if (isForm) (activity as? KeyboardHost)?.hasBottomBar = true
         askDialog?.dismiss()
         askDialog = null
+        clearDialog?.dismiss()
+        clearDialog = null
         progressAnimator?.cancel()
         progressAnimator = null
         mentionCard?.close()
@@ -772,6 +782,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
                 state.replies.isNotEmpty() -> replyText(state)
                 else -> getString(R.string.comment_input_title)
             }
+            clearButton?.setUsable(state.canClear)
             previewButton.setUsable(state.canPreview)
             counter?.text = state.counter
             counter?.setTextColor(root.context.colorAttr(if (state.isOverLimit) R.attr.colorError else R.attr.colorOnPrimarySecondary))
@@ -810,6 +821,26 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     override fun hideKeyboard() {
         full?.views?.box?.clearFocus()
         hideSoftInput()
+    }
+
+    //the keyboard goes down for the dialog. It comes back only to the text, as after the format row's dialogs, not to a form's field
+    override fun askToClear(question: ClearQuestion?) {
+        clearDialog?.dismiss()
+        clearDialog = null
+        if (question == null) return
+        makeWayForSheet()
+        with(shown.box) { context.inputMethodManager()?.hideSoftInputFromWindow(windowToken, 0) }
+        clearDialog = context?.materialDialog()?.show {
+            title(question.title)
+            message(question.message)
+            cancelButton { presenter.onClearCancelled() }
+            destructiveButton(R.string.common_clear) { presenter.onClearConfirmed() }
+            onCancel { presenter.onClearCancelled() }
+        }
+    }
+
+    override fun clearForm() {
+        formHost?.onFormCleared()
     }
 
     override fun reportFormText(text: String) {

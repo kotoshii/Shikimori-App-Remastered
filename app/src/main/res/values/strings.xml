@@ -617,7 +617,7 @@
     <string name="comment_input_preview">Предпросмотр</string>
     <string name="comment_input_preview_failed">Не удалось загрузить предпросмотр</string>
     <string name="comment_input_expand">Развернуть на весь экран</string>
-    <string name="comment_input_title">Новый комментарий</string>
+    <string name="comment_input_title">Комментарий</string>
     <string name="comment_input_still_sending">Комментарий ещё отправляется</string>
     <string name="comment_input_still_loading">Комментарий ещё загружается</string>
     <string name="comment_input_still_uploading">Картинка ещё загружается</string>
@@ -628,6 +628,11 @@
     <string name="comment_edit">Изменение комментария</string>
     <string name="comment_edit_title">Изменение</string>
     <string name="comment_edit_save">Сохранить</string>
+    <string name="comment_clear_title">Очистить текст?</string>
+    <string name="comment_clear_message">Весь введённый текст будет удалён.</string>
+    <string name="comment_clear_edit_message">Текст будет удалён только в редакторе, сам комментарий не изменится.</string>
+    <string name="comment_clear_form_title">Очистить форму?</string>
+    <string name="comment_clear_form_message">Всё введённое и сохранённый черновик будут удалены.</string>
     <string name="comment_edit_refused">Комментарий больше нельзя изменить</string>
     <string name="comment_edit_not_taken">Не удалось изменить комментарий</string>
     <string name="comment_edit_not_loaded">Не удалось загрузить комментарий</string>

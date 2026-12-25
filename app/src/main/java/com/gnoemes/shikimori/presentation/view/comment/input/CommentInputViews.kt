@@ -32,6 +32,7 @@ import com.google.android.material.chip.Chip
  * @param boxHolder what goes for the preview: the box, in the small look with its ring and its scroll
  * @param pageScroll the full-screen page with the text or its preview; the small look has none
  * @param formatRow the row of the format buttons with all that stands in it
+ * @param clearButton only over the whole screen: the small look has no room for it
  * @param sizeButton to the other look: «Развернуть на весь экран», «Свернуть»; in a form, the way back
  * @param title the full-screen one's: a new comment, an answer or a change; the small one has a line over its box for that
  * @param skeletonLines the grey lines of the small look's preview; none for the full-screen one, whose page does not change its height
@@ -53,6 +54,7 @@ class CommentInputViews private constructor(
         val formatRow: View,
         formatButtonsView: ViewGroup,
         val offtopicChip: Chip,
+        val clearButton: ImageButton?,
         val previewButton: ImageButton,
         val sizeButton: ImageButton,
         val title: TextView?,
@@ -77,6 +79,7 @@ class CommentInputViews private constructor(
             formatRow = small.formatRow,
             formatButtonsView = small.formatTools.formatButtons,
             offtopicChip = small.formatTools.offtopicChip,
+            clearButton = null,
             previewButton = small.previewButton,
             sizeButton = small.expandButton,
             title = null,
@@ -110,6 +113,7 @@ class CommentInputViews private constructor(
             formatRow = tools.root,
             formatButtonsView = tools.formatTools.formatButtons,
             offtopicChip = tools.formatTools.offtopicChip,
+            clearButton = bar.clearButton,
             previewButton = bar.previewButton,
             sizeButton = bar.leaveButton,
             title = bar.titleView,

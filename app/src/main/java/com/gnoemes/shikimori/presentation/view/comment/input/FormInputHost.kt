@@ -27,6 +27,9 @@ interface FormInputHost {
     /** The send button, with [text] as it goes to the server. */
     fun onFormSend(text: String)
 
+    /** The user has cleared the form: the text is gone, and the screen's fields go with it. */
+    fun onFormCleared()
+
     /** The bar's way back. */
     fun onFormLeave()
 }

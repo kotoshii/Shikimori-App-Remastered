@@ -5,6 +5,7 @@ import com.arellomobile.mvp.viewstate.strategy.OneExecutionStateStrategy
 import com.arellomobile.mvp.viewstate.strategy.SkipStrategy
 import com.arellomobile.mvp.viewstate.strategy.StateStrategyType
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
+import com.gnoemes.shikimori.entity.comment.presentation.input.ClearQuestion
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentReply
@@ -108,6 +109,10 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showPreview(preview: CommentPreview?)
 
+    /** The dialog before all of the text goes, shown again on a rebuilt view until it is answered; null closes it. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun askToClear(question: ClearQuestion?)
+
     /** Back to typing: the box gets the focus and the keyboard. Dropped without a view: it answers a tap. */
     @StateStrategyType(SkipStrategy::class)
     fun focusBox()
@@ -123,6 +128,9 @@ interface CommentInputView : BaseNetworkView {
 
     @StateStrategyType(OneExecutionStateStrategy::class)
     fun submitForm(text: String)
+
+    @StateStrategyType(OneExecutionStateStrategy::class)
+    fun clearForm()
 
     //the three events for the screen that shows the input (CommentInputHost): each reaches it once, also when it
     //was being rebuilt as the answer came (P15-T1 spec §2)

@@ -11,6 +11,7 @@ import com.gnoemes.shikimori.entity.comment.domain.Comment
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbEdit
 import com.gnoemes.shikimori.entity.comment.presentation.input.BbFormat
+import com.gnoemes.shikimori.entity.comment.presentation.input.ClearQuestion
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentDraft
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentInputState
 import com.gnoemes.shikimori.entity.comment.presentation.input.CommentPreview
@@ -234,6 +235,9 @@ class CommentInputPresenter @Inject constructor(
             is InputTarget.Form -> form.canSend && body.isNotEmpty()
         }
 
+    private val canClear: Boolean
+        get() = !isLocked && (text.isNotEmpty() || form.canClear)
+
     ///////////////////////////////////////////////////////////////////////////
     // THE BOX
     ///////////////////////////////////////////////////////////////////////////
@@ -264,6 +268,35 @@ class CommentInputPresenter @Inject constructor(
         isOfftopic = !isOfftopic
         keepDraft()
         showState()
+    }
+
+    /** «Очистить», which asks first. */
+    fun onClearClicked() {
+        if (canClear) viewState.askToClear(when {
+            isForm -> ClearQuestion.FORM
+            editOf != null -> ClearQuestion.EDIT
+            else -> ClearQuestion.COMMENT
+        })
+    }
+
+    fun onClearCancelled() = viewState.askToClear(null)
+
+    /**
+     * All of the text goes, with its draft and the pictures on their way into it, and in a form the screen's fields go too. «Оффтоп»
+     * stays as it was set, as when the replies go, and a change of a comment stays one.
+     */
+    fun onClearConfirmed() {
+        viewState.askToClear(null)
+        forgetMention()
+        text = ""
+        selectionStart = 0
+        selectionEnd = 0
+        error = null
+        keepDraft()
+        viewState.showText(text, selectionStart, selectionEnd)
+        endPreview()
+        dropPictures()
+        if (isForm) viewState.clearForm()
     }
 
     //an empty box keeps no draft (P15-T1 spec §6.3), and neither does a comment opened to be changed and left as it was: the
@@ -984,6 +1017,7 @@ class CommentInputPresenter @Inject constructor(
                 isPosting = sending != null && editOf == null,
                 canSend = canSend,
                 canPreview = !isLocked && length > 0,
+                canClear = canClear,
                 error = if (isForm) form.error else error,
                 counter = if (!isForm && !isLocked && CommentLimits.showsCounter(length)) texts.counter(length, CommentLimits.COMMENT_MAX) else null,
                 isOverLimit = length > CommentLimits.COMMENT_MAX,

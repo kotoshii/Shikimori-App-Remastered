@@ -9,6 +9,7 @@ package com.gnoemes.shikimori.entity.comment.presentation.input
  * @param isPosting the lock is for a new comment on its way: the keyboard stays open for the next one
  * @param canSend the send button works: a text of an allowed length, no send running and no picture being uploaded
  * @param canPreview «Предпросмотр» works: there is a text to show
+ * @param canClear «Очистить» of the full-screen look and of a form works: there is something to clear
  * @param error the refusal or failure under the box, with the error ring, or in a form's alert; null when there is none
  * @param counter «9 412 / 10 000» once the text passes 90% of the limit (P15-T1 spec §4.4); null below it
  * @param isOverLimit the counter is in the error colour
@@ -23,6 +24,7 @@ data class CommentInputState(
         val isPosting: Boolean,
         val canSend: Boolean,
         val canPreview: Boolean,
+        val canClear: Boolean,
         val error: String?,
         val counter: String?,
         val isOverLimit: Boolean,

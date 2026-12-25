@@ -93,7 +93,12 @@ class NewTopicPresenter @Inject constructor(
 
     private fun show() {
         viewState.showFields(NewTopicFields(title, section, isLocked = isSending))
-        viewState.showForm(FormState(canSend = title.isNotBlank() && section != null, isSending = isSending, error = error))
+        viewState.showForm(FormState(
+                canSend = title.isNotBlank() && section != null,
+                canClear = title.isNotEmpty() || linked != null || section != listSection,
+                isSending = isSending,
+                error = error
+        ))
     }
 
     fun onTitleChanged(title: String) {
@@ -136,6 +141,13 @@ class NewTopicPresenter @Inject constructor(
     private fun onChanged() {
         error = null
         show()
+    }
+
+    /** The user has cleared the form: it is as one that has just been opened from its list, with no draft. */
+    fun onCleared() {
+        error = null
+        fill(null)
+        drafts.put(null)
     }
 
     fun onSendClicked(body: String) {

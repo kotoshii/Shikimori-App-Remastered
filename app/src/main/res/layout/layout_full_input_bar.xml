@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The bar of the comment input over the whole screen and in a form: the way back, the title, «Предпросмотр», send. Each
+<!-- The bar of the comment input over the whole screen and in a form: the way back, the title, «Очистить», «Предпросмотр», send. Each
      look says what the way back is (CommentInputViews) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -31,6 +31,16 @@
         android:text="@string/comment_input_title"
         android:textColor="?attr/colorOnPrimary"
         android:textSize="20sp" />
+
+    <ImageButton
+        android:id="@+id/clearButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/common_clear"
+        android:src="@drawable/ic_delete_outline"
+        app:tint="?attr/colorOnPrimary"
+        app:tintMode="src_in" />
 
     <ImageButton
         android:id="@+id/previewButton"

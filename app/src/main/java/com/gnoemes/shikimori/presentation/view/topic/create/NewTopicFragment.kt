@@ -135,6 +135,8 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
 
     override fun onFormSend(text: String) = getPresenter().onSendClicked(text)
 
+    override fun onFormCleared() = getPresenter().onCleared()
+
     override fun onFormLeave() = getPresenter().onBackPressed()
 
     ///////////////////////////////////////////////////////////////////////////
