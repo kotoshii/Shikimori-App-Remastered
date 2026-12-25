@@ -31,6 +31,10 @@
     <!--on «Информация» of the settings-->
     <string name="update_to_version">Обновить до %s</string>
     <string name="update_new_version">Доступна новая версия</string>
+    <string name="update_check">Проверить обновления</string>
+    <string name="update_checking">Проверяем…</string>
+    <string name="update_latest">Установлена последняя версия</string>
+    <string name="update_check_failed">Не удалось проверить обновления</string>
     <string name="main_exit_message">Для выхода из программы нажмите кнопку еще раз</string>
 
     <string name="common_rates">Списки</string>

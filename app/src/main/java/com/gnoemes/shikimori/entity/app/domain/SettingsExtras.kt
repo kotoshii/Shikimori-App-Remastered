@@ -48,8 +48,6 @@ object SettingsExtras {
     ////////////////////////////////////////////////////////////////////////
     // OTHER
     ////////////////////////////////////////////////////////////////////////
-    const val NEW_VERSION_AVAILABLE = "NEW_VERSION_AVAILABLE"
-
     //the latest release, kept so the changelog dialog and the download work without asking github
     //again - the settings badge can be tapped long after the check that set it
     const val NEW_VERSION_TAG = "NEW_VERSION_TAG"

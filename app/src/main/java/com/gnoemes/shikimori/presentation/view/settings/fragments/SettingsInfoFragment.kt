@@ -8,31 +8,44 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.fragment.app.Fragment
+import com.arellomobile.mvp.presenter.InjectPresenter
+import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.BuildConfig
 import com.gnoemes.shikimori.R
-import com.gnoemes.shikimori.data.repository.app.AppUpdateSource
 import com.gnoemes.shikimori.databinding.FragmentSettingsInfoBinding
 import com.gnoemes.shikimori.databinding.LayoutSettingsLinkBinding
+import com.gnoemes.shikimori.entity.app.domain.AppUpdate
 import com.gnoemes.shikimori.entity.app.domain.Constants
+import com.gnoemes.shikimori.entity.app.presentation.UpdateCheckState
+import com.gnoemes.shikimori.presentation.presenter.settings.SettingsInfoPresenter
+import com.gnoemes.shikimori.presentation.view.base.fragment.MvpFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.ViewBindings
+import com.gnoemes.shikimori.presentation.view.settings.SettingsInfoView
 import com.gnoemes.shikimori.presentation.view.settings.SettingsPage
 import com.gnoemes.shikimori.presentation.view.update.ChangelogDialog
+import com.gnoemes.shikimori.utils.installedVersion
 import com.gnoemes.shikimori.utils.navigation.startOutsideActivity
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.toUri
 import com.gnoemes.shikimori.utils.visibleIf
 import dagger.android.support.AndroidSupportInjection
 import javax.inject.Inject
+import javax.inject.Provider
 
 /**
- * «Информация»: the installed version, a newer one when the last check found it, where to write about the app. A plain
- * `Fragment`: the page is one layout, not rows.
+ * «Информация»: the installed version, the check for a newer one, where to write about the app. Not a page of
+ * preferences, as the others are: it is one layout, not rows.
  */
-class SettingsInfoFragment : Fragment(), SettingsPage {
+class SettingsInfoFragment : MvpFragment(), SettingsInfoView, SettingsPage {
 
     @Inject
-    lateinit var appUpdateSource: AppUpdateSource
+    lateinit var presenterProvider: Provider<SettingsInfoPresenter>
+
+    @InjectPresenter
+    lateinit var presenter: SettingsInfoPresenter
+
+    @ProvidePresenter
+    fun providePresenter(): SettingsInfoPresenter = presenterProvider.get()
 
     private val bindings = ViewBindings { view }
     private val binding by bindings.of(FragmentSettingsInfoBinding::bind)
@@ -58,7 +71,9 @@ class SettingsInfoFragment : Fragment(), SettingsPage {
 
         //the build number tells apart test builds of one version: every release build raises it
         binding.versionView.text = getString(R.string.settings_info_version,
-                BuildConfig.VERSION_NAME.replace(Regex("[^0-9.]"), ""), BuildConfig.VERSION_CODE)
+                installedVersion, BuildConfig.VERSION_CODE)
+
+        binding.checkButton.onClick { presenter.onCheckClicked() }
 
         binding.githubLink.setUp(R.drawable.ic_github, R.string.settings_info_github,
                 R.string.settings_info_github_summary, Constants.GITHUB_ISSUES_URL)
@@ -66,17 +81,27 @@ class SettingsInfoFragment : Fragment(), SettingsPage {
                 R.string.settings_info_forum_summary, Constants.FOUR_PDA_THEME_URL)
     }
 
-    override fun onStart() {
-        super.onStart()
-        showUpdate()
+    override fun showUpdateState(state: UpdateCheckState) {
+        val update = (state as? UpdateCheckState.Available)?.update
+        val isChecking = state == UpdateCheckState.Checking
+
+        binding.updateButton.visibleIf { update != null }
+        update?.let(::setUpUpdateButton)
+
+        binding.checkButton.visibleIf { update == null }
+        binding.checkButton.isEnabled = !isChecking
+        binding.checkButton.setText(if (isChecking) R.string.update_checking else R.string.update_check)
+
+        //an empty line keeps its height, so nothing under it moves
+        binding.updateLineView.text = when (state) {
+            is UpdateCheckState.Available -> getString(R.string.update_new_version)
+            UpdateCheckState.Latest -> getString(R.string.update_latest)
+            UpdateCheckState.Failed -> getString(R.string.update_check_failed)
+            UpdateCheckState.Unknown, UpdateCheckState.Checking -> ""
+        }
     }
 
-    private fun showUpdate() {
-        val update = appUpdateSource.getAvailableUpdate()
-
-        binding.updateBlock.visibleIf { update != null }
-        if (update == null) return
-
+    private fun setUpUpdateButton(update: AppUpdate) {
         binding.updateButton.text = getString(R.string.update_to_version, update.version)
         binding.updateButton.onClick { ChangelogDialog.newInstance(update).show(childFragmentManager, ChangelogDialog.TAG) }
     }

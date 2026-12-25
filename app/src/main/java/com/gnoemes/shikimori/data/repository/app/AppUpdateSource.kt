@@ -9,12 +9,19 @@ import io.reactivex.Completable
  */
 interface AppUpdateSource {
 
-    /** Asks github for the newest release and keeps it; does nothing when the check is off in settings. */
+    /**
+     * The check at the app's start: [checkNow], and a notification when it finds an update. Does nothing when
+     * the check at start is off in settings.
+     */
     fun check(): Completable
 
-    fun isUpdateAvailable(): Boolean
+    /** Asks github for the newest release and keeps it when it is newer than the installed one: [getAvailableUpdate]. */
+    fun checkNow(): Completable
 
-    /** The release the last check found, or null when it found none. */
+    /**
+     * The release the last check found, or null when there is none newer than the installed version - also when
+     * the one it found has been installed since.
+     */
     fun getAvailableUpdate(): AppUpdate?
 
     /**

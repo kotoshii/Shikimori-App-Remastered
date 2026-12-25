@@ -12,7 +12,6 @@ import com.gnoemes.shikimori.entity.app.data.GithubReleaseResponse
 import com.gnoemes.shikimori.entity.app.domain.AppUpdate
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.utils.compareVersions
-import com.gnoemes.shikimori.utils.putBoolean
 import com.gnoemes.shikimori.utils.putString
 import com.gnoemes.shikimori.utils.remove
 import io.reactivex.Completable
@@ -33,27 +32,26 @@ class AppUpdateSourceImpl @Inject constructor(
     //are, so an update found earlier is still reachable
     override fun check(): Completable = Completable.defer {
         if (!prefs.getBoolean(SettingsExtras.CHECK_UPDATES_ON_START, true)) Completable.complete()
-        else api.getLatestRelease().doOnSuccess { store(it) }.ignoreElement()
+        else checkNow().doOnComplete { announce() }
     }
 
-    override fun isUpdateAvailable(): Boolean = prefs.getBoolean(SettingsExtras.NEW_VERSION_AVAILABLE, false)
+    override fun checkNow(): Completable = api.getLatestRelease().doOnSuccess { store(it) }.ignoreElement()
 
+    //compared here, not when it is stored: the stored release may have been installed since the check
     override fun getAvailableUpdate(): AppUpdate? {
         val version = prefs.getString(SettingsExtras.NEW_VERSION_TAG, null)
 
-        return if (version.isNullOrBlank()) null
+        return if (version.isNullOrBlank() || !isNewer(version)) null
         else AppUpdate(version,
                 prefs.getString(SettingsExtras.NEW_VERSION_CHANGELOG, null),
                 prefs.getString(SettingsExtras.NEW_VERSION_APK_URL, null))
     }
 
+    private fun isNewer(version: String?): Boolean = compareVersions(version, BuildConfig.VERSION_NAME) > 0
+
     private fun store(release: GithubReleaseResponse) {
-        val hasUpdate = compareVersions(release.tag, BuildConfig.VERSION_NAME) > 0
-
-        prefs.putBoolean(SettingsExtras.NEW_VERSION_AVAILABLE, hasUpdate)
-
-        if (!hasUpdate) {
-            //nothing newer - drop what an earlier check left, or the badge would open a stale changelog
+        if (!isNewer(release.tag)) {
+            //nothing newer - drop what an earlier check left
             prefs.remove(SettingsExtras.NEW_VERSION_TAG)
             prefs.remove(SettingsExtras.NEW_VERSION_CHANGELOG)
             prefs.remove(SettingsExtras.NEW_VERSION_APK_URL)
@@ -68,9 +66,15 @@ class AppUpdateSourceImpl @Inject constructor(
         //the russian half of them
         prefs.putString(SettingsExtras.NEW_VERSION_CHANGELOG, release.localizedBody)
         prefs.putString(SettingsExtras.NEW_VERSION_APK_URL, release.apkUrl)
+    }
 
-        //this runs on an io thread and can outlive any screen, so the notification uses the app
-        noticeMissed = !AppUpdateService.notifyAvailable(context, version, release.apkUrl)
+    /**
+     * Posts the notification when there is an update. The check runs on an io thread and can outlive any screen, so
+     * the notification uses the app's context.
+     */
+    private fun announce() {
+        val update = getAvailableUpdate() ?: return
+        noticeMissed = !AppUpdateService.notifyAvailable(context, update.version, update.apkUrl)
     }
 
     //set on the check's io thread, read on the main one
@@ -80,7 +84,6 @@ class AppUpdateSourceImpl @Inject constructor(
     override fun notifyIfMissed() {
         if (!noticeMissed || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         noticeMissed = false
-        val update = getAvailableUpdate() ?: return
-        AppUpdateService.notifyAvailable(context, update.version, update.apkUrl)
+        announce()
     }
 }

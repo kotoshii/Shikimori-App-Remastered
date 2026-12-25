@@ -42,43 +42,57 @@ go under the rest and everything scrolls-->
             android:textSize="14sp"
             tools:text="Версия 0.10.6 (124)" />
 
-        <LinearLayout
-            android:id="@+id/updateBlock"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
+        <!--one of the two buttons shows: this one, or the next once a newer version is known. Drawn 40 dp high, 20 dp under
+        the version and 8 over the line below; the 4 dp insets make them 48 to tap-->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/checkButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:fontFamily="sans-serif-medium"
+            android:insetTop="4dp"
+            android:insetBottom="4dp"
+            android:letterSpacing="0"
+            android:minWidth="216dp"
+            android:text="@string/update_check"
+            android:textAllCaps="false"
+            android:textColor="@color/selector_accent_button_text_color"
+            android:textSize="14sp"
+            app:cornerRadius="4dp"
+            app:rippleColor="?attr/colorSecondaryTransparent"
+            app:strokeColor="@color/selector_accent_button_stroke_color"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/updateButton"
+            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:fontFamily="sans-serif-medium"
+            android:insetTop="4dp"
+            android:insetBottom="4dp"
+            android:letterSpacing="0"
+            android:minWidth="216dp"
+            android:textAllCaps="false"
+            android:textColor="?attr/colorOnSecondary"
+            android:textSize="14sp"
             android:visibility="gone"
-            tools:visibility="visible">
+            app:backgroundTint="?attr/colorSecondary"
+            app:cornerRadius="4dp"
+            tools:text="Обновить до 0.10.7" />
 
-            <!--drawn 40 dp high, 20 dp under the version and 8 over the line below; the 4 dp insets make it 48 to tap-->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/updateButton"
-                style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginTop="16dp"
-                android:fontFamily="sans-serif-medium"
-                android:insetTop="4dp"
-                android:insetBottom="4dp"
-                android:letterSpacing="0"
-                android:minWidth="216dp"
-                android:textAllCaps="false"
-                android:textColor="?attr/colorOnSecondary"
-                android:textSize="14sp"
-                app:backgroundTint="?attr/colorSecondary"
-                app:cornerRadius="4dp"
-                tools:text="Обновить до 0.10.7" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/update_new_version"
-                android:textColor="?attr/colorOnPrimarySecondary"
-                android:textSize="13sp" />
-
-        </LinearLayout>
+        <!--what the check found; empty until there is one-->
+        <TextView
+            android:id="@+id/updateLineView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_horizontal"
+            android:textColor="?attr/colorOnPrimarySecondary"
+            android:textSize="13sp"
+            tools:text="@string/update_latest" />
 
         <Space
             android:layout_width="match_parent"

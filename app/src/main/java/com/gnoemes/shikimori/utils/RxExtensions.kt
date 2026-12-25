@@ -10,6 +10,7 @@ import io.reactivex.Scheduler
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
+import java.util.concurrent.TimeUnit
 
 fun Completable.applyCompleteSchedulers(scheduler: Scheduler = Schedulers.io()): Completable {
     return compose {
@@ -61,6 +62,14 @@ inline fun <reified T> Maybe<T>.applyErrorHandlerAndSchedulers(scheduler: Schedu
     return compose { it.onErrorResumeNext(ErrorProcessing<T>()::getMaybeErrors) }
             .compose { it.subscribeOn(scheduler).observeOn(AndroidSchedulers.mainThread()) }
 }
+
+/**
+ * The answer, not sooner than [millis] after the start: for a loading look that must be seen also when a request ends at
+ * once. An error is not held back, so it is made an answer first.
+ */
+//the timer goes first: a request blocks its thread until it ends, and a timer after it would only start then
+fun <T> Single<T>.atLeast(millis: Long): Single<T> =
+        Single.timer(millis, TimeUnit.MILLISECONDS).zipWith(this, { _, answer -> answer })
 
 /**
  * A 403 on a user's list or history: its owner's «Могут видеть мой список» hides it from the viewer,

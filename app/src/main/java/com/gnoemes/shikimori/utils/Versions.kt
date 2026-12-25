@@ -1,5 +1,11 @@
 package com.gnoemes.shikimori.utils
 
+import com.gnoemes.shikimori.BuildConfig
+
+/** The installed version as the user knows it: without the `-SNAPSHOT` of a debug build. */
+val installedVersion: String
+    get() = BuildConfig.VERSION_NAME.substringBefore('-')
+
 /**
  * Compares dotted version strings without caring how many parts each side has, so `0.8.8` and
  * `0.8.8.0` count as the same version. That keeps the update check working across the switch from
