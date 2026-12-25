@@ -39,6 +39,7 @@ class TopicAdapter(
         imageLoader: ImageLoader,
         navigationCallback: (Type, Long) -> Unit,
         textListener: RichTextListener,
+        onEdit: () -> Unit,
         onEditOnSite: () -> Unit,
         onDelete: () -> Unit,
         onOpenSite: () -> Unit,
@@ -76,7 +77,7 @@ class TopicAdapter(
             addDelegate(LayoutRowAdapterDelegate(TopicSkeletonRow, R.layout.item_topic_skeleton))
             addDelegate(TopicAuthorAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(TopicTagsAdapterDelegate())
-            addDelegate(TopicOwnAdapterDelegate(onEditOnSite, onDelete))
+            addDelegate(TopicOwnAdapterDelegate(onEdit, onEditOnSite, onDelete))
             addDelegate(TopicTitleAdapterDelegate())
             addDelegate(TopicLinkedAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(LayoutRowAdapterDelegate(TopicLinkedSkeletonRow, R.layout.item_topic_linked_skeleton))

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.annotation.StringRes
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.data.local.topic.WrittenTopics
 import com.gnoemes.shikimori.domain.anime.AnimeInteractor
 import com.gnoemes.shikimori.domain.club.ClubInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
@@ -71,6 +72,7 @@ import com.gnoemes.shikimori.presentation.presenter.common.paginator.ViewControl
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.CommentViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.canDeleteTopic
+import com.gnoemes.shikimori.presentation.presenter.topic.converter.canEditTopic
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.pageClub
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.topicEditPage
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
@@ -106,7 +108,8 @@ class TopicPresenter @Inject constructor(
         private val reportInteractor: ReportInteractor,
         private val reviewInteractor: ReviewInteractor,
         private val animeInteractor: AnimeInteractor,
-        private val mangaInteractor: MangaInteractor
+        private val mangaInteractor: MangaInteractor,
+        private val writtenTopics: WrittenTopics
 ) : BaseNetworkPresenter<TopicView>(), ViewController<CommentViewModel> {
 
     lateinit var data: TopicNavigationData
@@ -116,6 +119,9 @@ class TopicPresenter @Inject constructor(
 
     //the user the page was loaded for, null for a guest: what they may do with the comments comes with them
     private var loadedFor: Long? = null
+
+    //the user's changes of the topic in its form when it was last asked for: another number since means one more
+    private var loadedChanges = 0
 
     private lateinit var topic: Topic
     //the post, read: the page shows nothing until it is here, so the post owns the screen
@@ -218,9 +224,10 @@ class TopicPresenter @Inject constructor(
         paginator = PageOffsetPaginator(pages::load, this).apply { refresh() }
     }
 
-    //the user signed in or out on a screen in another tab
+    //the user signed in or out on a screen in another tab, or has changed the topic in the form that was over this page
     override fun onViewReattached() {
         if (loadedFor != userInteractor.getSignedInUserId()) initData()
+        else if (loadedChanges != writtenTopics.changes(id)) onRefresh()
         else if (hasLeftForCard) reloadCard()
     }
 
@@ -280,11 +287,13 @@ class TopicPresenter @Inject constructor(
     }
 
     //reading a long post's HTML takes a while, so it runs off the main thread
-    private fun getTopic(): Single<Pair<Topic, TopicViewModel>> =
-            interactor.getDetails(id)
-                    .observeOn(Schedulers.computation())
-                    .map { it to converter.convertTopic(it, data.title) }
-                    .observeOn(AndroidSchedulers.mainThread())
+    private fun getTopic(): Single<Pair<Topic, TopicViewModel>> {
+        loadedChanges = writtenTopics.changes(id)
+        return interactor.getDetails(id)
+                .observeOn(Schedulers.computation())
+                .map { it to converter.convertTopic(it, data.title) }
+                .observeOn(AndroidSchedulers.mainThread())
+    }
 
     //all but the rows
     private fun showTopic(loaded: Topic, item: TopicViewModel) {
@@ -353,7 +362,7 @@ class TopicPresenter @Inject constructor(
             clubInteractor.getAccess(id).subscribe({
                 club = it
                 onClubAnswered()
-                //its admin may delete the topic
+                //its admin may change and delete the topic
                 if (it.isAdmin) showRows()
             }, {
                 Log.e(TAG, "what the club $id lets the user do: $it")
@@ -659,10 +668,14 @@ class TopicPresenter @Inject constructor(
 
     private fun ownRow(): TopicOwnRow? {
         val userId = userInteractor.getSignedInUserId() ?: return null
+        val isClubAdmin = club?.isAdmin == true
+        val canEdit = canEditTopic(topic, userId, isClubAdmin)
         val canEditOnSite = topic.user.id == userId && topicEditPage(topic) != null
-        val canDelete = canDeleteTopic(topic, userId, club?.isAdmin == true)
-        return if (canEditOnSite || canDelete) TopicOwnRow(canEditOnSite, canDelete, isTopicBeingDeleted) else null
+        val canDelete = canDeleteTopic(topic, userId, isClubAdmin)
+        return if (canEdit || canEditOnSite || canDelete) TopicOwnRow(canEdit, canEditOnSite, canDelete, isTopicBeingDeleted) else null
     }
+
+    fun onEditClicked() = router.navigateTo(Screens.EDIT_TOPIC, id)
 
     fun onEditOnSiteClicked() = onOpenWeb(topicEditPage(topic))
 

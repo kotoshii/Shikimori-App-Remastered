@@ -481,6 +481,7 @@
     <string name="topic_unignored">Топик снова в списках</string>
     <string name="topic_ignored_failed">Не удалось загрузить список игнорируемых топиков.</string>
     <!--the buttons of its author (P15-T5)-->
+    <string name="topic_change">Изменить</string>
     <string name="topic_edit_on_site">Изменить на сайте</string>
     <string name="topic_delete_title">Удалить топик?</string>
     <string name="topic_deleted">Топик удалён</string>

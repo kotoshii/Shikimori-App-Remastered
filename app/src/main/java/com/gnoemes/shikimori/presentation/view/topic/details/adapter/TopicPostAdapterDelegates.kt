@@ -150,8 +150,9 @@ class TopicPostEndAdapterDelegate : AbsListItemAdapterDelegate<TopicPostEndRow, 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view)
 }
 
-/** «Изменить на сайте», «Удалить»; the second takes no tap while the topic is being deleted. */
+/** «Изменить» or «Изменить на сайте», «Удалить»; what is done in the app takes no tap while the topic is being deleted. */
 class TopicOwnAdapterDelegate(
+        private val onEdit: () -> Unit,
         private val onEditOnSite: () -> Unit,
         private val onDelete: () -> Unit
 ) : AbsListItemAdapterDelegate<TopicOwnRow, Any, TopicOwnAdapterDelegate.ViewHolder>() {
@@ -167,12 +168,15 @@ class TopicOwnAdapterDelegate(
         private val binding = ItemTopicOwnBinding.bind(view)
 
         init {
+            binding.editView.onClick { onEdit() }
             binding.editOnSiteView.onSiteClick(onEditOnSite)
             binding.deleteView.setTone(view.context.colorAttr(R.attr.colorError))
             binding.deleteView.onClick { onDelete() }
         }
 
         fun bind(item: TopicOwnRow) {
+            binding.editView.visibleIf { item.canEdit }
+            binding.editView.setUsable(!item.isBeingDeleted)
             binding.editOnSiteView.visibleIf { item.canEditOnSite }
             binding.deleteView.visibleIf { item.canDelete }
             binding.deleteView.setUsable(!item.isBeingDeleted)

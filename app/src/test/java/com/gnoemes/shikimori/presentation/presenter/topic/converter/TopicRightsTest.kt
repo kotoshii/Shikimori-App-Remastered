@@ -60,6 +60,22 @@ class TopicRightsTest {
     }
 
     @Test
+    fun `the author changes a topic in the app, and in a club its admin too`() {
+        assertTrue(canEditTopic(topic(TopicType.DEFAULT), AUTHOR, isClubAdmin = false))
+        assertFalse(canEditTopic(topic(TopicType.DEFAULT), OTHER, isClubAdmin = true))
+        assertTrue(canEditTopic(topic(TopicType.CLUB_USER), AUTHOR, isClubAdmin = false))
+        assertTrue(canEditTopic(topic(TopicType.CLUB_USER), OTHER, isClubAdmin = true))
+        assertFalse(canEditTopic(topic(TopicType.CLUB_USER), OTHER, isClubAdmin = false))
+    }
+
+    @Test
+    fun `no topic is changed both in the app and on the site`() {
+        for (type in TopicType.values()) {
+            assertFalse(type.name, canEditTopic(topic(type), AUTHOR, isClubAdmin = true) && topicEditPage(topic(type)) != null)
+        }
+    }
+
+    @Test
     fun `each kind is changed on its own page`() {
         assertEquals("https://shikimori.io/forum/topics/654411/edit", topicEditPage(topic(TopicType.NEWS)))
         assertEquals("https://shikimori.io/collections/7674/edit", topicEditPage(topic(TopicType.COLLECTION, linkedId = 7674)))
