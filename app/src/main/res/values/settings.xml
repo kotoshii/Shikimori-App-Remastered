@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_general">Приложение</string>
-    <string name="settings_general_summary">Списки, контент</string>
+    <string name="settings_app">Приложение</string>
+    <string name="settings_app_summary">Папка загрузки, резервная копия, обновления</string>
+    <string name="settings_content">Контент</string>
+    <string name="settings_content_summary">Русские названия, 18+</string>
+    <string name="settings_lists">Списки</string>
+    <string name="settings_lists_summary">Автоматические отметки, смахивание</string>
     <string name="settings_player">Плеер</string>
     <string name="settings_theme">Оформление</string>
-    <string name="settings_theme_summary">Темы, ночной режим</string>
+    <string name="settings_theme_summary">Тема, ночная тема, акцентный цвет</string>
 
-    <string name="settings_content">Контент</string>
     <string name="settings_content_naming_title">Русские названия</string>
     <string name="settings_content_naming_key" translatable="false">IS_ROMADZI_NAMING</string>
-    <string name="settings_content_naming_summary_on">Сейчас названия и имена на русском</string>
-    <string name="settings_content_naming_summary_off">Сейчас названия и имена на ромадзи</string>
+    <string name="settings_content_naming_summary_on">Названия и имена на русском</string>
+    <string name="settings_content_naming_summary_off">Названия и имена на ромадзи</string>
 
     <string name="settings_content_allow_r18_title">Показывать 18+ контент</string>
     <string name="settings_content_allow_r18_key" translatable="false">ALLOW_R18_CONTENT</string>
@@ -18,19 +21,24 @@
 
     <string name="settings_content_download_folder_title">Папка загрузки</string>
     <string name="settings_content_download_folder_key" translatable="false">DOWNLOAD_FOLDER</string>
-    <string name="settings_content_download_folder_summary">Приложение создаст в выбранном месте папку Shikigami и будет сохранять туда эпизоды и скриншоты</string>
-    <string name="settings_content_download_folder_hint">Эпизоды и скриншоты сохраняются в эту папку</string>
+    <string name="settings_content_download_folder_summary">Не выбрана. Приложение создаст в ней папку Shikigami для эпизодов и скриншотов</string>
+    <string name="settings_content_download_folder_hint">Сюда сохраняются эпизоды, скриншоты и резервная копия</string>
 
-    <string name="settings_statuses">Списки</string>
-    <string name="settings_statuses_auto_increment_title">Автоматический подсчет</string>
+    <!--under a greyed out row: a guest cannot use it-->
+    <string name="settings_guest">Войдите в аккаунт Shikimori, чтобы включить</string>
+
+    <string name="settings_lists_progress">Прогресс</string>
+    <string name="settings_lists_swipe">Смахивание в списке</string>
+    <string name="settings_statuses_auto_increment_title">Отмечать серии автоматически</string>
     <string name="settings_statuses_auto_increment_key" translatable="false">IS_AUTO_INCREMENT</string>
-    <string name="settings_statuses_auto_increment_summary_off">Прогресс редактируется вручную</string>
-    <string name="settings_statuses_auto_increment_summary_on">Прогресс отмечается автоматически</string>
+    <string name="settings_statuses_auto_increment_summary_off">Серии отмечаются вручную</string>
+    <string name="settings_statuses_auto_increment_summary_on">Серия отмечается в списке, как только вы её открыли</string>
 
-    <string name="settings_statuses_auto_status_title">Автоматическое добавление</string>
+    <string name="settings_statuses_auto_status_title">Добавлять новые аниме в список</string>
     <string name="settings_statuses_auto_status_key" translatable="false">IS_AUTO_STATUS</string>
-    <string name="settings_statuses_auto_status_summary_on">Тайтлы попадают в список при появлении прогресса</string>
-    <string name="settings_statuses_auto_status_summary_off">Добавление тайтлов в список происходит вручную</string>
+    <string name="settings_statuses_auto_status_summary_on">Откройте первую серию, и аниме появится в списке «Смотрю»</string>
+    <string name="settings_statuses_auto_status_summary_off">Аниме добавляются в список вручную</string>
+    <string name="settings_statuses_auto_status_manual">Недоступно, пока серии отмечаются вручную</string>
 
     <string name="settings_anime">Аниме</string>
     <string name="settings_authors">Список авторов</string>
@@ -109,9 +117,13 @@
     <string name="settings_theme_night_mode_schedule_start_title">Начало</string>
     <string name="settings_theme_night_mode_schedule_end_title">Конец</string>
 
-    <string name="settings_about_send_title">Обратная связь</string>
-
-    <string name="settings_about_forum_title">Форум на 4PDA</string>
+    <string name="settings_info">Информация</string>
+    <string name="settings_info_summary">Версия, обратная связь</string>
+    <string name="settings_info_version">Версия %1$s (%2$d)</string>
+    <string name="settings_info_github">GitHub</string>
+    <string name="settings_info_github_summary">Ошибки и идеи</string>
+    <string name="settings_info_forum">4PDA</string>
+    <string name="settings_info_forum_summary">Тема на форуме</string>
 
     <string name="settings_player_gestures_zoom_type_title">Пропорциональный ресайз видео</string>
     <string name="settings_player_gestures_zoom_type_key" translatable="false">PLAYER_ZOOM_TYPE</string>
@@ -129,15 +141,14 @@
     <string name="settings_general_rate_swipe_to_right_title">Смахивание вправо</string>
     <string name="settings_general_rate_swipe_to_right_key">RATE_SWIPE_TO_RIGHT_ACTION</string>
 
-    <string name="settings_system_options">Программные опции</string>
-
     <string name="settings_system_check_updates_title">Проверять обновления при запуске</string>
     <string name="settings_system_check_updates_key" translatable="false">CHECK_UPDATES_ON_START</string>
     <string name="settings_system_check_updates_summary_on">Приложение сообщит о новой версии на GitHub</string>
     <string name="settings_system_check_updates_summary_off">Проверка выключена, обновляться придётся вручную</string>
 
     <string name="settings_backup">BACKUP_SETTINGS</string>
-    <string name="settings_backup_title">Бэкап настроек</string>
+    <string name="settings_backup_title">Резервная копия настроек</string>
+    <string name="settings_backup_summary">Сохранить настройки в файл или восстановить из него</string>
 
     <string name="settings_anime_365_key">ANIME_365</string>
     <string name="settings_anime_365_title">Вход в Anime 365</string>

@@ -2,32 +2,42 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <Preference
-        android:icon="@drawable/icon_app_setting"
-        android:key="general_fragment"
-        android:layout="@layout/layout_preference"
-        android:summary="@string/settings_general_summary"
-        android:title="@string/settings_general"
-        app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsGeneralFragment" />
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingPagePreference
+        android:icon="@drawable/ic_app_setting"
+        android:summary="@string/settings_app_summary"
+        android:title="@string/settings_app"
+        app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsAppFragment" />
 
-    <Preference
-        android:icon="@drawable/icon_anime_setting"
-        android:key="anime_fragment"
-        android:layout="@layout/layout_preference"
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingPagePreference
+        android:icon="@drawable/ic_collection"
+        android:summary="@string/settings_content_summary"
+        android:title="@string/settings_content"
+        app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsContentFragment" />
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingPagePreference
+        android:icon="@drawable/ic_bookmark"
+        android:summary="@string/settings_lists_summary"
+        android:title="@string/settings_lists"
+        app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsListsFragment" />
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingPagePreference
+        android:icon="@drawable/ic_tv"
         android:summary="@string/settings_anime_summary"
         android:title="@string/settings_anime"
         app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsAnimeFragment" />
 
-    <Preference
-        android:icon="@drawable/icon_theme_setting"
-        android:key="theme_fragment"
-        android:layout="@layout/layout_preference"
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingPagePreference
+        android:icon="@drawable/ic_theme"
         android:summary="@string/settings_theme_summary"
         android:title="@string/settings_theme"
         app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsThemeFragment" />
 
-    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.AppGroupPreference
-        android:key="info_group"
-        app:iconSpaceReserved="false" />
+    <!--its line and its dot say when there is an update: SettingsFragment-->
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingPagePreference
+        android:icon="@drawable/ic_info"
+        android:key="info_page"
+        android:summary="@string/settings_info_summary"
+        android:title="@string/settings_info"
+        app:fragment="com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsInfoFragment" />
 
 </PreferenceScreen>

@@ -36,18 +36,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="16sp"
-            tools:text="@string/settings_general" />
+            tools:text="@string/settings_app" />
 
         <TextView
             android:id="@android:id/summary"
             style="@style/SettingSummaryStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="@string/settings_general_summary" />
+            tools:text="@string/settings_app_summary" />
 
     </LinearLayout>
 
-    <!--the row's widgetLayout goes here: the switch, the ›. Hidden by the library when the row has none-->
+    <!--the dot goes here (SettingPagePreference.showDot). Hidden by the library when the row has none-->
     <LinearLayout
         android:id="@android:id/widget_frame"
         android:layout_width="wrap_content"

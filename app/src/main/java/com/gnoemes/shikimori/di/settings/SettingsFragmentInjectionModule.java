@@ -2,16 +2,19 @@ package com.gnoemes.shikimori.di.settings;
 
 import com.gnoemes.shikimori.presentation.view.settings.fragments.BackupDialog;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsAnimeFragment;
+import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsAppFragment;
+import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsContentFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsFragment;
-import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsGeneralFragment;
+import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsInfoFragment;
+import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsListsFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsThemeFragment;
 
 import dagger.Module;
 import dagger.android.ContributesAndroidInjector;
 
 /**
- * The settings pages, each injected in {@code BaseSettingsFragment.onAttach}: every page that
- * extends it must be listed here, or opening it fails. The backup dialog injects itself.
+ * The settings pages, injected in {@code BaseSettingsFragment.onAttach}: every page that extends it
+ * must be listed here, or opening it fails. «Информация» and the backup dialog inject themselves.
  */
 @Module
 public interface SettingsFragmentInjectionModule {
@@ -20,13 +23,22 @@ public interface SettingsFragmentInjectionModule {
     SettingsFragment settingsFragmentInjector();
 
     @ContributesAndroidInjector
-    SettingsGeneralFragment settingsGeneralFragmentInjector();
+    SettingsAppFragment settingsAppFragmentInjector();
+
+    @ContributesAndroidInjector
+    SettingsContentFragment settingsContentFragmentInjector();
+
+    @ContributesAndroidInjector
+    SettingsListsFragment settingsListsFragmentInjector();
 
     @ContributesAndroidInjector
     SettingsAnimeFragment settingsAnimeFragmentInjector();
 
     @ContributesAndroidInjector
     SettingsThemeFragment settingsThemeFragmentInjector();
+
+    @ContributesAndroidInjector
+    SettingsInfoFragment settingsInfoFragmentInjector();
 
     @ContributesAndroidInjector
     BackupDialog backupDialogInjector();

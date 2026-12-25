@@ -34,9 +34,9 @@ fun FragmentActivity.askStoragePermission(onAccepted: () -> Unit) {
 
 /**
  * Picks the download folder and saves it, opening on the one set before while it can still be written
- * to. [onChosen] runs once a folder is saved; [onPositive], when given, on «OK», picked or not.
+ * to. [onPositive], when given, runs on «OK», picked or not.
  */
-fun Context.chooseDownloadFolder(onChosen: () -> Unit = {}, onPositive: (() -> Unit)? = null) {
+fun Context.chooseDownloadFolder(onPositive: (() -> Unit)? = null) {
     val prefs = getDefaultSharedPreferences()
     val path = prefs.getString(SettingsExtras.DOWNLOAD_FOLDER, "").orEmpty()
     val initialDirectory = try {
@@ -53,7 +53,6 @@ fun Context.chooseDownloadFolder(onChosen: () -> Unit = {}, onPositive: (() -> U
                 folderCreationLabel = R.string.download_new_folder)
         { _, file ->
             prefs.putString(SettingsExtras.DOWNLOAD_FOLDER, file.absolutePath)
-            onChosen()
         }
         if (onPositive != null) positiveButton { onPositive() }
     }

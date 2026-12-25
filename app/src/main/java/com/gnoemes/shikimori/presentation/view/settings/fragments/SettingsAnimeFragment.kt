@@ -25,6 +25,9 @@ class SettingsAnimeFragment : BaseSettingsFragment() {
     @Inject
     lateinit var anime365TokenSource: Anime365TokenSource
 
+    override val title: Int
+        get() = R.string.settings_anime
+
     private val notSelected by lazy { context!!.getString(R.string.filter_not_selected) }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {

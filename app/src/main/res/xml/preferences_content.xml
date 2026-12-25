@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+        android:defaultValue="true"
+        android:key="@string/settings_content_naming_key"
+        android:summaryOff="@string/settings_content_naming_summary_off"
+        android:summaryOn="@string/settings_content_naming_summary_on"
+        android:title="@string/settings_content_naming_title" />
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+        android:defaultValue="false"
+        android:key="@string/settings_content_allow_r18_key"
+        android:summary="@string/settings_content_allow_r18_summary"
+        android:title="@string/settings_content_allow_r18_title" />
+
+</PreferenceScreen>

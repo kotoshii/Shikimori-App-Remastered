@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the dot of a row on the settings' first page: its page has something new. The row's line says what-->
+<View xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="8dp"
+    android:layout_height="8dp"
+    android:background="@drawable/bg_setting_dot" />

@@ -2,7 +2,7 @@
 <!--a row of the settings pages: its name, what it does on the line under it, a switch or a › at the end. The look is
 layout_switch_row's, the sheets' row, by the same two text styles. Two layouts, since the preference library finds the
 views by Android's own ids-->
-<com.gnoemes.shikimori.utils.widgets.UniqueStateLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -15,12 +15,6 @@ views by Android's own ids-->
     android:paddingRight="16dp"
     android:paddingBottom="8dp">
 
-    <ImageView
-        android:id="@android:id/icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginRight="16dp" />
-
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -32,14 +26,14 @@ views by Android's own ids-->
             style="@style/SettingNameStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="@string/settings_general" />
+            tools:text="@string/settings_backup_title" />
 
         <TextView
             android:id="@android:id/summary"
             style="@style/SettingSummaryStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="@string/settings_general_summary" />
+            tools:text="@string/settings_backup_summary" />
 
     </LinearLayout>
 
@@ -52,4 +46,4 @@ views by Android's own ids-->
         android:gravity="center_vertical"
         android:orientation="vertical" />
 
-</com.gnoemes.shikimori.utils.widgets.UniqueStateLinearLayout>
+</LinearLayout>

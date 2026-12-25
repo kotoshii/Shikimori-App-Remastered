@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference
+        android:title="@string/settings_lists_progress">
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="true"
+            android:key="@string/settings_statuses_auto_increment_key"
+            android:summaryOff="@string/settings_statuses_auto_increment_summary_off"
+            android:summaryOn="@string/settings_statuses_auto_increment_summary_on"
+            android:title="@string/settings_statuses_auto_increment_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="true"
+            android:key="@string/settings_statuses_auto_status_key"
+            android:summaryOff="@string/settings_statuses_auto_status_summary_off"
+            android:summaryOn="@string/settings_statuses_auto_status_summary_on"
+            android:title="@string/settings_statuses_auto_status_title" />
+
+    </com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference>
+
+    <!--their lines, what each swipe does, come from SettingsListsFragment-->
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference
+        android:title="@string/settings_lists_swipe">
+
+        <Preference
+            android:key="@string/settings_general_rate_swipe_to_left_key"
+            android:title="@string/settings_general_rate_swipe_to_left_title" />
+
+        <Preference
+            android:key="@string/settings_general_rate_swipe_to_right_key"
+            android:title="@string/settings_general_rate_swipe_to_right_title" />
+
+    </com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference>
+
+</PreferenceScreen>
