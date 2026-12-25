@@ -359,6 +359,52 @@
         <item name="android:textSize">14sp</item>
     </style>
 
+    <!--every switch of the app, as the themes' switchStyle. In the three app themes only: the player's theme has no
+    colours for a switch that is off, and a colour list with a missing colour crashes. A switch that cannot be used is
+    faded as a whole (View.setUsable), not by its colours: the track would show through a see-through knob-->
+    <style name="SwitchStyle" parent="Widget.MaterialComponents.CompoundButton.Switch">
+        <item name="thumbTint">@color/selector_switch_thumb_color</item>
+        <item name="trackTint">@color/selector_switch_track_color</item>
+    </style>
+
+    <!--a settings row's name and the line under it, on the settings pages (layout_preference) and in the sheets
+    (layout_switch_row)-->
+    <style name="SettingNameStyle">
+        <item name="android:textColor">@color/selector_setting_name_color</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="SettingSummaryStyle">
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!--the settings pages: each kind of row gets its layout here, not in the pages' xml. The library lays this over the
+    whole activity's theme, and its own version turns a scrollbar on in every view there, dialogs included-->
+    <style name="SettingsPreferenceTheme" parent="PreferenceThemeOverlay">
+        <item name="android:scrollbars">none</item>
+        <item name="preferenceStyle">@style/SettingPreferenceStyle</item>
+        <item name="switchPreferenceCompatStyle">@style/SettingSwitchPreferenceStyle</item>
+        <item name="preferenceCategoryStyle">@style/SettingSectionPreferenceStyle</item>
+    </style>
+
+    <style name="SettingPreferenceStyle" parent="Preference.Material">
+        <item name="android:layout">@layout/layout_preference</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="SettingSwitchPreferenceStyle" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/layout_preference</item>
+        <item name="android:widgetLayout">@layout/layout_preference_switch</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="SettingSectionPreferenceStyle" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/layout_preference_section</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
     <!--a row of «Отображение»: its name, the switch at the end-->
     <style name="CatalogSettingsSwitchStyle" parent="Widget.MaterialComponents.CompoundButton.Switch">
         <item name="android:layout_width">match_parent</item>
@@ -586,25 +632,6 @@
     <style name="TextInputThemeOverlay" parent="ThemeOverlay.MaterialComponents.TextInputEditText.FilledBox">
         <item name="colorPrimary">?attr/colorSecondary</item>
         <item name="colorSurface">@android:color/transparent</item>
-    </style>
-
-    <!--
-        Replaces the material-dialogs style of the same name to add scrollbars="none". The first
-        three items are copied from the library and have to stay in step with it.
-
-        Without this a dialog title flashes a grey bar over its last letter for a moment as the
-        dialog opens. Two things have to line up for it. androidx.preference puts
-        android:scrollbars=vertical into the activity's own theme - PreferenceFragmentCompat.onCreate
-        calls getTheme().applyStyle(PreferenceThemeOverlay) - so every view inflated from a settings
-        screen, dialogs included, has a vertical scrollbar enabled. And DialogTitleLayout lays the
-        title out at 2 * (measuredHeight / 2), so an odd measured height leaves the view one pixel
-        shorter than its text. The title then reports itself as scrollable and draws a thumb.
-    -->
-    <style name="MD_Dialog_Title_Text">
-        <item name="android:textColor">?android:textColorPrimary</item>
-        <item name="android:textSize">@dimen/md_title_textsize</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:scrollbars">none</item>
     </style>
 
 </resources>

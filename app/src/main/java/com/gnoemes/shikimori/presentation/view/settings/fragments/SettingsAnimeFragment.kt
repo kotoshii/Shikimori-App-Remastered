@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.text.InputType
 import androidx.annotation.StringRes
 import androidx.preference.Preference
-import androidx.preference.SwitchPreference
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.WhichButton
 import com.afollestad.materialdialogs.actions.setActionButtonEnabled
@@ -17,6 +16,7 @@ import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.entity.series.domain.PlayerType
 import com.gnoemes.shikimori.entity.series.domain.TranslationType
 import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
+import com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
 import com.gnoemes.shikimori.utils.*
 import javax.inject.Inject
 
@@ -65,7 +65,7 @@ class SettingsAnimeFragment : BaseSettingsFragment() {
             preference(SettingsExtras.PLAYER_IS_AUTO_PIP)?.isVisible = false
         }
 
-        (preference(R.string.settings_anime_365_key) as? SwitchPreference)?.apply {
+        (preference(R.string.settings_anime_365_key) as? SettingSwitchPreference)?.apply {
             val token = anime365TokenSource.getToken()
 
             prefs().putBoolean(key, !token.isNullOrBlank())
@@ -90,7 +90,7 @@ class SettingsAnimeFragment : BaseSettingsFragment() {
     override fun onStart() {
         super.onStart()
 
-        (preference(R.string.settings_anime_365_key) as? SwitchPreference)?.apply {
+        (preference(R.string.settings_anime_365_key) as? SettingSwitchPreference)?.apply {
             val token = anime365TokenSource.getToken()
 
             prefs().putBoolean(key, !token.isNullOrBlank())

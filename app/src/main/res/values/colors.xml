@@ -33,6 +33,8 @@
     <color name="default_colorOpinionNeutral">#3d7f91</color>
     <color name="default_colorOpinionNegative">#d63b42</color>
     <color name="default_colorVoteDown">#d11414</color>
+    <color name="default_colorSwitchTrackOff">#61000000</color>
+    <color name="default_colorSwitchThumbOff">#fafafa</color>
 
     <color name="dark_colorPrimary">#2a2a2a</color>
     <color name="dark_colorPrimaryVariant">#99ffffff</color>
@@ -65,6 +67,8 @@
     <color name="dark_colorOpinionNeutral">#7fbccc</color>
     <color name="dark_colorOpinionNegative">#ff7b80</color>
     <color name="dark_colorVoteDown">#ef5350</color>
+    <color name="dark_colorSwitchTrackOff">#4dffffff</color>
+    <color name="dark_colorSwitchThumbOff">#bdbdbd</color>
 
     <color name="amoled_colorPrimary">#000000</color>
     <color name="amoled_colorPrimaryVariant">#99FFFFFF</color>

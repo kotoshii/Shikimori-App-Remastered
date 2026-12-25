@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a settings row's name: faint while the row cannot be used. The line under it says why, so it keeps its colour -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorOnPrimaryFaint" android:state_enabled="false" />
+    <item android:color="?attr/colorOnSurface" />
+</selector>
