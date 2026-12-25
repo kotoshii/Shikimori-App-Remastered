@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.series
 
 import android.content.ClipData
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -41,6 +42,7 @@ import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.navigation.RouteHolder
 import com.gnoemes.shikimori.utils.navigation.startOutsideActivity
+import com.gnoemes.shikimori.utils.navigation.startOutsideActivityForResult
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
 import dagger.android.AndroidInjector
 import dagger.android.DispatchingAndroidInjector
@@ -78,6 +80,7 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
         fun newInstance(data: SeriesNavigationData) = SeriesFragment().withArgs { putParcelable(SERIES_NAVIGATION_DATA, data) }
         private const val SERIES_NAVIGATION_DATA = "SERIES_NAVIGATION_DATA"
         private const val SERIES_STATE = "SERIES_STATE"
+        private const val FOLDER_REQUEST = 1
     }
 
     //read before the presenter is made, which happens inside super.onCreate. After a rotation Moxy
@@ -386,7 +389,16 @@ class SeriesFragment : BaseFragment<SeriesPresenter, SeriesView>(),
 
     override fun checkPermissions() = activity!!.askStoragePermission { getPresenter().onStoragePermissionsAccepted() }
 
-    override fun showFolderChooserDialog() = context!!.chooseDownloadFolder(onPositive = { getPresenter().onStoragePermissionsAccepted() })
+    override fun showFolderChooserDialog() = requireContext().askDownloadFolder(
+            onSaved = { getPresenter().onStoragePermissionsAccepted() },
+            onOther = { startOutsideActivityForResult(requireContext().downloadFolderPicker(), FOLDER_REQUEST) })
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == FOLDER_REQUEST && requireContext().saveDownloadFolder(resultCode, data)) {
+            getPresenter().onStoragePermissionsAccepted()
+        }
+    }
 
     //opened here, not through the router: only here is it known whether an app took it
     override fun openExternalPlayer(video: TranslationVideo, data: ExternalPlayerData) {

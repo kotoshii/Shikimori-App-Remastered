@@ -74,6 +74,11 @@
         <item name="colorSecondary">@color/default_colorSecondary</item>
         <item name="android:colorBackground">@android:color/transparent</item>
 
+        <!-- the first download's «Куда сохранять файлы?»: the light theme's dialog, as its parent is light -->
+        <item name="colorOnSurface">@color/default_colorOnSurface</item>
+        <item name="colorOnPrimarySecondary">@color/default_colorOnPrimarySecondary</item>
+        <item name="md_color_content">@color/default_colorOnPrimarySecondary</item>
+
         <item name="colorOnPrimary">@color/amoled_colorOnPrimary</item>
         <item name="colorControlHighlight">@color/amoled_colorRipple</item>
         <item name="android:statusBarColor">@color/player_surface</item>

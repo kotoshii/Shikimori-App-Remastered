@@ -19,6 +19,7 @@ import com.gnoemes.shikimori.entity.download.DownloadFileData
 import com.gnoemes.shikimori.presentation.view.base.activity.MvpActivity
 import com.gnoemes.shikimori.presentation.view.screenshots.adapter.ScreenshotPagerAdapter
 import com.gnoemes.shikimori.utils.*
+import com.gnoemes.shikimori.utils.navigation.startOutsideActivityForResult
 
 
 class ScreenshotsActivity : MvpActivity() {
@@ -27,6 +28,8 @@ class ScreenshotsActivity : MvpActivity() {
         private const val CURRENT_PAGE = "CURRENT_PAGE"
         private const val UI_VISIBLE = "UI_VISIBLE"
         private const val SCREENSHOTS_DATA_KEY = "SCREENSHOTS_DATA_KEY"
+        private const val WAITING_URL = "WAITING_URL"
+        private const val FOLDER_REQUEST = 1
 
         //next to the episodes' "anime" folder, with a folder per anime inside as well
         private const val SCREENSHOTS_FOLDER = "screenshots"
@@ -44,6 +47,9 @@ class ScreenshotsActivity : MvpActivity() {
     private val formatString by lazy { getString(R.string.common_count_format) }
     private var uiVisible = true
     private var folderName = ""
+
+    //the picture to save once a folder is picked. Android can rebuild the screen while its picker is open
+    private var waitingUrl: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.ShikimoriAppTheme_Screenshots)
@@ -83,6 +89,7 @@ class ScreenshotsActivity : MvpActivity() {
             insets
         }
 
+        waitingUrl = savedInstanceState?.getString(WAITING_URL)
         uiVisible = savedInstanceState?.getBoolean(UI_VISIBLE, true) ?: true
         if (uiVisible) showUi()
         else hideUi()
@@ -120,7 +127,10 @@ class ScreenshotsActivity : MvpActivity() {
     private fun save(url: String) {
         val folder = getDefaultSharedPreferences().getString(SettingsExtras.DOWNLOAD_FOLDER, "").orEmpty()
         if (folder.isEmpty()) {
-            chooseDownloadFolder(onPositive = { save(url) })
+            askDownloadFolder(onSaved = { save(url) }, onOther = {
+                waitingUrl = url
+                startOutsideActivityForResult(downloadFolderPicker(), FOLDER_REQUEST)
+            })
             return
         }
 
@@ -130,6 +140,14 @@ class ScreenshotsActivity : MvpActivity() {
                 Uri.parse(url).lastPathSegment ?: url.substringAfterLast('/'),
                 getString(R.string.download_screenshot_title, folderName))
         DownloadService.enqueue(this, data, folder)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != FOLDER_REQUEST) return
+
+        if (saveDownloadFolder(resultCode, data)) waitingUrl?.let { save(it) }
+        waitingUrl = null
     }
 
     private fun toggleUI() {
@@ -173,6 +191,7 @@ class ScreenshotsActivity : MvpActivity() {
 
         outState.putInt(CURRENT_PAGE, binding.viewpager.currentItem)
         outState.putBoolean(UI_VISIBLE, uiVisible)
+        outState.putString(WAITING_URL, waitingUrl)
     }
 
     private val pageChangeCallback = object : ViewPager.SimpleOnPageChangeListener() {

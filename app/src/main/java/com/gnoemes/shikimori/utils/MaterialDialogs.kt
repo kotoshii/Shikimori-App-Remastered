@@ -3,6 +3,10 @@ package com.gnoemes.shikimori.utils
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import androidx.annotation.StringRes
 import com.afollestad.materialdialogs.DialogCallback
 import com.afollestad.materialdialogs.MaterialDialog
@@ -53,6 +57,37 @@ fun MaterialDialog.destructiveButton(
     config[BUTTON_COLOR + which.name] = windowContext.colorAttr(R.attr.colorError)
     return this
 }
+
+/**
+ * Offers a file or a folder on the phone, with its whole [path]: the user takes it ([onConfirm]) or picks another one
+ * ([onOther], a choice and not a cancel, but drawn as one). Closing the dialog does neither.
+ */
+fun Context.pathDialog(
+    @StringRes titleRes: Int,
+    @StringRes textRes: Int,
+    path: String,
+    @StringRes confirmRes: Int,
+    onConfirm: () -> Unit,
+    @StringRes otherRes: Int,
+    onOther: () -> Unit
+) {
+    val message = SpannableStringBuilder(getString(textRes)).append("\n")
+    val pathStart = message.length
+    //an invisible space after each slash: a long path wraps there, not in the middle of a name
+    message.append("\n").append(path.replace("/", "/\u200b"))
+    message.setSpan(RelativeSizeSpan(PATH_SIZE), pathStart, message.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    message.setSpan(ForegroundColorSpan(colorAttr(R.attr.colorOnSurface)), pathStart, message.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+    materialDialog().show {
+        title(res = titleRes)
+        message(text = message)
+        positiveButton(res = confirmRes) { onConfirm() }
+        cancelButton(res = otherRes) { onOther() }
+    }
+}
+
+//14sp in the message's 16sp
+private const val PATH_SIZE = 0.875f
 
 //the key of a button's own colour in the dialog's config map, followed by the button's name
 private const val BUTTON_COLOR = "shikimori.buttonColor."
