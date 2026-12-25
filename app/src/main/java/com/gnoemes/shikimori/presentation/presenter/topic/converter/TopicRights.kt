@@ -16,6 +16,13 @@ private const val DELETE_DAYS = 1
 /** In a club also later, until the topic has so many comments. */
 private const val CLUB_DELETE_COMMENTS = 2_000
 
+/** Whether the app's own form changes the topic: the author may at any time. [isClubAdmin]: the user is an admin of the club the topic is in. */
+internal fun canEditTopic(topic: Topic, userId: Long, isClubAdmin: Boolean): Boolean = when (topic.type) {
+    TopicType.DEFAULT -> topic.user.id == userId
+    TopicType.CLUB_USER -> topic.user.id == userId || isClubAdmin
+    else -> false
+}
+
 /**
  * The site's page where the author changes the topic (each opened 2026-12-24); null for the kinds that are changed in the app
  * or not at all.

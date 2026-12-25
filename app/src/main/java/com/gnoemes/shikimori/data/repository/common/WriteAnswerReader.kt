@@ -14,7 +14,7 @@ import retrofit2.Response
 import javax.inject.Inject
 
 /**
- * Reads the answer of a write - a comment, an edit, a delete, an upload, a preview - into one [WriteResult], the
+ * Reads the answer of a write - a comment, a topic, an edit, a delete, an upload, a preview - into one [WriteResult], the
  * same for every place the comment input is shown (P15-T1 spec §4.3). The rest of the app keeps only an
  * error's HTTP code; a write needs the server's words too: why a comment was refused.
  *
@@ -58,6 +58,11 @@ class WriteAnswerReader @Inject constructor(
         if (id <= 0 || comment.get("user")?.isJsonObject != true) return null
         return gson.fromJson(comment, CommentResponse::class.java)
     }
+
+    /** The id of a topic the server saved, new or changed. */
+    fun topicId(json: JsonElement): Long? =
+            json.takeIf { it.isJsonObject }?.asJsonObject?.get("id")
+                    ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asLong?.takeIf { it > 0 }
 
     /** An upload's tag, `[image=<id>]`, inserted as given. */
     fun bbcode(json: JsonElement): String? = string(json, "bbcode")?.takeIf { it.isNotBlank() }

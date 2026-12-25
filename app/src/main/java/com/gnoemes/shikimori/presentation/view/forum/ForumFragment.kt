@@ -32,7 +32,7 @@ class ForumFragment : BaseFragment<ForumPresenter, ForumView>(), ForumView {
 
     private val binding by viewBinding(FragmentForumBinding::bind)
 
-    private val forumAdapter by lazy { ForumAdapter(getPresenter()::onForumClicked) }
+    private val forumAdapter by lazy { ForumAdapter(getPresenter()::onForumClicked, getPresenter()::onNewTopicClicked) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

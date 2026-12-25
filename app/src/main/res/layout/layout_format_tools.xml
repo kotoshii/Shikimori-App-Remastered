@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The comment input's format buttons, which scroll sideways, and «Оффтоп», which stays (S9 §3.3): in the small input's
-     format row and in the full-screen one's. The chip is a 48 dp view around a 28 dp chip (SPEC.md, Chip): a fixed height
+     format row and in the full-screen one's; a form has no «Оффтоп». The chip is a 48 dp view around a 28 dp chip (SPEC.md, Chip): a fixed height
      lets it stand 2 dp past the small one's 44 dp row on each side, where only its see-through tap margin is -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -28,6 +28,7 @@
     </HorizontalScrollView>
 
     <View
+        android:id="@+id/offtopicDivider"
         android:layout_width="1dp"
         android:layout_height="24dp"
         android:layout_marginStart="4dp"

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The fields over the text of a topic, a new one or one that is changed. Each field has its own 16 dp under it -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="16dp">
+
+    <include
+        android:id="@+id/titleField"
+        layout="@layout/layout_field" />
+
+    <include
+        android:id="@+id/sectionField"
+        layout="@layout/layout_field_select" />
+
+    <include
+        android:id="@+id/linkedField"
+        layout="@layout/layout_field_linked" />
+
+</LinearLayout>

@@ -39,6 +39,7 @@ class TopicAdapter(
         imageLoader: ImageLoader,
         navigationCallback: (Type, Long) -> Unit,
         textListener: RichTextListener,
+        onEdit: () -> Unit,
         onEditOnSite: () -> Unit,
         onDelete: () -> Unit,
         onOpenSite: () -> Unit,
@@ -48,6 +49,7 @@ class TopicAdapter(
         onMoreClicked: () -> Unit,
         onRetryBlock: (TopicBlock) -> Unit,
         onCommentClicked: (CommentViewModel) -> Unit,
+        hasActions: (CommentViewModel) -> Boolean,
         onMarkClicked: (CommentViewModel) -> Unit,
         canQuote: () -> Boolean,
         onCommentQuoted: (CommentViewModel, String) -> Unit,
@@ -61,7 +63,7 @@ class TopicAdapter(
     //a collection's titles
     private val posters = SearchItemAdapterDelegate(imageLoader, navigationCallback, onNoteClicked = onNoteClicked)
 
-    private val comments = CommentAdapterDelegate(imageLoader, navigationCallback, textListener, ::commentState, onCommentClicked, onMarkClicked,
+    private val comments = CommentAdapterDelegate(imageLoader, navigationCallback, textListener, ::commentState, onCommentClicked, hasActions, onMarkClicked,
             canQuote, onCommentQuoted)
 
     /** The sizes on a collection's posters, for the width they have on this screen; set before the list is shown. */
@@ -75,7 +77,7 @@ class TopicAdapter(
             addDelegate(LayoutRowAdapterDelegate(TopicSkeletonRow, R.layout.item_topic_skeleton))
             addDelegate(TopicAuthorAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(TopicTagsAdapterDelegate())
-            addDelegate(TopicOwnAdapterDelegate(onEditOnSite, onDelete))
+            addDelegate(TopicOwnAdapterDelegate(onEdit, onEditOnSite, onDelete))
             addDelegate(TopicTitleAdapterDelegate())
             addDelegate(TopicLinkedAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(LayoutRowAdapterDelegate(TopicLinkedSkeletonRow, R.layout.item_topic_linked_skeleton))

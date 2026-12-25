@@ -27,6 +27,7 @@ import com.gnoemes.shikimori.di.tierlist.TierlistsModule;
 import com.gnoemes.shikimori.di.topic.TopicInteractorModule;
 import com.gnoemes.shikimori.di.topic.list.TopicListModule;
 import com.gnoemes.shikimori.di.topic.updates.AnimeUpdatesModule;
+import com.gnoemes.shikimori.di.user.UserInteractorModule;
 import com.gnoemes.shikimori.di.user.UserModule;
 import com.gnoemes.shikimori.di.userhistory.UserHistoryModule;
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment;
@@ -55,6 +56,8 @@ import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.results.TierlistResultsFragment;
+import com.gnoemes.shikimori.presentation.view.topic.create.EditTopicFragment;
+import com.gnoemes.shikimori.presentation.view.topic.create.NewTopicFragment;
 import com.gnoemes.shikimori.presentation.view.topic.details.CollectionNoteSheet;
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment;
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment;
@@ -100,7 +103,7 @@ public interface FragmentInjectionModule {
     HomeFragment homeFragment();
 
     @BottomChildScope
-    @ContributesAndroidInjector
+    @ContributesAndroidInjector(modules = UserInteractorModule.class)
     ForumFragment forumFragment();
 
     @BottomChildScope
@@ -114,6 +117,14 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = TopicModule.class)
     TopicFragment topicFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = TopicInteractorModule.class)
+    NewTopicFragment newTopicFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = TopicInteractorModule.class)
+    EditTopicFragment editTopicFragment();
 
     //the comment input, a child fragment of the screens that show it (P15-T1)
     @BottomChildScope

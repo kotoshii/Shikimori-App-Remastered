@@ -1,9 +1,13 @@
 package com.gnoemes.shikimori.data.network
 
+import com.gnoemes.shikimori.entity.topic.data.TopicCreateRequest
 import io.reactivex.Single
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.DELETE
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 
@@ -12,6 +16,13 @@ import retrofit2.http.Path
  * answers are raw, a refusal's too, for `WriteAnswerReader`; the reads stay in [TopicApi].
  */
 interface TopicWriteApi {
+
+    @POST("/api/topics")
+    fun create(@Body request: TopicCreateRequest): Single<Response<ResponseBody>>
+
+    /** `{"topic": {...}}`, written by the caller: a null in it means something, and the app's Gson leaves nulls out. */
+    @PATCH("/api/topics/{id}")
+    fun update(@Path("id") id: Long, @Body request: RequestBody): Single<Response<ResponseBody>>
 
     @DELETE("/api/topics/{id}")
     fun delete(@Path("id") id: Long): Single<Response<ResponseBody>>

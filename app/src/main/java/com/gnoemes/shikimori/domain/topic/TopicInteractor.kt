@@ -4,6 +4,8 @@ import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicLink
+import com.gnoemes.shikimori.entity.topic.domain.TopicLinkEdit
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import io.reactivex.Completable
@@ -22,6 +24,9 @@ interface TopicInteractor {
 
     fun getDetails(id: Long): Single<Topic>
 
+    /** The author's own title of a topic with a link: [getDetails] has the name of what it is linked to in its place. */
+    fun getOwnTitle(id: Long): Single<String>
+
     /** A collection's topic as the lists have it: with the collection's marks, which [getDetails] does not have. */
     fun getCollectionTopic(collectionId: Long): Maybe<Topic>
 
@@ -36,6 +41,12 @@ interface TopicInteractor {
 
     /** The result says whether the topic is ignored now. */
     fun setIgnored(id: Long, isIgnored: Boolean): Single<WriteResult<Boolean>>
+
+    /** A new topic of the user's in [section]; the result is its id. */
+    fun create(title: String, body: String, section: ForumType, link: TopicLink?): Single<WriteResult<Long>>
+
+    /** The section of a topic cannot be changed (API_COVERAGE.md §5.2). */
+    fun update(id: Long, title: String, body: String, link: TopicLinkEdit): Single<WriteResult<Long>>
 
     fun delete(id: Long): Single<WriteResult<Unit>>
 

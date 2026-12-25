@@ -13,6 +13,14 @@ stands 12 dp under the row above; the margin takes its empty 8 dp out of the gap
     app:chipSpacingVertical="0dp">
 
     <com.google.android.material.chip.Chip
+        android:id="@+id/editView"
+        style="@style/ActionIconChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/topic_change"
+        app:chipIcon="@drawable/ic_edit_small" />
+
+    <com.google.android.material.chip.Chip
         android:id="@+id/editOnSiteView"
         style="@style/SiteChipStyle"
         android:layout_width="wrap_content"

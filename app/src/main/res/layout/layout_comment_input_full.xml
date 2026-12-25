@@ -11,114 +11,25 @@
     android:focusable="false"
     android:orientation="vertical">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="?attr/colorPrimary"
-        android:elevation="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+    <include
+        android:id="@+id/bar"
+        layout="@layout/layout_full_input_bar" />
 
-        <ImageButton
-            android:id="@+id/collapseButton"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/common_collapse"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="?attr/colorOnPrimary"
-            app:tintMode="src_in" />
-
-        <TextView
-            android:id="@+id/titleView"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
-            android:maxLines="1"
-            android:text="@string/comment_input_title"
-            android:textColor="?attr/colorOnPrimary"
-            android:textSize="20sp" />
-
-        <ImageButton
-            android:id="@+id/previewButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/comment_input_preview"
-            android:src="@drawable/ic_play_rate"
-            app:tint="@color/selector_preview_button_color_toolbar"
-            app:tintMode="src_in" />
-
-        <ImageButton
-            android:id="@+id/sendButton"
-            android:layout_width="52dp"
-            android:layout_height="56dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/comment_input_send"
-            android:paddingEnd="4dp"
-            android:paddingStart="0dp"
-            android:src="@drawable/ic_send"
-            app:tint="?attr/colorSecondary"
-            app:tintMode="src_in" />
-
-    </LinearLayout>
-
-    <FrameLayout
-        android:id="@+id/boxFrame"
+    <com.gnoemes.shikimori.presentation.view.comment.input.InputScrollView
+        android:id="@+id/pageScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
 
-        <!-- see the small one: the presenter owns the text -->
-        <com.gnoemes.shikimori.presentation.view.comment.input.BbEditText
-            android:id="@+id/box"
+        <include
+            android:id="@+id/boxFrame"
+            layout="@layout/layout_full_input_text"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@null"
-            android:gravity="top|start"
-            android:hint="@string/comment_input_hint"
-            android:inputType="textMultiLine|textCapSentences"
-            android:padding="16dp"
-            android:saveEnabled="false"
-            android:scrollbars="vertical"
-            android:textColor="?attr/colorOnSurface"
-            android:textColorHint="?attr/colorOnPrimarySecondary"
-            android:textSize="15sp"
-            app:lineHeight="22sp" />
+            android:layout_height="wrap_content" />
 
-        <FrameLayout
-            android:id="@+id/previewBox"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone">
-
-            <include
-                android:id="@+id/previewSkeleton"
-                layout="@layout/layout_preview_skeleton_full"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp" />
-
-            <com.gnoemes.shikimori.presentation.view.comment.input.CommentPreviewView
-                android:id="@+id/previewView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scrollbars="vertical">
-
-                <com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
-                    android:id="@+id/previewText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:content_margin="16dp"
-                    app:expandable="false" />
-
-            </com.gnoemes.shikimori.presentation.view.comment.input.CommentPreviewView>
-
-        </FrameLayout>
-
-    </FrameLayout>
+    </com.gnoemes.shikimori.presentation.view.comment.input.InputScrollView>
 
     <!-- with the row's own 4 dp at the top and the 4 dp its picture leaves on each side: 12 dp above and below the picture -->
     <include
@@ -143,25 +54,8 @@
         android:textSize="12sp"
         android:visibility="gone" />
 
-    <LinearLayout
+    <include
         android:id="@+id/formatRow"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorPrimary"
-        android:orientation="vertical">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/colorDivider" />
-
-        <include
-            android:id="@+id/formatTools"
-            layout="@layout/layout_format_tools"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginEnd="4dp" />
-
-    </LinearLayout>
+        layout="@layout/layout_full_input_tools" />
 
 </LinearLayout>

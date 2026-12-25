@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The format row of the comment input over the whole screen and in a form -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/colorPrimary"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorDivider" />
+
+    <include
+        android:id="@+id/formatTools"
+        layout="@layout/layout_format_tools"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginEnd="4dp" />
+
+</LinearLayout>

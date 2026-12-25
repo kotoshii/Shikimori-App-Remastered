@@ -5,18 +5,18 @@
     android:id="@+id/container"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/colorSurface">
+    android:background="?attr/colorSurface"
+    android:foreground="?attr/selectableItemBackground">
 
     <include
         android:id="@+id/userLayout"
         layout="@layout/layout_topic_user" />
 
-    <!-- the line under each comment, as the comment list's divider drew it (the theme's list divider) -->
-    <View
+    <!-- the line under each comment. Dashed, unlike the one between the post and the comments (item_topic_post_end) -->
+    <com.gnoemes.shikimori.presentation.view.common.widget.DashedDividerView
         android:id="@+id/commentDivider"
         android:layout_width="0dp"
         android:layout_height="1dp"
-        android:background="?android:attr/listDivider"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

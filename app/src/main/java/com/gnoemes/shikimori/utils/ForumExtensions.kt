@@ -39,6 +39,10 @@ val ForumType.nameRes: Int
         ForumType.PREMODERATION -> R.string.forum_premoderation
     }
 
+/** The sections of the forum where a user may start a topic, in the order of the site's form. The others hold topics of their own kinds. */
+val NEW_TOPIC_SECTIONS = listOf(ForumType.ANIME_AND_MANGA, ForumType.SITE, ForumType.OFF_TOPIC, ForumType.VISUAL_NOVELS,
+        ForumType.GAMES, ForumType.CONTESTS)
+
 @get:StringRes
 val TopicListType.nameRes: Int
     get() = when (this) {

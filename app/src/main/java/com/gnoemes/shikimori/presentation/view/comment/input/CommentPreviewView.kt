@@ -15,28 +15,17 @@ class CommentPreviewView(context: Context, attrs: AttributeSet?) : NoAutoScrollV
 
     var onTap: (() -> Unit)? = null
 
-    //0 for none
-    private val maxHeight: Int
+    private val maxHeight = maxHeightOf(context, attrs)
 
     private val taps = FreeTaps(this)
 
     init {
-        val values = context.obtainStyledAttributes(attrs, intArrayOf(android.R.attr.maxHeight))
-        maxHeight = values.getDimensionPixelSize(0, 0)
-        values.recycle()
         //the screen's toolbar must not follow this scroll. Not in the layout: the scroll view turns it on as it is made
         isNestedScrollingEnabled = false
     }
 
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        if (maxHeight == 0 || MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
-            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-            return
-        }
-        val room = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) maxHeight
-        else minOf(maxHeight, MeasureSpec.getSize(heightMeasureSpec))
-        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST))
-    }
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
+            super.onMeasure(widthMeasureSpec, cappedHeight(heightMeasureSpec, maxHeight))
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         val isTap = taps.isFreeTap(ev)

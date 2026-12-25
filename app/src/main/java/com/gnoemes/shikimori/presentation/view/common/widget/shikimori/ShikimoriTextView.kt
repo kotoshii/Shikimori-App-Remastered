@@ -2,13 +2,13 @@ package com.gnoemes.shikimori.presentation.view.common.widget.shikimori
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.drawable.Drawable
 import android.text.Layout
 import android.text.Spanned
 import android.util.AttributeSet
 import android.view.MotionEvent
 import androidx.appcompat.widget.AppCompatTextView
+import com.gnoemes.shikimori.presentation.view.common.widget.DashedLine
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.widgets.ShikimoriLinkMovementMethod
 
@@ -37,11 +37,8 @@ class ShikimoriTextView @JvmOverloads constructor(
 
     private var labels: List<SpoilerLabelSpan> = emptyList()
 
-    //the site's 1 px dashed border (`b-spoiler.sass`), in px here; dashes and gaps three times its width, about
-    //as a browser draws them (inferred, not measured)
-    private val dashWidth = resources.displayMetrics.density
-    private val dashLength = dashWidth * 3
-    private val dashPaint = Paint().apply { strokeWidth = dashWidth }
+    //under a spoiler's label (`b-spoiler.sass`)
+    private val dashes = DashedLine(context)
 
     //held here: a drawable keeps its callback only weakly. A new frame redraws the view, and onDraw the picture
     private val pictureCallback = object : Drawable.Callback {
@@ -102,21 +99,15 @@ class ShikimoriTextView @JvmOverloads constructor(
         val start = spanned.getSpanStart(label)
         val end = spanned.getSpanEnd(label)
         if (start < 0 || end <= start) return
-        dashPaint.color = linkTextColors?.let { it.getColorForState(drawableState, it.defaultColor) } ?: currentTextColor
-        val below = paint.descent() * label.scale + dashWidth / 2
+        val color = linkTextColors?.let { it.getColorForState(drawableState, it.defaultColor) } ?: currentTextColor
+        val below = paint.descent() * label.scale + dashes.width / 2
         val first = layout.getLineForOffset(start)
         val last = layout.getLineForOffset(end - 1)
         for (line in first..last) {
             val from = if (line == first) layout.getPrimaryHorizontal(start) else layout.getLineLeft(line)
             //the end of a line that wraps inside the label is that line's end, not the next line's start
             val to = if (layout.getLineForOffset(end) == line) layout.getPrimaryHorizontal(end) else layout.getLineRight(line)
-            val y = layout.getLineBaseline(line) + below
-            var x = minOf(from, to)
-            val stop = maxOf(from, to)
-            while (x < stop) {
-                canvas.drawLine(x, y, minOf(x + dashLength, stop), y, dashPaint)
-                x += dashLength * 2
-            }
+            dashes.draw(canvas, minOf(from, to), maxOf(from, to), layout.getLineBaseline(line) + below, color)
         }
     }
 

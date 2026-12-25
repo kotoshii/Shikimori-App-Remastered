@@ -15,6 +15,12 @@ interface KeyboardHost {
 
     fun stopFollowingKeyboard()
 
+    /** Known only between the two above. */
+    val isKeyboardOpen: Boolean
+
+    /** Off while a form is on screen: it takes the bottom bar's place too, and is left only by its own way back. */
+    var hasBottomBar: Boolean
+
     /**
      * The layout that holds everything on screen, the bottom bar too, and keeps what is in it off the system bars and above
      * the keyboard: a screen may lay a view over all of it (the full-screen comment input, `FullInputOverlay`).

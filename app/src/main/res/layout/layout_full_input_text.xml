@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The text of the comment input over the whole screen and in a form, and its preview in the same place. As high
+     as what is in it, at least as its page, which scrolls (InputScrollView) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- see the small one: the presenter owns the text -->
+    <com.gnoemes.shikimori.presentation.view.comment.input.BbEditText
+        android:id="@+id/box"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@null"
+        android:gravity="top|start"
+        android:hint="@string/comment_input_hint"
+        android:inputType="textMultiLine|textCapSentences"
+        android:padding="16dp"
+        android:saveEnabled="false"
+        android:textColor="?attr/colorOnSurface"
+        android:textColorHint="?attr/colorOnPrimarySecondary"
+        android:textSize="15sp"
+        app:lineHeight="22sp" />
+
+    <FrameLayout
+        android:id="@+id/previewBox"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <include
+            android:id="@+id/previewSkeleton"
+            layout="@layout/layout_preview_skeleton_full"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp" />
+
+        <com.gnoemes.shikimori.presentation.view.comment.input.CommentPreviewView
+            android:id="@+id/previewView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="vertical">
+
+            <com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
+                android:id="@+id/previewText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:content_margin="16dp"
+                app:expandable="false" />
+
+        </com.gnoemes.shikimori.presentation.view.comment.input.CommentPreviewView>
+
+    </FrameLayout>
+
+</FrameLayout>

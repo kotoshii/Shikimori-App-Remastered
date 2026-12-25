@@ -236,6 +236,18 @@
         <item name="chipEndPadding">8dp</item>
     </style>
 
+    <!--an action chip with its icon before the text (SPEC §5.2): 8 dp, the icon, 4 dp, the text, 12 dp-->
+    <style name="ActionIconChipStyle" parent="ActionChipStyle">
+        <item name="chipIconSize">18dp</item>
+        <item name="chipIconTint">?attr/colorSecondary</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="iconStartPadding">4dp</item>
+        <item name="iconEndPadding">0dp</item>
+        <item name="textStartPadding">4dp</item>
+        <item name="textEndPadding">8dp</item>
+        <item name="chipEndPadding">4dp</item>
+    </style>
+
     <!--the design system's plain chip (SPEC §5.2): an action that is not the main one, with its icon in grey. Its fill is
     see-through with no surface under it, so no shadow when pressed: it showed inside the chip (P15-T1 Q60)-->
     <style name="PlainChipStyle" parent="Widget.MaterialComponents.Chip.Action">

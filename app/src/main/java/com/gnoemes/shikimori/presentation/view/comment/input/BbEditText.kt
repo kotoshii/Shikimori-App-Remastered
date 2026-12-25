@@ -23,6 +23,8 @@ import com.gnoemes.shikimori.utils.inputMethodManager
  * - It reports selection changes, which a `TextWatcher` does not, and its window getting the focus back.
  * - The menu of the selected text stands above [menuAnchor], when there is one, not above the text.
  * - Back goes to [onBackOverKeyboard] first, before the keyboard closes on it.
+ * - It is as high as its text, and scrolls together with what it stands in (InputScrollView). Android's own scroll of a text box stops
+ *   with the finger, and carries the caret along.
  * - While it [isLocked] it takes no typing, and keeps the focus and the keyboard; a box that is off (`isEnabled`) closes it.
  */
 class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(context, attrs) {
@@ -58,6 +60,17 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
 
     init {
         filters = arrayOf(LineBreaks, Lock())
+    }
+
+    //one that fills its page is measured by its text all the same. Android's text box that is told its height does not ask for another as
+    //the text grows (TextView.checkForResize): the page did not get longer, and the text scrolled inside the box
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (View.MeasureSpec.getMode(heightMeasureSpec) != View.MeasureSpec.EXACTLY) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            return
+        }
+        super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        setMeasuredDimension(measuredWidth, View.MeasureSpec.getSize(heightMeasureSpec))
     }
 
     /** The app's own text in the place of the box's. */
@@ -104,6 +117,15 @@ class BbEditText(context: Context, attrs: AttributeSet?) : AppCompatEditText(con
         val line = layout.getLineForOffset(selectionEnd.coerceAtLeast(0))
         val shift = totalPaddingTop - scrollY
         return Rect(0, (layout.getLineTop(line) + shift).coerceIn(0, height), width, (layout.getLineBottom(line) + shift).coerceIn(0, height))
+    }
+
+    /** Whether the caret's line is in view, or was scrolled away. */
+    fun isCaretLineSeen(): Boolean {
+        val layout = layout ?: return true
+        val seen = Rect()
+        if (!getLocalVisibleRect(seen)) return false
+        val line = layout.getLineForOffset(selectionEnd.coerceAtLeast(0))
+        return layout.getLineBottom(line) + totalPaddingTop > seen.top && layout.getLineTop(line) + totalPaddingTop < seen.bottom
     }
 
     override fun onTextContextMenuItem(id: Int): Boolean =

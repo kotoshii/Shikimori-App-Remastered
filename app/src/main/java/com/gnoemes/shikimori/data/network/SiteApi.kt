@@ -62,6 +62,13 @@ interface SiteApi {
     ): Single<SitePageResponse>
 
     /**
+     * The card of one topic, by its [id]; no content for a topic that is not there, or that the site does not show to a guest without
+     * the [cookies] of a user signed in there. tools/check_own_titles.py
+     */
+    @GET("/topics/chosen/{id}")
+    fun getTopic(@Path("id") id: Long, @Header("Cookie") cookies: String?): Single<SitePageResponse>
+
+    /**
      * The page of a tierlist with one user's board, empty when that user has not filled it. The site sends it on to the
      * page's full address. An 18+ one answers 403 without the [cookies] of a user signed in on the site.
      */
