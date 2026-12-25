@@ -303,7 +303,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putParcelable(KEY_DRAFT, presenter.draft())
+        //a form's screen keeps the text itself: one of any length can be more than Android takes here
+        if (!isForm) outState.putParcelable(KEY_DRAFT, presenter.draft())
         outState.putBoolean(KEY_KEYBOARD_DUE, isKeyboardDue)
         super.onSaveInstanceState(outState)
     }
@@ -400,6 +401,9 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     /** What the screen of a form has to say of it. */
     fun showForm(state: FormState) = presenter.onFormStateChanged(state)
+
+    /** The text that the screen of a form has kept, as the form opens. */
+    fun showFormText(text: String) = presenter.onFormTextGiven(text)
 
     /**
      * The screen is about to open a sheet of its own. While the user types, the keyboard goes down before the sheet comes, and
@@ -808,8 +812,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         hideSoftInput()
     }
 
-    override fun reportFormChange() {
-        formHost?.onFormTextChanged()
+    override fun reportFormText(text: String) {
+        formHost?.onFormTextChanged(text)
     }
 
     override fun submitForm(text: String) {

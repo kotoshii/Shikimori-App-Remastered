@@ -142,8 +142,11 @@ class CommentInputPresenter @Inject constructor(
         draftsClears = drafts.clears
         val draft = restored ?: target.draftKey?.let(drafts::get)
         restored = null
-        editOf = draft?.editOf
-        take(draft)
+        //with none, a form may have given its text already
+        if (draft != null) {
+            editOf = draft.editOf
+            take(draft)
+        }
         //Android closed the app while the comment was being loaded
         editOf?.takeIf { text.isEmpty() }?.let { loadEdited(it) }
         viewState.showText(text, selectionStart, selectionEnd)
@@ -172,8 +175,7 @@ class CommentInputPresenter @Inject constructor(
     //other login's, so it goes (P15-T1 spec §6.3), and the answer of a send that ran meanwhile is not waited for: it
     //would bring the text back
     override fun onViewReattached() {
-        if (isForm) return
-        viewState.showInput(userInteractor.isSignedIn())
+        if (!isForm) viewState.showInput(userInteractor.isSignedIn())
         if (drafts.clears == draftsClears) return
         draftsClears = drafts.clears
         val unanswered = sending?.let { PostFailure(editOf = editOf, targetGone = false) }
@@ -183,6 +185,7 @@ class CommentInputPresenter @Inject constructor(
         editOf = null
         loadedText = null
         take(null)
+        keepDraft()
         error = null
         backToSmallText()
         dropPictures()
@@ -240,7 +243,6 @@ class CommentInputPresenter @Inject constructor(
         pictures.onTextChanged(text, start, start + before, changed)
         text = text.withChange(start, before, changed)
         keepDraft()
-        if (isForm) viewState.reportFormChange()
         showState()
         //a keyboard can still correct its last word as the preview opens
         refreshPreview()
@@ -265,8 +267,9 @@ class CommentInputPresenter @Inject constructor(
     }
 
     //an empty box keeps no draft (P15-T1 spec §6.3), and neither does a comment opened to be changed and left as it was: the
-    //next time it is loaded fresh
+    //next time it is loaded fresh. A form's draft is its screen's
     private fun keepDraft() {
+        if (isForm) viewState.reportFormText(text)
         val key = draftKey ?: return
         val isNothing = text.isEmpty() || editOf != null && text == loadedText
         if (isNothing) drafts.remove(key) else drafts.put(key, draft())
@@ -700,7 +703,6 @@ class CommentInputPresenter @Inject constructor(
         selectionStart = edit.selectionStart
         selectionEnd = edit.selectionEnd
         keepDraft()
-        if (isForm) viewState.reportFormChange()
         forgetMention()
         showState()
         viewState.replaceText(edit)
@@ -879,6 +881,15 @@ class CommentInputPresenter @Inject constructor(
         viewState.hideKeyboard()
         endPreview()
         viewState.submitForm(body)
+    }
+
+    /** The screen of the form has a text for it: a draft. It comes as the form opens, before anything is typed. */
+    fun onFormTextGiven(given: String) {
+        text = given
+        selectionStart = given.length
+        selectionEnd = given.length
+        viewState.showText(text, selectionStart, selectionEnd)
+        showState()
     }
 
     /** The screen of the form: its fields, its send and what came of it. */

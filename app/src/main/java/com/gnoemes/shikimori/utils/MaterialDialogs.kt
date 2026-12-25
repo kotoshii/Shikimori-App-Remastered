@@ -41,14 +41,16 @@ fun MaterialDialog.cancelButton(
 }
 
 /**
- * The confirming button of an action that deletes or cannot be undone, in `colorError` (SPEC.md §5.5 `Dialog`).
+ * The button of an action that deletes or cannot be undone, in `colorError` (SPEC.md §5.5 `Dialog`): the confirming one, or, where
+ * the dialog asks to keep something, the negative [which].
  */
 fun MaterialDialog.destructiveButton(
     @StringRes res: Int,
+    which: WhichButton = WhichButton.POSITIVE,
     click: DialogCallback? = null
 ): MaterialDialog {
-    positiveButton(res = res, click = click)
-    config[BUTTON_COLOR + WhichButton.POSITIVE.name] = windowContext.colorAttr(R.attr.colorError)
+    if (which == WhichButton.NEGATIVE) negativeButton(res = res, click = click) else positiveButton(res = res, click = click)
+    config[BUTTON_COLOR + which.name] = windowContext.colorAttr(R.attr.colorError)
     return this
 }
 

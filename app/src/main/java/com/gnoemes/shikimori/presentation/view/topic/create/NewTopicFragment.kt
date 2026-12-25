@@ -7,6 +7,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.widget.doAfterTextChanged
+import com.afollestad.materialdialogs.MaterialDialog
+import com.afollestad.materialdialogs.WhichButton
+import com.afollestad.materialdialogs.callbacks.onCancel
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -25,9 +28,12 @@ import com.gnoemes.shikimori.presentation.view.comment.input.FormInputHost
 import com.gnoemes.shikimori.presentation.view.common.fragment.ChoiceDialog
 import com.gnoemes.shikimori.presentation.view.link.LinkSheet
 import com.gnoemes.shikimori.utils.NEW_TOPIC_SECTIONS
+import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.hideSoftInput
 import com.gnoemes.shikimori.utils.images.ImageLoader
+import com.gnoemes.shikimori.utils.inputMethodManager
+import com.gnoemes.shikimori.utils.materialDialog
 import com.gnoemes.shikimori.utils.nameRes
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.visibleIf
@@ -50,7 +56,7 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
     @ProvidePresenter
     fun providePresenter(): NewTopicPresenter = presenterProvider.get().apply {
         localRouter = (parentFragment as RouterProvider).localRouter
-        section = arguments?.getSerializable(AppExtras.ARGUMENT_TOPIC_SECTION) as? ForumType
+        listSection = arguments?.getSerializable(AppExtras.ARGUMENT_TOPIC_SECTION) as? ForumType
     }
 
     companion object {
@@ -63,6 +69,8 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
         /** With the [section] picked, when it is opened from a section's own list. */
         fun newInstance(section: ForumType?) = NewTopicFragment().withArgs { putSerializable(AppExtras.ARGUMENT_TOPIC_SECTION, section) }
     }
+
+    private var leaveDialog: MaterialDialog? = null
 
     //made for each view, by the input as it makes its own
     private var fields: LayoutNewTopicFieldsBinding? = null
@@ -85,6 +93,8 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
     }
 
     override fun onDestroyView() {
+        leaveDialog?.dismiss()
+        leaveDialog = null
         super.onDestroyView()
         fields = null
     }
@@ -121,7 +131,7 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
         }
     }
 
-    override fun onFormTextChanged() = getPresenter().onTextChanged()
+    override fun onFormTextChanged(text: String) = getPresenter().onTextChanged(text)
 
     override fun onFormSend(text: String) = getPresenter().onSendClicked(text)
 
@@ -170,6 +180,25 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
 
     override fun showForm(state: FormState) {
         input?.showForm(state)
+    }
+
+    override fun showText(text: String) {
+        input?.showFormText(text)
+    }
+
+    //the keyboard goes down, and the caret stays for whoever goes back to the text
+    override fun askToKeep(isAsked: Boolean) {
+        leaveDialog?.dismiss()
+        leaveDialog = null
+        if (!isAsked) return
+        view?.let { context?.inputMethodManager()?.hideSoftInputFromWindow(it.windowToken, 0) }
+        leaveDialog = context?.materialDialog()?.show {
+            title(R.string.topic_new_keep_title)
+            message(R.string.topic_new_keep_message)
+            destructiveButton(R.string.common_delete, WhichButton.NEGATIVE) { getPresenter().onLeaveConfirmed(isKept = false) }
+            positiveButton(R.string.topic_new_keep) { getPresenter().onLeaveConfirmed(isKept = true) }
+            onCancel { getPresenter().onLeaveCancelled() }
+        }
     }
 
     override fun showSections(sections: List<ForumType>, picked: ForumType?) {

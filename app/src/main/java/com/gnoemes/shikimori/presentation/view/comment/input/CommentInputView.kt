@@ -116,10 +116,10 @@ interface CommentInputView : BaseNetworkView {
     @StateStrategyType(OneExecutionStateStrategy::class)
     fun hideKeyboard()
 
-    //what a form's screen hears (FormInputHost). The first is dropped without a view: it follows the user's typing
+    //what a form's screen hears (FormInputHost). The text reaches it also when it changed with no view, by a picture's tag
 
-    @StateStrategyType(SkipStrategy::class)
-    fun reportFormChange()
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun reportFormText(text: String)
 
     @StateStrategyType(OneExecutionStateStrategy::class)
     fun submitForm(text: String)

@@ -7,7 +7,7 @@ import androidx.annotation.StringRes
  * A screen whose whole page is the comment input, with fields of its own over the text (`InputTarget.Form`): the form of a
  * new topic. The input is a child fragment that fills the screen's layout. It has the bar, the text with its preview and
  * pictures, and the format row; the screen has the fields, the send and what came of it, and tells the input with
- * `CommentInputFragment.showForm`.
+ * `CommentInputFragment.showForm`. The text's draft is the screen's too: it gives the kept one with `showFormText`.
  */
 interface FormInputHost {
 
@@ -21,8 +21,8 @@ interface FormInputHost {
     /** Puts the screen's fields into [parent], where they scroll together with the text. Called for each new view. */
     fun createFields(parent: ViewGroup)
 
-    /** The user has changed the text: what was said of the last send is old. */
-    fun onFormTextChanged()
+    /** The text as it is now, for the screen to keep: after each change, and again with a new view of the input. */
+    fun onFormTextChanged(text: String)
 
     /** The send button, with [text] as it goes to the server. */
     fun onFormSend(text: String)

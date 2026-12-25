@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.utils.network
 
 import android.util.Log
 import com.gnoemes.shikimori.data.local.draft.CommentDraftStore
+import com.gnoemes.shikimori.data.local.draft.TopicDraftStore
 import com.gnoemes.shikimori.data.local.preference.UserSource
 import com.gnoemes.shikimori.data.repository.app.AuthorizationRepository
 import com.gnoemes.shikimori.data.repository.app.TokenRepository
@@ -41,7 +42,8 @@ class AuthHolder @Inject constructor(
         private val authRepository: AuthorizationRepository,
         private val userRepository: UserSource,
         private val siteCookies: ShikimoriSiteCookies,
-        private val drafts: CommentDraftStore
+        private val drafts: CommentDraftStore,
+        private val topicDraft: TopicDraftStore
 ) {
 
     companion object {
@@ -99,13 +101,14 @@ class AuthHolder @Inject constructor(
     }
 
     /**
-     * Forgets the login on the phone only - the user, the tokens and the comments not sent yet, which no other
-     * account may see (P15-T1 spec §6.3). A sign-in that fails half way undoes just this: the site session it
+     * Forgets the login on the phone only - the user, the tokens and the comments and the topic not sent yet, which no
+     * other account may see (P15-T1 spec §6.3). A sign-in that fails half way undoes just this: the site session it
      * opened in the in-app browser stays (BUGS #22).
      */
     @Synchronized
     fun forgetLogin() {
         drafts.clear()
+        topicDraft.clear()
         userRepository.clearUser()
         tokenRepository.saveToken(null).blockingAwait()
     }

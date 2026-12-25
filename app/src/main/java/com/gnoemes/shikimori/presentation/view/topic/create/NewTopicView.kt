@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.topic.create
 
 import com.arellomobile.mvp.viewstate.strategy.AddToEndSingleStrategy
+import com.arellomobile.mvp.viewstate.strategy.OneExecutionStateStrategy
 import com.arellomobile.mvp.viewstate.strategy.SkipStrategy
 import com.arellomobile.mvp.viewstate.strategy.StateStrategyType
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
@@ -21,6 +22,14 @@ interface NewTopicView : BaseNetworkView {
     /** What the text's input shows of the form: the send button, the way of a send, the alert. */
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun showForm(state: FormState)
+
+    /** The draft's text, for the input under the fields. Once: the input has it from then on. */
+    @StateStrategyType(OneExecutionStateStrategy::class)
+    fun showText(text: String)
+
+    /** «Сохранить черновик?», shown again on a rebuilt view until it is answered; false closes it. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun askToKeep(isAsked: Boolean)
 
     /** The sheet «Раздел». Dropped without a view: it answers a tap. */
     @StateStrategyType(SkipStrategy::class)
