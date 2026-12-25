@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the launcher icon as a round logo of 88 dp: the seal is drawn at 132 dp, so that its disc almost fills it. As a
+view's background, which has exactly the view's size: an ImageView would scale the layers by their own sizes-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/ic_launcher_background" />
+        </shape>
+    </item>
+    <item
+        android:bottom="-22dp"
+        android:drawable="@drawable/ic_launcher_foreground"
+        android:left="-22dp"
+        android:right="-22dp"
+        android:top="-22dp" />
+</layer-list>

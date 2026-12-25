@@ -28,6 +28,9 @@
     <string name="update_install_failed">Не удалось открыть установщик</string>
     <string name="update_changelog_title">Что нового в %s</string>
     <string name="update_changelog_empty">Описание изменений отсутствует</string>
+    <!--on «Информация» of the settings-->
+    <string name="update_to_version">Обновить до %s</string>
+    <string name="update_new_version">Доступна новая версия</string>
     <string name="main_exit_message">Для выхода из программы нажмите кнопку еще раз</string>
 
     <string name="common_rates">Списки</string>
@@ -146,11 +149,11 @@
     <string name="rate_pinned">Закреплено</string>
     <string name="rate_pinned_message">Закреплено. Чтобы открепить, удерживайте постер</string>
     <string name="rate_unpinned_message">Откреплено</string>
-    <string name="rate_swipe_increment">+1</string>
+    <string name="rate_swipe_increment">+1 к прогрессу</string>
     <string name="rate_swipe_change">Изменить список</string>
     <string name="rate_swipe_hold">Отложить</string>
     <string name="rate_swipe_drop">Бросить</string>
-    <string name="rate_swipe_disabled">Отключено</string>
+    <string name="rate_swipe_disabled">Ничего не делать</string>
     <string name="rate_empty_list">Список пуст</string>
     <string name="rate_list_owner">Список %1$s</string>
     <string name="rate_empty_anime">Поиск аниме</string>
@@ -340,7 +343,6 @@
     <string name="duration_medium">&lt; 30 мин.</string>
     <string name="duration_long">&gt; 30 мин.</string>
 
-    <string name="filter_not_selected">Не выбрано</string>
     <string name="filter_select">Выбрать</string>
     <string name="filter_older">До 1980</string>
     <string name="filter_decade">%1$s-е</string>
@@ -837,12 +839,12 @@
     <string name="series_empty_episode_title">Эпизод не найден</string>
     <string name="series_empty_episode_description">Тайтл не вышел или видео не выложили.</string>
     <string name="series_tracks_empty">Не удалось найти видео. Похоже, что оно было удалено.</string>
-    <string name="series_anime_365_login_required">Для Anime 365 нужен вход. Выполните его в настройках — «Вход в Anime 365».</string>
+    <string name="series_anime_365_login_required">Для Anime 365 нужен вход. Войдите в настройках, на странице «Онлайн-просмотр».</string>
     <string name="series_hosting_challenge">Хостинг просит пройти капчу. Откройте видео в браузере и попробуйте снова.</string>
     <string name="series_external_dash_hint">Звук у этого видео идёт отдельным файлом: нужен плеер с поддержкой DASH.</string>
 
     <string name="player_web">Веб-плеер</string>
-    <string name="player_embedded">Внутренний плеер (BETA)</string>
+    <string name="player_embedded">Встроенный плеер</string>
     <string name="player_external">Внешний плеер</string>
     <string name="player_error">Произошла ошибка во время загрузки видео</string>
     <string name="player_no_ads">Хостинг может показать рекламу</string>
@@ -1038,12 +1040,6 @@
         <item>@string/player_external</item>
     </string-array>
 
-    <string-array name="translation_types">
-        <item>@string/translation_voice</item>
-        <item>@string/translation_subtitles</item>
-        <item>@string/translation_original</item>
-    </string-array>
-
     <string-array name="player_speed_rates">
         <item>0.25x</item>
         <item>0.5x</item>
@@ -1051,14 +1047,6 @@
         <item>1.25x</item>
         <item>1.5x</item>
         <item>2x</item>
-    </string-array>
-
-    <string-array name="rate_swipe_actions">
-        <item>@string/rate_swipe_increment</item>
-        <item>@string/rate_swipe_change</item>
-        <item>@string/rate_swipe_hold</item>
-        <item>@string/rate_swipe_drop</item>
-        <item>@string/rate_swipe_disabled</item>
     </string-array>
 
 </resources>

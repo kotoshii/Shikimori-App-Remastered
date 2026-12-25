@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the rows without a switch get their lines from SettingsPlayerFragment, which also says why a row cannot be used-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference
+        android:title="@string/settings_player_common">
+
+        <Preference
+            android:key="@string/settings_anime_player_type_key"
+            android:title="@string/settings_anime_player_type_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="true"
+            android:key="@string/settings_anime_player_remember_key"
+            android:summaryOff="@string/settings_anime_player_remember_summary_off"
+            android:summaryOn="@string/settings_anime_player_remember_summary_on"
+            android:title="@string/settings_anime_player_remember_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="false"
+            android:key="@string/settings_anime_player_external_quality_key"
+            android:summaryOff="@string/settings_anime_player_external_quality_summary_off"
+            android:summaryOn="@string/settings_anime_player_external_quality_summary_on"
+            android:title="@string/settings_anime_player_external_quality_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="true"
+            android:key="@string/settings_player_orientation_key"
+            android:summaryOff="@string/settings_player_orientation_summary_off"
+            android:summaryOn="@string/settings_player_orientation_summary_on"
+            android:title="@string/settings_player_orientation_title" />
+
+    </com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference>
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference
+        android:title="@string/player_embedded">
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="true"
+            android:key="@string/settings_player_pip_key"
+            android:summaryOff="@string/settings_player_pip_summary_off"
+            android:summaryOn="@string/settings_player_pip_summary_on"
+            android:title="@string/settings_player_pip_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="true"
+            android:key="@string/settings_player_gestures_key"
+            android:summaryOff="@string/settings_player_gestures_summary_off"
+            android:summaryOn="@string/settings_player_gestures_summary_on"
+            android:title="@string/settings_player_gestures_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="false"
+            android:key="@string/settings_player_gestures_offset_key"
+            android:summaryOff="@string/settings_player_gestures_offset_summary_off"
+            android:summaryOn="@string/settings_player_gestures_offset_summary_on"
+            android:title="@string/settings_player_gestures_offset_title" />
+
+        <Preference
+            android:key="@string/settings_player_gestures_offset_small_key"
+            android:title="@string/settings_player_gestures_offset_small_title" />
+
+        <Preference
+            android:key="@string/settings_player_gestures_offset_big_key"
+            android:title="@string/settings_player_gestures_offset_big_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="true"
+            android:key="@string/settings_player_gestures_controls_key"
+            android:summary="@string/settings_player_gestures_controls_summary"
+            android:title="@string/settings_player_gestures_controls_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="false"
+            android:key="@string/settings_player_gestures_controls_inverted_key"
+            android:summaryOff="@string/settings_player_gestures_controls_inverted_summary_off"
+            android:summaryOn="@string/settings_player_gestures_controls_inverted_summary_on"
+            android:title="@string/settings_player_gestures_controls_inverted_title" />
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+            android:defaultValue="true"
+            android:key="@string/settings_player_gestures_zoom_type_key"
+            android:summaryOff="@string/settings_player_gestures_zoom_type_off"
+            android:summaryOn="@string/settings_player_gestures_zoom_type_on"
+            android:title="@string/settings_player_gestures_zoom_type_title" />
+
+    </com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSectionPreference>
+
+</PreferenceScreen>

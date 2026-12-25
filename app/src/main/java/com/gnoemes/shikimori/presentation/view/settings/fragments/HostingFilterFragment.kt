@@ -4,12 +4,10 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
-import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.afollestad.materialdialogs.customview.customView
@@ -18,7 +16,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.FragmentHostingFilterBinding
 import com.gnoemes.shikimori.presentation.view.base.fragment.ViewBindings
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
-import com.gnoemes.shikimori.presentation.view.settings.ToolbarCallback
+import com.gnoemes.shikimori.presentation.view.settings.SettingsPage
 import com.gnoemes.shikimori.utils.HostingFilter
 import com.gnoemes.shikimori.utils.cancelButton
 import com.gnoemes.shikimori.utils.colorAttr
@@ -35,12 +33,20 @@ import com.gnoemes.shikimori.utils.materialDialog
  * A plain `Fragment` rather than a `PreferenceFragmentCompat`, because the Add button has to stay
  * pinned below a scrolling list and a preference screen owns its whole layout. It is reached the
  * same way the preference screens are - `SettingsActivity.onPreferenceStartFragment` instantiates
- * whatever class `app:fragment` names, so the toolbar title and back stack come for free.
+ * whatever class `app:fragment` names; its title and its ⓘ are the [SettingsPage]'s.
  *
  * Preferences are read directly here rather than through `SettingsSource`: the pages that extend
  * `BaseSettingsFragment` are injected, this plain `Fragment` is not. Same store, same keys.
  */
-class HostingFilterFragment : Fragment(), Toolbar.OnMenuItemClickListener {
+class HostingFilterFragment : Fragment(), SettingsPage {
+
+    override val title: Int
+        get() = R.string.settings_hosting_filter_title
+
+    override val action: Int?
+        get() = R.id.item_hint
+
+    override fun onActionClick() = showHint()
 
     private val adapter by lazy { HostingFilterAdapter(::onHostingToggled, ::confirmDelete) }
 
@@ -60,24 +66,11 @@ class HostingFilterFragment : Fragment(), Toolbar.OnMenuItemClickListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        (activity as? ToolbarCallback)?.showToolbarHint()
-
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         binding.recyclerView.adapter = adapter
         binding.addButton.onClick { showAddDialog() }
 
         showHostings()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        //the menu belongs to the activity and is shared with every settings screen
-        (activity as? ToolbarCallback)?.hideToolbarHint()
-    }
-
-    override fun onMenuItemClick(item: MenuItem?): Boolean {
-        if (item?.itemId == R.id.item_hint) showHint()
-        return true
     }
 
     private fun showHint() {

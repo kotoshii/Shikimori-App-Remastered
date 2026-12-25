@@ -28,6 +28,7 @@
         <item name="android:listDivider">@drawable/list_divider</item>
         <item name="textInputStyle">@style/TextInputStyle</item>
         <item name="android:timePickerStyle">@style/TimePickerStyle</item>
+        <item name="preferenceTheme">@style/SettingsPreferenceTheme</item>
 
         <item name="themeStrokeWidth">0dp</item>
 
@@ -115,6 +116,9 @@
         <item name="colorOpinionNeutral">@color/default_colorOpinionNeutral</item>
         <item name="colorOpinionNegative">@color/default_colorOpinionNegative</item>
         <item name="colorVoteDown">@color/default_colorVoteDown</item>
+        <item name="colorSwitchTrackOff">@color/default_colorSwitchTrackOff</item>
+        <item name="colorSwitchThumbOff">@color/default_colorSwitchThumbOff</item>
+        <item name="switchStyle">@style/SwitchStyle</item>
 
         <item name="android:textColor">@color/default_colorOnSurface</item>
         <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
@@ -189,6 +193,9 @@
         <item name="colorOpinionNeutral">@color/dark_colorOpinionNeutral</item>
         <item name="colorOpinionNegative">@color/dark_colorOpinionNegative</item>
         <item name="colorVoteDown">@color/dark_colorVoteDown</item>
+        <item name="colorSwitchTrackOff">@color/dark_colorSwitchTrackOff</item>
+        <item name="colorSwitchThumbOff">@color/dark_colorSwitchThumbOff</item>
+        <item name="switchStyle">@style/SwitchStyle</item>
 
         <item name="android:textColor">@color/dark_colorOnSurface</item>
         <item name="android:textColorPrimary">?attr/colorOnPrimary</item>
@@ -262,6 +269,9 @@
         <item name="colorOpinionNeutral">@color/dark_colorOpinionNeutral</item>
         <item name="colorOpinionNegative">@color/dark_colorOpinionNegative</item>
         <item name="colorVoteDown">@color/dark_colorVoteDown</item>
+        <item name="colorSwitchTrackOff">@color/dark_colorSwitchTrackOff</item>
+        <item name="colorSwitchThumbOff">@color/dark_colorSwitchThumbOff</item>
+        <item name="switchStyle">@style/SwitchStyle</item>
 
         <item name="android:textColor">@color/amoled_colorOnSurface</item>
         <item name="android:textColorPrimary">?attr/colorOnPrimary</item>

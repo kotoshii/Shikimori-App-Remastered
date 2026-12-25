@@ -46,4 +46,7 @@
     <dimen name="default_shadow">3dp</dimen>
     <dimen name="snackbar_margin">8dp</dimen>
 
+
+    <!--over the logo on «Информация» of the settings: less on a low screen, see values-h640dp-->
+    <dimen name="settings_info_top">16dp</dimen>
 </resources>

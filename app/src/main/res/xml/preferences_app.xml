@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <Preference
+        android:key="@string/settings_content_download_folder_key"
+        android:summary="@string/settings_content_download_folder_summary"
+        android:title="@string/settings_content_download_folder_title" />
+
+    <Preference
+        android:key="@string/settings_backup"
+        android:summary="@string/settings_backup_summary"
+        android:title="@string/settings_backup_title" />
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.preferences.SettingSwitchPreference
+        android:defaultValue="true"
+        android:key="@string/settings_system_check_updates_key"
+        android:summaryOff="@string/settings_system_check_updates_summary_off"
+        android:summaryOn="@string/settings_system_check_updates_summary_on"
+        android:title="@string/settings_system_check_updates_title" />
+
+</PreferenceScreen>

@@ -21,6 +21,9 @@
     <attr name="colorOpinionNeutral" format="color" />
     <attr name="colorOpinionNegative" format="color" />
     <attr name="colorVoteDown" format="color" />
+    <!--a switch that is off (SwitchStyle): Material's own colours are for a light surface only-->
+    <attr name="colorSwitchTrackOff" format="color" />
+    <attr name="colorSwitchThumbOff" format="color" />
     <attr name="colorTransparentBackground" format="color" />
     <attr name="colorOnTransparentBackground" format="color" />
     <attr name="colorDialogSurface" format="color" />

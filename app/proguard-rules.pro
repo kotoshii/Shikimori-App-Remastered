@@ -62,12 +62,9 @@
   public *;
 }
 
--keep public class * extends androidx.preference.PreferenceFragmentCompat { <init>(); }
-
-# HostingFilterFragment is a plain Fragment, so the rule above does not cover it, and the only thing
-# naming it is preferences_anime.xml. ProGuard dropped it from the release build and opening the
-# screen crashed the app. Anything else reached by app:fragment needs a line here too.
--keep public class com.gnoemes.shikimori.presentation.view.settings.fragments.HostingFilterFragment { <init>(); }
+# The settings pages: only app:fragment in the preference screens' xml names them, and R8 does not read it.
+# Without this a page is dropped from the release build and opening it crashes the app.
+-keep public class * implements com.gnoemes.shikimori.presentation.view.settings.SettingsPage { <init>(); }
 
 # ServiceLoader support
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}

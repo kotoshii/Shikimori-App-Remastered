@@ -24,19 +24,16 @@ by id, and a sheet can have this row twice. The sheet keeps its settings itself-
 
         <TextView
             android:id="@+id/rowTitle"
+            style="@style/SettingNameStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="15sp"
             tools:text="@string/catalog_settings_live" />
 
         <TextView
             android:id="@+id/rowSummary"
+            style="@style/SettingSummaryStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="?attr/colorOnPrimarySecondary"
-            android:textSize="12sp"
             tools:text="@string/catalog_settings_live_summary" />
 
     </LinearLayout>

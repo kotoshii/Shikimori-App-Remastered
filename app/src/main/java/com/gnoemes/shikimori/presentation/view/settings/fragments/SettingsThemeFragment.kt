@@ -2,9 +2,7 @@ package com.gnoemes.shikimori.presentation.view.settings.fragments
 
 import android.content.SharedPreferences
 import android.os.Bundle
-import android.view.MenuItem
 import android.view.View
-import androidx.appcompat.widget.Toolbar
 import androidx.preference.PreferenceFragmentCompat
 import com.afollestad.materialdialogs.datetime.timePicker
 import com.gnoemes.shikimori.R
@@ -13,17 +11,23 @@ import com.gnoemes.shikimori.entity.app.domain.Theme
 import com.gnoemes.shikimori.entity.app.domain.ThemeExtras
 import com.gnoemes.shikimori.presentation.view.common.widget.preferences.AscentPreference
 import com.gnoemes.shikimori.presentation.view.common.widget.preferences.ThemePreference
-import com.gnoemes.shikimori.presentation.view.settings.ToolbarCallback
 import com.gnoemes.shikimori.utils.*
 import org.joda.time.DateTime
 import org.joda.time.DateTimeZone
 import org.joda.time.LocalTime
 
-class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickListener {
+class SettingsThemeFragment : BaseSettingsFragment() {
+
+    override val title: Int
+        get() = R.string.settings_theme
+
+    override val action: Int?
+        get() = R.id.item_accept
+
+    override fun onActionClick() = saveTheme()
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         super.onCreatePreferences(savedInstanceState, rootKey)
-        (activity as? ToolbarCallback)?.showToolbarMenu()
         themePreference.apply {
             setTheme(context.getCurrentTheme)
             setNightTheme(context.getCurrentNightTheme)
@@ -36,6 +40,12 @@ class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickLis
         ascentPreference.setAscentStyle(context!!.getCurrentAscentTheme)
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        //not rows: its two parts bring their own room
+        listView?.setPadding(0, 0, 0, 0)
+    }
+
     private fun showTimeDialog(initValue: Int, action: (Int) -> Unit) {
         context!!.materialDialog().show {
             timePicker(currentTime = LocalTime(initValue.toLong()).toDateTimeToday().toGregorianCalendar()) { _, datetime ->
@@ -44,11 +54,6 @@ class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickLis
             //after timePicker, which sets the system's cancel
             cancelButton()
         }
-    }
-
-    override fun onMenuItemClick(item: MenuItem?): Boolean {
-        if (item?.itemId == R.id.item_accept) saveTheme()
-        return true
     }
 
     private fun saveTheme() {
@@ -66,11 +71,6 @@ class SettingsThemeFragment : BaseSettingsFragment(), Toolbar.OnMenuItemClickLis
     //-1 is "no night theme"
     private fun getTheme(theme: Int): Int =
             Theme.values().find { it.style == theme }?.index ?: -1
-
-    override fun onDestroy() {
-        super.onDestroy()
-        (activity as? ToolbarCallback)?.hideToolbarMenu()
-    }
 
     private fun PreferenceFragmentCompat.prefs(): SharedPreferences = context!!.getThemeSharedPreferences()
 

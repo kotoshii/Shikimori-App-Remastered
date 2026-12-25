@@ -3,12 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/item_version"
-        android:actionLayout="@layout/item_setting_menu"
-        android:title=""
-        app:showAsAction="always" />
-
-    <item
         android:id="@+id/item_hint"
         android:icon="@drawable/ic_info"
         android:title="@string/settings_hosting_filter_hint_title"
