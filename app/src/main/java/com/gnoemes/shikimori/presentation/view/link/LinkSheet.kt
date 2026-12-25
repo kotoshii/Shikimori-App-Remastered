@@ -35,6 +35,7 @@ import javax.inject.Inject
 class LinkSheet : BaseBottomSheetInjectionDialogFragment<LinkSheetPresenter, LinkSheetView>(), LinkSheetView {
 
     companion object {
+        private const val ARGUMENT_TITLE = "ARGUMENT_TITLE"
         private const val ARGUMENT_IS_GRID = "ARGUMENT_IS_GRID"
         private const val KEY_STATE = "KEY_STATE"
 
@@ -50,7 +51,10 @@ class LinkSheet : BaseBottomSheetInjectionDialogFragment<LinkSheetPresenter, Lin
         )
 
         /** [isGrid]: «Сетка тайтлов», where several are picked. */
-        fun newInstance(isGrid: Boolean) = LinkSheet().withArgs { putBoolean(ARGUMENT_IS_GRID, isGrid) }
+        fun newInstance(title: String, isGrid: Boolean = false) = LinkSheet().withArgs {
+            putString(ARGUMENT_TITLE, title)
+            putBoolean(ARGUMENT_IS_GRID, isGrid)
+        }
     }
 
     @Inject
@@ -87,7 +91,7 @@ class LinkSheet : BaseBottomSheetInjectionDialogFragment<LinkSheetPresenter, Lin
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        wrapper.toolbar.setTitle(if (isGrid) R.string.comment_entry_grid else R.string.link_sheet_title)
+        wrapper.toolbar.title = arguments?.getString(ARGUMENT_TITLE)
         if (isGrid) insertButton = LayoutLinkInsertBinding.inflate(layoutInflater, wrapper.toolbar, true).root.apply {
             onClick { presenter.onInsertClicked() }
         }
@@ -180,7 +184,7 @@ class LinkSheet : BaseBottomSheetInjectionDialogFragment<LinkSheetPresenter, Lin
     }
 
     override fun answerEntry(row: LinkRow) {
-        (parentFragment as? Callback)?.onEntryPicked(row.type, row.id, row.name)
+        (parentFragment as? Callback)?.onEntryPicked(row)
         dismiss()
     }
 
@@ -190,9 +194,9 @@ class LinkSheet : BaseBottomSheetInjectionDialogFragment<LinkSheetPresenter, Lin
     }
 
     interface Callback {
-        fun onEntryPicked(type: Type, id: Long, name: String)
+        fun onEntryPicked(row: LinkRow)
 
-        /** Several of one [type], in the order they were ticked. */
-        fun onEntriesPicked(type: Type, ids: List<Long>)
+        /** Several of one [type], in the order they were ticked; only a grid's sheet has them. */
+        fun onEntriesPicked(type: Type, ids: List<Long>) = Unit
     }
 }

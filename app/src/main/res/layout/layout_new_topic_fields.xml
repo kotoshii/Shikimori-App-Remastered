@@ -16,4 +16,8 @@
         android:id="@+id/sectionField"
         layout="@layout/layout_field_select" />
 
+    <include
+        android:id="@+id/linkedField"
+        layout="@layout/layout_field_linked" />
+
 </LinearLayout>

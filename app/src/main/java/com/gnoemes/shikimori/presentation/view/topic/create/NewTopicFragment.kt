@@ -14,6 +14,7 @@ import com.gnoemes.shikimori.databinding.LayoutNewTopicFieldsBinding
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
+import com.gnoemes.shikimori.entity.common.presentation.LinkRow
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.presentation.NewTopicFields
 import com.gnoemes.shikimori.presentation.presenter.topic.create.NewTopicPresenter
@@ -22,18 +23,26 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment
 import com.gnoemes.shikimori.presentation.view.comment.input.FormInputHost
 import com.gnoemes.shikimori.presentation.view.common.fragment.ChoiceDialog
+import com.gnoemes.shikimori.presentation.view.link.LinkSheet
 import com.gnoemes.shikimori.utils.NEW_TOPIC_SECTIONS
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.hideSoftInput
+import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.nameRes
 import com.gnoemes.shikimori.utils.onClick
+import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.withArgs
+import javax.inject.Inject
 
 /**
  * «Новый топик» (E1). The page is the comment input as a form (P15-T1's input, [FormInputHost]): its bar, its text and its format
  * row; this screen gives it the fields over the text.
  */
-class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTopicView, FormInputHost, ChoiceDialog.ChoiceCallback {
+class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTopicView, FormInputHost, ChoiceDialog.ChoiceCallback,
+        LinkSheet.Callback {
+
+    @Inject
+    lateinit var imageLoader: ImageLoader
 
     @InjectPresenter
     lateinit var newTopicPresenter: NewTopicPresenter
@@ -46,6 +55,7 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
 
     companion object {
         private const val SECTIONS_TAG = "SECTIONS"
+        private const val LINK_SHEET_TAG = "LINK_SHEET"
 
         //the server refuses a longer one with no word of why (live 2026-12-24)
         private const val MAX_TITLE = 255
@@ -101,6 +111,13 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
                 selectBox.setHint(R.string.topic_new_section_hint)
                 root.onClick { getPresenter().onSectionClicked() }
             }
+            with(linkedField) {
+                linkedLabel.setText(R.string.topic_new_linked)
+                linkedHint.setHint(R.string.topic_new_linked_hint)
+                linkedRemove.contentDescription = getString(R.string.topic_new_linked_remove)
+                linkedRemove.onClick { getPresenter().onLinkedRemoved() }
+                root.onClick { getPresenter().onLinkedClicked() }
+            }
         }
     }
 
@@ -133,6 +150,22 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
             selectBox.text = fields.section?.let { getString(it.nameRes) }
             root.isEnabled = !fields.isLocked
         }
+        with(views.linkedField) {
+            root.isEnabled = !fields.isLocked
+            linkedRemove.isEnabled = !fields.isLocked
+        }
+    }
+
+    override fun showLinked(linked: LinkRow?) {
+        with(fields?.linkedField ?: return) {
+            linkedEmpty.visibleIf { linked == null }
+            linkedPicked.visibleIf { linked != null }
+            if (linked == null) return
+            imageLoader.setImageListItem(linkedPoster, linked.posterUrl)
+            linkedName.text = linked.name
+            linkedLine.text = linked.line
+            linkedLine.visibleIf { linked.line != null }
+        }
     }
 
     override fun showForm(state: FormState) {
@@ -152,4 +185,13 @@ class NewTopicFragment : BaseFragment<NewTopicPresenter, NewTopicView>(), NewTop
     override fun onChoiceClicked(requestKey: String, key: String) {
         NEW_TOPIC_SECTIONS.firstOrNull { it.type == key }?.let(getPresenter()::onSectionPicked)
     }
+
+    //the form's keyboard goes as for the sections; the sheet brings its own, for its search
+    override fun showLinkSheet() {
+        if (childFragmentManager.findFragmentByTag(LINK_SHEET_TAG) != null) return
+        hideSoftInput()
+        LinkSheet.newInstance(getString(R.string.common_related)).show(childFragmentManager, LINK_SHEET_TAG)
+    }
+
+    override fun onEntryPicked(row: LinkRow) = getPresenter().onLinkedPicked(row)
 }

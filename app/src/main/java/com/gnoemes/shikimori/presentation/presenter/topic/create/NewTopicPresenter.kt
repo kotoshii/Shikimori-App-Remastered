@@ -7,7 +7,9 @@ import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.common.presentation.LinkRow
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.domain.TopicLink
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.NewTopicFields
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
@@ -16,9 +18,9 @@ import com.gnoemes.shikimori.utils.NEW_TOPIC_SECTIONS
 import javax.inject.Inject
 
 /**
- * A new topic (E1): the title and the section are kept here, the text by the comment input under them. The input asks to send, and this
- * sends all of it. What the server says of the topic stays over the form until something in it changes; a send that did not get
- * through is the app's usual message, as the comment input's.
+ * A new topic (E1): the title, the section and what it is linked to are kept here, the text by the comment input under them. The
+ * input asks to send, and this sends all of it. What the server says of the topic stays over the form until something in it changes;
+ * a send that did not get through is the app's usual message, as the comment input's.
  */
 @InjectViewState
 class NewTopicPresenter @Inject constructor(
@@ -30,6 +32,7 @@ class NewTopicPresenter @Inject constructor(
     var section: ForumType? = null
 
     private var title = ""
+    private var linked: LinkRow? = null
     private var isSending = false
     private var error: String? = null
 
@@ -55,6 +58,22 @@ class NewTopicPresenter @Inject constructor(
         onChanged()
     }
 
+    fun onLinkedClicked() {
+        if (!isSending) viewState.showLinkSheet()
+    }
+
+    fun onLinkedPicked(row: LinkRow) = changeLinked(row)
+
+    fun onLinkedRemoved() {
+        if (!isSending) changeLinked(null)
+    }
+
+    private fun changeLinked(row: LinkRow?) {
+        linked = row
+        viewState.showLinked(row)
+        onChanged()
+    }
+
     fun onTextChanged() {
         if (error != null) onChanged()
     }
@@ -71,7 +90,7 @@ class NewTopicPresenter @Inject constructor(
         error = null
         show()
         //a write's Single does not fail: what it came to is its result
-        interactor.create(title.trim(), body, section, link = null)
+        interactor.create(title.trim(), body, section, linked?.let { TopicLink(it.type, it.id) })
                 .subscribe({ onAnswer(section, it) }) { onAnswer(section, WriteResult.Failed(it)) }
                 .addToDisposables()
     }

@@ -53,6 +53,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.PostFailure
 import com.gnoemes.shikimori.entity.comment.presentation.input.PostResult
 import com.gnoemes.shikimori.entity.comment.presentation.input.QuoteSource
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.common.presentation.LinkRow
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.comment.input.CommentInputPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BackButtonListener
@@ -599,7 +600,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     override fun showLinkSheet(isGrid: Boolean) {
         if (childFragmentManager.findFragmentByTag(LINK_SHEET_TAG) != null) return
         startPicking()
-        LinkSheet.newInstance(isGrid).show(childFragmentManager, LINK_SHEET_TAG)
+        LinkSheet.newInstance(getString(if (isGrid) R.string.comment_entry_grid else R.string.link_sheet_title), isGrid)
+                .show(childFragmentManager, LINK_SHEET_TAG)
     }
 
     override fun onKindClicked(kind: FormatKind) = presenter.onFormatKindPicked(kind)
@@ -608,7 +610,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     override fun onSmileyClicked(code: String) = presenter.onSmileyPicked(code)
 
-    override fun onEntryPicked(type: Type, id: Long, name: String) = presenter.onEntryPicked(type, id, name)
+    override fun onEntryPicked(row: LinkRow) = presenter.onEntryPicked(row.type, row.id, row.name)
 
     override fun onEntriesPicked(type: Type, ids: List<Long>) = presenter.onEntriesPicked(type, ids)
 

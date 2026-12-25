@@ -556,6 +556,9 @@
     <string name="topic_new_name_hint">Название топика</string>
     <string name="topic_new_section">Раздел</string>
     <string name="topic_new_section_hint">Выберите раздел</string>
+    <string name="topic_new_linked">Связанное · необязательно</string>
+    <string name="topic_new_linked_hint">Аниме, манга, персонаж или человек</string>
+    <string name="topic_new_linked_remove">Убрать связанное</string>
     <string name="topic_new_text_hint">Текст топика</string>
     <string name="topic_created">Топик создан</string>
     <string name="topic_create_refused">Нельзя создать топик: аккаунт зарегистрирован меньше недели назад или забанен</string>
