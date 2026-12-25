@@ -500,13 +500,14 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
             //out, though they were hidden (Q48)
             if (preview is CommentPreview.Shown) previewText.setContent(preview.text)
             if (isBoxHidden || wasBoxHidden) TransitionManager.beginDelayedTransition(boxFrame, Fade().setDuration(PREVIEW_FADE_MILLIS))
+            val isLoading = preview is CommentPreview.Loading || preview is CommentPreview.TextLoading
+            setLoading(isLoading)
             previewBox.visibleIf { isBoxHidden }
             boxHolder.visibleIf { !isBoxHidden }
             if (!isBoxHidden && wasBoxHidden) pageScroll?.let { page ->
                 scrollBeforePreview?.let { y -> page.doOnNextLayout { page.scrollTo(0, y) } }
                 scrollBeforePreview = null
             }
-            val isLoading = preview is CommentPreview.Loading || preview is CommentPreview.TextLoading
             previewSkeleton.visibleIf { isLoading }
             if (isLoading) {
                 previewSkeleton.startShimmer()

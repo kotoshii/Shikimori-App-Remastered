@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
+import androidx.core.view.updateLayoutParams
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.gnoemes.shikimori.databinding.FragmentCommentInputBinding
 import com.gnoemes.shikimori.databinding.ItemFormatButtonBinding
@@ -18,6 +19,7 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.FormatButton
 import com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.gone
+import com.gnoemes.shikimori.utils.visibleIf
 import com.google.android.material.chip.Chip
 
 /**
@@ -32,6 +34,7 @@ import com.google.android.material.chip.Chip
  * @param formatRow the row of the format buttons with all that stands in it
  * @param sizeButton to the other look: «Развернуть на весь экран», «Свернуть»; in a form, the way back
  * @param title the full-screen one's: a new comment, an answer or a change; the small one has a line over its box for that
+ * @param skeletonLines the grey lines of the small look's preview; none for the full-screen one, whose page does not change its height
  * @param counter none in a form: a text of any length is taken there
  */
 class CommentInputViews private constructor(
@@ -43,6 +46,7 @@ class CommentInputViews private constructor(
         val pageScroll: InputScrollView?,
         val previewBox: View,
         val previewSkeleton: ShimmerFrameLayout,
+        private val skeletonLines: List<View>,
         val previewView: CommentPreviewView,
         val previewText: ShikimoriContentView,
         val pictureRow: LayoutPictureRowBinding,
@@ -66,6 +70,7 @@ class CommentInputViews private constructor(
             pageScroll = null,
             previewBox = small.previewBox,
             previewSkeleton = small.previewSkeleton.root,
+            skeletonLines = with(small.previewSkeleton) { listOf(previewLine1, previewLine2, previewLine3, previewLine4, previewLine5) },
             previewView = small.previewView,
             previewText = small.previewText,
             pictureRow = small.pictureRow,
@@ -98,6 +103,7 @@ class CommentInputViews private constructor(
             pageScroll = pageScroll,
             previewBox = text.previewBox,
             previewSkeleton = text.previewSkeleton.root,
+            skeletonLines = emptyList(),
             previewView = text.previewView,
             previewText = text.previewText,
             pictureRow = pictureRow,
@@ -139,6 +145,26 @@ class CommentInputViews private constructor(
                 setPadding(dp(11), dp(13), dp(11), dp(13))
             }
         }
+    }
+
+    /**
+     * While the preview or a text loads, the small input stays as high as it was, with as many grey lines as fit: so it moves once,
+     * when what comes is there. Called before anything in it changes.
+     */
+    fun setLoading(isLoading: Boolean) {
+        if (skeletonLines.isEmpty()) return
+        //0: a new view, not laid out yet
+        val height = boxFrame.height.takeIf { isLoading && it > 0 }
+        previewBox.updateLayoutParams { this.height = height ?: ViewGroup.LayoutParams.WRAP_CONTENT }
+        if (!isLoading) return
+        val shown = height?.let { Math.round((it - box.dp(GAPS)) / box.lineHeight.toFloat()).coerceAtLeast(1) } ?: DEFAULT_LINES
+        skeletonLines.forEachIndexed { index, line -> line.visibleIf { index < shown } }
+    }
+
+    private companion object {
+        //above and below the text of the small input, in dp
+        const val GAPS = 22
+        const val DEFAULT_LINES = 2
     }
 
     /**
