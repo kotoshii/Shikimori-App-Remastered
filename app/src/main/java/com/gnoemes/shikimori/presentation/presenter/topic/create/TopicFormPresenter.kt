@@ -48,6 +48,18 @@ abstract class TopicFormPresenter<View : TopicFormView>(
     /** The screen's own fields have what a send needs. */
     protected abstract val isComplete: Boolean
 
+    /** False while what the form changes is not here yet. */
+    protected open val isOpen: Boolean
+        get() = true
+
+    /** The form is of a topic that is there already. */
+    protected open val isEditing: Boolean
+        get() = false
+
+    /** The topic's section and what it is linked to are the user's to see. */
+    protected open val hasPlace: Boolean
+        get() = true
+
     /** There is something in the screen's own fields to clear. */
     protected abstract val isFilled: Boolean
 
@@ -95,8 +107,15 @@ abstract class TopicFormPresenter<View : TopicFormView>(
     }
 
     private fun show() {
-        viewState.showFields(TopicFormFields(title, sectionName, isLocked = isSending))
-        viewState.showForm(FormState(canSend = isComplete, canClear = isFilled, isSending = isSending, error = error))
+        viewState.showFields(TopicFormFields(title, sectionName, hasPlace, isLocked = isSending))
+        viewState.showForm(FormState(
+                canSend = isOpen && isComplete,
+                canClear = isFilled,
+                isOpen = isOpen,
+                isEditing = isEditing,
+                isSending = isSending,
+                error = error
+        ))
     }
 
     protected fun onChanged() {

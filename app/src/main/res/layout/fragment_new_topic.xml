@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The form of a new topic: the comment input is the whole page (InputTarget.Form), with layout_new_topic_fields in it -->
+<!-- The form of a topic, a new one or one that is changed: the comment input is the whole page (InputTarget.Form), with layout_new_topic_fields in it -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/formContainer"
     android:layout_width="match_parent"

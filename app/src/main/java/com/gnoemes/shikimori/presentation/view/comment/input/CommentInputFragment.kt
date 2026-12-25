@@ -229,6 +229,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
             form.bar.titleView.setText(it.formTitle)
             form.boxFrame.box.setHint(it.formHint)
             it.createFields(form.fieldsFrame)
+            it.createWaiting(form.waitingFrame)
         }
     }
 
@@ -374,10 +375,10 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     }
 
     //the small one's comes with the focus and stays over the preview, the full-screen one's goes only for the preview
-    //(S9 §3.3, §3.9). A form's fields take no formatting, so the row is not there for them (P15-T6 Q9 a)
+    //(S9 §3.3, §3.9). A form's fields take no formatting, so the row is not there for them (P15-T6 Q9 a), nor before the form is open
     private fun updateFormatRow(views: CommentInputViews) {
-        val isInField = views.form?.fieldsFrame?.hasFocus() == true
-        views.formatRow.visibleIf { if (views.isFull) !views.isPreview && !isInField else views.isPreview || views.box.hasFocus() }
+        val isAwayFromText = views.form?.run { fieldsFrame.hasFocus() || !pageScroll.isVisible() } == true
+        views.formatRow.visibleIf { if (views.isFull) !views.isPreview && !isAwayFromText else views.isPreview || views.box.hasFocus() }
         updateBoxGap()
     }
 
@@ -807,8 +808,12 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
 
     //the text stays while the form is on its way, with the screen's fields over it, which the screen turns off itself
     private fun showFormState(form: LayoutCommentInputFormBinding, state: CommentInputState) {
-        form.sendProgress.visibleIf { state.isLocked }
-        form.pageScroll.alpha = if (state.isLocked) SENDING_ALPHA else 1f
+        form.waitingFrame.visibleIf { !state.isFormOpen }
+        form.pageScroll.visibleIf { state.isFormOpen }
+        updateFormatRow(shown)
+        val isSending = state.isFormOpen && state.isLocked
+        form.sendProgress.visibleIf { isSending }
+        form.pageScroll.alpha = if (isSending) SENDING_ALPHA else 1f
         shown.formatButtons.values.forEach { it.setUsable(!state.isLocked && !shown.isPreview) }
         val isNew = state.error != null && !form.alert.root.isVisible()
         form.alert.alertText.text = state.error

@@ -110,10 +110,12 @@ abstract class TopicFormFragment<P : TopicFormPresenter<V>, V : TopicFormView> :
             isEnabled = !fields.isLocked
         }
         with(views.sectionField) {
+            root.visibleIf { fields.hasPlace }
             selectBox.text = fields.section
             root.isEnabled = !fields.isLocked
         }
         with(views.linkedField) {
+            root.visibleIf { fields.hasPlace }
             root.isEnabled = !fields.isLocked
             linkedRemove.isEnabled = !fields.isLocked
         }

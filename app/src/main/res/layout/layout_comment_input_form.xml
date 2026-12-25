@@ -72,6 +72,14 @@
 
     </com.gnoemes.shikimori.presentation.view.comment.input.InputScrollView>
 
+    <!-- in the place of the page until the form has what it changes; the screen puts its own view in (FormInputHost) -->
+    <FrameLayout
+        android:id="@+id/waitingFrame"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
+
     <!-- as in the full-screen look -->
     <include
         android:id="@+id/pictureRow"

@@ -39,4 +39,15 @@
         android:textSize="14sp"
         tools:text="Оффтопик" />
 
+    <!-- layout_field's line under the box -->
+    <TextView
+        android:id="@+id/selectNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="12sp"
+        android:visibility="gone"
+        tools:text="Раздел нельзя изменить после создания" />
+
 </LinearLayout>

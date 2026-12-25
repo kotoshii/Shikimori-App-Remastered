@@ -225,9 +225,9 @@ class CommentInputPresenter @Inject constructor(
     private val body: String
         get() = CommentLimits.body(text)
 
-    //nothing may write into the box: it is empty for a moment, or a form is on its way with the text that it shows
+    //nothing may write into the box: it is empty for a moment, or a form is on its way with the text that it shows, or has none yet
     private val isLocked: Boolean
-        get() = sending != null || isEditLoading || form.isSending
+        get() = sending != null || isEditLoading || form.isSending || !form.isOpen
 
     private val canSend: Boolean
         get() = !isLocked && !pictures.isRunning && when (target) {
@@ -273,7 +273,7 @@ class CommentInputPresenter @Inject constructor(
     /** «Очистить», which asks first. */
     fun onClearClicked() {
         if (canClear) viewState.askToClear(when {
-            isForm -> ClearQuestion.FORM
+            isForm -> if (form.isEditing) ClearQuestion.FORM_EDIT else ClearQuestion.FORM
             editOf != null -> ClearQuestion.EDIT
             else -> ClearQuestion.COMMENT
         })
@@ -916,7 +916,7 @@ class CommentInputPresenter @Inject constructor(
         viewState.submitForm(body)
     }
 
-    /** The screen of the form has a text for it: a draft. It comes as the form opens, before anything is typed. */
+    /** The screen of the form has a text for it: a draft, or that of the topic to be changed. It comes as the form opens, before anything is typed. */
     fun onFormTextGiven(given: String) {
         text = given
         selectionStart = given.length
@@ -1024,7 +1024,8 @@ class CommentInputPresenter @Inject constructor(
                 //the mark of a posted comment is not changed with its text (S9 §6.4)
                 hasOfftopic = target is InputTarget.Comments && editOf == null,
                 isOfftopic = isOfftopic,
-                isEditing = editOf != null,
+                isFormOpen = form.isOpen,
+                isEditing = editOf != null || form.isEditing,
                 replies = nicknames,
                 hasContext = sending == null && (editOf != null || nicknames.isNotEmpty())
         ))

@@ -10,7 +10,8 @@ import javax.inject.Singleton
 
 /**
  * The new topic that the user has not sent yet (P15-T6 Q3 a), on the phone until it is sent, deleted, or the user signs out
- * (`AuthHolder.forgetLogin`); the comments' drafts are in memory only ([CommentDraftStore]).
+ * (`AuthHolder.forgetLogin`); the comments' drafts are in memory only ([CommentDraftStore]). And the changes of topics whose form is open,
+ * for when Android closes the app under it.
  *
  * A settings file of its own: Android waits until such a file is written before it may close an app that has left the screen. Android's
  * backup does not keep it (backup_rules.xml).
@@ -28,8 +29,13 @@ class TopicDraftStore @Inject constructor(
     var clears = 0
         private set
 
-    fun get(): TopicDraft? {
-        val json = prefs.getString(DRAFT, null) ?: return null
+    fun get(): TopicDraft? = read(DRAFT)
+
+    /** What the user has made of the topic [id] in a form that Android closed with the app. */
+    fun getChange(id: Long): TopicDraft? = read(CHANGE + id)
+
+    private fun read(key: String): TopicDraft? {
+        val json = prefs.getString(key, null) ?: return null
         return try {
             gson.fromJson(json, TopicDraft::class.java)
         } catch (e: JsonParseException) {
@@ -38,15 +44,21 @@ class TopicDraftStore @Inject constructor(
     }
 
     /** Null for none. */
-    fun put(draft: TopicDraft?) = prefs.putString(DRAFT, draft?.let { gson.toJson(it) })
+    fun put(draft: TopicDraft?) = write(DRAFT, draft)
+
+    /** Null for none. */
+    fun putChange(id: Long, draft: TopicDraft?) = write(CHANGE + id, draft)
+
+    private fun write(key: String, draft: TopicDraft?) = prefs.putString(key, draft?.let { gson.toJson(it) })
 
     @Synchronized
     fun clear() {
-        put(null)
+        prefs.edit().clear().apply()
         clears++
     }
 
     private companion object {
         const val DRAFT = "DRAFT"
+        const val CHANGE = "CHANGE_"
     }
 }

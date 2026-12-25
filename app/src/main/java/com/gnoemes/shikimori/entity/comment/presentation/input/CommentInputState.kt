@@ -14,7 +14,8 @@ package com.gnoemes.shikimori.entity.comment.presentation.input
  * @param counter «9 412 / 10 000» once the text passes 90% of the limit (P15-T1 spec §4.4); null below it
  * @param isOverLimit the counter is in the error colour
  * @param hasOfftopic the place has the «Оффтоп» toggle; [isOfftopic] is its state
- * @param isEditing the text is an own comment being changed: send is ✓
+ * @param isFormOpen a form has what it is for; until then its screen's waiting view is in its place ([FormState.isOpen])
+ * @param isEditing the text is an own comment being changed, or the form changes something: send is ✓
  * @param replies the nicknames of those a new comment answers, by the tags in its text
  * @param hasContext the line over the box says what the text is: a change of a comment, or an answer
  */
@@ -30,6 +31,7 @@ data class CommentInputState(
         val isOverLimit: Boolean,
         val hasOfftopic: Boolean,
         val isOfftopic: Boolean,
+        val isFormOpen: Boolean,
         val isEditing: Boolean,
         val replies: List<String>,
         val hasContext: Boolean

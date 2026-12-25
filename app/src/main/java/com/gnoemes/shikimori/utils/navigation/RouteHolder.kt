@@ -47,6 +47,7 @@ import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.results.TierlistResultsFragment
+import com.gnoemes.shikimori.presentation.view.topic.create.EditTopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.create.NewTopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
@@ -73,6 +74,7 @@ object RouteHolder {
             Screens.FORUM -> ForumFragment.newInstance()
             Screens.TOPICS -> TopicListFragment.newInstance(data as TopicListType)
             Screens.NEW_TOPIC -> NewTopicFragment.newInstance(data as? ForumType)
+            Screens.EDIT_TOPIC -> EditTopicFragment.newInstance(data as Long)
             Screens.TIERLISTS -> TierlistsFragment.newInstance()
             Screens.TIERLIST -> TierlistFragment.newInstance(data as TierlistNavigationData)
             Screens.TIERLIST_RESULTS -> TierlistResultsFragment.newInstance(data as TierlistResultsNavigationData)

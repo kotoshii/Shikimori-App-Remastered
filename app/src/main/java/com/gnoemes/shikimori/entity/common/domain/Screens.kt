@@ -28,6 +28,7 @@ object Screens {
     const val FORUM = "FORUM"
     const val TOPICS = "TOPICS"
     const val NEW_TOPIC = "NEW_TOPIC"
+    const val EDIT_TOPIC = "EDIT_TOPIC"
     const val TIERLISTS = "TIERLISTS"
     const val TIERLIST = "TIERLIST"
     const val TIERLIST_RESULTS = "TIERLIST_RESULTS"

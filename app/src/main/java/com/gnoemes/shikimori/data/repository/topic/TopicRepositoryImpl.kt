@@ -91,6 +91,7 @@ class TopicRepositoryImpl @Inject constructor(
     override fun update(id: Long, title: String, body: String, link: TopicLinkEdit): Single<WriteResult<Long>> =
             writeApi.update(id, updateRequest(title, body, link))
                     .map { reader.read(it, reader::topicId) }
+                    .doOnSuccess { if (it is WriteResult.Done) written.addChange(id) }
                     .onErrorReturn(reader::failed)
 
     //a link that is left out stays, and one that is null goes (live 2026-12-24)

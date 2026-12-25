@@ -142,6 +142,18 @@ class TopicWritesTest {
         assertEquals(1, written.count(ForumType.OFF_TOPIC))
     }
 
+    @Test
+    fun `only a change that was taken counts as one, and for its topic alone`() {
+        answer = success(fixture("change"))
+        repository.update(654470, "Тест 2", "Текст", TopicLinkEdit.Keep).blockingGet()
+        assertEquals(listOf(1, 0), listOf(654470L, 1L).map(written::changes))
+        assertEquals(0, written.count(ForumType.ALL))
+
+        answer = Response.error(422, json(fixture("empty_title")))
+        repository.update(654470, "", "Текст", TopicLinkEdit.Keep).blockingGet()
+        assertEquals(1, written.changes(654470))
+    }
+
     //the archived server's answer to a ban, and to an account younger than a week
     @Test
     fun `an answer with no topic is a refusal`() {
