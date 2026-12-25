@@ -28,6 +28,8 @@
     <string name="update_install_failed">Не удалось открыть установщик</string>
     <string name="update_changelog_title">Что нового в %s</string>
     <string name="update_changelog_empty">Описание изменений отсутствует</string>
+    <string name="update_changelog_no_release">Для этой версии описания нет. Скорее всего, это тестовая сборка.</string>
+    <string name="update_changelog_failed">Не удалось загрузить список изменений.</string>
     <!--on «Информация» of the settings-->
     <string name="update_to_version">Обновить до %s</string>
     <string name="update_new_version">Доступна новая версия</string>

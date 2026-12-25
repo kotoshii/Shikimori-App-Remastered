@@ -33,8 +33,8 @@ import javax.inject.Inject
 import javax.inject.Provider
 
 /**
- * «Информация»: the installed version, the check for a newer one, where to write about the app. Not a page of
- * preferences, as the others are: it is one layout, not rows.
+ * «Информация»: the installed version, the check for a newer one, the installed one's release notes, where to write
+ * about the app. Not a page of preferences, as the others are: it is one layout, not rows.
  */
 class SettingsInfoFragment : MvpFragment(), SettingsInfoView, SettingsPage {
 
@@ -74,6 +74,11 @@ class SettingsInfoFragment : MvpFragment(), SettingsInfoView, SettingsPage {
                 installedVersion, BuildConfig.VERSION_CODE)
 
         binding.checkButton.onClick { presenter.onCheckClicked() }
+
+        binding.notesNameView.text = getString(R.string.update_changelog_title, installedVersion)
+        binding.notesRow.onClick {
+            ChangelogDialog.newInstanceForInstalled().show(childFragmentManager, ChangelogDialog.TAG)
+        }
 
         binding.githubLink.setUp(R.drawable.ic_github, R.string.settings_info_github,
                 R.string.settings_info_github_summary, Constants.GITHUB_ISSUES_URL)

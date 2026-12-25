@@ -12,9 +12,13 @@ import com.gnoemes.shikimori.entity.app.data.GithubReleaseResponse
 import com.gnoemes.shikimori.entity.app.domain.AppUpdate
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
 import com.gnoemes.shikimori.utils.compareVersions
+import com.gnoemes.shikimori.utils.installedVersion
 import com.gnoemes.shikimori.utils.putString
 import com.gnoemes.shikimori.utils.remove
 import io.reactivex.Completable
+import io.reactivex.Maybe
+import retrofit2.HttpException
+import java.net.HttpURLConnection.HTTP_NOT_FOUND
 import javax.inject.Inject
 
 /**
@@ -46,6 +50,13 @@ class AppUpdateSourceImpl @Inject constructor(
                 prefs.getString(SettingsExtras.NEW_VERSION_CHANGELOG, null),
                 prefs.getString(SettingsExtras.NEW_VERSION_APK_URL, null))
     }
+
+    override fun getInstalledChangelog(): Maybe<String> = api.getRelease(installedVersion)
+            .map { it.localizedBody.orEmpty() }
+            .toMaybe()
+            .onErrorResumeNext { e: Throwable ->
+                if (e is HttpException && e.code() == HTTP_NOT_FOUND) Maybe.empty() else Maybe.error(e)
+            }
 
     private fun isNewer(version: String?): Boolean = compareVersions(version, BuildConfig.VERSION_NAME) > 0
 

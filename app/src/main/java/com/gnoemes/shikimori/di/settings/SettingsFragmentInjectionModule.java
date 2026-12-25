@@ -9,13 +9,15 @@ import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsListsF
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsPlayerFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsThemeFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsWatchFragment;
+import com.gnoemes.shikimori.presentation.view.update.ChangelogDialog;
 
 import dagger.Module;
 import dagger.android.ContributesAndroidInjector;
 
 /**
  * The settings pages, injected in {@code BaseSettingsFragment.onAttach}: every page that extends it
- * must be listed here, or opening it fails. «Информация» and the backup dialog inject themselves.
+ * must be listed here, or opening it fails. «Информация», the backup dialog and the release
+ * notes sheet inject themselves.
  */
 @Module
 public interface SettingsFragmentInjectionModule {
@@ -46,4 +48,7 @@ public interface SettingsFragmentInjectionModule {
 
     @ContributesAndroidInjector
     BackupDialog backupDialogInjector();
+
+    @ContributesAndroidInjector
+    ChangelogDialog changelogDialogInjector();
 }

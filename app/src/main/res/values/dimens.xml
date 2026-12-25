@@ -49,4 +49,6 @@
 
     <!--over the logo on «Информация» of the settings: less on a low screen, see values-h640dp-->
     <dimen name="settings_info_top">16dp</dimen>
+    <!--under the line of the update check, over the divider-->
+    <dimen name="settings_info_bottom">12dp</dimen>
 </resources>

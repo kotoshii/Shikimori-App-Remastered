@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.data.repository.app
 
 import com.gnoemes.shikimori.entity.app.domain.AppUpdate
 import io.reactivex.Completable
+import io.reactivex.Maybe
 
 /**
  * The update check and what it found. The result is kept, so the changelog dialog and the download
@@ -23,6 +24,12 @@ interface AppUpdateSource {
      * the one it found has been installed since.
      */
     fun getAvailableUpdate(): AppUpdate?
+
+    /**
+     * The release notes of the installed version, asked from github each time. Empty text: a release without notes;
+     * no answer: this version was not released, as with a test build.
+     */
+    fun getInstalledChangelog(): Maybe<String>
 
     /**
      * Posts the update notification again when this process's check posted it while notifications were

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -16,14 +17,52 @@
         android:layout_weight="1"
         android:scrollbars="none">
 
-        <TextView
-            android:id="@+id/changelogView"
+        <!--one of the four shows at a time-->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="16dp"
-            android:lineSpacingExtra="2dp"
-            android:textColor="?attr/colorOnSurface"
-            tools:text="Исправлено\n• cda.pl — источник изменил выдачу видео." />
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/changelogView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="16dp"
+                android:lineSpacingExtra="2dp"
+                android:textColor="?attr/colorOnSurface"
+                android:visibility="gone"
+                tools:text="Исправлено\n• cda.pl — источник изменил выдачу видео."
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/changelogMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:paddingLeft="24dp"
+                android:paddingTop="32dp"
+                android:paddingRight="24dp"
+                android:paddingBottom="32dp"
+                android:textColor="?attr/colorOnPrimarySecondary"
+                android:textSize="14sp"
+                android:visibility="gone"
+                app:lineHeight="20sp"
+                tools:text="@string/update_changelog_empty" />
+
+            <include
+                android:id="@+id/changelogSkeleton"
+                layout="@layout/layout_changelog_skeleton"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/changelogFailed"
+                layout="@layout/layout_failed_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="24dp"
+                android:visibility="gone" />
+
+        </FrameLayout>
 
     </androidx.core.widget.NestedScrollView>
 

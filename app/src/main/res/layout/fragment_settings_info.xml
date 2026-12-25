@@ -14,9 +14,7 @@ go under the rest and everything scrolls-->
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingLeft="16dp"
         android:paddingTop="@dimen/settings_info_top"
-        android:paddingRight="16dp"
         android:paddingBottom="16dp">
 
         <View
@@ -88,11 +86,48 @@ go under the rest and everything scrolls-->
             android:id="@+id/updateLineView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginLeft="16dp"
             android:layout_marginTop="4dp"
+            android:layout_marginRight="16dp"
+            android:layout_marginBottom="@dimen/settings_info_bottom"
             android:gravity="center_horizontal"
             android:textColor="?attr/colorOnPrimarySecondary"
             android:textSize="13sp"
             tools:text="@string/update_latest" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorDivider" />
+
+        <!--looks as a row of the settings' other pages, layout_preference-->
+        <LinearLayout
+            android:id="@+id/notesRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="64dp"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingTop="8dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/notesNameView"
+                style="@style/SettingNameStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="Что нового в 0.10.6" />
+
+            <TextView
+                style="@style/SettingSummaryStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_info_notes_summary" />
+
+        </LinearLayout>
 
         <Space
             android:layout_width="match_parent"
@@ -104,6 +139,8 @@ go under the rest and everything scrolls-->
             style="@style/OutlinedCardStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginLeft="16dp"
+            android:layout_marginRight="16dp"
             app:cardCornerRadius="16dp">
 
             <!--the line is a divider, not a view: a view as high as its parent would stretch the card over the page-->
