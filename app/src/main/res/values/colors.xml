@@ -71,6 +71,9 @@
     <color name="dark_colorSwitchThumbOff">#bdbdbd</color>
 
     <color name="amoled_colorPrimary">#000000</color>
+    <!--not solid black: HyperOS shows a white strip in place of a solid black navigation bar. Over the black window it looks
+    the same-->
+    <color name="amoled_colorNavigationBar">#de000000</color>
     <color name="amoled_colorPrimaryVariant">#99FFFFFF</color>
     <color name="amoled_colorSecondary">#ff7043</color>
     <color name="amoled_colorSurface">#000000</color>

@@ -312,7 +312,7 @@
         <item name="colorTextCodeBackground">@color/amoled_colorTextCodeBackground</item>
 
         <item name="colorStatusBar">@color/amoled_colorStatusBar</item>
-        <item name="colorNavigationBar">@color/amoled_colorPrimary</item>
+        <item name="colorNavigationBar">@color/amoled_colorNavigationBar</item>
         <item name="lightStatusBar">false</item>
 
         <item name="android:navigationBarColor">?attr/colorNavigationBar</item>
