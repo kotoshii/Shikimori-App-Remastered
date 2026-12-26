@@ -140,12 +140,8 @@ private val ThemeSettings.saved: Map<String, Int>
             ThemeExtras.NIGHT_THEME_START_KEY to nightStart.toSavedNightHour(),
             ThemeExtras.NIGHT_THEME_END_KEY to nightEnd.toSavedNightHour())
 
-/**
- * Saved all at once, and only when something differs from the settings in use: the open screens are made again for each
- * value that is new to the file (BaseThemedActivity), and a new install has none of them there.
- */
+/** The open screens take the new look by themselves (BaseThemedActivity). */
 fun Context.saveThemeSettings(settings: ThemeSettings) {
-    if (settings.saved == themeSettings.saved) return
     val editor = getThemeSharedPreferences().edit()
     settings.saved.forEach { (key, value) -> editor.putInt(key, value) }
     editor.apply()
@@ -164,12 +160,15 @@ fun Context.getThemeSharedPreferences(): SharedPreferences {
     return getSharedPreferences(packageName + "_theme" + "preferences", Context.MODE_PRIVATE)
 }
 
-fun Activity.setTheme(recreationRunnable: Runnable? = null) {
-    setTheme(activeTheme.style)
+/** What a screen is made in: the theme of this hour and the accent. */
+data class ThemeLook(val theme: Theme, val accent: AscentTheme)
 
-    if (nightTheme != null) scheduleNightTheme(recreationRunnable)
+val Context.themeLook: ThemeLook
+    get() = ThemeLook(activeTheme, accent)
 
-    theme.applyStyle(getCurrentAscentTheme, true)
+fun Activity.setTheme(look: ThemeLook) {
+    setTheme(look.theme.style)
+    theme.applyStyle(look.accent.style, true)
 
     matchSplashToTheme()
 }
@@ -195,8 +194,9 @@ private fun Activity.matchSplashToTheme() {
 
 val themeHandler: Handler by lazy { Handler() }
 
-fun Activity.scheduleNightTheme(runnable: Runnable?) {
-    if (runnable == null) return
+/** Runs [runnable] when the night theme next starts or ends; never while none is set. */
+fun Context.scheduleNightTheme(runnable: Runnable) {
+    if (nightTheme == null) return
     val now = LocalTime.now()
     val startTime = getNightThemeStartTime
     val endTime = getNightThemeEndTime

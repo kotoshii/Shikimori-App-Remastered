@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--«Оформление» of the settings: the theme, the night theme, the accent-->
+<!--«Оформление» of the settings: the theme, the night theme, the accent. The scroll view has an id so that Android keeps its
+    place: a tap makes the page again-->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scrollView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">

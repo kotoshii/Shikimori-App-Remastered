@@ -3,14 +3,17 @@ package com.gnoemes.shikimori.presentation.view.base.activity
 import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.core.app.ActivityCompat
+import com.gnoemes.shikimori.utils.ThemeLook
 import com.gnoemes.shikimori.utils.getThemeSharedPreferences
+import com.gnoemes.shikimori.utils.scheduleNightTheme
 import com.gnoemes.shikimori.utils.setTheme
 import com.gnoemes.shikimori.utils.themeHandler
+import com.gnoemes.shikimori.utils.themeLook
 
 /**
- * A screen in the user's theme. When the theme changes (✓ in «Оформление», a restored backup, the night theme's hours),
- * the screen is made again in the new one, as after a rotation: the user stays where they were, on the screens under it
- * too.
+ * A screen in the user's theme. When its look changes (a tap in «Оформление», a restored backup, the night theme's
+ * hours), the screen is made again in the new one, as after a rotation: the user stays where they were, on the screens
+ * under it too.
  */
 abstract class BaseThemedActivity : MvpActivity() {
 
@@ -21,26 +24,44 @@ abstract class BaseThemedActivity : MvpActivity() {
     protected open val followsTheme: Boolean
         get() = applyTheme
 
-    //ActivityCompat's, since this screen can be hidden under another one: before Android 9 the plain recreate() leaves
-    //such a screen paused, not stopped
-    private val recreateRunnable = Runnable { ActivityCompat.recreate(this) }
+    /** What this screen was made in. */
+    private lateinit var look: ThemeLook
+
+    private val matchThemeRunnable = Runnable { matchTheme() }
 
     //a field, since the preferences hold their listeners weakly. It is called for each changed value, and they are saved
     //together: posted, they make the screen again once
     private val themeChangeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        themeHandler.removeCallbacks(recreateRunnable)
-        themeHandler.post(recreateRunnable)
+        themeHandler.removeCallbacks(matchThemeRunnable)
+        themeHandler.post(matchThemeRunnable)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        if (applyTheme) setTheme(recreateRunnable.takeIf { followsTheme })
+        if (applyTheme) {
+            look = themeLook
+            setTheme(look)
+        }
         super.onCreate(savedInstanceState)
-        if (followsTheme) getThemeSharedPreferences().registerOnSharedPreferenceChangeListener(themeChangeListener)
+        if (followsTheme) {
+            getThemeSharedPreferences().registerOnSharedPreferenceChangeListener(themeChangeListener)
+            scheduleNightTheme(matchThemeRunnable)
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         getThemeSharedPreferences().unregisterOnSharedPreferenceChangeListener(themeChangeListener)
-        themeHandler.removeCallbacks(recreateRunnable)
+        themeHandler.removeCallbacks(matchThemeRunnable)
+    }
+
+    /**
+     * Not every change is seen: the night theme turned on in the day, or its hours, only move the timer.
+     *
+     * ActivityCompat's recreate, since this screen can be hidden under another one: before Android 9 the plain one leaves
+     * such a screen paused, not stopped.
+     */
+    private fun matchTheme() {
+        if (themeLook != look) ActivityCompat.recreate(this)
+        else scheduleNightTheme(matchThemeRunnable)
     }
 }

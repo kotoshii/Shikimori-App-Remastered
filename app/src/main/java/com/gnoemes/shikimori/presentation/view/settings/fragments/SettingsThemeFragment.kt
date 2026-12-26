@@ -31,8 +31,9 @@ import org.joda.time.LocalTime
 import java.util.Calendar
 
 /**
- * «Оформление»: the theme, the night theme, the accent. Nothing is saved before ✓, and ← drops the changes. Not a page of
- * preferences, as «Информация» is not: a preference saves by itself.
+ * «Оформление»: the theme, the night theme, the accent. Each choice is saved and seen at once: the open screens, this one
+ * too, are made again in the new look (BaseThemedActivity). Not a page of preferences, as «Информация» is not: its
+ * controls are not rows.
  */
 class SettingsThemeFragment : Fragment(), SettingsPage {
 
@@ -44,7 +45,10 @@ class SettingsThemeFragment : Fragment(), SettingsPage {
     private val bindings = ViewBindings { view }
     private val binding by bindings.of(FragmentSettingsThemeBinding::bind)
 
-    /** What the page shows: the settings in use when it opens, then the user's changes. */
+    /**
+     * The settings in use. In the page's saved state for the night theme that is turned off: the settings do not keep which
+     * one it was, and turned on again it is the same one while the page is open.
+     */
     private lateinit var chosen: ThemeSettings
 
     private val themeViews
@@ -70,14 +74,6 @@ class SettingsThemeFragment : Fragment(), SettingsPage {
 
     override val title: Int
         get() = R.string.settings_theme
-
-    override val action: Int?
-        get() = R.id.item_accept
-
-    override fun onActionClick() {
-        requireContext().saveThemeSettings(chosen)
-        activity?.onBackPressed()
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,6 +130,7 @@ class SettingsThemeFragment : Fragment(), SettingsPage {
     private fun change(settings: ThemeSettings) {
         chosen = settings
         show()
+        requireContext().saveThemeSettings(settings)
     }
 
     private fun show() {
