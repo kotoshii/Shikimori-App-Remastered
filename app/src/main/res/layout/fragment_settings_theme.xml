@@ -3,6 +3,7 @@
     place: a tap makes the page again-->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/scrollView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -51,6 +52,18 @@
                 app:appTheme="amoled" />
 
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/nightNote"
+            style="@style/SettingSummaryStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone"
+            tools:text="@string/settings_theme_night_now"
+            tools:visibility="visible" />
 
         <include
             android:id="@+id/nightRow"

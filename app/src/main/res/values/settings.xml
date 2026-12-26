@@ -7,7 +7,7 @@
     <string name="settings_lists">Списки</string>
     <string name="settings_lists_summary">Автоматические отметки, смахивание</string>
     <string name="settings_theme">Оформление</string>
-    <string name="settings_theme_summary">Тема, ночная тема, акцентный цвет</string>
+    <string name="settings_theme_summary">Тема, ночной режим, акцентный цвет</string>
 
     <string name="settings_content_naming_title">Русские названия</string>
     <string name="settings_content_naming_key" translatable="false">IS_ROMADZI_NAMING</string>
@@ -114,9 +114,10 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_theme_amoled" translatable="false">AMOLED</string>
-    <string name="settings_theme_night">Ночная тема</string>
-    <string name="settings_theme_night_on">Включается и выключается сама</string>
+    <string name="settings_theme_night">Ночной режим</string>
+    <string name="settings_theme_night_on">Включается и выключается сам</string>
     <string name="settings_theme_night_off">Тёмные цвета по вечерам, в выбранные часы</string>
+    <string name="settings_theme_night_now">Ночной режим активен. Выбранная тема активируется в %1$s</string>
     <string name="settings_theme_night_start">Начало</string>
     <string name="settings_theme_night_end">Конец</string>
     <string name="settings_theme_accent">Акцентный цвет</string>

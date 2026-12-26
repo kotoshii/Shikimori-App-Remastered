@@ -17,6 +17,7 @@ import com.gnoemes.shikimori.entity.app.domain.Theme
 import com.gnoemes.shikimori.entity.app.domain.ThemeSettings
 import com.gnoemes.shikimori.presentation.view.base.fragment.ViewBindings
 import com.gnoemes.shikimori.presentation.view.settings.SettingsPage
+import com.gnoemes.shikimori.utils.activeTheme
 import com.gnoemes.shikimori.utils.cancelButton
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.gone
@@ -129,12 +130,15 @@ class SettingsThemeFragment : Fragment(), SettingsPage {
 
     private fun change(settings: ThemeSettings) {
         chosen = settings
-        show()
         requireContext().saveThemeSettings(settings)
+        show()
     }
 
     private fun show() {
         themeViews.forEach { (theme, themeView) -> themeView.isSelected = theme == chosen.theme }
+        //in the night theme's hours a tap on a theme changes nothing on screen
+        binding.nightNote.visibleIf { requireContext().activeTheme != chosen.theme }
+        binding.nightNote.text = getString(R.string.settings_theme_night_now, chosen.nightEnd.toString(TIME_FORMAT))
 
         binding.nightRow.rowSummary.setText(
                 if (chosen.isNightOn) R.string.settings_theme_night_on else R.string.settings_theme_night_off)
