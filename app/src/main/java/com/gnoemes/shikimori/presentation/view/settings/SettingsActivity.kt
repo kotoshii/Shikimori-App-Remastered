@@ -7,11 +7,10 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ActivitySettingsBinding
-import com.gnoemes.shikimori.presentation.view.base.activity.MvpActivity
+import com.gnoemes.shikimori.presentation.view.base.activity.BaseThemedActivity
 import com.gnoemes.shikimori.presentation.view.base.fragment.viewBinding
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsFragment
 import com.gnoemes.shikimori.utils.addBackButton
-import com.gnoemes.shikimori.utils.setTheme
 import com.google.android.material.appbar.AppBarLayout
 import dagger.android.AndroidInjection
 import dagger.android.AndroidInjector
@@ -20,7 +19,7 @@ import dagger.android.support.HasSupportFragmentInjector
 import javax.inject.Inject
 
 /** The settings: one toolbar over the pages, each a [SettingsPage] that says its own title and button. */
-class SettingsActivity : MvpActivity(), PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
+class SettingsActivity : BaseThemedActivity(), PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         HasSupportFragmentInjector {
 
     @Inject
@@ -35,7 +34,6 @@ class SettingsActivity : MvpActivity(), PreferenceFragmentCompat.OnPreferenceSta
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AndroidInjection.inject(this)
-        setTheme()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 

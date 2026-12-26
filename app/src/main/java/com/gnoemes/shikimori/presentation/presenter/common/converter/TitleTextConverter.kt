@@ -12,7 +12,7 @@ import com.gnoemes.shikimori.entity.manga.domain.MangaType
 import com.gnoemes.shikimori.utils.color
 import com.gnoemes.shikimori.utils.colorRes
 import com.gnoemes.shikimori.utils.colorSpan
-import com.gnoemes.shikimori.utils.faintTextColor
+import com.gnoemes.shikimori.utils.faint
 import com.gnoemes.shikimori.utils.labelRes
 import javax.inject.Inject
 
@@ -109,7 +109,7 @@ class TitleTextConverter @Inject constructor(
     /** Parts joined by a faint «•»; an empty part is skipped. */
     private inner class Line {
         val text = SpannableStringBuilder()
-        private val divider = "  •  ".colorSpan(context.faintTextColor)
+        private val divider = "  •  ".faint(context)
 
         fun add(part: CharSequence?) {
             if (part.isNullOrEmpty()) return

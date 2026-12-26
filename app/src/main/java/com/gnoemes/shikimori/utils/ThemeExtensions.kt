@@ -5,6 +5,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Handler
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.CharacterStyle
+import android.text.style.UpdateAppearance
 import androidx.annotation.ColorInt
 import androidx.annotation.StyleRes
 import androidx.appcompat.view.ContextThemeWrapper
@@ -14,6 +19,7 @@ import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.Theme
 import com.gnoemes.shikimori.entity.app.domain.ThemeExtras
 import org.joda.time.LocalTime
+import java.util.EnumMap
 
 /** Each theme's style - the one map; the theme settings read it backwards to save a choice. */
 @get:StyleRes
@@ -57,13 +63,31 @@ val Context.activeTheme: Theme
 val Context.isDarkTheme: Boolean
     get() = activeTheme != Theme.DEFAULT
 
+/** [faintTextColor] of each theme, read once: a text asks for it every time it is drawn. */
+private val faintTextColors = EnumMap<Theme, Int>(Theme::class.java)
+
 /**
  * The faint black or white (38%, `colorOnPrimaryFaint`) of the «•» dividers and the small texts on the cards. Read
  * through the theme on screen: the converters hold the application's context, whose theme is the manifest's light one.
  */
 @get:ColorInt
-val Context.faintTextColor: Int
-    get() = ContextThemeWrapper(this, activeTheme.style).colorAttr(R.attr.colorOnPrimaryFaint)
+private val Context.faintTextColor: Int
+    get() = activeTheme.let { theme ->
+        faintTextColors.getOrPut(theme) { ContextThemeWrapper(this, theme.style).colorAttr(R.attr.colorOnPrimaryFaint) }
+    }
+
+/**
+ * This text in the faint colour of the theme on screen, taken when the text is drawn. A converter must not put a colour of
+ * the theme into its text: the presenter keeps the text while the screen is made again in another theme
+ * (BaseThemedActivity), and black dividers would stay on the dark one.
+ */
+fun String.faint(context: Context): CharSequence = SpannableString(this).apply {
+    setSpan(object : CharacterStyle(), UpdateAppearance {
+        override fun updateDrawState(paint: TextPaint) {
+            paint.color = context.faintTextColor
+        }
+    }, 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+}
 
 /** The day theme's style, the one picked in settings. */
 val Context.getCurrentTheme: Int

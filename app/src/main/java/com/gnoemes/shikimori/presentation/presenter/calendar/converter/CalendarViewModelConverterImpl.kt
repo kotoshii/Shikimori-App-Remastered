@@ -9,10 +9,9 @@ import com.gnoemes.shikimori.entity.anime.domain.AnimeType
 import com.gnoemes.shikimori.entity.calendar.domain.CalendarItem
 import com.gnoemes.shikimori.entity.calendar.presentation.CalendarAnimeItem
 import com.gnoemes.shikimori.entity.calendar.presentation.CalendarViewModel
-import com.gnoemes.shikimori.utils.colorSpan
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.date.DateTimeUtils
-import com.gnoemes.shikimori.utils.faintTextColor
+import com.gnoemes.shikimori.utils.faint
 import java.util.Locale
 import org.joda.time.*
 import javax.inject.Inject
@@ -23,9 +22,6 @@ class CalendarViewModelConverterImpl @Inject constructor(
         private val dateTimeConverter: DateTimeConverter,
         private val settings: SettingsSource
 ) : CalendarViewModelConverter {
-
-    private val dividerColor: Int
-        get() = context.faintTextColor
 
     override fun apply(t: List<CalendarItem>): List<CalendarViewModel> {
         val list = mutableListOf<CalendarViewModel>()
@@ -71,7 +67,7 @@ class CalendarViewModelConverterImpl @Inject constructor(
         else {
             val builder = SpannableStringBuilder("${item.nextEpisode} ${context.getString(R.string.episode_short)}".uppercase(Locale.getDefault()))
 
-            val divider = "  •  ".colorSpan(dividerColor)
+            val divider = "  •  ".faint(context)
             builder.append(divider)
 
             val nextEpisode = if (Days.daysBetween(dateTimeUtils.nowDateTime, item.nextEpisodeDate).days > 0) {
@@ -85,7 +81,7 @@ class CalendarViewModelConverterImpl @Inject constructor(
                 else "${hours.addZeroIfNeed()} ${context.getString(R.string.hour_short)} ${mins.addZeroIfNeed()} ${context.getString(R.string.minute_short)}".uppercase(Locale.getDefault())
             }
 
-            builder.append(nextEpisode.colorSpan(dividerColor))
+            builder.append(nextEpisode.faint(context))
             builder
         }
 

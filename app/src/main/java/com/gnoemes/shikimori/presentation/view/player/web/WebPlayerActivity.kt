@@ -24,6 +24,10 @@ import javax.inject.Inject
 
 class WebPlayerActivity : BaseThemedActivity() {
 
+    //the video's page would load again when the night theme starts or ends
+    override val followsTheme: Boolean
+        get() = false
+
     private lateinit var chromeClient: VideoWebChromeClient
     private lateinit var webView: WebView
 

@@ -18,8 +18,7 @@ import com.gnoemes.shikimori.entity.manga.domain.MangaType
 import com.gnoemes.shikimori.entity.roles.domain.Character
 import com.gnoemes.shikimori.entity.roles.domain.Person
 import com.gnoemes.shikimori.entity.roles.domain.Work
-import com.gnoemes.shikimori.utils.colorSpan
-import com.gnoemes.shikimori.utils.faintTextColor
+import com.gnoemes.shikimori.utils.faint
 import java.util.Locale
 import javax.inject.Inject
 import org.joda.time.DateTime
@@ -29,9 +28,6 @@ class DetailsContentViewModelConverterImpl @Inject constructor(
         private val settings: SettingsSource,
         private val titleText: TitleTextConverter
 ) : DetailsContentViewModelConverter {
-
-    private val dividerColor: Int
-        get() = context.faintTextColor
 
     override fun apply(t: List<Any>): DetailsContentItem {
         val items = convertItems(t)
@@ -168,8 +164,8 @@ class DetailsContentViewModelConverterImpl @Inject constructor(
     private fun typeAndYear(type: String, dateAired: DateTime?): CharSequence {
         val text = SpannableStringBuilder(type)
         if (dateAired != null) {
-            text.append("  •  ".colorSpan(dividerColor))
-            text.append("${dateAired.year}".colorSpan(dividerColor))
+            text.append("  •  ".faint(context))
+            text.append("${dateAired.year}".faint(context))
         }
         return text
     }
