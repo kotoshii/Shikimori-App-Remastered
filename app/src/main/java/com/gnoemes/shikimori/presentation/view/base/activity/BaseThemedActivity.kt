@@ -2,7 +2,6 @@ package com.gnoemes.shikimori.presentation.view.base.activity
 
 import android.content.SharedPreferences
 import android.os.Bundle
-import androidx.core.app.ActivityCompat
 import com.gnoemes.shikimori.utils.ThemeLook
 import com.gnoemes.shikimori.utils.getThemeSharedPreferences
 import com.gnoemes.shikimori.utils.scheduleNightTheme
@@ -12,8 +11,9 @@ import com.gnoemes.shikimori.utils.themeLook
 
 /**
  * A screen in the user's theme. When its look changes (a tap in «Оформление», a restored backup, the night theme's
- * hours), the screen is made again in the new one, as after a rotation: the user stays where they were, on the screens
- * under it too.
+ * hours), the screen is made again in the new one, as after a rotation: the user stays where they were. A screen hidden
+ * under another one does it when it comes back, once: made again twice without being drawn in between, it would save the
+ * place of views that have no size yet, and lose where the user was.
  */
 abstract class BaseThemedActivity : MvpActivity() {
 
@@ -42,26 +42,25 @@ abstract class BaseThemedActivity : MvpActivity() {
             setTheme(look)
         }
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onStart() {
+        super.onStart()
         if (followsTheme) {
             getThemeSharedPreferences().registerOnSharedPreferenceChangeListener(themeChangeListener)
-            scheduleNightTheme(matchThemeRunnable)
+            matchTheme()
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onStop() {
+        super.onStop()
         getThemeSharedPreferences().unregisterOnSharedPreferenceChangeListener(themeChangeListener)
         themeHandler.removeCallbacks(matchThemeRunnable)
     }
 
-    /**
-     * Not every change is seen: the night theme turned on in the day, or its hours, only move the timer.
-     *
-     * ActivityCompat's recreate, since this screen can be hidden under another one: before Android 9 the plain one leaves
-     * such a screen paused, not stopped.
-     */
+    /** Not every change is seen: the night theme turned on in the day, or its hours, only move the timer. */
     private fun matchTheme() {
-        if (themeLook != look) ActivityCompat.recreate(this)
+        if (themeLook != look) recreate()
         else scheduleNightTheme(matchThemeRunnable)
     }
 }
