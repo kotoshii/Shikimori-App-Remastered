@@ -109,11 +109,11 @@ class TitleTextConverter @Inject constructor(
     /** Parts joined by a faint «•»; an empty part is skipped. */
     private inner class Line {
         val text = SpannableStringBuilder()
-        private val divider = "  •  ".faint(context)
 
         fun add(part: CharSequence?) {
             if (part.isNullOrEmpty()) return
-            if (text.isNotEmpty()) text.append(divider)
+            //a new divider each time: Android skips the colour of one that is already in the text
+            if (text.isNotEmpty()) text.append("  •  ".faint(context))
             text.append(part)
         }
 
