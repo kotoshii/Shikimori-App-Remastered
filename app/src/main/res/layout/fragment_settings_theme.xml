@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--«Оформление» of the settings: the theme, the night theme, the accent-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="16dp">
+
+        <include
+            android:id="@+id/themeSection"
+            layout="@layout/layout_preference_section" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp">
+
+            <com.gnoemes.shikimori.presentation.view.common.widget.preferences.ThemeView
+                android:id="@+id/defaultThemeView"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                app:appTheme="light" />
+
+            <com.gnoemes.shikimori.presentation.view.common.widget.preferences.ThemeView
+                android:id="@+id/darkThemeView"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                app:appTheme="dark" />
+
+            <com.gnoemes.shikimori.presentation.view.common.widget.preferences.ThemeView
+                android:id="@+id/amoledThemeView"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                app:appTheme="amoled" />
+
+        </LinearLayout>
+
+        <include
+            android:id="@+id/nightRow"
+            layout="@layout/layout_switch_row" />
+
+        <LinearLayout
+            android:id="@+id/nightOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <!--48 dp high to tap, 32 drawn: the 8 dp over and under them are a part of the gaps-->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/nightDarkView"
+                    style="@style/SwitchChipStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_theme_dark"
+                    app:ensureMinTouchTargetSize="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/nightAmoledView"
+                    style="@style/SwitchChipStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/settings_theme_amoled"
+                    app:ensureMinTouchTargetSize="true" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/nightStartField"
+                    layout="@layout/layout_field_select"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/nightEndField"
+                    layout="@layout/layout_field_select"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <include
+            android:id="@+id/accentSection"
+            layout="@layout/layout_preference_section" />
+
+        <!--the seven fill a 360 dp screen exactly; a narrower one gets a second line-->
+        <com.google.android.material.chip.ChipGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="4dp"
+            app:chipSpacingHorizontal="8dp"
+            app:chipSpacingVertical="8dp">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/redView"
+                style="@style/AscentChipStyle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/comment_color_red"
+                app:chipBackgroundColor="@color/colorSecondary_red" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/orangeView"
+                style="@style/AscentChipStyle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/comment_color_orange"
+                app:chipBackgroundColor="@color/colorSecondary_orange" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/yellowView"
+                style="@style/AscentChipStyle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/comment_color_yellow"
+                app:chipBackgroundColor="@color/colorSecondary_yellow" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/greenView"
+                style="@style/AscentChipStyle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/comment_color_green"
+                app:chipBackgroundColor="@color/colorSecondary_green" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/cyanView"
+                style="@style/AscentChipStyle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/settings_theme_accent_cyan"
+                app:chipBackgroundColor="@color/colorSecondary_cyan" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/blueView"
+                style="@style/AscentChipStyle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/comment_color_blue"
+                app:chipBackgroundColor="@color/colorSecondary_blue" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/purpleView"
+                style="@style/AscentChipStyle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/comment_color_purple"
+                app:chipBackgroundColor="@color/colorSecondary_purple" />
+
+        </com.google.android.material.chip.ChipGroup>
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

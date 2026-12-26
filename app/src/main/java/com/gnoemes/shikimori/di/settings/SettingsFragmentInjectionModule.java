@@ -6,7 +6,6 @@ import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsFragme
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsInfoFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsListsFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsPlayerFragment;
-import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsThemeFragment;
 import com.gnoemes.shikimori.presentation.view.settings.fragments.SettingsWatchFragment;
 import com.gnoemes.shikimori.presentation.view.update.ChangelogDialog;
 
@@ -38,9 +37,6 @@ public interface SettingsFragmentInjectionModule {
 
     @ContributesAndroidInjector
     SettingsPlayerFragment settingsPlayerFragmentInjector();
-
-    @ContributesAndroidInjector
-    SettingsThemeFragment settingsThemeFragmentInjector();
 
     @ContributesAndroidInjector
     SettingsInfoFragment settingsInfoFragmentInjector();

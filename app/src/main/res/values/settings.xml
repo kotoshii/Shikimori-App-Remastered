@@ -110,13 +110,18 @@
     <string name="settings_player_gestures_offset_big_key" translatable="false">PLAYER_FORWARD_REWIND_OFFSET_BIG</string>
     <string name="settings_player_gestures_offset_big_range">От 80 до 180 секунд</string>
 
-    <string name="settings_theme_key" translatable="false">THEME_KEY</string>
-    <string name="settings_theme_ascent_title">Акцентный цвет</string>
-    <string name="settings_theme_ascent_key">THEME_ASCENT_KEY</string>
-    <string name="settings_theme_night_mode_title">Зажмите тему для активации ночного режима</string>
-    <string name="settings_theme_night_mode_schedule_title">Расписание ночного режима</string>
-    <string name="settings_theme_night_mode_schedule_start_title">Начало</string>
-    <string name="settings_theme_night_mode_schedule_end_title">Конец</string>
+    <string name="settings_theme_section">Тема</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_amoled" translatable="false">AMOLED</string>
+    <string name="settings_theme_night">Ночная тема</string>
+    <string name="settings_theme_night_on">Включается и выключается сама</string>
+    <string name="settings_theme_night_off">Тёмные цвета по вечерам, в выбранные часы</string>
+    <string name="settings_theme_night_start">Начало</string>
+    <string name="settings_theme_night_end">Конец</string>
+    <string name="settings_theme_accent">Акцентный цвет</string>
+    <!--read by TalkBack; the other accents' names are the comment input's colours (comment_color_…)-->
+    <string name="settings_theme_accent_cyan">Голубой</string>
 
     <string name="settings_info">Информация</string>
     <string name="settings_info_summary">Версия, список изменений, обратная связь</string>

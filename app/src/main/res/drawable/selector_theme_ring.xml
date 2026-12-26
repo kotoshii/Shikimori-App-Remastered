@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--around the chosen theme's picture, whose corners are 4 dp: the radius is the middle of the 2 dp line-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="5dp" />
+            <stroke
+                android:width="2dp"
+                android:color="?attr/colorSecondary" />
+        </shape>
+    </item>
+</selector>

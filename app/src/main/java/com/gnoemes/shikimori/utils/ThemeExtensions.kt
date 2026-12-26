@@ -18,10 +18,13 @@ import com.gnoemes.shikimori.entity.app.domain.AscentTheme
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.entity.app.domain.Theme
 import com.gnoemes.shikimori.entity.app.domain.ThemeExtras
+import com.gnoemes.shikimori.entity.app.domain.ThemeSettings
+import org.joda.time.DateTimeZone
+import org.joda.time.LocalDate
 import org.joda.time.LocalTime
 import java.util.EnumMap
 
-/** Each theme's style - the one map; the theme settings read it backwards to save a choice. */
+/** Each theme's style - the one map. */
 @get:StyleRes
 val Theme.style: Int
     get() = when (this) {
@@ -59,7 +62,7 @@ private val Context.nightTheme: Theme?
 val Context.activeTheme: Theme
     get() = nightTheme?.takeIf { isNightTime } ?: dayTheme
 
-/** Whether the theme on screen now is a dark one - at night too, unlike [getCurrentTheme]. */
+/** Whether the theme on screen now is a dark one - at night too, unlike [dayTheme]. */
 val Context.isDarkTheme: Boolean
     get() = activeTheme != Theme.DEFAULT
 
@@ -89,24 +92,64 @@ fun String.faint(context: Context): CharSequence = SpannableString(this).apply {
     }, 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 }
 
-/** The day theme's style, the one picked in settings. */
-val Context.getCurrentTheme: Int
-    get() = dayTheme.style
-
-val Context.getCurrentNightTheme: Int
-    get() = nightTheme?.style ?: Constants.NO_ID.toInt()
-
-val Context.getCurrentAscentTheme: Int
+private val Context.accent: AscentTheme
     get() {
         val themeIndex = getThemeSharedPreferences().getInt(ThemeExtras.ASCENT_KEY, AscentTheme.ORANGE.index)
-        return (AscentTheme.values().find { it.index == themeIndex } ?: AscentTheme.ORANGE).style
+        return AscentTheme.values().find { it.index == themeIndex } ?: AscentTheme.ORANGE
     }
 
+val Context.getCurrentAscentTheme: Int
+    get() = accent.style
+
 val Context.getNightThemeStartTime: LocalTime
-    get() = LocalTime(getThemeSharedPreferences().getInt(ThemeExtras.NIGHT_THEME_START_KEY, LocalTime(20, 0, 0, 0).millisOfDay).toLong())
+    get() = savedHour(ThemeExtras.NIGHT_THEME_START_KEY) ?: LocalTime(20, 0)
 
 val Context.getNightThemeEndTime: LocalTime
-    get() = LocalTime(getThemeSharedPreferences().getInt(ThemeExtras.NIGHT_THEME_END_KEY, LocalTime(8, 0, 0, 0).millisOfDay).toLong())
+    get() = savedHour(ThemeExtras.NIGHT_THEME_END_KEY) ?: LocalTime(8, 0)
+
+/** Null until the user sets it. */
+private fun Context.savedHour(key: String): LocalTime? =
+        getThemeSharedPreferences().run { if (contains(key)) nightHourFromSaved(getInt(key, 0)) else null }
+
+/**
+ * An hour of the night theme is saved as a moment of 1 January 1970, in UTC, and means the hour the phone's clock showed
+ * then. [toSavedNightHour] goes back through the same day: today the phone's zone can be another number of hours from
+ * UTC (summer time, a changed law), and each save would move the hour.
+ */
+fun nightHourFromSaved(saved: Int): LocalTime = LocalTime(saved.toLong())
+
+fun LocalTime.toSavedNightHour(): Int =
+        LocalDate(1970, 1, 1).toDateTime(this).withZone(DateTimeZone.UTC).millisOfDay
+
+/** The settings in use, for «Оформление». */
+val Context.themeSettings: ThemeSettings
+    get() = ThemeSettings(
+            theme = dayTheme,
+            accent = accent,
+            isNightOn = nightTheme != null,
+            nightPick = nightTheme,
+            nightStart = getNightThemeStartTime,
+            nightEnd = getNightThemeEndTime)
+
+/** As the file holds them; -1 is "no night theme". */
+private val ThemeSettings.saved: Map<String, Int>
+    get() = mapOf(
+            ThemeExtras.THEME_KEY to theme.index,
+            ThemeExtras.ASCENT_KEY to accent.index,
+            ThemeExtras.NIGHT_THEME_KEY to (nightTheme?.index ?: Constants.NO_ID.toInt()),
+            ThemeExtras.NIGHT_THEME_START_KEY to nightStart.toSavedNightHour(),
+            ThemeExtras.NIGHT_THEME_END_KEY to nightEnd.toSavedNightHour())
+
+/**
+ * Saved all at once, and only when something differs from the settings in use: the open screens are made again for each
+ * value that is new to the file (BaseThemedActivity), and a new install has none of them there.
+ */
+fun Context.saveThemeSettings(settings: ThemeSettings) {
+    if (settings.saved == themeSettings.saved) return
+    val editor = getThemeSharedPreferences().edit()
+    settings.saved.forEach { (key, value) -> editor.putInt(key, value) }
+    editor.apply()
+}
 
 val Context.isNightTime: Boolean
     get() {

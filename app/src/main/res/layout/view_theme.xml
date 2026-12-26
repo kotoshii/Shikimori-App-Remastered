@@ -1,31 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--ThemeView: the picture is as wide as the view and square-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
+    <!--the ring is in the padding, around the picture-->
     <ImageView
         android:id="@+id/themeImageView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/selector_theme_ring"
+        android:padding="2dp"
+        android:scaleType="fitCenter"
+        app:layout_constraintDimensionRatio="1:1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:scaleType="fitCenter"
-        app:srcCompat="@drawable/ic_theme_default" />
+        tools:srcCompat="@drawable/ic_theme_default" />
 
-    <ImageView
-        android:id="@+id/themeStatusView"
-        android:layout_width="wrap_content"
+    <TextView
+        android:id="@+id/themeNameView"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/themeImageView"
-        app:layout_constraintEnd_toEndOf="@+id/themeImageView"
-        app:layout_constraintStart_toStartOf="@+id/themeImageView"
-        app:srcCompat="@drawable/ic_sun"
-        tools:visibility="visible" />
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:textColor="@color/selector_switch_chip_text_color"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/themeImageView"
+        tools:text="@string/settings_theme_light" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

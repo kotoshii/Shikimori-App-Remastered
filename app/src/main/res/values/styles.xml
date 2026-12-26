@@ -201,7 +201,7 @@
     </style>
 
     <style name="AscentChipStyle" parent="Widget.MaterialComponents.Chip.Choice">
-        <item name="checkedIcon">@drawable/ic_circle_check</item>
+        <item name="checkedIcon">@drawable/ic_accent_check</item>
         <item name="checkedIconVisible">true</item>
         <item name="android:stateListAnimator" tools:targetApi="lollipop">@null</item>
         <item name="chipCornerRadius">20dp</item>
