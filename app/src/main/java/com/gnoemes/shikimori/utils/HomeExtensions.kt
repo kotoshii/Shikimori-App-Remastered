@@ -33,6 +33,7 @@ val HomeBlock.errorRes: Int
 val HomeTile.iconRes: Int
     get() = when (this) {
         HomeTile.FORUM -> R.drawable.ic_forum
+        HomeTile.CLUBS -> R.drawable.ic_group
         HomeTile.COLLECTIONS -> R.drawable.ic_collection
         HomeTile.CRITIQUES -> R.drawable.ic_critique
         HomeTile.ARTICLES -> R.drawable.ic_article
@@ -47,6 +48,7 @@ val HomeTile.iconRes: Int
 val HomeTile.nameRes: Int
     get() = when (this) {
         HomeTile.FORUM -> R.string.topic_forum
+        HomeTile.CLUBS -> R.string.common_clubs
         HomeTile.COLLECTIONS -> R.string.forum_collection
         HomeTile.CRITIQUES -> R.string.forum_critiques
         HomeTile.ARTICLES -> R.string.forum_articles

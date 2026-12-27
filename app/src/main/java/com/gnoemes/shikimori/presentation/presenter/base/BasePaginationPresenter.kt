@@ -22,6 +22,9 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
     /** Rows above the list's own, while its first page loads too. An empty or failed list is hidden with them. */
     protected open val headerRows: List<Any> = emptyList()
 
+    /** What the list shows for its [data]: a row for each, unless they are something else than the loaded items. */
+    protected open fun rowsOf(data: List<Items>): List<Any> = data
+
     protected abstract fun getPaginatorRequestFactory(): (Int) -> Single<Page<Items>>
 
     override fun initData() {
@@ -67,7 +70,7 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
 
     override fun showData(show: Boolean, data: List<Items>) {
         if (show) {
-            viewState.showData(headerRows + data)
+            viewState.showData(headerRows + rowsOf(data))
             viewState.hideNetworkView()
         }
         viewState.showContent(show)
