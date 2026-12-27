@@ -8,11 +8,11 @@ import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.exceptions.CensoredPageException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
+import com.gnoemes.shikimori.entity.common.domain.NamedEntry
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
-import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.tierlist.presentation.BoardOwner
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistBlock
@@ -64,7 +64,7 @@ class TierlistPresenter @Inject constructor(
     //null until the topic has loaded, for anyone who comes from a link
     private var authorId: Long? = null
 
-    private var entries: Map<Long, TierlistEntry>? = null
+    private var entries: Map<Long, NamedEntry>? = null
     //the ids that the names were asked for
     private var namedIds: Set<Long> = emptySet()
 
@@ -181,7 +181,7 @@ class TierlistPresenter @Inject constructor(
             board.takeUnless { isRefreshing }?.let { Single.just(it) } ?: interactor.getTierlist(data.id, userId, data.isCensored)
 
     //every board has the same entries, unless the author has changed the tierlist in between
-    private fun getEntries(page: Tierlist): Single<Result<Map<Long, TierlistEntry>>> =
+    private fun getEntries(page: Tierlist): Single<Result<Map<Long, NamedEntry>>> =
             entries.takeUnless { isRefreshing || namedIds != page.entries.toSet() }?.let { Single.just(Result.success(it)) }
                     ?: interactor.getEntries(page.type, page.entries).toResult()
 
@@ -196,7 +196,7 @@ class TierlistPresenter @Inject constructor(
 
     private fun <T : Any> Single<T>.toResult(): Single<Result<T>> = map { Result.success(it) }.onErrorReturn { Result.failure(it) }
 
-    private fun onLoaded(tierlist: Tierlist, entries: Result<Map<Long, TierlistEntry>>, topic: Result<TierlistTopicViewModel>) {
+    private fun onLoaded(tierlist: Tierlist, entries: Result<Map<Long, NamedEntry>>, topic: Result<TierlistTopicViewModel>) {
         val failure = entries.exceptionOrNull() ?: topic.exceptionOrNull()
         //the topic's request can end the sign-in, and the board is that user's
         if (loadedFor != userInteractor.getSignedInUserId()) {
