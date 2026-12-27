@@ -22,6 +22,7 @@ import com.gnoemes.shikimori.di.series.EpisodeModule;
 import com.gnoemes.shikimori.di.series.SeriesModule;
 import com.gnoemes.shikimori.di.similar.SimilarModule;
 import com.gnoemes.shikimori.di.topic.details.TopicModule;
+import com.gnoemes.shikimori.di.contest.ContestInteractorModule;
 import com.gnoemes.shikimori.di.tierlist.TierlistModule;
 import com.gnoemes.shikimori.di.tierlist.TierlistsModule;
 import com.gnoemes.shikimori.di.topic.TopicInteractorModule;
@@ -52,6 +53,7 @@ import com.gnoemes.shikimori.presentation.view.series.episodes.EpisodesFragment;
 import com.gnoemes.shikimori.presentation.view.common.fragment.EditRateFragment;
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment;
 import com.gnoemes.shikimori.presentation.view.topic.comment.CommentFragment;
+import com.gnoemes.shikimori.presentation.view.contest.list.ContestsFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment;
@@ -158,6 +160,10 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = TopicInteractorModule.class)
     TierlistFillersFragment tierlistFillersFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = ContestInteractorModule.class)
+    ContestsFragment contestsFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = EpisodeModule.class)

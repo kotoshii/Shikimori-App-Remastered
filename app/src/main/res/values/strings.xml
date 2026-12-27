@@ -508,6 +508,16 @@
     <string name="collection_no_group">Без группы</string>
     <string name="topic_contest_winners">Победители</string>
     <string name="topic_contest_more">и ещё %d</string>
+    <string name="contest_proposals_topic">Голосование по темам для турниров</string>
+    <string name="contest_proposals_note">Топик на форуме</string>
+    <string name="contest_group_running">Активно</string>
+    <string name="contest_group_scheduled">Запланировано</string>
+    <string name="contest_group_proposing">Сбор номинантов</string>
+    <string name="contest_group_draft">Подготавливается</string>
+    <string name="contest_group_finished">Завершено</string>
+    <string name="contest_since">с %s</string>
+    <string name="contest_starts">старт %s</string>
+    <string name="contest_dates">%1$s – %2$s</string>
     <string name="topic_comments">Комментарии</string>
     <string name="votes_up">Полезно</string>
     <string name="votes_down">Бесполезно</string>

@@ -43,6 +43,7 @@ import com.gnoemes.shikimori.presentation.view.search.SearchFragment
 import com.gnoemes.shikimori.presentation.view.series.SeriesFragment
 import com.gnoemes.shikimori.presentation.view.settings.SettingsActivity
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
+import com.gnoemes.shikimori.presentation.view.contest.list.ContestsFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment
@@ -79,6 +80,7 @@ object RouteHolder {
             Screens.TIERLIST -> TierlistFragment.newInstance(data as TierlistNavigationData)
             Screens.TIERLIST_RESULTS -> TierlistResultsFragment.newInstance(data as TierlistResultsNavigationData)
             Screens.TIERLIST_FILLERS -> TierlistFillersFragment.newInstance(data as TierlistNavigationData)
+            Screens.CONTESTS -> ContestsFragment.newInstance()
             Screens.ANIME_UPDATES -> AnimeUpdatesFragment.newInstance()
             Screens.SERIES -> SeriesFragment.newInstance(data as SeriesNavigationData)
             Screens.USER_FRIENDS -> FriendsFragment.newInstance(data as Long)

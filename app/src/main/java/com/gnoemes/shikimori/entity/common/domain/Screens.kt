@@ -33,6 +33,7 @@ object Screens {
     const val TIERLIST = "TIERLIST"
     const val TIERLIST_RESULTS = "TIERLIST_RESULTS"
     const val TIERLIST_FILLERS = "TIERLIST_FILLERS"
+    const val CONTESTS = "CONTESTS"
     const val ANIME_UPDATES = "ANIME_UPDATES"
     const val SERIES = "SERIES"
     const val USER_HISTORY = "USER_HISTORY"

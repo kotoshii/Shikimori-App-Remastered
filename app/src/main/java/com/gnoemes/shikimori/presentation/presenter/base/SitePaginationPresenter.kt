@@ -6,8 +6,8 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.BasePaginationView
 import io.reactivex.Single
 
 /**
- * A list whose pages are the site's own and not the api's. Past its last page the site gives the last one again, and a page
- * whose HTML the site has changed cannot be read.
+ * A list whose pages the rest api does not have: the site's own, or GraphQL's. Past its last page the site gives the last one
+ * again, and a page can come that cannot be read: the site has changed its HTML, or GraphQL answers with errors and no data.
  */
 abstract class SitePaginationPresenter<Items : Any, View : BasePaginationView> : BasePaginationPresenter<Items, View>() {
 
