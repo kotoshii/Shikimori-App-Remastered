@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a user who is on the site now, on the corner of the avatar: the online dot with a 2 dp ring of the screen's colour-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="?attr/colorSurface" />
+        </shape>
+    </item>
+    <item
+        android:bottom="2dp"
+        android:drawable="@drawable/ic_online_dot"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="2dp" />
+</layer-list>

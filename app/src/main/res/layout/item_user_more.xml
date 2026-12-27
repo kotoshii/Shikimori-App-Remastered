@@ -24,6 +24,19 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!--12 dp and its ring: the disc's edge is on the picture's-->
+    <ImageView
+        android:id="@+id/onlineDotView"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:src="@drawable/ic_avatar_online"
+        android:translationX="2dp"
+        android:translationY="2dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/avatarView"
+        app:layout_constraintEnd_toEndOf="@+id/avatarView"
+        tools:visibility="visible" />
+
     <TextView
         android:id="@+id/nameView"
         android:layout_width="0dp"

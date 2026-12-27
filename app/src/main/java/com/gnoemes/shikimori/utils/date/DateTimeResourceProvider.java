@@ -44,6 +44,16 @@ public interface DateTimeResourceProvider {
      */
     String getYesterdayTimeString(String time);
 
+    /**
+     * «сейчас на сайте»
+     */
+    String getOnlineNowString();
+
+    /**
+     * «в сети: 2 часа назад»
+     */
+    String getLastOnlineString(String time);
+
     String getMonthString(int month);
 
     /**

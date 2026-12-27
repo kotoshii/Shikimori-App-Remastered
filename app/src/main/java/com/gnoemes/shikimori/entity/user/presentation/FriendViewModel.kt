@@ -6,5 +6,7 @@ data class FriendViewModel(
         val avatarUrl: String?,
         val name: String,
         /** Null where it is not known. */
-        val lastOnline: String?
+        val lastOnline: String?,
+        /** The line is green, and the avatar has a dot. */
+        val isOnline: Boolean = false
 )
