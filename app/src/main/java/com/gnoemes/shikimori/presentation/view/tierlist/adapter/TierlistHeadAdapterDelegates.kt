@@ -6,20 +6,14 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemTierlistBoardSwitchBinding
-import com.gnoemes.shikimori.databinding.ItemTierlistDescriptionBinding
 import com.gnoemes.shikimori.databinding.ItemTierlistHeadBinding
-import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
-import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextState
 import com.gnoemes.shikimori.entity.tierlist.presentation.BoardOwner
 import com.gnoemes.shikimori.entity.tierlist.presentation.BoardSwitchRow
-import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistDescriptionRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistGuestRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistHeadRow
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.utils.addTag
-import com.gnoemes.shikimori.utils.colorAttr
-import com.gnoemes.shikimori.utils.colorSpan
-import com.gnoemes.shikimori.utils.images.ImageLoader
+import com.gnoemes.shikimori.utils.bindDiscussion
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.onSiteClick
@@ -30,8 +24,8 @@ import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /*
- * The rows of a tierlist's page (TierlistAdapter) above its board: the tag, the name, the facts and the buttons; the
- * description; the choice of the board; the line for a guest.
+ * The rows of a tierlist's page (TierlistAdapter) above its board, but for its description: the tag, the name, the facts and
+ * the buttons; the choice of the board; the line for a guest.
  */
 
 class TierlistHeadAdapterDelegate(
@@ -65,39 +59,8 @@ class TierlistHeadAdapterDelegate(
             binding.editedView.text = item.edited?.let { context.getString(R.string.tierlist_edited, it) }
             binding.editedView.visibleIf { item.edited != null }
 
-            val discussion = context.getString(R.string.common_discussion)
-            binding.discussionView.text = if (item.commentsCount == null) discussion
-            else "$discussion ".colorSpan(context.colorAttr(R.attr.colorOnSurface))
-                    .append(item.commentsCount.toString().colorSpan(context.colorAttr(R.attr.colorOnPrimarySecondary)))
+            binding.discussionView.bindDiscussion(item.commentsCount)
             binding.rateOnSiteView.visibleIf { item.canRate }
-        }
-    }
-}
-
-/** What the user opened in the text stays while the row is off the screen, and while the page's view is made anew. */
-class TierlistDescriptionAdapterDelegate(
-        private val imageLoader: ImageLoader,
-        private val textListener: RichTextListener
-) : AbsListItemAdapterDelegate<TierlistDescriptionRow, Any, TierlistDescriptionAdapterDelegate.ViewHolder>() {
-
-    private var state: RichTextState? = null
-
-    override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is TierlistDescriptionRow
-
-    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.item_tierlist_description))
-
-    override fun onBindViewHolder(item: TierlistDescriptionRow, holder: ViewHolder, payloads: MutableList<Any>) {
-        //the same text again is a refresh that brought no change
-        val state = state?.takeIf { it.text == item.text } ?: RichTextState(item.text).also { state = it }
-        holder.binding.descriptionView.setContentState(state)
-    }
-
-    inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-
-        val binding = ItemTierlistDescriptionBinding.bind(view)
-
-        init {
-            binding.descriptionView.setup(imageLoader, textListener)
         }
     }
 }

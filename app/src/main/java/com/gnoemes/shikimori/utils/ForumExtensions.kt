@@ -129,6 +129,14 @@ fun TextView.bindTag(tag: TopicTagViewModel?) {
     backgroundTintList = context.colorStateList(tag.color)
 }
 
+/** «Обсуждение 20» on a chip that opens a topic; without the number while it is not known. */
+fun TextView.bindDiscussion(commentsCount: Long?) {
+    val discussion = context.getString(R.string.common_discussion)
+    text = if (commentsCount == null) discussion
+    else "$discussion ".colorSpan(context.colorAttr(R.attr.colorOnSurface))
+            .append(commentsCount.toString().colorSpan(context.colorAttr(R.attr.colorOnPrimarySecondary)))
+}
+
 /** «анонс», «релиз»…: what a generated news says happened to its title, shown in place of [TopicType.tag]. */
 val TopicEvent.tag: TopicTag?
     get() = when (this) {

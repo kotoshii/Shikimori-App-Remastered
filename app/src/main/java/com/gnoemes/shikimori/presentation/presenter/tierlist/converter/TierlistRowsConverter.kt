@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.entity.common.presentation.AvatarTileViewModel
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
 import com.gnoemes.shikimori.entity.common.presentation.BlockSiteButton
+import com.gnoemes.shikimori.entity.common.presentation.DescriptionRow
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
 import com.gnoemes.shikimori.entity.tierlist.presentation.BoardOwner
 import com.gnoemes.shikimori.entity.tierlist.presentation.BoardSkeletonRow
@@ -20,7 +21,6 @@ import com.gnoemes.shikimori.entity.tierlist.presentation.TierRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierViewModel
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistBlock
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistContent
-import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistDescriptionRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistFillersRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistGuestRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistHeadRow
@@ -74,7 +74,7 @@ class TierlistRowsConverter @Inject constructor(
     private fun convertDescription(content: TierlistContent): Any? = when {
         content.topic == null -> BlockErrorRow(TierlistBlock.DESCRIPTION, R.string.tierlist_description_failed)
         content.topic.description.isEmpty -> null
-        else -> TierlistDescriptionRow(content.topic.description)
+        else -> DescriptionRow(content.topic.description)
     }
 
     private fun convertBoardHeader(content: TierlistContent): BlockHeaderRow<TierlistBlock> = when (content.owner) {
