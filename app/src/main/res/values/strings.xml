@@ -103,6 +103,7 @@
     <string name="common_accept">Принять</string>
     <string name="common_age_rating">Возрастной рейтинг</string>
     <string name="common_clubs">Клубы</string>
+    <string name="common_users">Пользователи</string>
     <string name="common_comments">Комментарии</string>
     <string name="common_download">Скачать</string>
     <string name="common_remember_choice">Запомнить выбор</string>
@@ -212,6 +213,13 @@
     <string name="history_its_now">только что</string>
     <string name="history_minute_ago">минуту назад</string>
     <string name="yesterday_time">вчера, %s</string>
+    <string name="clubs_site_login">Сессия истекла, поэтому у клубов 18+ и у закрытых клубов нет числа участников и комментариев. Войдите снова или откройте страницу на сайте.</string>
+    <string name="club_search_hint">Название клуба</string>
+    <string name="user_search_hint">Ник пользователя</string>
+    <string name="user_search_empty">Введите ник, чтобы найти пользователя</string>
+    <!-- when a user was last on the site, in its words -->
+    <string name="user_online_now">сейчас на сайте</string>
+    <string name="user_last_online">в сети: %s</string>
     <!-- the history's headers, the site's (datetime.intervals); today, yesterday and half a year are above -->
     <string name="history_during_week">В течение недели</string>
     <string name="history_week_ago">Неделя назад</string>
@@ -637,6 +645,7 @@
     <string name="topic_write_article">Написать статью</string>
     <string name="topic_create_collection">Создать коллекцию</string>
     <string name="topic_create_tierlist">Создать тирлист</string>
+    <string name="club_create">Создать клуб</string>
 
     <!--a critique's scores-->
     <string name="critique_storyline">Сюжет</string>
@@ -936,6 +945,12 @@
     <string name="club_free_join">Свободное вступление</string>
     <string name="club_free_discussion">Свободное обсуждение</string>
     <string name="club_invite">По приглашениям</string>
+    <!--what TalkBack reads for the icon of the members' number-->
+    <string name="club_members">Участники</string>
+    <string name="club_numbers_failed">Не удалось загрузить данные клубов.</string>
+    <string name="club_censored">18+</string>
+    <!--an 18+ club, and one of the four rules above-->
+    <string name="club_censored_rule">18+ · %s</string>
 
     <string name="favorites_producers">Режиссеры</string>
     <string name="favorites_mangakas">Мангаки</string>

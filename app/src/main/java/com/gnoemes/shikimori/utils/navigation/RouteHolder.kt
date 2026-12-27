@@ -29,6 +29,7 @@ import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
 import com.gnoemes.shikimori.presentation.view.calendar.CalendarFragment
 import com.gnoemes.shikimori.presentation.view.character.CharacterFragment
 import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment
+import com.gnoemes.shikimori.presentation.view.clubs.ClubsFragment
 import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment
 import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment
 import com.gnoemes.shikimori.presentation.view.forum.ForumFragment
@@ -56,6 +57,7 @@ import com.gnoemes.shikimori.presentation.view.topic.details.TopicFragment
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment
 import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment
 import com.gnoemes.shikimori.presentation.view.user.UserFragment
+import com.gnoemes.shikimori.presentation.view.user.search.UserSearchFragment
 import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment
 import com.gnoemes.shikimori.utils.toUri
 
@@ -86,6 +88,8 @@ object RouteHolder {
             Screens.CONTEST -> ContestFragment.newInstance(data as ContestNavigationData)
             Screens.ANIME_UPDATES -> AnimeUpdatesFragment.newInstance()
             Screens.SERIES -> SeriesFragment.newInstance(data as SeriesNavigationData)
+            Screens.CLUBS -> ClubsFragment.newInstance()
+            Screens.USER_SEARCH -> UserSearchFragment.newInstance()
             Screens.USER_FRIENDS -> FriendsFragment.newInstance(data as Long)
             Screens.USER_CLUBS -> UserClubsFragment.newInstance(data as Long)
             Screens.USER_HISTORY -> UserHistoryFragment.newInstance(data as UserHistoryNavigationData)

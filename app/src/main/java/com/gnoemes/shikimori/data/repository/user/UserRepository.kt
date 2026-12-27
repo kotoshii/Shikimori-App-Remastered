@@ -20,8 +20,8 @@ interface UserRepository {
 
     fun getFriends(id: Long, page: Int, limit: Int): Single<Page<UserBrief>>
 
-    /** Users whose nickname starts with [search], for the comment input's @ list. */
-    fun searchUsers(search: String, limit: Int): Single<List<UserBrief>>
+    /** Users by the nickname, the exact one first. */
+    fun searchUsers(search: String, page: Int, limit: Int): Single<Page<UserBrief>>
 
     fun getFavorites(id: Long): Single<FavoriteList>
 

@@ -25,6 +25,12 @@ object Constants {
 
     const val MAX_LIMIT = 1000
 
+    //the user search: about three screens a page
+    const val USERS_LIMIT = 30
+
+    //the most clubs /api/clubs sends in one request
+    const val CLUBS_LIMIT = 30
+
     //the most friends the api sends in one request
     const val MAX_FRIENDS_LIMIT = 100
 

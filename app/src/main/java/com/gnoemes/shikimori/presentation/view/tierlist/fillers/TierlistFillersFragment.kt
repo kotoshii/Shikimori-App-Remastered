@@ -13,6 +13,7 @@ import com.gnoemes.shikimori.presentation.presenter.tierlist.TierlistFillersPres
 import com.gnoemes.shikimori.presentation.view.base.adapter.BasePaginationAdapter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BasePaginationFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.presentation.view.friends.adapter.UserRowsAdapter
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
@@ -42,7 +43,7 @@ class TierlistFillersFragment : BasePaginationFragment<FriendViewModel, Tierlist
                 TierlistFillersFragment().withArgs { putParcelable(AppExtras.ARGUMENT_TIERLIST, data) }
     }
 
-    private val fillersAdapter by lazy { TierlistFillersAdapter(imageLoader, getPresenter()::onContentClicked) }
+    private val fillersAdapter by lazy { UserRowsAdapter(imageLoader, getPresenter()::onContentClicked) }
 
     override val adapter: BasePaginationAdapter
         get() = fillersAdapter

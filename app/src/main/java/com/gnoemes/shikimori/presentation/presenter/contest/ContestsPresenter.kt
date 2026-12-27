@@ -33,13 +33,7 @@ class ContestsPresenter @Inject constructor(
     override fun loadPage(page: Int): Single<Page<Contest>> = interactor.getContests(page)
 
     //the groups are made of all the pages: one that goes on to the next page is not named twice
-    override fun showData(show: Boolean, data: List<Contest>) {
-        if (show) {
-            viewState.showData(headerRows + converter.convert(data, LocalDate.now()))
-            viewState.hideNetworkView()
-        }
-        viewState.showContent(show)
-    }
+    override fun rowsOf(data: List<Contest>): List<Any> = converter.convert(data, LocalDate.now())
 
     fun onContestClicked(contest: Contest) = router.navigateTo(Screens.CONTEST, ContestNavigationData(contest))
 

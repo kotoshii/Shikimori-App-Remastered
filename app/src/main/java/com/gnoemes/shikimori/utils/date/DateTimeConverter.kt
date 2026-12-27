@@ -28,5 +28,11 @@ interface DateTimeConverter {
     /** «20:40» for today, [convertDayMonthTime] for another day. */
     fun convertTimeOrDay(dateTime: DateTime): String
 
+    /**
+     * When a user was last on the site: «сейчас на сайте» in the last 5 minutes, «в сети: 2 часа назад» in the last 24 hours,
+     * then «в сети: 13 нояб.», with the year when it is not this one.
+     */
+    fun convertLastOnline(dateTime: DateTime): LastOnline
+
     fun convertShortMonth(dateTime: DateTime) : String
 }

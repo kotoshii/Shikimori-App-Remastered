@@ -489,11 +489,13 @@ class HomePresenter @Inject constructor(
     //tools/check_forums.py reads the forums from here too
     fun onTileClicked(tile: HomeTile) = when (tile) {
         HomeTile.FORUM -> router.navigateTo(Screens.FORUM)
+        HomeTile.CLUBS -> router.navigateTo(Screens.CLUBS)
         HomeTile.COLLECTIONS -> openTopics(ForumType.COLLECTIONS)
         HomeTile.CRITIQUES -> openTopics(ForumType.CRITIQUES)
         HomeTile.ARTICLES -> openTopics(ForumType.ARTICLES)
         HomeTile.CONTESTS -> router.navigateTo(Screens.CONTESTS)
         HomeTile.TIERLISTS -> router.navigateTo(Screens.TIERLISTS)
+        HomeTile.USERS -> router.navigateTo(Screens.USER_SEARCH)
         HomeTile.RECOMMENDATIONS, HomeTile.TOP_ANIME -> onOpenWeb(tile.sitePath?.appendHostIfNeed())
     }
 

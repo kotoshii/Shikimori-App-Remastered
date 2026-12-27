@@ -20,13 +20,11 @@ import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
-import com.gnoemes.shikimori.presentation.presenter.base.SitePaginationPresenter
-import com.gnoemes.shikimori.presentation.presenter.common.TypedSearch
+import com.gnoemes.shikimori.presentation.presenter.base.BaseSearchListPresenter
+import com.gnoemes.shikimori.presentation.presenter.common.SiteLoginCheck
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsView
-import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.gnoemes.shikimori.utils.siteForm
-import com.gnoemes.shikimori.utils.toUri
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.functions.BiFunction
@@ -44,12 +42,10 @@ class TierlistsPresenter @Inject constructor(
         private val queryBuilder: SearchQueryBuilder,
         private val userInteractor: UserInteractor,
         private val converter: TopicViewModelConverter
-) : SitePaginationPresenter<TopicCardViewModel, TierlistsView>() {
+) : BaseSearchListPresenter<TopicCardViewModel, TierlistsView>() {
 
     //the filter sheet's, the sort too when it is not the default one
     private var filters = HashMap<String, MutableList<FilterItem>>()
-
-    private val typedSearch = TypedSearch(loadSlot(), { viewState.showQuery(it) }, ::loadAnotherList)
 
     //the filter sheet's lists, read ahead, so the sheet opens with them
     private var sheetCategories: List<FilterCategory>? = null
@@ -59,10 +55,8 @@ class TierlistsPresenter @Inject constructor(
     //whether the list on screen was loaded for a guest; null before the first load
     private var loadedForGuest: Boolean? = null
 
-    //the site does not know the user, who is signed in to the app: its list is a guest's then
-    private var isSiteLoginOld = false
-    private var isSiteLoginClosed = false
-    private val siteLoginLoad = loadSlot()
+    //the list is a guest's once the site does not know the user
+    private val siteLogin = SiteLoginCheck(loadSlot(), userInteractor, { viewState.showSiteLogin(it) }, ::onSiteLoginRead)
 
     //what a card opens, by its id
     private val pages = HashMap<Long, TierlistNavigationData>()
@@ -87,16 +81,14 @@ class TierlistsPresenter @Inject constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun initData() {
-        typedSearch.reset()
         super.initData()
         readFilterSheetAhead()
-        checkSiteLogin()
+        siteLogin.check()
     }
 
-    //not the whole start: it would drop the search
     override fun onRetry() {
-        loadData()
-        checkSiteLogin()
+        super.onRetry()
+        siteLogin.check()
     }
 
     override fun onRefresh() {
@@ -105,7 +97,7 @@ class TierlistsPresenter @Inject constructor(
             return
         }
         super.onRefresh()
-        checkSiteLogin()
+        siteLogin.check()
     }
 
     override fun loadData() {
@@ -119,7 +111,7 @@ class TierlistsPresenter @Inject constructor(
             loadedForGuest == null -> Unit
             loadedForGuest != isGuest -> loadForAnotherUser()
             //maybe back from the sign-in, this screen's or the one of a tierlist's page
-            isSiteLoginOld -> checkSiteLogin()
+            siteLogin.isOld -> siteLogin.check()
         }
     }
 
@@ -127,46 +119,21 @@ class TierlistsPresenter @Inject constructor(
         if (isGuest) dropFilledFilter()
         readFilterSheetAhead()
         loadAnotherList()
-        checkSiteLogin()
+        siteLogin.check()
     }
 
-    /**
-     * The site answers a user whose login there has ended as it does a guest, and the list has nothing to tell it by: so the
-     * site is asked whom it knows. A question that failed changes nothing.
-     */
-    private fun checkSiteLogin() {
-        if (isGuest) {
-            siteLoginLoad.cancel()
-            isSiteLoginOld = false
-            showSiteLogin()
-            return
-        }
-        siteLoginLoad.start {
-            userInteractor.isSignedInOnSite()
-                    .subscribe(this::onSiteLoginRead) { Log.w(TAG, "the login on the site is not known", it) }
-        }
-    }
-
-    private fun onSiteLoginRead(isSignedIn: Boolean) {
-        val wasOld = isSiteLoginOld
-        isSiteLoginOld = !isSignedIn
-        showSiteLogin()
+    private fun onSiteLoginRead(wasOld: Boolean) {
         when {
-            isSignedIn && wasOld -> loadAnotherList()
+            !siteLogin.isOld && wasOld -> loadAnotherList()
             //the site ignores it now, so the whole list would look like the filled ones
-            !isSignedIn && FilterType.TIERLIST_FILLED.value in filters -> {
+            siteLogin.isOld && FilterType.TIERLIST_FILLED.value in filters -> {
                 dropFilledFilter()
                 loadAnotherList()
             }
         }
     }
 
-    private fun showSiteLogin() = viewState.showSiteLogin(isSiteLoginOld && !isSiteLoginClosed)
-
-    fun onSiteLoginClosed() {
-        isSiteLoginClosed = true
-        showSiteLogin()
-    }
+    fun onSiteLoginClosed() = siteLogin.closeStrip()
 
     //the cards' posters are read from HTML: off the main thread
     override fun loadPage(page: Int): Single<Page<TopicCardViewModel>> =
@@ -180,23 +147,13 @@ class TierlistsPresenter @Inject constructor(
                     .doOnSuccess { (_, opened) -> pages += opened }
                     .map { (cards, _) -> cards }
 
-    /** For another search, sort or filter: from the top. */
-    private fun loadAnotherList() {
-        viewState.showSearchBar()
-        loadAnew()
-    }
-
     ///////////////////////////////////////////////////////////////////////////
-    // SEARCH AND FILTERS
+    // FILTERS
     ///////////////////////////////////////////////////////////////////////////
-
-    fun onQuerySearch(query: String?) = typedSearch.onSubmitted(query)
-
-    fun onQueryTextChanged(text: String) = typedSearch.onTextChanged(text)
 
     //«Применить» searches the field's text, and the site then orders by match: the sort will not apply
     fun onFilterClicked() {
-        val categories = sheetCategories?.filter { it.filterType != FilterType.TIERLIST_FILLED || !isSiteLoginOld }
+        val categories = sheetCategories?.filter { it.filterType != FilterType.TIERLIST_FILLED || !siteLogin.isOld }
         viewState.showFilter(filters, categories, sheetSorts, typedSearch.hasText)
     }
 
@@ -240,12 +197,7 @@ class TierlistsPresenter @Inject constructor(
         ForumType.TIERLISTS.siteForm?.let { openSiteForm(it, userInteractor, ::loadForAnotherUser) }
     }
 
-    /** The same list on the site: its page takes the same query. */
-    fun onOpenSite() {
-        val page = "/tierlists".appendHostIfNeed().toUri().buildUpon()
-        query.forEach { (name, value) -> page.appendQueryParameter(name, value) }
-        onOpenWeb(page.toString())
-    }
+    override fun onOpenSite() = openSite("/tierlists", query)
 
     private companion object {
         const val TAG = "Tierlists"

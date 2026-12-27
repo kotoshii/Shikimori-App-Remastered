@@ -6,6 +6,7 @@ import com.gnoemes.shikimori.di.comment.input.CommentInputModule;
 import com.gnoemes.shikimori.di.calendar.CalendarModule;
 import com.gnoemes.shikimori.di.character.CharacterModule;
 import com.gnoemes.shikimori.di.chronology.ChronologyModule;
+import com.gnoemes.shikimori.di.club.ClubsModule;
 import com.gnoemes.shikimori.di.club.UserClubsModule;
 import com.gnoemes.shikimori.di.comment.CommentModule;
 import com.gnoemes.shikimori.di.favorites.FavoritesModule;
@@ -36,6 +37,7 @@ import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment;
 import com.gnoemes.shikimori.presentation.view.calendar.CalendarFragment;
 import com.gnoemes.shikimori.presentation.view.character.CharacterFragment;
 import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment;
+import com.gnoemes.shikimori.presentation.view.clubs.ClubsFragment;
 import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment;
 import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment;
 import com.gnoemes.shikimori.presentation.view.forum.ForumFragment;
@@ -70,6 +72,7 @@ import com.gnoemes.shikimori.presentation.view.link.LinkSheet;
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment;
 import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment;
 import com.gnoemes.shikimori.presentation.view.user.UserFragment;
+import com.gnoemes.shikimori.presentation.view.user.search.UserSearchFragment;
 import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment;
 
 import dagger.Module;
@@ -194,8 +197,16 @@ public interface FragmentInjectionModule {
     UserFragment userFragment();
 
     @BottomChildScope
+    @ContributesAndroidInjector(modules = UserInteractorModule.class)
+    UserSearchFragment userSearchFragment();
+
+    @BottomChildScope
     @ContributesAndroidInjector(modules = FriendsModule.class)
     FriendsFragment friendsFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = ClubsModule.class)
+    ClubsFragment clubsFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = UserClubsModule.class)

@@ -7,6 +7,8 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemUserMoreBinding
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.user.presentation.FriendViewModel
+import com.gnoemes.shikimori.utils.color
+import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.onClick
@@ -46,6 +48,9 @@ class FriendAdapterDelegate(
                 binding.nameView.text = item.name
                 binding.lastOnlineView.text = item.lastOnline
                 binding.lastOnlineView.visibleIf { item.lastOnline != null }
+                binding.lastOnlineView.setTextColor(
+                        if (item.isOnline) context.color(R.color.online) else context.colorAttr(R.attr.colorOnPrimarySecondary))
+                binding.onlineDotView.visibleIf { item.isOnline }
             }
         }
 
