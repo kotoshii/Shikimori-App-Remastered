@@ -58,8 +58,6 @@ class ContestsFragment : BasePaginationFragment<Contest, ContestsPresenter, Cont
             setPadding(0, 0, 0, dp(8))
             clipToPadding = false
             addOnScrollListener(nextPageListener)
-            //animated, the grey rows of a loading page lay over the new ones for a moment
-            itemAnimator = null
             //the toolbar stays, as in the lists of topics
             isNestedScrollingEnabled = false
         }

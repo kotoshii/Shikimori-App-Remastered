@@ -37,6 +37,8 @@ abstract class BasePaginationAdapter : BaseAdapter<Any>() {
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
         list = recyclerView
+        //animated, the grey rows lay over the new page's for a moment, with empty gaps between them
+        if (pageLoadingRow is PageSkeletonItem) recyclerView.itemAnimator = null
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
