@@ -44,6 +44,10 @@ class TopicInteractorImpl @Inject constructor(
             repository.getCollectionTopic(collectionId)
                     .applyErrorHandlerAndSchedulers()
 
+    override fun getContestTopic(contestId: Long): Maybe<Topic> =
+            repository.getContestTopic(contestId, withIgnored = true)
+                    .applyErrorHandlerAndSchedulers()
+
     override fun isIgnored(id: Long): Single<Boolean> =
             repository.isIgnored(id)
                     .applySingleSchedulers()

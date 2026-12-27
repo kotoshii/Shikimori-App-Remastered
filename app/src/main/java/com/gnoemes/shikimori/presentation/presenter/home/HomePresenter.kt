@@ -40,6 +40,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.AnimeUpdateSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
+import com.gnoemes.shikimori.entity.topic.presentation.openingContests
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.presenter.search.converter.SearchViewModelConverter
@@ -441,9 +442,11 @@ class HomePresenter @Inject constructor(
             if (content.items.isEmpty()) emptyList()
             else listOf(OngoingsRow(titleConverter.convertOngoings(content.items, statuses)))
         is HomeContent.Activity -> listOf(content.last?.let { activityConverter.convert(it) } ?: ActivityEmptyRow)
-        is HomeContent.Topics ->
-            if (block == HomeBlock.NEWS) topicConverter.convertNewsCards(content.items)
-            else topicConverter.convertCompactCards(content.items)
+        is HomeContent.Topics -> when (block) {
+            HomeBlock.NEWS -> topicConverter.convertNewsCards(content.items)
+            HomeBlock.CONTENT -> topicConverter.convertCompactCards(content.items).openingContests(content.items)
+            else -> topicConverter.convertCompactCards(content.items)
+        }
         is HomeContent.Updates -> updateConverter.convert(content.items)
     }
 
@@ -489,6 +492,7 @@ class HomePresenter @Inject constructor(
         HomeTile.COLLECTIONS -> openTopics(ForumType.COLLECTIONS)
         HomeTile.CRITIQUES -> openTopics(ForumType.CRITIQUES)
         HomeTile.ARTICLES -> openTopics(ForumType.ARTICLES)
+        HomeTile.CONTESTS -> router.navigateTo(Screens.CONTESTS)
         HomeTile.TIERLISTS -> router.navigateTo(Screens.TIERLISTS)
         HomeTile.RECOMMENDATIONS, HomeTile.TOP_ANIME -> onOpenWeb(tile.sitePath?.appendHostIfNeed())
     }

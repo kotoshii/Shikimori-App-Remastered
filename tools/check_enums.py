@@ -36,6 +36,10 @@ CHECKS = [
     ("common/domain/RelationType.kt", ["RelationKindEnum"]),
     ("anime/domain/AnimeVideoType.kt", ["VideoKindEnum"]),
     ("contest/domain/ContestState.kt", ["ContestStateEnum"]),
+    ("contest/domain/ContestSystem.kt", ["ContestStrategyTypeEnum"]),
+    ("contest/domain/ContestMemberType.kt", ["ContestMemberTypeEnum"]),
+    ("contest/domain/ContestRoundState.kt", ["ContestRoundStateEnum"]),
+    ("contest/domain/ContestMatchState.kt", ["ContestMatchStateEnum"]),
     ("forum/domain/ForumType.kt", [FORUMS]),
 ]
 

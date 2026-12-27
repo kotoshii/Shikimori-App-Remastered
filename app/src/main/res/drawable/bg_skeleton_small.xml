@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a tag or a small picture with 4 dp corners in a skeleton. Inside a ShimmerFrameLayout-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/colorShimmer" />
+    <corners android:radius="4dp" />
+</shape>

@@ -7,7 +7,12 @@ data class Contest(
         val name: String,
         /** Null for a state the app does not know. */
         val state: ContestState?,
-        val startedOn: LocalDate?
+        val startedOn: LocalDate?,
+        /** Null until it ends. */
+        val finishedOn: LocalDate?,
+        /** Null for a system the app does not know. */
+        val system: ContestSystem?,
+        val memberType: ContestMemberType?
 ) {
 
     /** Whether the site's home page shows it on [today]. */
@@ -16,5 +21,14 @@ data class Contest(
         //the state can come before the day
         ContestState.STARTED -> startedOn != null && !startedOn.isAfter(today)
         else -> false
+    }
+
+    /** Where the list of contests has it on [today]; null for a state the app does not know. */
+    fun group(today: LocalDate): ContestGroup? = when (state) {
+        ContestState.STARTED -> if (startedOn != null && startedOn.isAfter(today)) ContestGroup.SCHEDULED else ContestGroup.RUNNING
+        ContestState.PROPOSING -> ContestGroup.PROPOSING
+        ContestState.CREATED -> ContestGroup.DRAFT
+        ContestState.FINISHED -> ContestGroup.FINISHED
+        null -> null
     }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the name of a group in the list of contests-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/contestGroupView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fontFamily="sans-serif-medium"
+    android:letterSpacing="0.05"
+    android:paddingStart="16dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="4dp"
+    android:textAllCaps="true"
+    android:textColor="?attr/colorOnPrimarySecondary"
+    android:textSize="12sp"
+    app:lineHeight="16sp"
+    tools:text="@string/contest_group_finished" />

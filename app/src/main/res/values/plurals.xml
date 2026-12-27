@@ -63,6 +63,32 @@
         <item quantity="other">%1$d глав</item>
     </plurals>
 
+    <!--a contest's page. The votes are written «14 688», so the number comes as a text-->
+    <plurals name="contest_members">
+        <item quantity="one">%1$d участник</item>
+        <item quantity="few">%1$d участника</item>
+        <item quantity="many">%1$d участников</item>
+        <item quantity="other">%1$d участников</item>
+    </plurals>
+    <plurals name="contest_rounds">
+        <item quantity="one">%1$d раунд</item>
+        <item quantity="few">%1$d раунда</item>
+        <item quantity="many">%1$d раундов</item>
+        <item quantity="other">%1$d раундов</item>
+    </plurals>
+    <plurals name="contest_votes">
+        <item quantity="one">%1$s голос</item>
+        <item quantity="few">%1$s голоса</item>
+        <item quantity="many">%1$s голосов</item>
+        <item quantity="other">%1$s голосов</item>
+    </plurals>
+    <plurals name="contest_points">
+        <item quantity="one">очко</item>
+        <item quantity="few">очка</item>
+        <item quantity="many">очков</item>
+        <item quantity="other">очков</item>
+    </plurals>
+
     <!--how far a skip of the built-in player goes, in the settings-->
     <plurals name="settings_player_skip">
         <item quantity="one">На %1$d секунду</item>

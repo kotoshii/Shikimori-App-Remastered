@@ -266,16 +266,12 @@ class HtmlContentParserTest {
 
     @Test
     fun `other site pages and outside links open the browser`() {
-        assertEquals(LinkTarget.Web("https://shikimori.io/contests/110-luchshiy-anime-film-2017-goda"),
-                fixture("comment_14131573").textWith("/contests/110").style.link)
         assertEquals(LinkTarget.Web("https://kujico.jp/detail/158"), fixture("comment_14156778").textWith("kujico.jp").style.link)
-        //a club, a club's page, a contest's match, a collection's edit page: no app screen
+        //a club, a club's page, a collection's edit page: no app screen
         assertEquals(LinkTarget.Web("https://shikimori.io/clubs/4266-honkai-star-rail"),
                 fixture("topic_486006_body").textWith("клуба").style.link)
         assertEquals(LinkTarget.Web("https://shikimori.io/clubs/811/pages/82"),
                 parse("<a class=\"b-link\" href=\"/clubs/811/pages/82\">page</a>").textWith("page").style.link)
-        assertEquals(LinkTarget.Web("https://shikimori.io/contests/184-luchshee-anime-zimnego-sezona-2026/rounds/2/match/171406"),
-                fixture("topic_639902_body").textWith("лыжная гонка").style.link)
         assertEquals(LinkTarget.Web("https://shikimori.io/collections/22227/edit"),
                 parse("<a class=\"b-link\" href=\"/collections/22227/edit\">edit</a>").textWith("edit").style.link)
         //the site renders `[url=mailto:…]` as `http://mailto:…`
@@ -305,6 +301,21 @@ class HtmlContentParserTest {
                 fixture("topic_624149_body").textWith("/clubs/5724-initsiativnyy-klub/topics/").style.link)
         //a `[topic]` mention of a review's topic carries the topic's id, with the review's address: that id wins
         assertEquals(LinkTarget.Screen(Type.TOPIC, 589765), fixture("comment_11637508").textWith("Denis").style.link)
+    }
+
+    @Test
+    fun `a contest opens its page, on the round in the address`() {
+        fun target(href: String) = parse("<a class=\"b-link\" href=\"$href\">ct</a>").textWith("ct").style.link
+
+        assertEquals(LinkTarget.Contest(110, null), fixture("comment_14131573").textWith("/contests/110").style.link)
+        //of a match only its round
+        assertEquals(LinkTarget.Contest(184, "2"), fixture("topic_639902_body").textWith("лыжная гонка").style.link)
+        assertEquals(LinkTarget.Contest(185, null), target("/contests/185"))
+        assertEquals(LinkTarget.Contest(55, "2a"), target("https://shikimori.one/contests/55-x/rounds/2a"))
+        //the other pages have no screen
+        listOf("/contests", "/contests/55-x/grid", "/contests/55-x/edit", "/contests/current").forEach {
+            assertEquals(LinkTarget.Web("https://shikimori.io$it"), target(it))
+        }
     }
 
     @Test

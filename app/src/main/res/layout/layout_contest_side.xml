@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--one side of a match. The text next to the picture is as high as it at most: two lines of the name, 4 dp and the line under-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="4dp">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/pictureCardView"
+        style="@style/PictureCardStyle"
+        android:layout_width="40dp"
+        android:layout_height="56dp"
+        app:cardCornerRadius="4dp">
+
+        <ImageView
+            android:id="@+id/pictureView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/nameView"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textSize="14sp"
+                app:lineHeight="18sp"
+                tools:text="Человек-бензопила: Резе"
+                tools:textColor="?attr/colorOnPrimary" />
+
+            <ImageView
+                android:id="@+id/winnerView"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="6dp"
+                android:contentDescription="@string/contest_winner"
+                android:tint="@color/vote_up"
+                app:srcCompat="@drawable/ic_check_circle" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/resultView"
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ProgressBar
+                android:id="@+id/percentView"
+                style="@style/ProgressBarStyle"
+                android:layout_width="0dp"
+                android:layout_height="6dp"
+                android:layout_weight="1"
+                android:importantForAccessibility="no"
+                android:max="100"
+                tools:progress="67" />
+
+            <TextView
+                android:id="@+id/votesView"
+                android:layout_width="78dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:gravity="end"
+                android:maxLines="1"
+                android:textSize="12sp"
+                app:lineHeight="16sp"
+                tools:text="564 · 67%"
+                tools:textColor="?attr/colorOnSurface" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/factsView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnPrimarySecondary"
+            android:textSize="12sp"
+            android:visibility="gone"
+            app:lineHeight="16sp"
+            tools:text="Фильм · 2025" />
+    </LinearLayout>
+</LinearLayout>

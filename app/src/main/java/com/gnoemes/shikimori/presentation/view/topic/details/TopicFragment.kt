@@ -36,13 +36,13 @@ import com.gnoemes.shikimori.presentation.view.report.ReportSheet
 import com.gnoemes.shikimori.presentation.view.report.reportDialog
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.CommentFold
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAdapter
-import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicLayoutManager
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicPosterGrid
 import com.gnoemes.shikimori.utils.*
 import com.gnoemes.shikimori.utils.cancelButton
 import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.materialDialog
+import com.gnoemes.shikimori.utils.widgets.CenteredEndLayoutManager
 import com.google.android.material.appbar.AppBarLayout
 import javax.inject.Inject
 
@@ -112,7 +112,7 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         topicAdapter.commentFold = CommentFold(resources.configuration.screenHeightDp)
         with(binding.recyclerView) {
             adapter = topicAdapter
-            layoutManager = TopicLayoutManager(context, posters.columns).apply { spanSizeLookup = posters.spans(topicAdapter) }
+            layoutManager = CenteredEndLayoutManager(context, R.id.noCommentsView, posters.columns).apply { spanSizeLookup = posters.spans(topicAdapter) }
             addItemDecoration(posters.decoration(context, topicAdapter))
             //its nested scrolling stays on, unlike on the other pages with a toolbar that stays: without it the pull takes the
             //finger that selects words in a text

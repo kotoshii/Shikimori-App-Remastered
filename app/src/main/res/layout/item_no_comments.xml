@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The topic page without comments: in the middle of what the post leaves of the screen (TopicLayoutManager). -->
+<!-- The topic page without comments: in the middle of what the post leaves of the screen (CenteredEndLayoutManager). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/noCommentsView"

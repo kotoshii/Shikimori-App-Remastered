@@ -36,6 +36,9 @@ object SiteLinks {
         TIERLIST_PATH.matchEntire(path)?.let { match ->
             match.groupValues[1].toLongOrNull()?.let { return LinkTarget.Tierlist(it, match.groupValues[2].toLongOrNull()) }
         }
+        CONTEST_PATH.matchEntire(path)?.let { match ->
+            match.groupValues[1].toLongOrNull()?.let { return LinkTarget.Contest(it, match.groupValues[2].ifEmpty { null }) }
+        }
         COMMENT_PATH.matchEntire(path)?.let { match ->
             match.groupValues[1].toLongOrNull()?.let { return LinkTarget.Screen(Type.COMMENT, it) }
         }
@@ -73,6 +76,8 @@ object SiteLinks {
     )
     //its own page, or one with the board of a user, whose id comes last
     private val TIERLIST_PATH = Regex("/tierlists/(\\d+)(?:-[^/]*)?(?:/(\\d+))?/?")
+    //its own page, or a round's, also with one of its matches chosen; the bracket (`/grid`) has no screen
+    private val CONTEST_PATH = Regex("/contests/(\\d+)(?:-[^/]*)?(?:/rounds/(\\d+a?)(?:/match/\\d+)?)?/?")
     private val COMMENT_PATH = Regex("/comments/(\\d+)/?")
     private val STUDIO_PATH = Regex("/animes/studio/(\\d+)(-[^/]*)?/?")
 

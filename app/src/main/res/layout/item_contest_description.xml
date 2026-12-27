@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--in full, with nothing to open. 16 dp are seen over it, 8 of them under the chips above, and 16 under it, with the 8 of the
+divider that follows-->
+<com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    app:content_margin_left="16dp"
+    app:content_margin_right="16dp"
+    app:expandable="false"
+    tools:shikimori_content="Сдвоенный турнир по аниме-мувикам снова здесь!" />

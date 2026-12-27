@@ -171,6 +171,11 @@
     <color name="topic_opinion">#26a69a</color>
     <color name="topic_article">#5c6bc0</color>
     <color name="topic_contest">#ffb300</color>
+    <!--16%-->
+    <color name="topic_contest_transparent">#29ffb300</color>
+    <!--the states of a contest on its page; the one that goes on is `online`-->
+    <color name="contest_to_come">#3d5afe</color>
+    <color name="contest_finished">#757575</color>
     <color name="topic_spoilers">#8d6e63</color>
     <color name="topic_censored">#e877ac</color>
     <!--the site's red (2026-12-24)-->

@@ -5,7 +5,6 @@ import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.AvatarTileViewModel
-import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import com.gnoemes.shikimori.entity.topic.presentation.TopicVotesViewModel
@@ -40,8 +39,6 @@ data class TierlistHeadRow(
         /** Only a signed-in user can vote on the site. */
         val canRate: Boolean
 )
-
-data class TierlistDescriptionRow(val text: RichText)
 
 /** «Ваш» and «Автора», under the title of the board; [shown]: whose it is now. */
 data class BoardSwitchRow(val shown: BoardOwner)

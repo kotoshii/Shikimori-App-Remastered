@@ -4,13 +4,14 @@ import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
 import com.gnoemes.shikimori.data.local.preference.titleName
+import com.gnoemes.shikimori.entity.common.domain.NamedEntry
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.AvatarTileViewModel
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
 import com.gnoemes.shikimori.entity.common.presentation.BlockSiteButton
+import com.gnoemes.shikimori.entity.common.presentation.DescriptionRow
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
-import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
 import com.gnoemes.shikimori.entity.tierlist.presentation.BoardOwner
 import com.gnoemes.shikimori.entity.tierlist.presentation.BoardSkeletonRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.BoardSwitchRow
@@ -20,7 +21,6 @@ import com.gnoemes.shikimori.entity.tierlist.presentation.TierRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierViewModel
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistBlock
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistContent
-import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistDescriptionRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistFillersRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistGuestRow
 import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistHeadRow
@@ -74,7 +74,7 @@ class TierlistRowsConverter @Inject constructor(
     private fun convertDescription(content: TierlistContent): Any? = when {
         content.topic == null -> BlockErrorRow(TierlistBlock.DESCRIPTION, R.string.tierlist_description_failed)
         content.topic.description.isEmpty -> null
-        else -> TierlistDescriptionRow(content.topic.description)
+        else -> DescriptionRow(content.topic.description)
     }
 
     private fun convertBoardHeader(content: TierlistContent): BlockHeaderRow<TierlistBlock> = when (content.owner) {
@@ -103,17 +103,17 @@ class TierlistRowsConverter @Inject constructor(
         }
     }
 
-    private fun convertTiers(board: Tierlist, content: TierlistContent, entries: Map<Long, TierlistEntry>): List<Any> =
+    private fun convertTiers(board: Tierlist, content: TierlistContent, entries: Map<Long, NamedEntry>): List<Any> =
             board.tiers.map { TierRow(TierViewModel(it.key, it.name, tierColorRes(it.key)), convertTiles(it.entries, content, entries)) }
 
-    private fun convertPool(board: Tierlist, content: TierlistContent, entries: Map<Long, TierlistEntry>): List<Any> =
+    private fun convertPool(board: Tierlist, content: TierlistContent, entries: Map<Long, NamedEntry>): List<Any> =
             if (board.pool.isEmpty()) emptyList()
             else listOf(
                     BlockHeaderRow<TierlistBlock>(R.string.tierlist_pool, count = board.pool.size),
                     PoolRow(convertTiles(board.pool, content, entries), content.isPoolOpen)
             )
 
-    private fun convertTiles(ids: List<Long>, content: TierlistContent, entries: Map<Long, TierlistEntry>): List<TierlistTile> =
+    private fun convertTiles(ids: List<Long>, content: TierlistContent, entries: Map<Long, NamedEntry>): List<TierlistTile> =
             ids.map { id ->
                 val entry = entries[id]
                 TierlistTile(
@@ -138,7 +138,7 @@ class TierlistRowsConverter @Inject constructor(
     }
 
     /** All the rows of «Топ участников»: the page shows only the first of them. */
-    fun convertResults(tierlist: Tierlist, entries: Map<Long, TierlistEntry>): List<TierlistResultRow> {
+    fun convertResults(tierlist: Tierlist, entries: Map<Long, NamedEntry>): List<TierlistResultRow> {
         val tiers = tierlist.tiers.associate { it.key to it.name }
         return tierlist.results.map { result ->
             val entry = entries[result.id]

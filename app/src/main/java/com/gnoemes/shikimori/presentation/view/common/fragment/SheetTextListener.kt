@@ -21,7 +21,7 @@ class SheetTextListener(private val sheet: BaseBottomSheetDialogFragment) : Rich
         //a page opens in the tab under the sheet, which would stay over it; a comment opens one more
         //sheet, and a web page leaves the app
         val opensPage = (target is LinkTarget.Screen && target.type != Type.COMMENT) || target is LinkTarget.UserByNickname ||
-                target is LinkTarget.Tierlist
+                target is LinkTarget.Tierlist || target is LinkTarget.Contest
         if (opensPage) sheet.dismiss()
     }
 

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the dot marks the round that is voted on now-->
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/SwitchChipStyle"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    app:chipIcon="@drawable/ic_online_dot"
+    app:chipIconSize="8dp"
+    app:chipIconVisible="false"
+    app:iconEndPadding="-2dp"
+    app:iconStartPadding="6dp"
+    tools:text="Раунд 3" />

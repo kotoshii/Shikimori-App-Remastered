@@ -16,6 +16,7 @@ import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistSkeletonRow
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
 import com.gnoemes.shikimori.presentation.view.common.adapter.BlockErrorAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.BlockHeaderAdapterDelegate
+import com.gnoemes.shikimori.presentation.view.common.adapter.DescriptionAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAuthorAdapterDelegate
 import com.gnoemes.shikimori.utils.images.ImageLoader
@@ -40,7 +41,7 @@ class TierlistAdapter(
             addDelegate(BoardSkeletonAdapterDelegate(TierlistSkeletonRow, R.layout.item_tierlist_skeleton))
             addDelegate(TopicAuthorAdapterDelegate(imageLoader, navigationCallback))
             addDelegate(TierlistHeadAdapterDelegate(discussionCallback, rateCallback))
-            addDelegate(TierlistDescriptionAdapterDelegate(imageLoader, textListener))
+            addDelegate(DescriptionAdapterDelegate(R.layout.item_tierlist_description, imageLoader, textListener))
             addDelegate(BlockErrorAdapterDelegate<TierlistBlock> { retryCallback() })
             addDelegate(BlockHeaderAdapterDelegate(blockCallback) { fillCallback() })
             addDelegate(BoardSwitchAdapterDelegate(boardCallback))

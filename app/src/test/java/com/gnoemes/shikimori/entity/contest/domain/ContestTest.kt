@@ -9,7 +9,8 @@ class ContestTest {
 
     private val today = LocalDate(2026, 10, 4)
 
-    private fun contest(state: ContestState?, startedOn: LocalDate?) = Contest(185, "Лучший аниме-фильм", state, startedOn)
+    private fun contest(state: ContestState?, startedOn: LocalDate?) =
+            Contest(185, "Лучший аниме-фильм", state, startedOn, finishedOn = null, system = ContestSystem.SWISS, memberType = ContestMemberType.ANIME)
 
     @Test
     fun `a started contest is current from its first day`() {

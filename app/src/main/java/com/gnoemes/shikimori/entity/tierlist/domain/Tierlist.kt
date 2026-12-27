@@ -4,7 +4,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
 import org.joda.time.DateTime
 
-/** A tierlist with the board of one user. Its entries are only ids: their names are the api's ([TierlistEntry]). */
+/** A tierlist with the board of one user. Its entries are only ids: their names are the api's (`NamedEntry`). */
 data class Tierlist(
         /** The page of this board on the site. */
         val url: String,

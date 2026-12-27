@@ -22,6 +22,7 @@ import com.gnoemes.shikimori.entity.tierlist.presentation.TierlistResultsNavigat
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.user.presentation.UserHistoryNavigationData
+import com.gnoemes.shikimori.entity.contest.domain.ContestNavigationData
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.presentation.view.anime.AnimeFragment
 import com.gnoemes.shikimori.presentation.view.auth.AuthActivity
@@ -43,6 +44,8 @@ import com.gnoemes.shikimori.presentation.view.search.SearchFragment
 import com.gnoemes.shikimori.presentation.view.series.SeriesFragment
 import com.gnoemes.shikimori.presentation.view.settings.SettingsActivity
 import com.gnoemes.shikimori.presentation.view.similar.SimilarFragment
+import com.gnoemes.shikimori.presentation.view.contest.details.ContestFragment
+import com.gnoemes.shikimori.presentation.view.contest.list.ContestsFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersFragment
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment
@@ -79,6 +82,8 @@ object RouteHolder {
             Screens.TIERLIST -> TierlistFragment.newInstance(data as TierlistNavigationData)
             Screens.TIERLIST_RESULTS -> TierlistResultsFragment.newInstance(data as TierlistResultsNavigationData)
             Screens.TIERLIST_FILLERS -> TierlistFillersFragment.newInstance(data as TierlistNavigationData)
+            Screens.CONTESTS -> ContestsFragment.newInstance()
+            Screens.CONTEST -> ContestFragment.newInstance(data as ContestNavigationData)
             Screens.ANIME_UPDATES -> AnimeUpdatesFragment.newInstance()
             Screens.SERIES -> SeriesFragment.newInstance(data as SeriesNavigationData)
             Screens.USER_FRIENDS -> FriendsFragment.newInstance(data as Long)

@@ -1,9 +1,9 @@
 package com.gnoemes.shikimori.domain.tierlist
 
+import com.gnoemes.shikimori.entity.common.domain.NamedEntry
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
-import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFillers
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
@@ -30,5 +30,5 @@ interface TierlistInteractor {
     fun getFillers(id: Long, page: Int, isCensored: Boolean): Single<TierlistFillers>
 
     /** What the ids in a tierlist stand for. One that the api does not know is missing. */
-    fun getEntries(type: Type, ids: List<Long>): Single<Map<Long, TierlistEntry>>
+    fun getEntries(type: Type, ids: List<Long>): Single<Map<Long, NamedEntry>>
 }

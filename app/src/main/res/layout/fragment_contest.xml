@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <include layout="@layout/layout_default_list" />
+
+    <!--the chips of the rounds once the page is scrolled past them (ContestPinnedTabs): a part of the toolbar then, in its colour
+    and with its shadow-->
+    <com.gnoemes.shikimori.presentation.view.contest.details.adapter.ContestTabsView
+        android:id="@+id/pinnedTabsView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorPrimary"
+        android:clipToPadding="false"
+        android:elevation="4dp"
+        android:paddingLeft="16dp"
+        android:paddingTop="8dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="8dp"
+        android:scrollbars="none"
+        android:visibility="invisible" />
+
+</merge>

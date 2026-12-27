@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a member in the standings of a contest (ContestPlaceAdapterDelegate). The text next to the picture is 54 dp high at most-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="28dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/placeView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textSize="15sp"
+            app:lineHeight="20sp"
+            tools:text="12"
+            tools:textColor="?attr/colorOnPrimarySecondary" />
+
+        <TextView
+            android:id="@+id/moveView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textSize="11sp"
+            app:lineHeight="14sp"
+            tools:text="+3"
+            tools:textColor="@color/vote_up" />
+    </LinearLayout>
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/PictureCardStyle"
+        android:layout_width="40dp"
+        android:layout_height="56dp"
+        android:layout_marginStart="12dp"
+        app:cardCornerRadius="4dp">
+
+        <ImageView
+            android:id="@+id/pictureView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/nameView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="2"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="14sp"
+            app:lineHeight="18sp"
+            tools:text="Человек-бензопила: Резе" />
+
+        <TextView
+            android:id="@+id/votesView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnPrimarySecondary"
+            android:textSize="12sp"
+            app:lineHeight="16sp"
+            tools:text="14 688 голосов · MAPPA" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="44dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/pointsView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnPrimary"
+            android:textSize="16sp"
+            app:lineHeight="20sp"
+            tools:text="6,5" />
+
+        <TextView
+            android:id="@+id/pointsLabelView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnPrimarySecondary"
+            android:textSize="11sp"
+            app:lineHeight="14sp"
+            tools:text="очка" />
+    </LinearLayout>
+</LinearLayout>

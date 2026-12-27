@@ -1,22 +1,19 @@
 package com.gnoemes.shikimori.data.repository.tierlist
 
-import com.gnoemes.shikimori.data.local.preference.SettingsSource
-import com.gnoemes.shikimori.data.network.GraphqlApi
 import com.gnoemes.shikimori.data.network.SiteApi
+import com.gnoemes.shikimori.data.repository.common.EntrySource
 import com.gnoemes.shikimori.data.repository.common.SiteLogin
 import com.gnoemes.shikimori.data.repository.tierlist.converter.TierlistCardsConverter
 import com.gnoemes.shikimori.data.repository.tierlist.converter.TierlistPageConverter
 import com.gnoemes.shikimori.entity.app.domain.exceptions.CensoredPageException
-import com.gnoemes.shikimori.entity.common.data.graphql.GraphqlRequest
+import com.gnoemes.shikimori.entity.common.domain.NamedEntry
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tierlist
-import com.gnoemes.shikimori.entity.tierlist.domain.TierlistEntry
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistFillers
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistPreview
 import com.gnoemes.shikimori.entity.topic.domain.TierlistCard
 import com.gnoemes.shikimori.utils.network.isCensoredPage
-import io.reactivex.Observable
 import io.reactivex.Single
 import okhttp3.ResponseBody
 import retrofit2.HttpException
@@ -25,11 +22,10 @@ import javax.inject.Inject
 
 class TierlistRepositoryImpl @Inject constructor(
         private val api: SiteApi,
-        private val graphqlApi: GraphqlApi,
+        private val entrySource: EntrySource,
         private val cardsConverter: TierlistCardsConverter,
         private val pageConverter: TierlistPageConverter,
-        private val siteLogin: SiteLogin,
-        private val settingsSource: SettingsSource
+        private val siteLogin: SiteLogin
 ) : TierlistRepository {
 
     override fun getCards(page: Int): Single<Map<Long, TierlistCard>> =
@@ -67,11 +63,5 @@ class TierlistRepositoryImpl @Inject constructor(
     private fun pageError(response: Response<ResponseBody>): Exception =
             if (response.isCensoredPage()) CensoredPageException() else HttpException(response)
 
-    override fun getEntries(type: Type, ids: List<Long>): Single<Map<Long, TierlistEntry>> = Single.defer {
-        val queries = ids.chunked(TierlistEntriesQuery.MAX_ENTRIES).map { TierlistEntriesQuery(type, it, settingsSource.allowR18Content) }
-        Observable.fromIterable(queries)
-                .concatMapSingle { query -> graphqlApi.getEntries(GraphqlRequest(query.text)).map { query.read(it.data) } }
-                .collectInto(LinkedHashMap<Long, TierlistEntry>()) { all, entries -> entries.associateByTo(all) { it.id } }
-                .map<Map<Long, TierlistEntry>> { it }
-    }
+    override fun getEntries(type: Type, ids: List<Long>): Single<Map<Long, NamedEntry>> = entrySource.getEntries(type, ids)
 }

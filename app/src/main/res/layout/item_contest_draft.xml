@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a contest that is still a draft: it has no page, so it is plain text, as on the site-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/contestDraftView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="16dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp"
+    android:textColor="?attr/colorOnPrimarySecondary"
+    android:textSize="15sp"
+    app:lineHeight="20sp"
+    tools:text="Лучшее аниме весеннего сезона 2026" />

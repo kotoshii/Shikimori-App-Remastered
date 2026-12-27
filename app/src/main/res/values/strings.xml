@@ -508,6 +508,52 @@
     <string name="collection_no_group">Без группы</string>
     <string name="topic_contest_winners">Победители</string>
     <string name="topic_contest_more">и ещё %d</string>
+    <string name="contest_proposals_topic">Голосование по темам для турниров</string>
+    <string name="contest_proposals_note">Топик на форуме</string>
+    <string name="contest_group_running">Активно</string>
+    <string name="contest_group_scheduled">Запланировано</string>
+    <string name="contest_group_proposing">Сбор номинантов</string>
+    <string name="contest_group_draft">Подготавливается</string>
+    <string name="contest_group_finished">Завершено</string>
+    <string name="contest_since">с %s</string>
+    <string name="contest_starts">старт %s</string>
+    <string name="contest_dates">%1$s – %2$s</string>
+    <!--a contest's page-->
+    <string name="contest">Турнир</string>
+    <string name="contest_tag_running">активно</string>
+    <string name="contest_tag_scheduled">запланировано</string>
+    <string name="contest_tag_proposing">сбор номинантов</string>
+    <string name="contest_tag_finished">завершено</string>
+    <string name="contest_round_of">раунд %1$s из %2$d</string>
+    <string name="contest_swiss">Швейцарская система</string>
+    <string name="contest_double_elimination">Вылет после двух поражений</string>
+    <string name="contest_play_off">Вылет после первого поражения</string>
+    <string name="contest_grid">Сетка</string>
+    <string name="contest_candidates">Кандидаты на сайте</string>
+    <string name="contest_results">Итоги</string>
+    <string name="contest_rating">Рейтинг</string>
+    <string name="contest_matches">Матчи</string>
+    <string name="contest_round">Раунд %s</string>
+    <string name="contest_points_note">Очки: победа — 1, ничья — ½. При равенстве выше тот, у кого больше голосов.</string>
+    <string name="contest_after_round">После раунда № %s.</string>
+    <string name="contest_points_half">очка</string>
+    <string name="contest_round_created">ещё не начался</string>
+    <string name="contest_round_started">идёт голосование</string>
+    <string name="contest_round_finished">завершён</string>
+    <string name="contest_vote">Голосовать на сайте</string>
+    <string name="contest_vote_note">Число голосов покажется, когда матч закончится.</string>
+    <string name="contest_match_result">%1$s · %2$d%%</string>
+    <string name="contest_vs" translatable="false">vs</string>
+    <string name="contest_draw">ничья</string>
+    <string name="contest_no_opponent">Нет соперника</string>
+    <string name="contest_winner">Победитель</string>
+    <!--the site has deleted the member; the site shows the same-->
+    <string name="contest_unknown_member" translatable="false">…</string>
+    <string name="contest_round_empty">Пары появятся, когда закончится раунд № %s.</string>
+    <string name="contest_members_empty">Участники появятся, когда начнётся турнир.</string>
+    <string name="contest_draft_empty">Турнир ещё готовится.</string>
+    <string name="contest_refresh_failed">Не удалось обновить турнир</string>
+    <string name="contest_discussion_failed">Не удалось загрузить обсуждение</string>
     <string name="topic_comments">Комментарии</string>
     <string name="votes_up">Полезно</string>
     <string name="votes_down">Бесполезно</string>
