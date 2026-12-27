@@ -9,6 +9,7 @@ import io.reactivex.Observable
 import io.reactivex.Scheduler
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.exceptions.CompositeException
 import io.reactivex.schedulers.Schedulers
 import java.util.concurrent.TimeUnit
 
@@ -62,6 +63,15 @@ inline fun <reified T> Maybe<T>.applyErrorHandlerAndSchedulers(scheduler: Schedu
     return compose { it.onErrorResumeNext(ErrorProcessing<T>()::getMaybeErrors) }
             .compose { it.subscribeOn(scheduler).observeOn(AndroidSchedulers.mainThread()) }
 }
+
+/**
+ * Loads for each item at once, with the answers in the items' order. When two of them fail at the same moment, RxJava makes one
+ * CompositeException of the errors, which the error handler does not know: the first of them comes instead.
+ */
+fun <T, R> Observable<T>.loadSideBySide(load: (T) -> Single<R>): Single<List<R>> =
+        concatMapEager { load(it).subscribeOn(Schedulers.io()).toObservable() }
+                .toList()
+                .onErrorResumeNext { e: Throwable -> Single.error((e as? CompositeException)?.exceptions?.first() ?: e) }
 
 /**
  * The answer, not sooner than [millis] after the start: for a loading look that must be seen also when a request ends at

@@ -5,6 +5,7 @@ import com.gnoemes.shikimori.data.repository.topic.TopicRepository
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
+import com.gnoemes.shikimori.utils.loadSideBySide
 import io.reactivex.Observable
 import io.reactivex.Single
 import io.reactivex.functions.Function4
@@ -58,8 +59,7 @@ class ContentTopicsInteractorImpl @Inject constructor(
     //same topic can come twice
     private fun getPages(type: ForumType, limit: Int, pages: Int): Single<List<Topic>> =
             Observable.range(1, pages)
-                    .concatMapEager { topics.getList(it, limit, type).subscribeOn(Schedulers.io()).toObservable() }
-                    .toList()
+                    .loadSideBySide { topics.getList(it, limit, type) }
                     .map { loaded -> loaded.flatMap { it.items }.distinctBy { it.id } }
 
     //a contest's topic is titled «Обсуждение турнира» in the api: the name is the contest's own

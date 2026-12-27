@@ -9,9 +9,9 @@ import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.contest.data.ContestResponse
 import com.gnoemes.shikimori.entity.contest.domain.Contest
 import com.gnoemes.shikimori.entity.contest.domain.ContestDetails
+import com.gnoemes.shikimori.utils.loadSideBySide
 import io.reactivex.Observable
 import io.reactivex.Single
-import io.reactivex.schedulers.Schedulers
 import org.joda.time.LocalDate
 import javax.inject.Inject
 
@@ -34,8 +34,7 @@ class ContestRepositoryImpl @Inject constructor(
     override fun getContests(page: Int): Single<Page<Contest>> {
         val last = page * API_PAGES
         return Observable.fromIterable((last - API_PAGES + 1..last).chunked(MAX_REQUEST_PAGES))
-                .concatMapEager { pages -> getApiPages(pages).subscribeOn(Schedulers.io()).toObservable() }
-                .toList()
+                .loadSideBySide(::getApiPages)
                 .map { parts -> Page.exact(parts.flatten(), API_PAGES * API_PAGE_SIZE).map { it.map(converter::convert) } }
     }
 
