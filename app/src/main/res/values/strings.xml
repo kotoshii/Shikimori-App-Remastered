@@ -942,6 +942,9 @@
     <string name="club_free_join">Свободное вступление</string>
     <string name="club_free_discussion">Свободное обсуждение</string>
     <string name="club_invite">По приглашениям</string>
+    <string name="club_censored">18+</string>
+    <!--an 18+ club, and one of the four rules above-->
+    <string name="club_censored_rule">18+ · %s</string>
 
     <string name="favorites_producers">Режиссеры</string>
     <string name="favorites_mangakas">Мангаки</string>

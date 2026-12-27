@@ -1,11 +1,10 @@
 package com.gnoemes.shikimori.entity.club.presentation
 
-import com.gnoemes.shikimori.entity.common.domain.Image
-
 data class UserClubViewModel(
-        val id : Long,
-        val image : Image,
-        val name : String,
-        val description : String,
-        val isCensored : Boolean
+        val id: Long,
+        val logoUrl: String?,
+        val name: String,
+        val description: String,
+        /** An 18+ club, while the app's 18+ setting is off (`ClubLogoView`). */
+        val isLogoHidden: Boolean
 )

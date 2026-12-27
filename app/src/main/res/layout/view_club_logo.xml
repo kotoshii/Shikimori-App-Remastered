@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--ClubLogoView-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:layout_height="48dp"
+    tools:layout_width="48dp"
+    tools:parentTag="android.widget.FrameLayout">
+
+    <de.hdodenhof.circleimageview.CircleImageView
+        android:id="@+id/clubPictureView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:civ_border_color="?attr/colorDivider"
+        app:civ_border_width="1dp"
+        tools:src="@drawable/avatar_test" />
+
+    <TextView
+        android:id="@+id/clubCensoredView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_club_censored"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="@string/club_censored"
+        android:textColor="@android:color/white"
+        tools:textSize="11sp" />
+</merge>

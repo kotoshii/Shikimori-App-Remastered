@@ -10,6 +10,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.onClick
+import com.gnoemes.shikimori.utils.visible
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 class UserClubAdapterDelegate(
@@ -35,17 +36,17 @@ class UserClubAdapterDelegate(
 
         init {
             binding.container.onClick { callback.invoke(Type.CLUB, item.id) }
+            //it holds the row's place for the logo
+            binding.avatarView.visibility = View.INVISIBLE
+            binding.clubLogoView.visible()
         }
 
         fun bind(item: UserClubViewModel) {
             this.item = item
 
-            with(itemView) {
-                if (item.isCensored) imageLoader.setBlurredCircleImage(binding.avatarView, item.image.original)
-                else imageLoader.setCircleImage(binding.avatarView, item.image.original)
-                binding.nameView.text = item.name
-                binding.lastOnlineView.text = item.description
-            }
+            binding.clubLogoView.bind(imageLoader, item.logoUrl, item.isLogoHidden)
+            binding.nameView.text = item.name
+            binding.lastOnlineView.text = item.description
         }
 
     }
