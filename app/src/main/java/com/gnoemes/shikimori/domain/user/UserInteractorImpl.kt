@@ -30,6 +30,8 @@ class UserInteractorImpl @Inject constructor(
 
     override fun getFriends(id: Long, page: Int, limit: Int): Single<Page<UserBrief>> = repository.getFriends(id, page, limit).applyErrorHandlerAndSchedulers()
 
+    override fun searchUsers(search: String, page: Int, limit: Int): Single<Page<UserBrief>> = repository.searchUsers(search, page, limit).applyErrorHandlerAndSchedulers()
+
     override fun getFavorites(id: Long): Single<FavoriteList> = repository.getFavorites(id).applyErrorHandlerAndSchedulers()
 
     override fun getClubs(id: Long): Single<List<Club>> = repository.getClubs(id).applyErrorHandlerAndSchedulers()

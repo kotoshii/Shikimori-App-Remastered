@@ -57,9 +57,10 @@ class UserRepositoryImpl @Inject constructor(
                     .map { Page.exact(it, limit) }
                     .map { it.map(converter::apply) }
 
-    override fun searchUsers(search: String, limit: Int): Single<List<UserBrief>> =
-            api.searchUsers(search, limit)
-                    .map(converter)
+    override fun searchUsers(search: String, page: Int, limit: Int): Single<Page<UserBrief>> =
+            api.searchUsers(search, page, limit)
+                    .map { Page.withExtraRow(it, limit) }
+                    .map { it.map(converter::apply) }
 
     override fun getFavorites(id: Long): Single<FavoriteList> =
             api.getUserFavourites(id)

@@ -38,6 +38,7 @@ val HomeTile.iconRes: Int
         HomeTile.ARTICLES -> R.drawable.ic_article
         HomeTile.CONTESTS -> R.drawable.ic_trophy
         HomeTile.TIERLISTS -> R.drawable.ic_tierlist
+        HomeTile.USERS -> R.drawable.ic_users
         HomeTile.RECOMMENDATIONS -> R.drawable.ic_recommend
         HomeTile.TOP_ANIME -> R.drawable.ic_mini_star
     }
@@ -51,6 +52,7 @@ val HomeTile.nameRes: Int
         HomeTile.ARTICLES -> R.string.forum_articles
         HomeTile.CONTESTS -> R.string.forum_contests
         HomeTile.TIERLISTS -> R.string.forum_tierlists
+        HomeTile.USERS -> R.string.common_users
         HomeTile.RECOMMENDATIONS -> R.string.home_recommendations
         HomeTile.TOP_ANIME -> R.string.home_top_anime
     }

@@ -46,7 +46,8 @@ class CommentInputInteractorImpl @Inject constructor(
                     .applySingleSchedulers()
 
     override fun searchUsers(search: String): Single<List<UserBrief>> =
-            users.searchUsers(search, USER_SEARCH_LIMIT)
+            users.searchUsers(search, page = 1, limit = USER_SEARCH_LIMIT)
+                    .map { it.items }
                     .applyErrorHandlerAndSchedulers()
 
     override fun lookupTopic(id: Long): Maybe<PostAuthor> =
@@ -58,7 +59,7 @@ class CommentInputInteractorImpl @Inject constructor(
                     .applyErrorHandlerAndSchedulers()
 
     private companion object {
-        /** As many as the site's @ list asks for. */
-        const val USER_SEARCH_LIMIT = 7
+        /** As many as the site's @ list gets: it asks for 7, and the api adds a row when there are more. */
+        const val USER_SEARCH_LIMIT = 8
     }
 }

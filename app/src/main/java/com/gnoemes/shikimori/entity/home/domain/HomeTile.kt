@@ -8,6 +8,7 @@ enum class HomeTile(val sitePath: String? = null) {
     ARTICLES,
     CONTESTS,
     TIERLISTS,
+    USERS,
     RECOMMENDATIONS("/recommendations"),
     TOP_ANIME("/animes/top")
 }

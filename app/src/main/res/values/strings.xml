@@ -103,6 +103,7 @@
     <string name="common_accept">Принять</string>
     <string name="common_age_rating">Возрастной рейтинг</string>
     <string name="common_clubs">Клубы</string>
+    <string name="common_users">Пользователи</string>
     <string name="common_comments">Комментарии</string>
     <string name="common_download">Скачать</string>
     <string name="common_remember_choice">Запомнить выбор</string>
@@ -212,6 +213,8 @@
     <string name="history_its_now">только что</string>
     <string name="history_minute_ago">минуту назад</string>
     <string name="yesterday_time">вчера, %s</string>
+    <string name="user_search_hint">Ник пользователя</string>
+    <string name="user_search_empty">Введите ник, чтобы найти пользователя</string>
     <!-- when a user was last on the site, in its words -->
     <string name="user_online_now">сейчас на сайте</string>
     <string name="user_last_online">в сети: %s</string>

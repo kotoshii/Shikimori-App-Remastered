@@ -14,6 +14,9 @@ interface UserInteractor {
 
     fun getFriends(id: Long, page: Int, limit: Int = Constants.MAX_FRIENDS_LIMIT): Single<Page<UserBrief>>
 
+    /** Users by the nickname, the exact one first. */
+    fun searchUsers(search: String, page: Int, limit: Int = Constants.USERS_LIMIT): Single<Page<UserBrief>>
+
     fun getFavorites(id: Long): Single<FavoriteList>
 
     fun getClubs(id: Long): Single<List<Club>>

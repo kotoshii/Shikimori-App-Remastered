@@ -70,6 +70,7 @@ import com.gnoemes.shikimori.presentation.view.link.LinkSheet;
 import com.gnoemes.shikimori.presentation.view.topic.list.TopicListFragment;
 import com.gnoemes.shikimori.presentation.view.topic.updates.AnimeUpdatesFragment;
 import com.gnoemes.shikimori.presentation.view.user.UserFragment;
+import com.gnoemes.shikimori.presentation.view.user.search.UserSearchFragment;
 import com.gnoemes.shikimori.presentation.view.userhistory.UserHistoryFragment;
 
 import dagger.Module;
@@ -192,6 +193,10 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = UserModule.class)
     UserFragment userFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = UserInteractorModule.class)
+    UserSearchFragment userSearchFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = FriendsModule.class)

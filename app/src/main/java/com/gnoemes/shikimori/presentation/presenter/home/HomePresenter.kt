@@ -494,6 +494,7 @@ class HomePresenter @Inject constructor(
         HomeTile.ARTICLES -> openTopics(ForumType.ARTICLES)
         HomeTile.CONTESTS -> router.navigateTo(Screens.CONTESTS)
         HomeTile.TIERLISTS -> router.navigateTo(Screens.TIERLISTS)
+        HomeTile.USERS -> router.navigateTo(Screens.USER_SEARCH)
         HomeTile.RECOMMENDATIONS, HomeTile.TOP_ANIME -> onOpenWeb(tile.sitePath?.appendHostIfNeed())
     }
 

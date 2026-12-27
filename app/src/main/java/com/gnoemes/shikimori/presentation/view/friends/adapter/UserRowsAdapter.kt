@@ -1,4 +1,4 @@
-package com.gnoemes.shikimori.presentation.view.tierlist.fillers
+package com.gnoemes.shikimori.presentation.view.friends.adapter
 
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.common.domain.Type
@@ -7,10 +7,10 @@ import com.gnoemes.shikimori.entity.common.presentation.UserRowSkeleton
 import com.gnoemes.shikimori.entity.user.presentation.FriendViewModel
 import com.gnoemes.shikimori.presentation.view.base.adapter.BasePaginationAdapter
 import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDelegate
-import com.gnoemes.shikimori.presentation.view.friends.adapter.FriendAdapterDelegate
 import com.gnoemes.shikimori.utils.images.ImageLoader
 
-class TierlistFillersAdapter(imageLoader: ImageLoader, navigationCallback: (Type, Long) -> Unit) : BasePaginationAdapter() {
+/** A paged list of users that loads with grey rows: those who have filled a tierlist, the user search. */
+class UserRowsAdapter(imageLoader: ImageLoader, navigationCallback: (Type, Long) -> Unit) : BasePaginationAdapter() {
 
     override val pageLoadingRow: Any = PageSkeletonItem
 
