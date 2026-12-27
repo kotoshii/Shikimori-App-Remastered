@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--in the middle of what the rows above leave of the screen (CenteredEndLayoutManager)-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/contestEmptyView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="200dp"
+    android:padding="16dp">
+
+    <com.gnoemes.shikimori.presentation.view.common.widget.EmptyContentView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center" />
+</FrameLayout>

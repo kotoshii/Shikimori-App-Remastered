@@ -122,9 +122,11 @@ class TopicRepositoryImpl @Inject constructor(
                     .flatMapMaybe { topics -> topics.firstOrNull()?.let { Maybe.just(it) } ?: Maybe.empty() }
 
     //the news that the contest started and that it finished are linked to it too
-    override fun getContestTopic(contestId: Long): Maybe<Topic> =
-            withoutIgnored(ignored.get(), api.getList(1, 10, null, "Contest", contestId).map(converter)) { topics, ids -> topics.filterNot { it.id in ids } }
-                    .flatMapMaybe { topics -> topics.firstOrNull { it.type == TopicType.CONTEST }?.let { Maybe.just(it) } ?: Maybe.empty() }
+    override fun getContestTopic(contestId: Long, withIgnored: Boolean): Maybe<Topic> {
+        val linked = api.getList(1, 10, null, "Contest", contestId).map(converter)
+        val shown = if (withIgnored) linked else withoutIgnored(ignored.get(), linked) { topics, ids -> topics.filterNot { it.id in ids } }
+        return shown.flatMapMaybe { topics -> topics.firstOrNull { it.type == TopicType.CONTEST }?.let { Maybe.just(it) } ?: Maybe.empty() }
+    }
 
     override fun getForums(): Single<List<Forum>> = api.getForums().map(forumConverter)
 

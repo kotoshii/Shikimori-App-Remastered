@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a round of a contest until it loads-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.facebook.shimmer.ShimmerFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:shimmer_auto_start="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+
+            <View
+                android:layout_width="98dp"
+                android:layout_height="14dp"
+                android:background="@drawable/bg_skeleton_line" />
+
+            <View
+                android:layout_width="180dp"
+                android:layout_height="10dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_skeleton_line" />
+        </LinearLayout>
+    </com.facebook.shimmer.ShimmerFrameLayout>
+
+    <include layout="@layout/layout_contest_match_skeleton" />
+
+    <include layout="@layout/layout_contest_match_skeleton" />
+
+    <include layout="@layout/layout_contest_match_skeleton" />
+</LinearLayout>

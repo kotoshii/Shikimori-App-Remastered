@@ -10,7 +10,11 @@ data class ContestRound(
         /** Null for a state the app does not know. */
         val state: ContestRoundState?,
         val matches: List<ContestMatch>
-)
+) {
+    /** «2a», as the site's address of the round has it. */
+    val key: String
+        get() = if (isAdditional) "${number}a" else number.toString()
+}
 
 /** One side is null when the member there has no opponent, and both are until the round's pairs are drawn. */
 data class ContestMatch(

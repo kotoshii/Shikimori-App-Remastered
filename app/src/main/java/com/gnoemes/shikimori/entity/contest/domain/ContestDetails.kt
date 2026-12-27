@@ -19,6 +19,17 @@ data class ContestDetails(
     val memberIds: List<Long>
         get() = rounds.flatMap { it.matches }.flatMap { listOfNotNull(it.left, it.right) }.map { it.memberId }.distinct()
 
+    /** The one that is voted on now. */
+    val currentRound: ContestRound?
+        get() = rounds.find { it.state == ContestRoundState.STARTED }
+
+    val lastFinishedRound: ContestRound?
+        get() = rounds.lastOrNull { it.state == ContestRoundState.FINISHED }
+
+    /** Whether there are standings after [round]. */
+    fun hasStandingsAfter(round: ContestRound): Boolean =
+            contest.system == ContestSystem.SWISS && round.state == ContestRoundState.FINISHED
+
     /**
      * The first and the last day of [round] in a swiss contest. The api has neither, so they are counted as the site does it
      * when it makes the matches (`Contest::DoubleEliminationStrategy#create_matches`). Null for the other systems, and for a

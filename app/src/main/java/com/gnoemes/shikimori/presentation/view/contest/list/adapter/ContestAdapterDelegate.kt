@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemContestBinding
+import com.gnoemes.shikimori.entity.contest.domain.Contest
 import com.gnoemes.shikimori.entity.contest.presentation.ContestRow
 import com.gnoemes.shikimori.utils.datesLabel
 import com.gnoemes.shikimori.utils.inflate
@@ -13,7 +14,7 @@ import com.gnoemes.shikimori.utils.onClick
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 class ContestAdapterDelegate(
-        private val callback: (id: Long) -> Unit
+        private val callback: (Contest) -> Unit
 ) : AbsListItemAdapterDelegate<ContestRow, Any, ContestAdapterDelegate.ViewHolder>() {
 
     override fun isForViewType(item: Any, items: MutableList<Any>, position: Int): Boolean = item is ContestRow
@@ -31,7 +32,7 @@ class ContestAdapterDelegate(
         private lateinit var item: ContestRow
 
         init {
-            itemView.onClick { callback(item.contest.id) }
+            itemView.onClick { callback(item.contest) }
         }
 
         fun bind(item: ContestRow) {

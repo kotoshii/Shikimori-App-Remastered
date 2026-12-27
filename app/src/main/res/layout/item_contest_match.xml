@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a match of a contest (ContestMatchAdapterDelegate). 4 dp of each side's gaps are its own, so that its ripple has them-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/LinkedTitleStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="8dp"
+    app:cardCornerRadius="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <include
+            android:id="@+id/leftView"
+            layout="@layout/layout_contest_side" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="64dp"
+            android:paddingEnd="12dp">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="?attr/colorTileBorder" />
+
+            <TextView
+                android:id="@+id/versusView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:textColor="?attr/colorOnPrimaryFaint"
+                android:textSize="11sp"
+                app:lineHeight="14sp"
+                tools:text="@string/contest_vs" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="?attr/colorTileBorder" />
+        </LinearLayout>
+
+        <include
+            android:id="@+id/rightView"
+            layout="@layout/layout_contest_side" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

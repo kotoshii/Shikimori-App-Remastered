@@ -3,8 +3,10 @@ package com.gnoemes.shikimori.presentation.presenter.contest
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.domain.contest.ContestInteractor
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.entity.contest.domain.Contest
+import com.gnoemes.shikimori.entity.contest.domain.ContestNavigationData
 import com.gnoemes.shikimori.entity.contest.presentation.ContestGroupSkeleton
 import com.gnoemes.shikimori.entity.contest.presentation.ContestProposalsRow
 import com.gnoemes.shikimori.entity.contest.presentation.ContestSkeleton
@@ -39,7 +41,7 @@ class ContestsPresenter @Inject constructor(
         viewState.showContent(show)
     }
 
-    fun onContestClicked(id: Long) = onOpenWeb("/contests/$id".appendHostIfNeed())
+    fun onContestClicked(contest: Contest) = router.navigateTo(Screens.CONTEST, ContestNavigationData(contest))
 
     fun onProposalsClicked() = onTopicClicked(PROPOSALS_TOPIC)
 

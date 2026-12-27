@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the top of a contest's page (ContestHeadAdapterDelegate)-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="16dp">
+
+    <TextView
+        android:id="@+id/nameView"
+        style="@style/TextHeadlineStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="?attr/colorOnPrimary"
+        android:textSize="20sp"
+        app:lineHeight="26sp"
+        tools:text="Лучший аниме-фильм 2024-2025 гг" />
+
+    <!--8 dp over the first line and 4 between two: the rest of the gap is above each part-->
+    <com.google.android.flexbox.FlexboxLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        app:alignItems="center"
+        app:flexWrap="wrap">
+
+        <TextView
+            android:id="@+id/stateView"
+            style="@style/TypeTagStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="8dp"
+            tools:backgroundTint="@color/contest_finished"
+            tools:text="завершено" />
+
+        <TextView
+            android:id="@+id/datesView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="?attr/colorOnPrimarySecondary"
+            android:textSize="13sp"
+            app:lineHeight="18sp"
+            tools:text="04.10.2026 – 20.10.2026" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/factsView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="13sp"
+        app:lineHeight="18sp"
+        tools:text="Аниме · Швейцарская система · 32 участника · 8 раундов" />
+
+    <!--a chip's view has 8 dp above and below what it draws: 12 dp are seen over the chips-->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipsView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="0dp">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/discussionView"
+            style="@style/PlainChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipIcon="@drawable/ic_comment"
+            tools:text="Обсуждение 900" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/externalView"
+            style="@style/ExternalChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="@string/contest_grid" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/siteView"
+            style="@style/SiteChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="@string/contest_candidates" />
+    </com.google.android.material.chip.ChipGroup>
+</LinearLayout>

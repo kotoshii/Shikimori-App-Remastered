@@ -41,6 +41,10 @@ class EmptyContentView @JvmOverloads constructor(context: Context,
         binding.descriptionTextView.setText(textRes)
     }
 
+    fun setText(text: CharSequence) {
+        binding.descriptionTextView.text = text
+    }
+
     private companion object {
         const val ICON_DP = 72
         //the text's
