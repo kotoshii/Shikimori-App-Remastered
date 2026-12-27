@@ -15,9 +15,9 @@ class EntrySource @Inject constructor(
         private val settingsSource: SettingsSource
 ) {
 
-    /** By their ids. One that the api does not know is missing. */
-    fun getEntries(type: Type, ids: List<Long>): Single<Map<Long, NamedEntry>> = Single.defer {
-        val queries = ids.chunked(EntriesQuery.MAX_ENTRIES).map { EntriesQuery(type, it, settingsSource.allowR18Content) }
+    /** By their ids. One that the api does not know is missing. [withFacts]: an anime's kind, year and studio too. */
+    fun getEntries(type: Type, ids: List<Long>, withFacts: Boolean = false): Single<Map<Long, NamedEntry>> = Single.defer {
+        val queries = ids.chunked(EntriesQuery.MAX_ENTRIES).map { EntriesQuery(type, it, settingsSource.allowR18Content, withFacts) }
         Observable.fromIterable(queries)
                 .concatMapSingle { query -> api.getEntries(GraphqlRequest(query.text)).map { query.read(it.data) } }
                 .collectInto(LinkedHashMap<Long, NamedEntry>()) { all, entries -> entries.associateByTo(all) { it.id } }

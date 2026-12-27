@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.data.repository.common
 
+import com.gnoemes.shikimori.entity.anime.domain.AnimeType
 import com.gnoemes.shikimori.entity.common.data.graphql.EntryQueryResponse
 import com.gnoemes.shikimori.entity.common.domain.NamedEntry
 import com.gnoemes.shikimori.entity.common.domain.Type
@@ -39,6 +40,20 @@ class EntriesQueryTest {
             "p0":[{"id":"1","poster":{"previewUrl":"https://x/1.webp"}}]}}"""))
 
         assertEquals(listOf(NamedEntry(1, "One", "Один", "https://x/1.webp"), NamedEntry(2, "Two", null, null)), entries)
+    }
+
+    @Test
+    fun `an anime's facts are asked for only when they are wanted`() {
+        val query = EntriesQuery(Type.ANIME, listOf(1), withCensored = false, withFacts = true)
+
+        assertTrue(query.text, "{id name russian kind airedOn{year} studios{name}}" in query.text)
+        assertTrue("kind" !in EntriesQuery(Type.ANIME, listOf(1), withCensored = false).text)
+        assertTrue("kind" !in EntriesQuery(Type.CHARACTER, listOf(1), withCensored = false, withFacts = true).text)
+        assertEquals(
+                listOf(NamedEntry(1, "One", "Один", null, AnimeType.ONA, 2025, "Enishiya")),
+                query.read(data("""{"data":{"n0":[{"id":"1","name":"One","russian":"Один","kind":"ona","airedOn":{"year":2025},
+                    "studios":[{"name":"Enishiya"},{"name":"MAPPA"}]}],"p0":[]}}"""))
+        )
     }
 
     @Test

@@ -1,11 +1,14 @@
 package com.gnoemes.shikimori.data.repository.contest
 
 import com.gnoemes.shikimori.data.network.GraphqlApi
+import com.gnoemes.shikimori.data.repository.common.EntrySource
 import com.gnoemes.shikimori.data.repository.contest.converter.ContestResponseConverter
 import com.gnoemes.shikimori.entity.common.data.graphql.GraphqlRequest
+import com.gnoemes.shikimori.entity.common.domain.NamedEntry
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.contest.data.ContestResponse
 import com.gnoemes.shikimori.entity.contest.domain.Contest
+import com.gnoemes.shikimori.entity.contest.domain.ContestDetails
 import io.reactivex.Observable
 import io.reactivex.Single
 import io.reactivex.schedulers.Schedulers
@@ -14,7 +17,8 @@ import javax.inject.Inject
 
 class ContestRepositoryImpl @Inject constructor(
         private val api: GraphqlApi,
-        private val converter: ContestResponseConverter
+        private val converter: ContestResponseConverter,
+        private val entrySource: EntrySource
 ) : ContestRepository {
 
     //the api has no filter by state, but it gives the started ones first and then the proposing ones, so the first page
@@ -40,6 +44,17 @@ class ContestRepositoryImpl @Inject constructor(
             api.getContests(pagesRequest(pages))
                     .map { response -> pages.flatMap { checkNotNull(response.data?.get("p$it")) { "no contests in the answer" } } }
 
+    //the limit is 2 without one, and a contest with its matches is then too much for one query
+    override fun getContest(id: Long): Single<ContestDetails> =
+            api.getContests(GraphqlRequest("{contests(ids:[\"$id\"],limit:1){$FIELDS $DETAIL_FIELDS}}"))
+                    .map { response -> checkNotNull(response.data?.get("contests")?.firstOrNull()) { "no contest $id in the answer" } }
+                    .map(converter::convertDetails)
+
+    override fun getMembers(contest: ContestDetails): Single<Map<Long, NamedEntry>> = Single.defer {
+        val type = checkNotNull(contest.contest.memberType) { "an unknown kind of members" }.type
+        entrySource.getEntries(type, contest.memberIds, withFacts = true)
+    }
+
     private fun pagesRequest(pages: List<Int>) =
             GraphqlRequest(pages.joinToString(" ", "{", "}") { "p$it:contests(page:$it,limit:$API_PAGE_SIZE){$FIELDS}" })
 
@@ -51,5 +66,7 @@ class ContestRepositoryImpl @Inject constructor(
         /** In a page of the list, which is then as long as the site's. */
         const val API_PAGES = 4
         const val FIELDS = "id name state strategyType memberType startedOn finishedOn"
+        const val DETAIL_FIELDS = "matchDuration matchesInterval matchesPerRound descriptionHtml " +
+                "rounds{id number name isAdditional state matches{id state leftId rightId leftVotes rightVotes winnerId}}"
     }
 }
