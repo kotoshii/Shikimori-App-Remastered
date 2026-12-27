@@ -62,6 +62,14 @@ interface SiteApi {
     ): Single<SitePageResponse>
 
     /**
+     * A page of the site's list of clubs, 24 of them, the latest talked about first, or those with [search] in the name. The first
+     * page of all clubs has the 6 featured ones above them; past the last page there is no content. The 18+ and the private ones
+     * are there only with the [cookies] of a user signed in on the site; null asks as a guest. tools/check_clubs.py
+     */
+    @GET("/clubs/p-{page}.json")
+    fun getClubs(@Path("page") page: Int, @Query("search") search: String?, @Header("Cookie") cookies: String?): Single<SitePageResponse>
+
+    /**
      * The card of one topic, by its [id]; no content for a topic that is not there, or that the site does not show to a guest without
      * the [cookies] of a user signed in there. tools/check_own_titles.py
      */

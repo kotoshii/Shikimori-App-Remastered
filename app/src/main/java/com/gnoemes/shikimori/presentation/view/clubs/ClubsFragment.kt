@@ -30,7 +30,9 @@ class ClubsFragment : BaseSearchListFragment<Club, ClubsPresenter, ClubsView>(),
         fun newInstance() = ClubsFragment()
     }
 
-    private val clubsAdapter by lazy { ClubsAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter()::onSiteFormClicked) }
+    private val clubsAdapter by lazy {
+        ClubsAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter()::onSiteFormClicked, getPresenter()::onNumbersRetry)
+    }
 
     override val adapter: BasePaginationAdapter
         get() = clubsAdapter
@@ -43,4 +45,17 @@ class ClubsFragment : BaseSearchListFragment<Club, ClubsPresenter, ClubsView>(),
     ///////////////////////////////////////////////////////////////////////////
 
     override fun getPresenter(): ClubsPresenter = clubsPresenter
+
+    ///////////////////////////////////////////////////////////////////////////
+    // MVP
+    ///////////////////////////////////////////////////////////////////////////
+
+    //a list keeps its first row in place, so the failed line of the numbers, which can come above it, would be out of sight. A
+    //list with no rows laid out yet is one that Android will scroll back to its place
+    override fun showData(data: List<Any>) {
+        val list = defaultList.recyclerView
+        val isAtTop = list.childCount > 0 && !list.canScrollVertically(-1)
+        super<BaseSearchListFragment>.showData(data)
+        if (isAtTop) list.scrollToPosition(0)
+    }
 }

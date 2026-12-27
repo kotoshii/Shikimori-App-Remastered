@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the third line of a club's row (item_user_more): the members, the comments and the owner, or a grey line while they load-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/clubNumbersView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="16dp">
+
+    <LinearLayout
+        android:id="@+id/numbersGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            style="@style/CountIconStyle"
+            android:contentDescription="@string/club_members"
+            app:srcCompat="@drawable/ic_group" />
+
+        <TextView
+            android:id="@+id/membersView"
+            style="@style/CountTextStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:maxLines="1"
+            tools:text="6 624" />
+
+        <ImageView
+            android:id="@+id/commentsIconView"
+            style="@style/CountIconStyle"
+            android:layout_marginStart="6dp"
+            android:contentDescription="@string/topic_comments"
+            app:srcCompat="@drawable/ic_message" />
+
+        <TextView
+            android:id="@+id/commentsView"
+            style="@style/CountTextStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:maxLines="1"
+            tools:text="528" />
+
+        <de.hdodenhof.circleimageview.CircleImageView
+            android:id="@+id/ownerAvatarView"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="6dp"
+            tools:src="@drawable/avatar_test" />
+
+        <TextView
+            android:id="@+id/ownerView"
+            style="@style/CountTextStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="morr" />
+    </LinearLayout>
+
+    <!--started by hand: by itself it would run in every row, the hidden ones too-->
+    <com.facebook.shimmer.ShimmerFrameLayout
+        android:id="@+id/numbersSkeleton"
+        android:layout_width="150dp"
+        android:layout_height="10dp"
+        android:layout_gravity="center_vertical"
+        app:shimmer_auto_start="false">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_skeleton_line" />
+    </com.facebook.shimmer.ShimmerFrameLayout>
+</FrameLayout>

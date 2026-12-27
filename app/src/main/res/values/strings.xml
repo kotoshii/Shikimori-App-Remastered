@@ -944,6 +944,9 @@
     <string name="club_free_join">Свободное вступление</string>
     <string name="club_free_discussion">Свободное обсуждение</string>
     <string name="club_invite">По приглашениям</string>
+    <!--what TalkBack reads for the icon of the members' number-->
+    <string name="club_members">Участники</string>
+    <string name="club_numbers_failed">Не удалось загрузить данные клубов.</string>
     <string name="club_censored">18+</string>
     <!--an 18+ club, and one of the four rules above-->
     <string name="club_censored_rule">18+ · %s</string>

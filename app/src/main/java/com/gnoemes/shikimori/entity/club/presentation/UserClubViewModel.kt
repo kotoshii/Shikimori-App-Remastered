@@ -6,5 +6,7 @@ data class UserClubViewModel(
         val name: String,
         val description: String,
         /** An 18+ club, while the app's 18+ setting is off (`ClubLogoView`). */
-        val isLogoHidden: Boolean
+        val isLogoHidden: Boolean,
+        /** Null for no third line. */
+        val numbers: ClubNumbersState? = null
 )
