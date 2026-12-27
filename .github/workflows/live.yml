@@ -3,7 +3,8 @@
 # collection topics carry their names (tools/check_topic_names.py), that the tierlists can still be read from
 # the site's own pages (tools/check_tierlists.py), a review's opinion and votes from its author's list
 # (tools/check_reviews.py), a user's ignored topics (tools/check_ignored_topics.py), the own title of a topic with
-# a link (tools/check_own_titles.py), and a club's members, comments and owner (tools/check_clubs.py), the GraphQL schema
+# a link (tools/check_own_titles.py), and a club's members, comments and owner (tools/check_clubs.py), that the topic
+# the app opens from the contests is still the site's (tools/check_contest_topic.py), the GraphQL schema
 # (tools/refresh_graphql_schema.py), the catalog's licensor lists, which the api does not have
 # (tools/check_licensors.py), and the smileys the app carries (tools/check_smileys.py). A red run here means
 # shikimori changed, not the code. Weekly, because shikimori changes without notice; on every push too,
@@ -63,6 +64,10 @@ jobs:
       - name: Clubs
         if: ${{ !cancelled() }}
         run: python3 tools/check_clubs.py
+
+      - name: Contests' topic
+        if: ${{ !cancelled() }}
+        run: python3 tools/check_contest_topic.py
 
       - name: GraphQL schema
         # runs even when the enums failed: both results are worth seeing
