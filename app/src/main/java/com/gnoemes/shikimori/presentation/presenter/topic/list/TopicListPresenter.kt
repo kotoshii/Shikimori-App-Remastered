@@ -22,6 +22,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.NewTopicRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
+import com.gnoemes.shikimori.entity.topic.presentation.openingContests
 import com.gnoemes.shikimori.presentation.presenter.base.BasePaginationPresenter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
@@ -141,7 +142,10 @@ class TopicListPresenter @Inject constructor(
             getTopics(page)
                     .observeOn(Schedulers.computation())
                     .map { page ->
-                        val cards = page.map { converter.convertCards(it, withForum = forum == ForumType.ALL || type is TopicListType.Hot, tierlistCards) }
+                        val cards = page.map { topics ->
+                            val cards = converter.convertCards(topics, withForum = forum == ForumType.ALL || type is TopicListType.Hot, tierlistCards)
+                            if (type is TopicListType.Content) cards.openingContests(topics) else cards
+                        }
                         LoadedPage(
                                 cards,
                                 page.items.zip(cards.items).associate { (topic, card) -> topic.id to TopicNavigationData(topic, card.marks) },

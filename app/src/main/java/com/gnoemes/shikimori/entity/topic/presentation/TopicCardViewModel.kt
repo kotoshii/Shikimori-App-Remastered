@@ -2,7 +2,9 @@ package com.gnoemes.shikimori.entity.topic.presentation
 
 import androidx.annotation.ColorRes
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicMarks
+import com.gnoemes.shikimori.entity.topic.domain.TopicType
 
 /**
  * A topic in a list: the design system's TopicCard, the same for every kind of topic. Each part is shown only when the
@@ -22,7 +24,9 @@ data class TopicCardViewModel(
         val author: TopicCardAuthor,
         val createdDate: String,
         val commentsCount: Long,
-        val titleLines: Int = 2
+        val titleLines: Int = 2,
+        /** Of a contest's card that opens the contest and not its topic ([openingContests]). */
+        val contestId: Long? = null
 ) {
     /** Of a collection or a tierlist; a compact card has no preview to know them from. */
     val marks: TopicMarks?
@@ -30,6 +34,14 @@ data class TopicCardViewModel(
 
     val isCensored: Boolean
         get() = marks?.isCensored == true
+}
+
+/**
+ * For «Контент», where a contest itself is meant and not what is said of it: its card opens the contest, which has a way to its
+ * topic. [topics]: those of the cards, in the same order.
+ */
+fun List<TopicCardViewModel>.openingContests(topics: List<Topic>): List<TopicCardViewModel> = zip(topics) { card, topic ->
+    if (topic.type == TopicType.CONTEST) card.copy(contestId = topic.linkedId) else card
 }
 
 /** [id] is null when only the nickname is known (`TierlistAuthor`). */

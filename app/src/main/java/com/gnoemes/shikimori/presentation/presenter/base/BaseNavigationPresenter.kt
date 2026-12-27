@@ -4,6 +4,7 @@ import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.contest.domain.ContestNavigationData
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
@@ -56,6 +57,10 @@ abstract class BaseNavigationPresenter<View : BaseView> : BasePresenter<View>() 
         router.navigateTo(Screens.CLUB_DETAILS, id)
     }
 
+    open fun onContestClicked(id: Long) {
+        router.navigateTo(Screens.CONTEST, ContestNavigationData(id))
+    }
+
     /**
      * The catalog filtered by a studio: the title page's studio row and a studio link in user text. The
      * name goes along, so the filter sheet can show which studio the list is limited to (BUGS #13).
@@ -81,6 +86,7 @@ abstract class BaseNavigationPresenter<View : BaseView> : BasePresenter<View>() 
             Type.PERSON -> onPersonClicked(id)
             Type.TOPIC -> onTopicClicked(id)
             Type.CLUB -> onClubClicked(id)
+            Type.CONTEST -> onContestClicked(id)
             else -> Unit
         }
     }

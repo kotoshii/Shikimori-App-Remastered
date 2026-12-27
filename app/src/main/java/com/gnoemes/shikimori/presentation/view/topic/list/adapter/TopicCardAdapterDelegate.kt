@@ -20,7 +20,7 @@ import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /**
- * A topic of any kind. A tap opens it, but for a tap on what it is about or on its author, which opens that. An author
+ * A topic of any kind. A tap opens it, or the contest it is about (`openingContests`), but for a tap on what it is about or on its author, which opens that. An author
  * without an id goes to [nicknameCallback]: only the site's list of tierlists has them.
  * [isCompact]: the lower card of a block of a page (`TopicViewModelConverter.convertCompactCards`).
  */
@@ -51,7 +51,9 @@ class TopicCardAdapterDelegate(
         private lateinit var item: TopicCardViewModel
 
         init {
-            binding.container.setOnClickListener { navigationCallback(Type.TOPIC, item.id) }
+            binding.container.setOnClickListener {
+                item.contestId?.let { navigationCallback(Type.CONTEST, it) } ?: navigationCallback(Type.TOPIC, item.id)
+            }
 
             if (isCompact) {
                 binding.linesView.updatePadding(top = itemView.dp(10))
