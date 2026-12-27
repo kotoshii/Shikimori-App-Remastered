@@ -16,6 +16,7 @@ import com.gnoemes.shikimori.utils.placeUnderSearchBar
 import com.gnoemes.shikimori.utils.setUpTypedSearch
 import com.gnoemes.shikimori.utils.showMenuIcons
 import com.gnoemes.shikimori.utils.showTypedText
+import com.gnoemes.shikimori.utils.visibleIf
 
 /**
  * A list with a search over it, opened from the homepage: a toolbar that stays (←, the title, ⋮ «Открыть на сайте»), and under
@@ -84,6 +85,9 @@ abstract class BaseSearchListFragment<Items : Any, Presenter : BaseSearchListPre
     override fun showQuery(query: String) = searchListBinding.listView.toolbarCard.searchView.showTypedText(query)
 
     override fun showSearchBar() = searchListBinding.listView.appBarLayout.setExpanded(true)
+
+    //its text and buttons: the screen's own (`SiteLoginView.bind`)
+    override fun showSiteLogin(show: Boolean) = searchListBinding.siteLoginView.visibleIf { show }
 
     //the empty and the error view do not scroll, so a bar that had slid away could not come back over them (P10-T3 Q23)
     override fun showEmptyView() {

@@ -21,7 +21,6 @@ import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicSiteFormA
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.visible
-import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.widgets.VerticalSpaceItemDecorator
 import javax.inject.Inject
 
@@ -94,6 +93,4 @@ class TierlistsFragment : BaseSearchListFragment<TopicCardViewModel, TierlistsPr
     override fun updateFilterIcon(empty: Boolean) {
         searchListBinding.listView.fab.setImageResource(if (empty) R.drawable.ic_filter else R.drawable.ic_filter_edit)
     }
-
-    override fun showSiteLogin(show: Boolean) = searchListBinding.siteLoginView.visibleIf { show }
 }

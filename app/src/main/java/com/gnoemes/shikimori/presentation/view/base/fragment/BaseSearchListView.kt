@@ -13,4 +13,8 @@ interface BaseSearchListView : BasePaginationView {
     /** The bar back, if it has slid away: another list starts at its top. */
     @StateStrategyType(OneExecutionStateStrategy::class)
     fun showSearchBar()
+
+    /** The strip that says that the site no longer knows the user's login; a list without one never asks for it. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun showSiteLogin(show: Boolean)
 }

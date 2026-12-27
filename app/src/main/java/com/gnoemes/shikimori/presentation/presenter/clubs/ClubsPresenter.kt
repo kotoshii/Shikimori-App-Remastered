@@ -15,6 +15,7 @@ import com.gnoemes.shikimori.entity.common.presentation.UserRowSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
 import com.gnoemes.shikimori.presentation.presenter.base.BaseSearchListPresenter
 import com.gnoemes.shikimori.presentation.presenter.clubs.converter.UserClubViewModelConverter
+import com.gnoemes.shikimori.presentation.presenter.common.SiteLoginCheck
 import com.gnoemes.shikimori.presentation.view.clubs.ClubsView
 import com.gnoemes.shikimori.utils.SiteForm
 import com.gnoemes.shikimori.utils.grouped
@@ -41,6 +42,9 @@ class ClubsPresenter @Inject constructor(
     //the numbers of the clubs on screen, and those of a list that is loading in their place
     private var numbers: ClubNumbersReader? = null
     private var comingNumbers: ClubNumbersReader? = null
+
+    //the 18+ and the private clubs have no numbers once the site does not know the user; back, it gives them again
+    private val siteLogin = SiteLoginCheck(loadSlot(), userInteractor, { viewState.showSiteLogin(it) }, ::onSiteLoginRead)
 
     private val isGuest: Boolean
         get() = !userInteractor.isSignedIn()
@@ -79,6 +83,16 @@ class ClubsPresenter @Inject constructor(
     // LOADING
     ///////////////////////////////////////////////////////////////////////////
 
+    override fun initData() {
+        super.initData()
+        siteLogin.check()
+    }
+
+    override fun onRetry() {
+        super.onRetry()
+        siteLogin.check()
+    }
+
     override fun loadData() {
         loadedForGuest = isGuest
         super.loadData()
@@ -87,13 +101,34 @@ class ClubsPresenter @Inject constructor(
     }
 
     override fun onRefresh() {
-        if (loadedForGuest != isGuest) loadAnotherList() else super.onRefresh()
+        if (loadedForGuest != isGuest) {
+            loadForAnotherUser()
+            return
+        }
+        super.onRefresh()
+        siteLogin.check()
     }
 
-    //the user signed in or out meanwhile
     override fun onViewReattached() {
-        if (loadedForGuest != null && loadedForGuest != isGuest) loadAnotherList()
+        when {
+            loadedForGuest == null -> Unit
+            //the user signed in or out meanwhile
+            loadedForGuest != isGuest -> loadForAnotherUser()
+            //maybe back from the sign-in
+            siteLogin.isOld -> siteLogin.check()
+        }
     }
+
+    private fun loadForAnotherUser() {
+        loadAnotherList()
+        siteLogin.check()
+    }
+
+    private fun onSiteLoginRead(wasOld: Boolean) {
+        if (wasOld && !siteLogin.isOld) loadAnotherList()
+    }
+
+    fun onSiteLoginClosed() = siteLogin.closeStrip()
 
     override fun loadPage(page: Int): Single<Page<Club>> {
         val clubs = interactor.getClubs(query, page)
@@ -155,7 +190,7 @@ class ClubsPresenter @Inject constructor(
         numbers?.retry()
     }
 
-    fun onSiteFormClicked() = openSiteForm(NEW_CLUB_FORM, userInteractor, ::loadAnotherList)
+    fun onSiteFormClicked() = openSiteForm(NEW_CLUB_FORM, userInteractor, ::loadForAnotherUser)
 
     override fun onOpenSite() = openSite("/clubs", query?.let { mapOf(SearchConstants.SEARCH to it) }.orEmpty())
 

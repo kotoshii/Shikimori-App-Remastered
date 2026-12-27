@@ -14,8 +14,4 @@ interface TierlistsView : BaseSearchListView {
 
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun updateFilterIcon(empty: Boolean)
-
-    /** The strip that says that the site no longer knows the user's login. */
-    @StateStrategyType(AddToEndSingleStrategy::class)
-    fun showSiteLogin(show: Boolean)
 }

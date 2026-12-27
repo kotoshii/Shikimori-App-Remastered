@@ -1,5 +1,7 @@
 package com.gnoemes.shikimori.presentation.view.clubs
 
+import android.os.Bundle
+import android.view.View
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -39,6 +41,11 @@ class ClubsFragment : BaseSearchListFragment<Club, ClubsPresenter, ClubsView>(),
 
     override val titleRes = R.string.common_clubs
     override val searchHintRes = R.string.club_search_hint
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        searchListBinding.siteLoginView.bind(R.string.clubs_site_login, getPresenter()::onOpenSite, getPresenter()::onSiteSignIn, getPresenter()::onSiteLoginClosed)
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // GETTERS

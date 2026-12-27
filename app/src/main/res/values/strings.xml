@@ -213,6 +213,7 @@
     <string name="history_its_now">только что</string>
     <string name="history_minute_ago">минуту назад</string>
     <string name="yesterday_time">вчера, %s</string>
+    <string name="clubs_site_login">Сессия истекла, поэтому у клубов 18+ и у закрытых клубов нет числа участников и комментариев. Войдите снова или откройте страницу на сайте.</string>
     <string name="club_search_hint">Название клуба</string>
     <string name="user_search_hint">Ник пользователя</string>
     <string name="user_search_empty">Введите ник, чтобы найти пользователя</string>

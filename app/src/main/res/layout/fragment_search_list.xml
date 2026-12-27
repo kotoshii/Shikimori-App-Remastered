@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--a list with a search over it (BaseSearchListFragment): a toolbar that stays on a scroll, as on the lists next to it, and
 under it the catalog's screen, whose search bar slides away. A column, and no fragment_base: the catalog's layout has its own
-error and empty view. Only the tierlists show the strip and the filter button-->
+error and empty view. The user search has no strip; only the tierlists show the filter button-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
