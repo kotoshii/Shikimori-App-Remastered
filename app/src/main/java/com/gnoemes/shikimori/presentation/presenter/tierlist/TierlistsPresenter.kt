@@ -20,13 +20,10 @@ import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardSkeleton
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicSiteFormRow
-import com.gnoemes.shikimori.presentation.presenter.base.SitePaginationPresenter
-import com.gnoemes.shikimori.presentation.presenter.common.TypedSearch
+import com.gnoemes.shikimori.presentation.presenter.base.BaseSearchListPresenter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsView
-import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.gnoemes.shikimori.utils.siteForm
-import com.gnoemes.shikimori.utils.toUri
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.functions.BiFunction
@@ -44,12 +41,10 @@ class TierlistsPresenter @Inject constructor(
         private val queryBuilder: SearchQueryBuilder,
         private val userInteractor: UserInteractor,
         private val converter: TopicViewModelConverter
-) : SitePaginationPresenter<TopicCardViewModel, TierlistsView>() {
+) : BaseSearchListPresenter<TopicCardViewModel, TierlistsView>() {
 
     //the filter sheet's, the sort too when it is not the default one
     private var filters = HashMap<String, MutableList<FilterItem>>()
-
-    private val typedSearch = TypedSearch(loadSlot(), { viewState.showQuery(it) }, ::loadAnotherList)
 
     //the filter sheet's lists, read ahead, so the sheet opens with them
     private var sheetCategories: List<FilterCategory>? = null
@@ -87,15 +82,13 @@ class TierlistsPresenter @Inject constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun initData() {
-        typedSearch.reset()
         super.initData()
         readFilterSheetAhead()
         checkSiteLogin()
     }
 
-    //not the whole start: it would drop the search
     override fun onRetry() {
-        loadData()
+        super.onRetry()
         checkSiteLogin()
     }
 
@@ -180,19 +173,9 @@ class TierlistsPresenter @Inject constructor(
                     .doOnSuccess { (_, opened) -> pages += opened }
                     .map { (cards, _) -> cards }
 
-    /** For another search, sort or filter: from the top. */
-    private fun loadAnotherList() {
-        viewState.showSearchBar()
-        loadAnew()
-    }
-
     ///////////////////////////////////////////////////////////////////////////
-    // SEARCH AND FILTERS
+    // FILTERS
     ///////////////////////////////////////////////////////////////////////////
-
-    fun onQuerySearch(query: String?) = typedSearch.onSubmitted(query)
-
-    fun onQueryTextChanged(text: String) = typedSearch.onTextChanged(text)
 
     //«Применить» searches the field's text, and the site then orders by match: the sort will not apply
     fun onFilterClicked() {
@@ -240,12 +223,7 @@ class TierlistsPresenter @Inject constructor(
         ForumType.TIERLISTS.siteForm?.let { openSiteForm(it, userInteractor, ::loadForAnotherUser) }
     }
 
-    /** The same list on the site: its page takes the same query. */
-    fun onOpenSite() {
-        val page = "/tierlists".appendHostIfNeed().toUri().buildUpon()
-        query.forEach { (name, value) -> page.appendQueryParameter(name, value) }
-        onOpenWeb(page.toString())
-    }
+    override fun onOpenSite() = openSite("/tierlists", query)
 
     private companion object {
         const val TAG = "Tierlists"
