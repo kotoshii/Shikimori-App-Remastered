@@ -3,7 +3,7 @@ package com.gnoemes.shikimori.entity.topic.presentation
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 
-/** The dialog before a delete on the topic page; [id] is of the [target]. */
+/** The dialog before a delete (`Context.deleteDialog`); [id] is of the [target]. */
 data class DeleteQuestion(val target: DeleteTarget, val id: Long)
 
 /** [done], [failed]: what is said after it. */

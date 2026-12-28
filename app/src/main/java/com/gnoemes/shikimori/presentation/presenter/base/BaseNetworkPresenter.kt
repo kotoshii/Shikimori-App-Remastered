@@ -7,8 +7,10 @@ import com.gnoemes.shikimori.entity.anime.domain.Screenshot
 import com.gnoemes.shikimori.entity.anime.domain.ScreenshotsNavigationData
 import com.gnoemes.shikimori.entity.app.domain.exceptions.NetworkException
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
+import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.common.presentation.ClosedPageReason
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Image
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
@@ -20,6 +22,7 @@ import com.gnoemes.shikimori.utils.SiteForm
 import com.gnoemes.shikimori.utils.appendHostIfNeed
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.disposables.Disposable
+import java.net.URLEncoder
 import javax.inject.Inject
 
 abstract class BaseNetworkPresenter<View : BaseNetworkView> : BaseNavigationPresenter<View>(), RichTextListener {
@@ -101,6 +104,18 @@ abstract class BaseNetworkPresenter<View : BaseNetworkView> : BaseNavigationPres
         userInteractor.getMyUserId()
                 .subscribe({ onOpenWeb(form.path(it).appendHostIfNeed()) }, this::showErrorText)
                 .addToDisposables()
+    }
+
+    /** The button in the place of something 18+ that the site has closed to the user: «Войти» or «Открыть настройки». */
+    protected fun openForClosedPage(reason: ClosedPageReason, userInteractor: UserInteractor) {
+        when (reason) {
+            //the app can have signed the user out since the page was loaded
+            ClosedPageReason.GUEST, ClosedPageReason.SITE_LOGIN ->
+                if (userInteractor.isSignedIn()) onSiteSignIn() else router.navigateTo(Screens.AUTHORIZATION, AuthType.SIGN_IN)
+            ClosedPageReason.SITE_SETTINGS -> userInteractor.getSignedInUser()?.let {
+                onOpenWeb("/${URLEncoder.encode(it.nickname, "utf-8")}/edit/account".appendHostIfNeed())
+            }
+        }
     }
 
     protected open fun processErrors(throwable: Throwable) {

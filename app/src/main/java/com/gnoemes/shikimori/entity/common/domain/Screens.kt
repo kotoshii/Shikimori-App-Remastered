@@ -47,6 +47,7 @@ object Screens {
     const val USER_FAVORITES = "USER_FAVORITES"
     const val SIMILAR = "SIMILAR"
     const val CHRONOLOGY = "CHRONOLOGY"
+    const val TITLE_REVIEWS = "TITLE_REVIEWS"
 
     ////////////////////////////////////////////////////////////////////////
     // Players

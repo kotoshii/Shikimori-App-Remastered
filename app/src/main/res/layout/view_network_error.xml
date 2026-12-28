@@ -51,6 +51,20 @@
         app:layout_constraintTop_toBottomOf="@+id/descriptionTextView"
         tools:visibility="visible" />
 
+    <!--in place of the button when what the site sent cannot be read (NetworkErrorView.showUnread)-->
+    <com.google.android.material.chip.Chip
+        android:id="@+id/unreadSiteView"
+        style="@style/SiteChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/descriptionTextView"
+        tools:text="Отзывы на сайте" />
+
     <!--in place of all the above when the page is not there for this user (NetworkErrorView.showUnavailable)-->
     <LinearLayout
         android:id="@+id/unavailableView"
@@ -104,13 +118,13 @@
             android:orientation="horizontal">
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/signInView"
+                android:id="@+id/actionView"
                 style="@style/ActionChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:text="@string/common_sign_in"
                 android:visibility="gone"
+                tools:text="@string/common_sign_in"
                 tools:visibility="visible" />
 
             <com.google.android.material.chip.Chip

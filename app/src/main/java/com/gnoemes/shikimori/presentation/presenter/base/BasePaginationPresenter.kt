@@ -54,6 +54,13 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
         loadData()
     }
 
+    /** The last row went without a load, as one that the user has deleted: the empty view, as after a load that brought none. */
+    protected fun showNoRows() {
+        paginator?.restart(Page(emptyList(), isLast = true))
+        //a refresh that was running is dropped, and its circle stays
+        viewState.onHideLoading()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
 

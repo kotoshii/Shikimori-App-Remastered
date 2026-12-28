@@ -62,6 +62,20 @@ interface SiteApi {
     ): Single<SitePageResponse>
 
     /**
+     * A page of a title's reviews, 8 cards, newest first; past the last one it is the last one again, and that one has no
+     * `postloader`. [title]: the path of the title's own page, `animes/z38000-kimetsu-no-yaiba`; by the id alone the site does not
+     * find those with a letter there. [opinion]: `/positive`, `/neutral`, `/negative`, or empty for all of them. An 18+ title answers
+     * 403 without the [cookies] of a user signed in on the site. tools/check_reviews.py
+     */
+    @GET("/{title}/reviews{opinion}/page/{page}.json")
+    fun getTitleReviews(
+            @Path("title", encoded = true) title: String,
+            @Path("opinion", encoded = true) opinion: String,
+            @Path("page") page: Int,
+            @Header("Cookie") cookies: String?
+    ): Single<SitePageResponse>
+
+    /**
      * A page of the site's list of clubs, 24 of them, the latest talked about first, or those with [search] in the name. The first
      * page of all clubs has the 6 featured ones above them; past the last page there is no content. The 18+ and the private ones
      * are there only with the [cookies] of a user signed in on the site; null asks as a guest. tools/check_clubs.py

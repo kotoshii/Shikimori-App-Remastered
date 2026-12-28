@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the end of a list of reviews while its next page loads. The list's decorator gives an end row no gaps, so it has its own-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="12dp"
+    android:paddingBottom="16dp">
+
+    <include layout="@layout/item_review_skeleton" />
+
+    <include
+        layout="@layout/item_review_skeleton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp" />
+
+</LinearLayout>

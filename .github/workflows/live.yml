@@ -2,7 +2,7 @@
 # (tools/check_enums.py), that every forum the app opens still opens (tools/check_forums.py), that article and
 # collection topics carry their names (tools/check_topic_names.py), that the tierlists can still be read from
 # the site's own pages (tools/check_tierlists.py), a review's opinion and votes from its author's list
-# (tools/check_reviews.py), a user's ignored topics (tools/check_ignored_topics.py), the own title of a topic with
+# and a title's reviews (tools/check_reviews.py), a user's ignored topics (tools/check_ignored_topics.py), the own title of a topic with
 # a link (tools/check_own_titles.py), and a club's members, comments and owner (tools/check_clubs.py), that the topic
 # the app opens from the contests is still the site's (tools/check_contest_topic.py), the GraphQL schema
 # (tools/refresh_graphql_schema.py), the catalog's licensor lists, which the api does not have

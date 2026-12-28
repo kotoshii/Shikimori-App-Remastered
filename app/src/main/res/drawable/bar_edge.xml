@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the lower edge of a bar on Amoled, where it is as black as the page under it; the other themes have no line (themeStrokeWidth)-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:gravity="bottom"
+        android:height="?attr/themeStrokeWidth">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorDivider" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.data.repository.tierlist.converter
 
+import com.gnoemes.shikimori.data.repository.common.largeAvatar
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.tierlist.domain.Tier
@@ -63,11 +64,10 @@ class TierlistPageConverter @Inject constructor() {
             row.select(".tl-badge[data-tier]").associate { it.attr("data-tier") to it.text().toInt() }
     )
 
-    //the page has small pictures. The one for a user without a picture is missing_avatar/x48.png
     private fun readFiller(link: Element) = TierlistFiller(
             link.attr("href").id(BOARD_USER_ID),
             link.attr("title").orFail("a user's name"),
-            link.first("img").attr("src").replace(AVATAR_SIZE, "/x160")
+            largeAvatar(link.first("img").attr("src"))
     )
 
     //the heading of a page with a user's board is «Тирлист пользователя … «…»»: there the name is in the link to the tierlist
@@ -119,7 +119,6 @@ class TierlistPageConverter @Inject constructor() {
         //a letter can stand before the id: /animes/z38000
         val ENTRY_ID = Regex("""^/[a-z]+/[a-z]?(\d+)""")
         val BOARD_USER_ID = Regex("""^/tierlists/[^/]+/(\d+)$""")
-        val AVATAR_SIZE = Regex("""/x\d+(?=[/.])""")
         const val PAGE_FILLERS = ".tl-fillers .b-user a.avatar"
     }
 }

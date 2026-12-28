@@ -12,6 +12,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.forum.data.ForumResponse
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.review.domain.ReviewDeletes
 import com.gnoemes.shikimori.entity.topic.data.TopicCreateRequest
 import com.gnoemes.shikimori.entity.topic.domain.TopicLink
 import com.gnoemes.shikimori.entity.topic.domain.TopicLinkEdit
@@ -67,7 +68,8 @@ class TopicWritesTest {
             only<TopicApi>("getForums" to { _ -> Single.just(forums) }),
             only<TopicWriteApi>(
                     "create" to { args -> created = args[0] as TopicCreateRequest; Single.just(answer) },
-                    "update" to { args -> updated = args[1] as RequestBody; Single.just(answer) }
+                    "update" to { args -> updated = args[1] as RequestBody; Single.just(answer) },
+                    "deleteReview" to { _ -> Single.just(answer) }
             ),
             WriteAnswerReader(gson),
             IgnoredTopics(only(), ShikimoriSiteCookies(), only()),
@@ -152,6 +154,27 @@ class TopicWritesTest {
         answer = Response.error(422, json(fixture("empty_title")))
         repository.update(654470, "", "Текст", TopicLinkEdit.Keep).blockingGet()
         assertEquals(1, written.changes(654470))
+    }
+
+    @Test
+    fun `the lists follow the delete of a review`() {
+        val seen = written.reviewDeletes().test()
+
+        answer = success("""{"notice":"Отзыв удалён"}""")
+        assertEquals(WriteResult.Done(Unit), repository.deleteReview(1).blockingGet())
+        //gone already, as one that was deleted on the site
+        answer = Response.error(404, json(""))
+        assertEquals(WriteResult.TargetGone, repository.deleteReview(2).blockingGet())
+        //refused: an empty answer
+        answer = success("")
+        assertEquals(WriteResult.Refused(null), repository.deleteReview(3).blockingGet())
+
+        seen.assertValues(
+                ReviewDeletes(),
+                ReviewDeletes(running = setOf(1)), ReviewDeletes(gone = setOf(1)),
+                ReviewDeletes(running = setOf(2), gone = setOf(1)), ReviewDeletes(gone = setOf(1, 2)),
+                ReviewDeletes(running = setOf(3), gone = setOf(1, 2)), ReviewDeletes(gone = setOf(1, 2))
+        )
     }
 
     //the archived server's answer to a ban, and to an account younger than a week

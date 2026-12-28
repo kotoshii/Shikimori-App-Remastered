@@ -20,15 +20,10 @@ reused row would play again. Its stars' pictures are set in code, as on the titl
 
     <com.willy.ratingbar.BaseRatingBar
         android:id="@+id/scoreStarsView"
+        style="@style/ScoreStarsStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        app:srb_isIndicator="true"
-        app:srb_numStars="5"
-        app:srb_starHeight="12dp"
-        app:srb_starPadding="0.5dp"
-        app:srb_starWidth="12dp"
-        app:srb_stepSize="0.1" />
+        android:layout_marginStart="8dp" />
 
     <TextView
         android:id="@+id/scoreValueView"

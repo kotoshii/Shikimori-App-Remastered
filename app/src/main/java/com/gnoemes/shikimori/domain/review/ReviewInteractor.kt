@@ -1,7 +1,10 @@
 package com.gnoemes.shikimori.domain.review
 
 import com.gnoemes.shikimori.entity.review.domain.ReviewCard
+import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
+import com.gnoemes.shikimori.entity.review.domain.TitleReviews
 import io.reactivex.Maybe
+import io.reactivex.Single
 import org.joda.time.DateTime
 
 interface ReviewInteractor {
@@ -11,4 +14,11 @@ interface ReviewInteractor {
      * when it is not in the list. An 18+ profile that the site does not show to this user is a `CensoredPageException`.
      */
     fun getCard(id: Long, authorNickname: String, dateCreated: DateTime): Maybe<ReviewCard>
+
+    /**
+     * A page of the site's list of a title's reviews, newest first, without those whose topics the user ignores. [titleUrl]: the
+     * title's own page, as the api gives it. [opinion]: null for all of them. [isCensored]: what the first page said ([TitleReviews]).
+     * An 18+ title that the site does not show to this user is a `CensoredPageException`.
+     */
+    fun getTitleReviews(titleUrl: String, opinion: ReviewOpinion?, page: Int, isCensored: Boolean): Single<TitleReviews>
 }

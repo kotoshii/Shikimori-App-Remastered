@@ -190,7 +190,7 @@ class ClubFragment : BaseFragment<ClubPresenter, ClubView>(), ClubView {
         screenErrorView?.showUnavailable(
                 R.string.club_unavailable,
                 if (isGuest) R.string.club_unavailable_guest else R.string.club_unavailable_description,
-                onSignIn = if (isGuest) getPresenter()::onSignIn else null
+                onAction = if (isGuest) getPresenter()::onSignIn else null
         ) { getPresenter().onOpenSite() }
         super<BaseFragment>.showNetworkView()
     }

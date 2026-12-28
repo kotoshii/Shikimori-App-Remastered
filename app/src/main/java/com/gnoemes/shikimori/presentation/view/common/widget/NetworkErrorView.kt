@@ -45,15 +45,35 @@ class NetworkErrorView @JvmOverloads constructor(context: Context,
 
     /**
      * The page is not there for this user: a lock with [title] and [text], and the page on the site in place of «Повторить»;
-     * «Войти» too when a sign-in can help. [showFailed] brings the view back to what it is otherwise.
+     * «Войти» too when a sign-in can help, or another [action]. [showFailed] brings the view back to what it is otherwise.
      */
-    fun showUnavailable(@StringRes title: Int, @StringRes text: Int, onSignIn: (() -> Unit)? = null, onSite: () -> Unit) {
+    fun showUnavailable(
+            @StringRes title: Int,
+            @StringRes text: Int,
+            @StringRes action: Int = R.string.common_sign_in,
+            onAction: (() -> Unit)? = null,
+            onSite: () -> Unit
+    ) {
         showsUnavailable(true)
         binding.titleTextView.setText(title)
         binding.unavailableTextView.setText(text)
         binding.siteView.onSiteClick(onSite)
-        binding.signInView.visibleIf { onSignIn != null }
-        binding.signInView.onClick { onSignIn?.invoke() }
+        binding.actionView.visibleIf { onAction != null }
+        binding.actionView.setText(action)
+        binding.actionView.onClick { onAction?.invoke() }
+    }
+
+    /**
+     * What the site sent cannot be read, so another try would give the same: [text], and the page there ([site] is its button's
+     * name) in place of «Повторить». [showFailed] brings the button back, not the text.
+     */
+    fun showUnread(@StringRes text: Int, @StringRes site: Int, onSite: () -> Unit) {
+        showsUnavailable(false)
+        setText(text)
+        binding.btnView.gone()
+        binding.unreadSiteView.visible()
+        binding.unreadSiteView.setText(site)
+        binding.unreadSiteView.onSiteClick(onSite)
     }
 
     fun showFailed() = showsUnavailable(false)
@@ -63,6 +83,7 @@ class NetworkErrorView @JvmOverloads constructor(context: Context,
         binding.imageView.visibleIf { !unavailable }
         binding.descriptionTextView.visibleIf { !unavailable }
         binding.btnView.visibleIf { !unavailable }
+        binding.unreadSiteView.gone()
     }
 
     fun showButton() {

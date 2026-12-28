@@ -10,6 +10,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DimenRes
@@ -32,6 +33,7 @@ import com.gnoemes.shikimori.utils.widgets.DebouncedOnMenuClickListener
 import com.gnoemes.shikimori.utils.widgets.OverlapHeaderScrollingBehavior
 import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
+import com.willy.ratingbar.BaseRatingBar
 import java.util.Locale
 
 fun View.visible() {
@@ -245,6 +247,13 @@ fun View.dp(dp: Int): Int = context.dp(dp)
 
 @ColorInt
 fun View.color(@ColorRes colorRes: Int): Int = context.color(colorRes)
+
+/** The pictures of a bar with `ScoreStarsStyle`: its style cannot give them the theme's colours. */
+fun BaseRatingBar.setUpScoreStars() {
+    fun star(@AttrRes color: Int) = context.drawable(R.drawable.ic_small_star_filled)?.apply { tint(context.colorAttr(color)) }
+    setEmptyDrawable(star(R.attr.colorTrack))
+    setFilledDrawable(star(R.attr.colorSecondary))
+}
 
 /**
  * Hides the keyboard when it types into this fragment. Found by the fragment's own view, so a screen

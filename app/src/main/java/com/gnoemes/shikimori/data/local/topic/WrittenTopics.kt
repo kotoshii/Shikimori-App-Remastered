@@ -1,6 +1,9 @@
 package com.gnoemes.shikimori.data.local.topic
 
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.review.domain.ReviewDeletes
+import io.reactivex.Observable
+import io.reactivex.subjects.BehaviorSubject
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -8,12 +11,15 @@ import javax.inject.Singleton
  * How many topics the user has started in each section since the app was opened, and how often each topic was changed, or got a club's
  * «Рассылка» for a comment. What waits under the form compares it as it comes back on screen: a list loads anew for a topic that it does
  * not have yet (P15-T6 Q5 a), and the page of a topic, or of the club that it is about, for its change.
+ *
+ * And which of their reviews the user has deleted. The lists that have one follow it ([reviewDeletes]): several can be open at once.
  */
 @Singleton
 class WrittenTopics @Inject constructor() {
 
     private val counts = HashMap<ForumType, Int>()
     private val changes = HashMap<Long, Int>()
+    private val reviewDeletes = BehaviorSubject.createDefault(ReviewDeletes())
 
     @Synchronized
     fun add(section: ForumType) {
@@ -31,4 +37,16 @@ class WrittenTopics @Inject constructor() {
 
     @Synchronized
     fun changes(topicId: Long): Int = changes[topicId] ?: 0
+
+    /** As they are now, and at every change, on the thread that made it. */
+    fun reviewDeletes(): Observable<ReviewDeletes> = reviewDeletes.hide()
+
+    @Synchronized
+    fun startReviewDelete(id: Long) = changeReviewDeletes { it.copy(running = it.running + id) }
+
+    @Synchronized
+    fun endReviewDelete(id: Long, isGone: Boolean) =
+            changeReviewDeletes { ReviewDeletes(it.running - id, if (isGone) it.gone + id else it.gone) }
+
+    private fun changeReviewDeletes(change: (ReviewDeletes) -> ReviewDeletes) = reviewDeletes.onNext(change(reviewDeletes.value ?: ReviewDeletes()))
 }

@@ -106,7 +106,7 @@
          The strip starts tabContentStart − tabPaddingStart in (4 dp), so the first label starts 20 dp in. -->
     <style name="TabLayoutStyle">
         <item name="android:layout_height">?actionBarSize</item>
-        <item name="android:background">?attr/colorPrimary</item>
+        <item name="android:background">@drawable/bg_tabs</item>
         <item name="tabContentStart">20dp</item>
         <item name="tabIndicatorColor">?attr/colorAccent</item>
         <item name="tabIndicatorFullWidth">true</item>
@@ -317,6 +317,20 @@
         <item name="chipSurfaceColor">@android:color/transparent</item>
     </style>
 
+    <!--«Удалить», on what the user wrote; its colours: setTone(colorError)-->
+    <style name="DeleteChipStyle" parent="ToneChipStyle">
+        <item name="android:text">@string/common_delete</item>
+        <item name="chipEndPadding">4dp</item>
+        <item name="chipIcon">@drawable/ic_delete_outline</item>
+        <item name="chipIconSize">18dp</item>
+        <item name="chipIconTint">?attr/colorError</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="iconEndPadding">0dp</item>
+        <item name="iconStartPadding">4dp</item>
+        <item name="textEndPadding">8dp</item>
+        <item name="textStartPadding">4dp</item>
+    </style>
+
     <style name="ToneChipTextAppearance" parent="TextAppearance.MaterialComponents.Body2">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="fontFamily">sans-serif-medium</item>
@@ -510,6 +524,17 @@
         <item name="android:textColor">?attr/colorOnPrimarySecondary</item>
         <item name="android:textSize">12sp</item>
         <item name="lineHeight">16sp</item>
+    </style>
+
+    <!--the design system's Stars (SPEC §5.2) for a BaseRatingBar: five of them for ten points, to read only. Their pictures are
+    set in code (setUpScoreStars)-->
+    <style name="ScoreStarsStyle">
+        <item name="srb_isIndicator">true</item>
+        <item name="srb_numStars">5</item>
+        <item name="srb_starHeight">12dp</item>
+        <item name="srb_starPadding">0.5dp</item>
+        <item name="srb_starWidth">12dp</item>
+        <item name="srb_stepSize">0.1</item>
     </style>
 
     <!--the design system's outlined card: the surface with a ring, no shadow (a topic's card; the action tiles)-->

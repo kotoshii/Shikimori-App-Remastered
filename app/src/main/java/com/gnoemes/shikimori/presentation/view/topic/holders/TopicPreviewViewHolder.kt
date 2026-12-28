@@ -13,12 +13,10 @@ import com.gnoemes.shikimori.databinding.LayoutTopicPreviewPostersBinding
 import com.gnoemes.shikimori.databinding.LayoutTopicPreviewScoresBinding
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
 import com.gnoemes.shikimori.entity.topic.presentation.TopicPreview
-import com.gnoemes.shikimori.utils.colorAttr
-import com.gnoemes.shikimori.utils.drawable
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.nameRes
-import com.gnoemes.shikimori.utils.tint
+import com.gnoemes.shikimori.utils.setUpScoreStars
 import com.gnoemes.shikimori.utils.visible
 import com.gnoemes.shikimori.utils.visibleIf
 
@@ -39,8 +37,8 @@ class TopicPreviewViewHolder(
     private val contest by lazy { LayoutTopicPreviewContestBinding.inflate(inflater, container, true) }
     private val scores by lazy {
         LayoutTopicPreviewScoresBinding.inflate(inflater, container, true).apply {
-            setStars(firstScoreView)
-            setStars(secondScoreView)
+            firstScoreView.scoreStarsView.setUpScoreStars()
+            secondScoreView.scoreStarsView.setUpScoreStars()
         }
     }
 
@@ -96,12 +94,6 @@ class TopicPreviewViewHolder(
         //five stars for ten points
         line.scoreStarsView.rating = score.value / 2f
         line.scoreValueView.text = score.value.toString()
-    }
-
-    private fun setStars(line: LayoutScoreLineBinding) {
-        fun star(color: Int) = context.drawable(R.drawable.ic_small_star_filled)?.apply { tint(context.colorAttr(color)) }
-        line.scoreStarsView.setEmptyDrawable(star(R.attr.colorTrack))
-        line.scoreStarsView.setFilledDrawable(star(R.attr.colorSecondary))
     }
 
     private inner class Posters {

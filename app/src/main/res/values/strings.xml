@@ -511,6 +511,26 @@
     <string name="review_delete_title">Удалить отзыв?</string>
     <string name="review_deleted">Отзыв удалён</string>
     <string name="review_delete_failed">Не удалось удалить отзыв</string>
+    <!--a title's reviews (P15-T10)-->
+    <string name="reviews">Отзывы</string>
+    <string name="reviews_all">Все</string>
+    <string name="reviews_positive">Положительные</string>
+    <string name="reviews_neutral">Нейтральные</string>
+    <string name="reviews_negative">Отрицательные</string>
+    <string name="reviews_empty">Нет отзывов</string>
+    <string name="reviews_unread">Не удалось прочитать отзывы с сайта.</string>
+    <string name="reviews_on_site">Отзывы на сайте</string>
+    <!--the title is 18+. A user whose login on the site has ended: review_site_login-->
+    <string name="reviews_closed">Отзывы недоступны</string>
+    <string name="reviews_closed_guest">Отзывы видны только после входа.</string>
+    <string name="reviews_closed_settings">Чтобы увидеть отзывы, измените настройки отображения 18+ контента на сайте.</string>
+    <string name="review_positive">Положительный</string>
+    <string name="review_neutral">Нейтральный</string>
+    <string name="review_negative">Отрицательный</string>
+    <!--what the title has in the list of the review's author: the score, the status-->
+    <string name="review_list">В списке:</string>
+    <string name="review_list_none">нет</string>
+    <string name="review_score">%d из 10</string>
     <string name="topic_unavailable">Топик недоступен</string>
     <string name="topic_unavailable_description">Возможно, его удалили или доступ к нему ограничен: 18+ или только для участников клуба.</string>
     <string name="tierlist_open">Открыть тирлист</string>

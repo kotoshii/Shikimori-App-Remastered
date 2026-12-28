@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the tab bar, with a line at its lower edge until the bar has a shadow there: that is level 1 (ScrollShadowAppBar)-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimary" />
+        </shape>
+    </item>
+    <item
+        android:gravity="bottom"
+        android:height="1dp">
+        <level-list>
+            <item android:maxLevel="0">
+                <shape android:shape="rectangle">
+                    <solid android:color="?attr/colorTabsLine" />
+                </shape>
+            </item>
+        </level-list>
+    </item>
+</layer-list>

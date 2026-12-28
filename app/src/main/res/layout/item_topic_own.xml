@@ -29,18 +29,8 @@ stands 12 dp under the row above; the margin takes its empty 8 dp out of the gap
 
     <com.google.android.material.chip.Chip
         android:id="@+id/deleteView"
-        style="@style/ToneChipStyle"
+        style="@style/DeleteChipStyle"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/common_delete"
-        app:chipEndPadding="4dp"
-        app:chipIcon="@drawable/ic_delete_outline"
-        app:chipIconSize="18dp"
-        app:chipIconTint="?attr/colorError"
-        app:chipStartPadding="4dp"
-        app:iconEndPadding="0dp"
-        app:iconStartPadding="4dp"
-        app:textEndPadding="8dp"
-        app:textStartPadding="4dp" />
+        android:layout_height="wrap_content" />
 
 </com.google.android.material.chip.ChipGroup>

@@ -15,6 +15,7 @@ import com.gnoemes.shikimori.entity.common.presentation.PlaceholderItem
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.rates.domain.RateStatus
 import com.gnoemes.shikimori.entity.rates.domain.UserRate
+import com.gnoemes.shikimori.entity.review.domain.TitleReviewsNavigationData
 import com.gnoemes.shikimori.entity.roles.domain.Character
 import com.gnoemes.shikimori.entity.roles.domain.Person
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
@@ -254,6 +255,7 @@ abstract class BaseDetailsPresenter<View : BaseDetailsView, D : TitleDetails>(
             is DetailsAction.ChangeRateStatus -> onChangeRateStatus(action.newStatus)
             is DetailsAction.Screenshots -> onScreenshotsClicked(action.pos)
             is DetailsAction.Discussion -> onOpenDiscussion()
+            is DetailsAction.Reviews -> onReviewsClicked()
             is DetailsAction.StudioClicked -> onStudioClicked(action.id, action.name)
             is DetailsAction.RateStatusDialog -> onStatusDialog()
             is DetailsAction.Similar -> onSimilarClicked()
@@ -345,6 +347,10 @@ abstract class BaseDetailsPresenter<View : BaseDetailsView, D : TitleDetails>(
     private fun onOpenDiscussion() = withDetails { details ->
         details.topicId?.let { onTopicClicked(it) }
                 ?: router.showSystemMessage(resourceProvider.topicNotFound)
+    }
+
+    private fun onReviewsClicked() = withDetails {
+        router.navigateTo(Screens.TITLE_REVIEWS, TitleReviewsNavigationData(type, title, it.url))
     }
 
     private fun onOpenInBrowser() = withDetails {

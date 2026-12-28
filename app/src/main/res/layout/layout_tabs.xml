@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the one tab bar (design system SPEC §5.5 Tabs), put under the toolbar into its AppBarLayout-->
+<com.google.android.material.tabs.TabLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tabsView"
+    style="@style/TabLayoutStyle"
+    android:layout_width="match_parent" />

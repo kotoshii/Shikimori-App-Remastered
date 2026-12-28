@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--one tab of a title's reviews. No fragment_base: the toolbar is the page's-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include layout="@layout/layout_default_list" />
+
+    <include layout="@layout/layout_default_placeholders" />
+
+</FrameLayout>
