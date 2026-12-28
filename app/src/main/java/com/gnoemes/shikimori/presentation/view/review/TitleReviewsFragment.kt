@@ -15,6 +15,7 @@ import com.gnoemes.shikimori.entity.review.domain.TitleReviewsNavigationData
 import com.gnoemes.shikimori.presentation.presenter.review.TitleReviewsPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.presentation.view.common.widget.ScrollShadowAppBar
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.listNameRes
 import com.gnoemes.shikimori.utils.showMenuIcons
@@ -69,9 +70,9 @@ class TitleReviewsFragment : BaseFragment<TitleReviewsPresenter, TitleReviewsVie
             //each tab keeps its list and its place
             offscreenPageLimit = TABS.size - 1
         }
-        (screenToolbar?.parent as? AppBarLayout)?.let { appBar ->
-            //both bars stay, with the shadow under the tabs
-            appBar.isLiftOnScroll = false
+        (screenToolbar?.parent as? ScrollShadowAppBar)?.let { appBar ->
+            //the tabs have a line at their lower edge
+            appBar.castsShadow = false
             LayoutTabsBinding.inflate(layoutInflater, appBar, true).tabsView.setupWithViewPager(binding.tabsPager)
         }
     }

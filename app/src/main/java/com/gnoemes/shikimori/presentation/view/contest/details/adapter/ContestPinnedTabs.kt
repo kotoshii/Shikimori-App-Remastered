@@ -3,8 +3,8 @@ package com.gnoemes.shikimori.presentation.view.contest.details.adapter
 import android.view.View
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.gnoemes.shikimori.presentation.view.common.widget.ScrollShadowAppBar
 import com.gnoemes.shikimori.utils.dp
-import com.google.android.material.appbar.AppBarLayout
 
 /**
  * Keeps the chips of a contest's rounds under the toolbar once the page is scrolled past them: [pinnedView], a copy of their row
@@ -14,10 +14,9 @@ class ContestPinnedTabs(
         private val list: RecyclerView,
         private val adapter: ContestAdapter,
         private val pinnedView: ContestTabsView,
-        private val toolbarView: AppBarLayout?
+        private val toolbarView: ScrollShadowAppBar?
 ) {
     private val manager = list.layoutManager as LinearLayoutManager
-    private val shadow = list.dp(4).toFloat()
 
     //the bar has 8 dp over its chips, and the row on the page 4
     private val rowTop = list.dp(4)
@@ -26,8 +25,6 @@ class ContestPinnedTabs(
         get() = pinnedView.visibility == View.VISIBLE
 
     init {
-        //its own shadow comes and goes with the scroll alone
-        toolbarView?.stateListAnimator = null
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = update()
         })
@@ -45,7 +42,7 @@ class ContestPinnedTabs(
         }
         //laid out also while it does not show, so it can be scrolled along with the row
         pinnedView.visibility = if (isPinned) View.VISIBLE else View.INVISIBLE
-        toolbarView?.elevation = if (!isPinned && list.canScrollVertically(-1)) shadow else 0f
+        toolbarView?.castsShadow = !isPinned
     }
 
     /** Scrolls to the first row under the chips. */

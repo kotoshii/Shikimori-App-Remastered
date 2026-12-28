@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.appbar.AppBarLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--its shadow comes with the scroll: ScrollShadowAppBar-->
+<com.gnoemes.shikimori.presentation.view.common.widget.ScrollShadowAppBar xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/appBarLayout"
@@ -7,9 +8,7 @@
     android:layout_height="wrap_content"
     android:background="?colorPrimary"
     android:fitsSystemWindows="true"
-    app:elevation="4dp"
     app:layout_collapseMode="pin"
-    app:liftOnScroll="true"
     tools:showIn="@layout/fragment_base">
 
     <androidx.appcompat.widget.Toolbar
@@ -23,4 +22,4 @@
         app:popupTheme="@style/PopupMenuTheme"
         app:title="@string/app_name" />
 
-</com.google.android.material.appbar.AppBarLayout>
+</com.gnoemes.shikimori.presentation.view.common.widget.ScrollShadowAppBar>

@@ -13,6 +13,7 @@ import com.gnoemes.shikimori.entity.contest.presentation.ContestTabsRow
 import com.gnoemes.shikimori.presentation.presenter.contest.ContestPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.presentation.view.common.widget.ScrollShadowAppBar
 import com.gnoemes.shikimori.presentation.view.contest.details.adapter.ContestAdapter
 import com.gnoemes.shikimori.presentation.view.contest.details.adapter.ContestPinnedTabs
 import com.gnoemes.shikimori.utils.addBackButton
@@ -93,7 +94,7 @@ class ContestFragment : BaseFragment<ContestPresenter, ContestView>(), ContestVi
 
         contestAdapter.setPinnedTabs(binding.pinnedTabsView)
         binding.pinnedTabsView.callback = ::onTabChosen
-        pinnedTabs = ContestPinnedTabs(defaultList.recyclerView, contestAdapter, binding.pinnedTabsView, screenToolbar?.parent as? AppBarLayout)
+        pinnedTabs = ContestPinnedTabs(defaultList.recyclerView, contestAdapter, binding.pinnedTabsView, screenToolbar?.parent as? ScrollShadowAppBar)
     }
 
     //the adapter outlives this view: let go of the list, or the adapter keeps the old view tree
