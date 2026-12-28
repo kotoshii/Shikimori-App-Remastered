@@ -8,8 +8,10 @@ import android.view.ViewTreeObserver
 import androidx.core.view.ScrollingView
 import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager.widget.ViewPager
 import com.gnoemes.shikimori.utils.dp
 import com.google.android.material.appbar.AppBarLayout
+import kotlin.math.abs
 
 /**
  * The bar of the shared toolbar (`layout_toolbar`): it has a shadow while the page under it is scrolled. Material's own never shows
@@ -18,7 +20,7 @@ import com.google.android.material.appbar.AppBarLayout
  */
 class ScrollShadowAppBar(context: Context, attrs: AttributeSet?) : AppBarLayout(context, attrs) {
 
-    /** False while a bar under this one has the shadow (a contest's rounds), or a line in its place (the tabs of «Отзывы»). */
+    /** False while a bar under this one has the shadow (a contest's rounds). */
     var castsShadow = true
 
     private val shadow = dp(4).toFloat()
@@ -55,6 +57,8 @@ class ScrollShadowAppBar(context: Context, attrs: AttributeSet?) : AppBarLayout(
     private fun pageIn(view: View): View? = when {
         view.visibility != View.VISIBLE -> null
         view is ScrollingView -> view.takeUnless { (it as? RecyclerView)?.layoutManager?.canScrollVertically() == false }
+        //the tab on screen; during a swipe, the one that takes more of it
+        view is ViewPager -> view.children.minByOrNull { abs(it.left - view.scrollX) }?.let(::pageIn)
         view is ViewGroup -> view.children.mapNotNull(::pageIn).firstOrNull()
         else -> null
     }
