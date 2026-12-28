@@ -33,3 +33,7 @@ sealed class WriteResult<out T> {
      */
     data class Failed(val error: Throwable) : WriteResult<Nothing>()
 }
+
+/** Of a delete: what was to go is not there any more, also when it was gone before. */
+val WriteResult<*>.isDeleted: Boolean
+    get() = this is WriteResult.Done || this is WriteResult.TargetGone

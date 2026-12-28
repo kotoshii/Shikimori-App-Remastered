@@ -317,6 +317,20 @@
         <item name="chipSurfaceColor">@android:color/transparent</item>
     </style>
 
+    <!--«Удалить», on what the user wrote; its colours: setTone(colorError)-->
+    <style name="DeleteChipStyle" parent="ToneChipStyle">
+        <item name="android:text">@string/common_delete</item>
+        <item name="chipEndPadding">4dp</item>
+        <item name="chipIcon">@drawable/ic_delete_outline</item>
+        <item name="chipIconSize">18dp</item>
+        <item name="chipIconTint">?attr/colorError</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="iconEndPadding">0dp</item>
+        <item name="iconStartPadding">4dp</item>
+        <item name="textEndPadding">8dp</item>
+        <item name="textStartPadding">4dp</item>
+    </style>
+
     <style name="ToneChipTextAppearance" parent="TextAppearance.MaterialComponents.Body2">
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="fontFamily">sans-serif-medium</item>

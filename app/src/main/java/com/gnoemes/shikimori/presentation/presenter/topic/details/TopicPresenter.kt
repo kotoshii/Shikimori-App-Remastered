@@ -31,6 +31,7 @@ import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.common.domain.isDeleted
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorAction
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.ClosedPageReason
@@ -636,7 +637,7 @@ class TopicPresenter @Inject constructor(
     //one that somebody else has deleted meanwhile is gone just the same
     private fun onDeleteAnswer(id: Long, result: WriteResult<Unit>) {
         deleting -= id
-        if (result is WriteResult.Done || result is WriteResult.TargetGone) {
+        if (result.isDeleted) {
             gone += id
             viewState.forgetEdit(id)
         } else {
@@ -680,7 +681,7 @@ class TopicPresenter @Inject constructor(
     //one that is gone already is deleted just the same
     private fun onTopicDeleteAnswer(target: DeleteTarget, result: WriteResult<Unit>) {
         isTopicBeingDeleted = false
-        if (result is WriteResult.Done || result is WriteResult.TargetGone) {
+        if (result.isDeleted) {
             viewState.showErrorMessage(resourceProvider.getDeleted(target))
             //the user can have left this page, or opened another over it: then the page to close is not this one
             if (attachedViews.isEmpty()) showGone() else onBackPressed()

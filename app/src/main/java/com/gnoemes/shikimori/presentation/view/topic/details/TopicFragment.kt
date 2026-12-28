@@ -6,8 +6,6 @@ import android.view.View
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.afollestad.materialdialogs.MaterialDialog
-import com.afollestad.materialdialogs.callbacks.onCancel
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -34,14 +32,12 @@ import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragmen
 import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputHost
 import com.gnoemes.shikimori.presentation.view.report.ReportSheet
 import com.gnoemes.shikimori.presentation.view.report.reportDialog
+import com.gnoemes.shikimori.presentation.view.topic.deleteDialog
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.CommentFold
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicAdapter
 import com.gnoemes.shikimori.presentation.view.topic.details.adapter.TopicPosterGrid
 import com.gnoemes.shikimori.utils.*
-import com.gnoemes.shikimori.utils.cancelButton
-import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.images.ImageLoader
-import com.gnoemes.shikimori.utils.materialDialog
 import com.gnoemes.shikimori.utils.widgets.CenteredEndLayoutManager
 import com.google.android.material.appbar.AppBarLayout
 import javax.inject.Inject
@@ -120,13 +116,13 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
         }
     }
 
-    private var deleteDialog: MaterialDialog? = null
+    private var closeDeleteDialog: (() -> Unit)? = null
     private var closeReportDialog: (() -> Unit)? = null
 
     //the adapter outlives this view: let go of the list, or the adapter keeps the old view tree
     override fun onDestroyView() {
-        deleteDialog?.dismiss()
-        deleteDialog = null
+        closeDeleteDialog?.invoke()
+        closeDeleteDialog = null
         closeReportDialog?.invoke()
         closeReportDialog = null
         binding.recyclerView.adapter = null
@@ -279,16 +275,8 @@ class TopicFragment : BaseFragment<TopicPresenter, TopicView>(), TopicView, Comm
     //Android does not bring a plain dialog back with the screen: the kept command shows it again, and closing it with the view
     //is not an answer
     override fun showDeleteDialog(question: DeleteQuestion?) {
-        deleteDialog?.dismiss()
-        deleteDialog = null
-        if (question == null) return
-        deleteDialog = context?.materialDialog()?.show {
-            title(question.target.title)
-            message(R.string.common_delete_message)
-            cancelButton { getPresenter().onDeleteCancelled() }
-            destructiveButton(R.string.common_delete) { getPresenter().onDeleteConfirmed(question) }
-            onCancel { getPresenter().onDeleteCancelled() }
-        }
+        closeDeleteDialog?.invoke()
+        closeDeleteDialog = question?.let { context?.deleteDialog(it, getPresenter()::onDeleteConfirmed, getPresenter()::onDeleteCancelled) }
     }
 
     override fun showReports(target: ReportTarget, actions: List<ReportAction>) {
