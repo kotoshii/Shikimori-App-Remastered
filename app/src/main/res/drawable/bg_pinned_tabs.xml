@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a row that stays under the toolbar as a part of it. Not a foreground, as the toolbar's: that one would scroll sideways with the row-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimary" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/bar_edge" />
+</layer-list>

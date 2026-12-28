@@ -8,6 +8,7 @@
     android:layout_height="wrap_content"
     android:background="?colorPrimary"
     android:fitsSystemWindows="true"
+    android:foreground="@drawable/bar_edge"
     app:layout_collapseMode="pin"
     tools:showIn="@layout/fragment_base">
 
