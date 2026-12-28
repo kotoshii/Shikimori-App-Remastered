@@ -17,6 +17,9 @@ import kotlin.math.abs
  * The bar of the shared toolbar (`layout_toolbar`): it has a shadow while the page under it is scrolled. Material's own never shows
  * here (1.1.0-alpha09): its `app:elevation` waits for a state that no view has, and its `liftOnScroll` asks the pull-to-refresh
  * around a list, which says that it cannot scroll. On Amoled a shadow cannot be seen: there it always has a line (`bar_edge`).
+ *
+ * What stands in the bar can look different while there is a shadow: its background has level 1 then, else 0. The tabs have a line
+ * in the shadow's place (`bg_tabs`).
  */
 class ScrollShadowAppBar(context: Context, attrs: AttributeSet?) : AppBarLayout(context, attrs) {
 
@@ -30,6 +33,7 @@ class ScrollShadowAppBar(context: Context, attrs: AttributeSet?) : AppBarLayout(
         //a bar that slides away takes its shadow with it
         val height = if (castsShadow && isPageScrolled()) bottom.toFloat().coerceIn(0f, shadow) else 0f
         if (elevation != height) elevation = height
+        children.forEach { it.background?.level = if (height > 0) 1 else 0 }
         true
     }
 

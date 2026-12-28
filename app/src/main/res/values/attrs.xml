@@ -21,7 +21,7 @@
     <attr name="colorOpinionNeutral" format="color" />
     <attr name="colorOpinionNegative" format="color" />
     <attr name="colorVoteDown" format="color" />
-    <!--between the toolbar and the tabs-->
+    <!--under the tabs, while the bar has no shadow. None on Amoled, where the bar always has its own line (bar_edge)-->
     <attr name="colorTabsLine" format="color" />
     <!--a switch that is off (SwitchStyle): Material's own colours are for a light surface only-->
     <attr name="colorSwitchTrackOff" format="color" />

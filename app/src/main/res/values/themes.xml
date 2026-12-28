@@ -266,7 +266,7 @@
         <item name="colorOnPrimaryFaint">@color/dark_colorOnPrimaryFaint</item>
         <item name="colorTrack">@color/amoled_colorTrack</item>
         <item name="colorTileBorder">@color/amoled_colorTileBorder</item>
-        <item name="colorTabsLine">@color/amoled_colorDivider</item>
+        <item name="colorTabsLine">@android:color/transparent</item>
         <item name="colorFill">@android:color/transparent</item>
         <item name="colorFillBorder">@color/amoled_colorFillBorder</item>
         <item name="colorFieldBorder">@color/amoled_colorFieldBorder</item>
