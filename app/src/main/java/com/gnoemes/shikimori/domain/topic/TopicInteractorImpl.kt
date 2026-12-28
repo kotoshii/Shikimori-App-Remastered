@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.domain.topic
 import com.gnoemes.shikimori.data.repository.topic.TopicRepository
 import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.domain.ClubTopics
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicLink
 import com.gnoemes.shikimori.entity.topic.domain.TopicLinkEdit
@@ -46,6 +47,14 @@ class TopicInteractorImpl @Inject constructor(
 
     override fun getContestTopic(contestId: Long): Maybe<Topic> =
             repository.getContestTopic(contestId, withIgnored = true)
+                    .applyErrorHandlerAndSchedulers()
+
+    override fun getClubTopics(clubId: Long, count: Int): Single<ClubTopics> =
+            repository.getClubTopics(clubId, count)
+                    .applyErrorHandlerAndSchedulers()
+
+    override fun getClubCollections(clubId: Long): Single<List<Topic>> =
+            repository.getClubCollections(clubId)
                     .applyErrorHandlerAndSchedulers()
 
     override fun isIgnored(id: Long): Single<Boolean> =
