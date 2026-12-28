@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--the design system's ReviewCard (SPEC §5.3): a review in the list of a title's reviews. Its lines: the opinion and the date,
-the author with what the title has in their list, the start of the text, the votes and the comments-->
+the author with what the title has in their list, the button of the user's own review, the start of the text, the votes and the
+comments-->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -133,6 +134,18 @@ the author with what the title has in their list, the start of the text, the vot
             </LinearLayout>
 
         </LinearLayout>
+
+        <!--12 dp under the author and 8 over the text, as it is drawn: the chip is 32 dp high in its 48, and the author's line has 8 dp
+        under it-->
+        <com.google.android.material.chip.Chip
+            android:id="@+id/deleteView"
+            style="@style/DeleteChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="-4dp"
+            android:visibility="gone"
+            tools:visibility="visible" />
 
         <TextView
             android:id="@+id/reviewTextView"

@@ -19,8 +19,8 @@ class ReviewCardViewModelConverter @Inject constructor(
         private val parser: HtmlContentParser
 ) {
 
-    /** [type]: the title's, for the names of the list statuses. */
-    fun convert(reviews: List<TitleReview>, type: Type): List<ReviewCardViewModel> = reviews.map { review ->
+    /** [type]: the title's, for the names of the list statuses. [userId]: whose own reviews are marked, null for a guest. */
+    fun convert(reviews: List<TitleReview>, type: Type, userId: Long?): List<ReviewCardViewModel> = reviews.map { review ->
         ReviewCardViewModel(
                 review.card,
                 review.topicId,
@@ -30,7 +30,8 @@ class ReviewCardViewModelConverter @Inject constructor(
                 review.status,
                 context.getString(review.status?.nameRes(type == Type.ANIME) ?: R.string.review_list_none),
                 parser.parse(review.html).excerpt(TEXT_LENGTH),
-                review.commentsCount
+                review.commentsCount,
+                isOwn = review.userId == userId
         )
     }
 

@@ -12,6 +12,7 @@ import com.gnoemes.shikimori.utils.images.ImageLoader
 class ReviewsAdapter(
         imageLoader: ImageLoader,
         reviewCallback: (ReviewCardViewModel) -> Unit,
+        deleteCallback: (ReviewCardViewModel) -> Unit,
         navigationCallback: (Type, Long) -> Unit
 ) : BasePaginationAdapter() {
 
@@ -19,7 +20,7 @@ class ReviewsAdapter(
 
     init {
         delegatesManager.apply {
-            addDelegate(ReviewCardAdapterDelegate(imageLoader, reviewCallback, navigationCallback))
+            addDelegate(ReviewCardAdapterDelegate(imageLoader, reviewCallback, deleteCallback, navigationCallback))
             addDelegate(ReviewSkeletonAdapterDelegate())
             addDelegate(LayoutRowAdapterDelegate(PageSkeletonItem, R.layout.item_review_page_skeleton))
         }

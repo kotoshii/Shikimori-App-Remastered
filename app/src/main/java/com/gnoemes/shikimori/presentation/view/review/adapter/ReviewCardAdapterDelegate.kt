@@ -27,15 +27,22 @@ import com.gnoemes.shikimori.utils.iconRes
 import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.nameRes
+import com.gnoemes.shikimori.utils.onClick
+import com.gnoemes.shikimori.utils.setTone
 import com.gnoemes.shikimori.utils.setUpScoreStars
+import com.gnoemes.shikimori.utils.setUsable
 import com.gnoemes.shikimori.utils.textColorAttr
 import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
-/** A review in the list of a title's reviews. A tap opens it, but for a tap on its author, which opens the profile. */
+/**
+ * A review in the list of a title's reviews. A tap opens it, but for a tap on its author, which opens the profile. The user's own has
+ * «Удалить»; nothing opens it while it is being deleted.
+ */
 class ReviewCardAdapterDelegate(
         private val imageLoader: ImageLoader,
         private val reviewCallback: (ReviewCardViewModel) -> Unit,
+        private val deleteCallback: (ReviewCardViewModel) -> Unit,
         private val navigationCallback: (Type, Long) -> Unit
 ) : AbsListItemAdapterDelegate<ReviewCardViewModel, Any, ReviewCardAdapterDelegate.ViewHolder>() {
 
@@ -58,15 +65,20 @@ class ReviewCardAdapterDelegate(
             binding.container.setOnClickListener { reviewCallback(item) }
             binding.authorView.setOnClickListener { item.author.id?.let { navigationCallback(Type.USER, it) } }
             binding.scoreStarsView.setUpScoreStars()
+            binding.deleteView.setTone(context.colorAttr(R.attr.colorError))
+            binding.deleteView.onClick { deleteCallback(item) }
         }
 
         fun bind(item: ReviewCardViewModel) {
             this.item = item
+            binding.container.setUsable(!item.isBeingDeleted)
             bindOpinion(item)
 
             imageLoader.setCircleImage(binding.avatarView, item.author.avatar)
             binding.nameView.text = item.author.nickname
             bindListEntry(item)
+            binding.deleteView.visibleIf { item.isOwn }
+            binding.deleteView.isEnabled = !item.isBeingDeleted
 
             binding.reviewTextView.text = textOf(item.text)
             binding.reviewTextView.visibleIf { item.text.isNotEmpty() }

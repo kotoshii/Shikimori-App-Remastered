@@ -14,12 +14,14 @@ import com.gnoemes.shikimori.entity.common.presentation.ClosedPageReason
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.review.domain.TitleReviewsNavigationData
 import com.gnoemes.shikimori.entity.review.presentation.ReviewCardViewModel
+import com.gnoemes.shikimori.entity.topic.presentation.DeleteQuestion
 import com.gnoemes.shikimori.presentation.presenter.review.TitleReviewsTabPresenter
 import com.gnoemes.shikimori.presentation.view.base.adapter.BasePaginationAdapter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BasePaginationFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.common.adapter.nameRes
 import com.gnoemes.shikimori.presentation.view.review.adapter.ReviewsAdapter
+import com.gnoemes.shikimori.presentation.view.topic.deleteDialog
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
 import com.gnoemes.shikimori.utils.images.ImageLoader
@@ -50,7 +52,9 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
         }
     }
 
-    private val reviewsAdapter by lazy { ReviewsAdapter(imageLoader, getPresenter()::onReviewClicked, getPresenter()::onContentClicked) }
+    private val reviewsAdapter by lazy {
+        ReviewsAdapter(imageLoader, getPresenter()::onReviewClicked, getPresenter()::onDeleteClicked, getPresenter()::onContentClicked)
+    }
 
     override val adapter: BasePaginationAdapter
         get() = reviewsAdapter
@@ -75,8 +79,12 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
         screenEmptyView?.setText(R.string.reviews_empty)
     }
 
+    private var closeDeleteDialog: (() -> Unit)? = null
+
     //the adapter outlives this view: let go of the list, or the adapter keeps the old view tree
     override fun onDestroyView() {
+        closeDeleteDialog?.invoke()
+        closeDeleteDialog = null
         defaultList.recyclerView.adapter = null
         super.onDestroyView()
     }
@@ -130,6 +138,12 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
     override fun showUnread() {
         screenErrorView?.showUnread(R.string.reviews_unread, R.string.reviews_on_site) { getPresenter().onOpenSite() }
         super<BasePaginationFragment>.showNetworkView()
+    }
+
+    //Android does not bring a plain dialog back with the screen: the kept command shows it again
+    override fun showDeleteDialog(question: DeleteQuestion?) {
+        closeDeleteDialog?.invoke()
+        closeDeleteDialog = question?.let { context?.deleteDialog(it, getPresenter()::onDeleteConfirmed, getPresenter()::onDeleteCancelled) }
     }
 
     override fun showFailure(text: Int) = showErrorMessage(getString(text))

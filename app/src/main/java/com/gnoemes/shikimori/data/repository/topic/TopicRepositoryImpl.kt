@@ -20,6 +20,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.common.domain.ListStart
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.common.domain.isDeleted
 import com.google.gson.GsonBuilder
 import io.reactivex.Completable
 import io.reactivex.Maybe
@@ -110,7 +111,10 @@ class TopicRepositoryImpl @Inject constructor(
 
     override fun delete(id: Long): Single<WriteResult<Unit>> = readDelete(writeApi.delete(id))
 
-    override fun deleteReview(id: Long): Single<WriteResult<Unit>> = readDelete(writeApi.deleteReview(id))
+    override fun deleteReview(id: Long): Single<WriteResult<Unit>> =
+            readDelete(writeApi.deleteReview(id))
+                    .doOnSubscribe { written.startReviewDelete(id) }
+                    .doOnSuccess { written.endReviewDelete(id, isGone = it.isDeleted) }
 
     //an empty answer is a refusal, not a delete (WriteAnswerReader)
     private fun readDelete(answer: Single<Response<ResponseBody>>): Single<WriteResult<Unit>> =

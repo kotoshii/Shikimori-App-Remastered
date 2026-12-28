@@ -19,7 +19,11 @@ data class ReviewCardViewModel(
         val statusName: String,
         /** The start of the text, only words (`RichText.excerpt`). */
         val text: List<Inline>,
-        val commentsCount: Int
+        val commentsCount: Int,
+        /** The user has written it. */
+        val isOwn: Boolean,
+        /** The server was asked to delete it: the card stays, faded, until the answer. */
+        val isBeingDeleted: Boolean = false
 )
 
 /** Its grey card; not [isLoading]: it stands still, in a tab that the user has not opened and that loads nothing yet. */
