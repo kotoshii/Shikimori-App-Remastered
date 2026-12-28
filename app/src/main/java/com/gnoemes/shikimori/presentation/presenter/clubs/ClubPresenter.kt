@@ -27,6 +27,7 @@ import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
 import com.gnoemes.shikimori.entity.common.presentation.DescriptionRow
+import com.gnoemes.shikimori.entity.common.presentation.ListDividerItem
 import com.gnoemes.shikimori.entity.common.presentation.SiteSectionRow
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.topic.domain.Topic
@@ -279,6 +280,8 @@ class ClubPresenter @Inject constructor(
         val loaded = loaded ?: return listOf(ClubHeadSkeletonRow(hasTiles = loadedFor != null))
         return listOf(
                 ClubHeadRow(loaded.club, loaded.details.members.total ?: 0, ownTopic?.commentsCount, tiles(loaded.details)),
+                //a description can start with a picture, which looked like a part of the top
+                ListDividerItem,
                 if (loaded.description.isEmpty) ClubNoDescriptionRow else DescriptionRow(loaded.description)
         )
     }

@@ -21,6 +21,7 @@ import com.gnoemes.shikimori.presentation.view.common.adapter.BlockErrorAdapterD
 import com.gnoemes.shikimori.presentation.view.common.adapter.BlockHeaderAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.DescriptionAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDelegate
+import com.gnoemes.shikimori.presentation.view.common.adapter.ListDividerAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.SiteSectionAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.search.adapter.SearchAdapter
 import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicCardAdapterDelegate
@@ -42,6 +43,7 @@ class ClubAdapter(
         delegatesManager.apply {
             addDelegate(ClubHeadSkeletonAdapterDelegate())
             addDelegate(ClubHeadAdapterDelegate(imageLoader, tileCallback))
+            addDelegate(ListDividerAdapterDelegate())
             addDelegate(DescriptionAdapterDelegate(R.layout.item_club_description, imageLoader, textListener, foldDp = DESCRIPTION_DP))
             addDelegate(LayoutRowAdapterDelegate(ClubNoDescriptionRow, R.layout.item_club_no_description))
             addDelegate(BlockHeaderAdapterDelegate<ClubPart>({}))
