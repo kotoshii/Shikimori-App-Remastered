@@ -63,6 +63,19 @@ class NetworkErrorView @JvmOverloads constructor(context: Context,
         binding.actionView.onClick { onAction?.invoke() }
     }
 
+    /**
+     * What the site sent cannot be read, so another try would give the same: [text], and the page there ([site] is its button's
+     * name) in place of «Повторить». [showFailed] brings the button back, not the text.
+     */
+    fun showUnread(@StringRes text: Int, @StringRes site: Int, onSite: () -> Unit) {
+        showsUnavailable(false)
+        setText(text)
+        binding.btnView.gone()
+        binding.unreadSiteView.visible()
+        binding.unreadSiteView.setText(site)
+        binding.unreadSiteView.onSiteClick(onSite)
+    }
+
     fun showFailed() = showsUnavailable(false)
 
     private fun showsUnavailable(unavailable: Boolean) {
@@ -70,6 +83,7 @@ class NetworkErrorView @JvmOverloads constructor(context: Context,
         binding.imageView.visibleIf { !unavailable }
         binding.descriptionTextView.visibleIf { !unavailable }
         binding.btnView.visibleIf { !unavailable }
+        binding.unreadSiteView.gone()
     }
 
     fun showButton() {

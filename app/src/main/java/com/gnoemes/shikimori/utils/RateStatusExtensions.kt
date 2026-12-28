@@ -19,7 +19,7 @@ val RateStatus.iconRes: Int
         RateStatus.DROPPED -> R.drawable.ic_close
     }
 
-/** The status icon's colour on a poster's round badge: the calendar's cards and the catalog's. */
+/** The status icon's colour on a poster's round badge (the calendar's cards and the catalog's), and its name's on a review's card. */
 @get:ColorRes
 val RateStatus.badgeColorRes: Int
     get() = when (this) {

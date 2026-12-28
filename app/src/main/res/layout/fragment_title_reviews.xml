@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a page for each tab (TitleReviewsTabFragment); the tabs themselves are in the bar of fragment_base-->
+<androidx.viewpager.widget.ViewPager xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tabsPager"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface" />

@@ -16,6 +16,7 @@ import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.main.BottomScreens
 import com.gnoemes.shikimori.entity.rates.presentation.RateNavigationData
+import com.gnoemes.shikimori.entity.review.domain.TitleReviewsNavigationData
 import com.gnoemes.shikimori.entity.search.presentation.SearchNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.EmbeddedPlayerNavigationData
 import com.gnoemes.shikimori.entity.series.presentation.ExternalPlayerData
@@ -45,6 +46,7 @@ import com.gnoemes.shikimori.presentation.view.person.PersonFragment
 import com.gnoemes.shikimori.presentation.view.player.embedded.EmbeddedPlayerActivity
 import com.gnoemes.shikimori.presentation.view.player.web.WebPlayerActivity
 import com.gnoemes.shikimori.presentation.view.rates.RateFragment
+import com.gnoemes.shikimori.presentation.view.review.TitleReviewsFragment
 import com.gnoemes.shikimori.presentation.view.screenshots.ScreenshotsActivity
 import com.gnoemes.shikimori.presentation.view.search.SearchFragment
 import com.gnoemes.shikimori.presentation.view.series.SeriesFragment
@@ -104,6 +106,7 @@ object RouteHolder {
             Screens.USER_FAVORITES -> FavoritesFragment.newInstance(data as Long)
             Screens.SIMILAR -> SimilarFragment.newInstance(data as CommonNavigationData)
             Screens.CHRONOLOGY -> ChronologyFragment.newInstance(data as ChronologyNavigationData)
+            Screens.TITLE_REVIEWS -> TitleReviewsFragment.newInstance(data as TitleReviewsNavigationData)
             else -> null
         }
     }

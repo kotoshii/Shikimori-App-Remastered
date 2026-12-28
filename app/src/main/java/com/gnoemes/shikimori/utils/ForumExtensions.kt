@@ -3,7 +3,9 @@ package com.gnoemes.shikimori.utils
 import android.content.Context
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.annotation.AttrRes
 import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.club.domain.ClubPart
@@ -120,6 +122,42 @@ val ReviewOpinion.tag: TopicTag
         ReviewOpinion.POSITIVE -> TopicTag(R.string.topic_tag_positive, R.color.topic_positive)
         ReviewOpinion.NEUTRAL -> TopicTag(R.string.topic_tag_neutral, R.color.topic_neutral)
         ReviewOpinion.NEGATIVE -> TopicTag(R.string.topic_tag_negative, R.color.topic_negative)
+    }
+
+/** «Положительный»: of one review, on its card. */
+@get:StringRes
+val ReviewOpinion.nameRes: Int
+    get() = when (this) {
+        ReviewOpinion.POSITIVE -> R.string.review_positive
+        ReviewOpinion.NEUTRAL -> R.string.review_neutral
+        ReviewOpinion.NEGATIVE -> R.string.review_negative
+    }
+
+/** «Положительные»: the list of such reviews; null is all of them. */
+@get:StringRes
+val ReviewOpinion?.listNameRes: Int
+    get() = when (this) {
+        null -> R.string.reviews_all
+        ReviewOpinion.POSITIVE -> R.string.reviews_positive
+        ReviewOpinion.NEUTRAL -> R.string.reviews_neutral
+        ReviewOpinion.NEGATIVE -> R.string.reviews_negative
+    }
+
+@get:DrawableRes
+val ReviewOpinion.iconRes: Int
+    get() = when (this) {
+        ReviewOpinion.POSITIVE -> R.drawable.ic_thumb_up
+        ReviewOpinion.NEUTRAL -> R.drawable.ic_minus
+        ReviewOpinion.NEGATIVE -> R.drawable.ic_thumb_down
+    }
+
+/** Its colour as text and icon on the app's own background; [tag] has the one under white letters. */
+@get:AttrRes
+val ReviewOpinion.textColorAttr: Int
+    get() = when (this) {
+        ReviewOpinion.POSITIVE -> R.attr.colorOpinionPositive
+        ReviewOpinion.NEUTRAL -> R.attr.colorOpinionNeutral
+        ReviewOpinion.NEGATIVE -> R.attr.colorOpinionNegative
     }
 
 val TopicMarks.tags: List<TopicTag>

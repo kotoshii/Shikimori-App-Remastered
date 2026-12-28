@@ -512,6 +512,17 @@
         <item name="lineHeight">16sp</item>
     </style>
 
+    <!--the design system's Stars (SPEC §5.2) for a BaseRatingBar: five of them for ten points, to read only. Their pictures are
+    set in code (setUpScoreStars)-->
+    <style name="ScoreStarsStyle">
+        <item name="srb_isIndicator">true</item>
+        <item name="srb_numStars">5</item>
+        <item name="srb_starHeight">12dp</item>
+        <item name="srb_starPadding">0.5dp</item>
+        <item name="srb_starWidth">12dp</item>
+        <item name="srb_stepSize">0.1</item>
+    </style>
+
     <!--the design system's outlined card: the surface with a ring, no shadow (a topic's card; the action tiles)-->
     <style name="OutlinedCardStyle" parent="Widget.MaterialComponents.CardView">
         <item name="cardBackgroundColor">?attr/colorSurface</item>
