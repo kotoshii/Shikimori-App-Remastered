@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the design system's AvatarTile (SPEC §5.3) with a club: its name has two lines, always, as the row keeps the height of the
+first clubs in it-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="72dp"
+    android:layout_height="wrap_content"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <com.gnoemes.shikimori.presentation.view.clubs.widget.ClubLogoView
+        android:id="@+id/tileLogoView"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:importantForAccessibility="noHideDescendants" />
+
+    <TextView
+        android:id="@+id/tileNameView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:gravity="center_horizontal"
+        android:lines="2"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="12sp"
+        tools:text="Doki Doki Literature Club!" />
+</LinearLayout>

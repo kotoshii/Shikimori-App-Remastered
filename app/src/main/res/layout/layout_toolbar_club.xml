@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the title of a club's page, and in its place the club once the top of the page is out of sight: the design system's Toolbar with
+a picture (SPEC §5.5)-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!--where a toolbar has its own title: 4 dp after the arrow-->
+    <TextView
+        android:id="@+id/toolbarTitleView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="4dp"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="1"
+        android:text="@string/club"
+        android:textColor="?attr/colorOnPrimary"
+        android:textSize="20sp" />
+
+    <LinearLayout
+        android:id="@+id/toolbarClubView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="invisible">
+
+        <com.gnoemes.shikimori.presentation.view.clubs.widget.ClubLogoView
+            android:id="@+id/toolbarLogoView"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="12dp"
+            android:importantForAccessibility="noHideDescendants" />
+
+        <TextView
+            android:id="@+id/toolbarNameView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnPrimary"
+            android:textSize="20sp"
+            tools:text="Danganronpa" />
+    </LinearLayout>
+</FrameLayout>

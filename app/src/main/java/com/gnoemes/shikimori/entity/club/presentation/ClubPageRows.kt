@@ -1,0 +1,32 @@
+package com.gnoemes.shikimori.entity.club.presentation
+
+import com.gnoemes.shikimori.entity.anime.domain.Screenshot
+import com.gnoemes.shikimori.entity.club.domain.ClubPart
+
+/*
+ * The rows of a club's page (ClubAdapter), next to the shared ones of a page made as one list.
+ */
+
+/** The top of the page. */
+data class ClubHeadRow(
+        val club: UserClubViewModel,
+        val membersCount: Int,
+        /** Of the club's own topic; null until it is known. */
+        val commentsCount: Long?
+)
+
+/** In the place of an empty description. */
+object ClubNoDescriptionRow
+
+/** The first of the club's pictures, four in a line. */
+data class ClubPicturesRow(val pictures: List<Screenshot>)
+
+/** The cards of a [part] side by side: titles, characters, members or clubs. [ids]: the cards' own, in their order. */
+data class ClubCardsRow(val part: ClubPart, val cards: List<Any>, val ids: List<Long>)
+
+/** What stands in the page until it loads: the top with the description, the title of a part, and its content. */
+object ClubHeadSkeletonRow
+object ClubTitleSkeletonRow
+object ClubPicturesSkeletonRow
+object ClubPostersSkeletonRow
+object ClubAvatarsSkeletonRow

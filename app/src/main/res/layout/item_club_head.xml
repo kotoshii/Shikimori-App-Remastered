@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the top of a club's page: the design system's PageHeader (SPEC §5.3)-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/clubTopView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <com.gnoemes.shikimori.presentation.view.clubs.widget.ClubLogoView
+            android:id="@+id/clubLogoView"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:importantForAccessibility="noHideDescendants" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/clubNameView"
+                style="@style/TextHeadlineStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="20sp"
+                app:lineHeight="26sp"
+                tools:text="Danganronpa" />
+
+            <TextView
+                android:id="@+id/clubRuleView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="?attr/colorOnPrimarySecondary"
+                android:textSize="14sp"
+                app:lineHeight="20sp"
+                tools:text="@string/club_free" />
+
+            <TextView
+                android:id="@+id/clubNumbersView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="?attr/colorOnPrimarySecondary"
+                android:textSize="14sp"
+                app:lineHeight="20sp"
+                tools:text="1 183 участника · 506 комментариев" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

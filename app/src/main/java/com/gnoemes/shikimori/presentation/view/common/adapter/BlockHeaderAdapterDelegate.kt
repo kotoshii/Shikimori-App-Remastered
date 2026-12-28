@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemBlockHeaderBinding
 import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
 import com.gnoemes.shikimori.entity.common.presentation.BlockSiteButton
+import com.gnoemes.shikimori.utils.grouped
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.onSiteClick
 import com.gnoemes.shikimori.utils.visibleIf
@@ -32,7 +33,7 @@ class BlockHeaderAdapterDelegate<Block : Any>(
         fun bind(item: BlockHeaderRow<Block>) {
             binding.blockTitleView.text = if (item.name == null) itemView.context.getString(item.title)
             else itemView.context.getString(item.title, item.name)
-            binding.blockCountView.text = item.count?.toString()
+            binding.blockCountView.text = item.count?.grouped()
             binding.blockCountView.visibleIf { item.count != null }
             binding.blockOpensView.visibleIf { item.opens != null }
             itemView.setOnClickListener { item.opens?.let(callback) }

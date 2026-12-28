@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--lines of item_picture_tile, made in ClubPicturesAdapterDelegate; a tile has 2 dp on each side-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp" />
