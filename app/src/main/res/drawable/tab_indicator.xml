@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the strip under the open tab: round at the top only, it stands on the line under the tabs. TabLayoutStyle gives its height and colour-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#000000" />
+    <corners
+        android:topLeftRadius="3dp"
+        android:topRightRadius="3dp" />
+</shape>
