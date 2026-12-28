@@ -4,6 +4,7 @@ import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.domain.club.ClubInteractor
+import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.anime.domain.ScreenshotsNavigationData
@@ -24,6 +25,7 @@ import com.gnoemes.shikimori.entity.club.presentation.ClubPostersSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubTile
 import com.gnoemes.shikimori.entity.club.presentation.ClubTitleSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.UserClubViewModel
+import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
@@ -34,6 +36,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
+import com.gnoemes.shikimori.entity.topic.presentation.CommentSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
 import com.gnoemes.shikimori.presentation.presenter.clubs.converter.ClubPageConverter
@@ -57,6 +60,7 @@ import javax.inject.Inject
 class ClubPresenter @Inject constructor(
         private val interactor: ClubInteractor,
         private val topicInteractor: TopicInteractor,
+        private val commentInteractor: CommentInteractor,
         private val userInteractor: UserInteractor,
         private val parser: HtmlContentParser,
         private val converter: ClubPageConverter
@@ -93,6 +97,13 @@ class ClubPresenter @Inject constructor(
     //the topic where the club is discussed, and whether it is as new as the page
     private var ownTopic: Topic? = null
     private var isOwnTopicNew = false
+
+    //its number comes with the club or with the club's topics, whichever is here first
+    private val topicId: Long?
+        get() = loaded?.details?.topicId ?: ownTopic?.id
+
+    //the comments are that topic's, so they wait for its number
+    private var areCommentsWaiting = false
 
     //the user asked for the page again: the circle is on until every load has ended
     private var isRefreshing = false
@@ -141,6 +152,7 @@ class ClubPresenter @Inject constructor(
         ownTopicLoad.cancel()
         isClubLoading = false
         running.clear()
+        areCommentsWaiting = false
         loaded = null
         ownTopic = null
         LOADED_APART.forEach { states[it] = PartState.Loading }
@@ -169,6 +181,10 @@ class ClubPresenter @Inject constructor(
     private fun loadPart(part: ClubPart, isRetry: Boolean = false) {
         if (states[part] !is PartState.Loaded) states[part] = PartState.Loading
         running += part
+        if (part == ClubPart.COMMENTS) {
+            areCommentsWaiting = topicId == null
+            if (areCommentsWaiting) return
+        }
         partLoads.getValue(part).start {
             getContent(part)
                     .observeOn(AndroidSchedulers.mainThread())
@@ -184,14 +200,28 @@ class ClubPresenter @Inject constructor(
         ClubPart.COLLECTIONS -> topicInteractor.getFirstClubCollections(id)
                 .observeOn(Schedulers.computation())
                 .map(converter::convertCollections)
+        ClubPart.COMMENTS -> commentInteractor.getList(checkNotNull(topicId), CommentableType.TOPIC, page = 1, limit = COMMENTS)
+                .observeOn(Schedulers.computation())
+                .map { converter.convertComments(it.items) }
         ClubPart.RANOBE -> interactor.getFirstRanobe(id).map(converter::convertRanobe)
         ClubPart.CLUBS -> interactor.getFirstLinkedClubs(id).map(converter::convertLinkedClubs)
         else -> error("$part comes with the club")
     }
 
+    private fun loadWaitingComments() {
+        if (!areCommentsWaiting) return
+        if (topicId != null) loadPart(ClubPart.COMMENTS)
+        else if (loaded != null) {
+            //a club without a topic of its own
+            areCommentsWaiting = false
+            onPartLoaded(ClubPart.COMMENTS, converter.convertComments(emptyList()))
+        }
+    }
+
     private fun onClubLoaded(club: LoadedClub) {
         loaded = club
         isClubLoading = false
+        loadWaitingComments()
         onEnded()
     }
 
@@ -265,6 +295,7 @@ class ClubPresenter @Inject constructor(
     private fun onOwnTopicLoaded(topic: Topic) {
         ownTopic = topic
         isOwnTopicNew = true
+        loadWaitingComments()
     }
 
     fun onRetryPart(part: ClubPart) {
@@ -316,7 +347,8 @@ class ClubPresenter @Inject constructor(
         if (content.rows.isEmpty()) return emptyList()
         //the full list has the club's name too, so a part that is here before the club does not open it yet
         val opens = part.takeIf { loaded != null }
-        return listOf(BlockHeaderRow(part.nameRes, opens, count = content.total)) + content.rows
+        val total = if (part == ClubPart.COMMENTS) ownTopic?.commentsCount?.toInt() else content.total
+        return listOf(BlockHeaderRow(part.nameRes, opens, count = total)) + content.rows
     }
 
     private fun failedRows(part: ClubPart): List<Any> =
@@ -329,6 +361,7 @@ class ClubPresenter @Inject constructor(
             ClubPart.TOPICS -> List(TOPICS) { TopicCompactCardSkeleton(it, isNews = true) }
             ClubPart.COLLECTIONS -> listOf(TopicCompactCardSkeleton(0, isNews = true))
             ClubPart.PICTURES -> listOf(ClubPicturesSkeletonRow)
+            ClubPart.COMMENTS -> List(COMMENTS) { CommentSkeletonRow }
             ClubPart.MEMBERS, ClubPart.CLUBS -> listOf(ClubAvatarsSkeletonRow)
             else -> listOf(ClubPostersSkeletonRow)
         }
@@ -344,8 +377,15 @@ class ClubPresenter @Inject constructor(
         when (part) {
             ClubPart.TOPICS -> router.navigateTo(Screens.TOPICS, TopicListType.ClubTopics(id, name))
             ClubPart.COLLECTIONS -> router.navigateTo(Screens.TOPICS, TopicListType.ClubCollections(id, name))
+            ClubPart.COMMENTS -> openOwnTopic()
             else -> router.navigateTo(Screens.CLUB_LIST, ClubListNavigationData(id, name, part))
         }
+    }
+
+    /** The topic where the club is discussed. */
+    private fun openOwnTopic() {
+        val page = ownTopic?.let(converter::pageOf) ?: topicId?.let { TopicNavigationData(it) } ?: return
+        router.navigateTo(Screens.TOPIC_DETAILS, page)
     }
 
     override fun onTopicClicked(id: Long) {
@@ -371,10 +411,11 @@ class ClubPresenter @Inject constructor(
         const val TAG = "Club"
 
         const val TOPICS = 4
+        const val COMMENTS = 3
 
         /** The parts that the club's own answer does not have, in the order of their requests. */
-        val LOADED_APART = listOf(ClubPart.TOPICS, ClubPart.RANOBE, ClubPart.CLUBS, ClubPart.COLLECTIONS)
+        val LOADED_APART = listOf(ClubPart.TOPICS, ClubPart.COMMENTS, ClubPart.RANOBE, ClubPart.CLUBS, ClubPart.COLLECTIONS)
 
-        val FIRST_SKELETONS = setOf(ClubPart.TOPICS, ClubPart.PICTURES, ClubPart.ANIME, ClubPart.MANGA, ClubPart.MEMBERS)
+        val FIRST_SKELETONS = setOf(ClubPart.TOPICS, ClubPart.PICTURES, ClubPart.COMMENTS, ClubPart.ANIME, ClubPart.MANGA, ClubPart.MEMBERS)
     }
 }

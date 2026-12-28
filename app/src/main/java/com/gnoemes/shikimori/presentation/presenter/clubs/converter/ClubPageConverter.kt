@@ -7,6 +7,7 @@ import com.gnoemes.shikimori.entity.club.presentation.ClubCardsRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubPartContent
 import com.gnoemes.shikimori.entity.club.presentation.ClubPicturesRow
 import com.gnoemes.shikimori.entity.club.presentation.UserClubViewModel
+import com.gnoemes.shikimori.entity.comment.domain.Comment
 import com.gnoemes.shikimori.entity.common.domain.ListStart
 import com.gnoemes.shikimori.entity.common.presentation.AvatarTileViewModel
 import com.gnoemes.shikimori.entity.manga.domain.Manga
@@ -18,6 +19,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.presentation.presenter.search.converter.SearchViewModelConverter
+import com.gnoemes.shikimori.presentation.presenter.topic.converter.CommentViewModelConverter
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewModelConverter
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import javax.inject.Inject
@@ -27,6 +29,7 @@ class ClubPageConverter @Inject constructor(
         private val clubConverter: UserClubViewModelConverter,
         private val titleConverter: SearchViewModelConverter,
         private val topicConverter: TopicViewModelConverter,
+        private val commentConverter: CommentViewModelConverter,
         private val dateTimeConverter: DateTimeConverter
 ) {
 
@@ -58,8 +61,13 @@ class ClubPageConverter @Inject constructor(
             topics = pagesOf(topics)
     )
 
-    private fun pagesOf(topics: List<Topic>): Map<Long, TopicNavigationData> =
-            topics.associate { it.id to TopicNavigationData(it, topicConverter.marksOf(it)) }
+    /** The newest come first, and stand last, as in the topic. How many there are is the topic's to say. */
+    fun convertComments(comments: List<Comment>): ClubPartContent = ClubPartContent(commentConverter.apply(comments).asReversed(), total = null)
+
+    /** What the page of [topic] opens with. */
+    fun pageOf(topic: Topic) = TopicNavigationData(topic, topicConverter.marksOf(topic))
+
+    private fun pagesOf(topics: List<Topic>): Map<Long, TopicNavigationData> = topics.associate { it.id to pageOf(it) }
 
     /** Titles or characters. */
     fun convertPosters(entries: List<Any>): List<SearchItem> = entries.flatMap(::convertPoster)

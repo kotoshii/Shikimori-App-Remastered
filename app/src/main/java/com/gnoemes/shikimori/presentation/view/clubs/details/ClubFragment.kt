@@ -14,6 +14,7 @@ import com.gnoemes.shikimori.presentation.presenter.clubs.ClubPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.clubs.details.adapter.ClubAdapter
+import com.gnoemes.shikimori.presentation.view.topic.details.adapter.CommentFold
 import com.gnoemes.shikimori.utils.addBackButton
 import com.gnoemes.shikimori.utils.colorAttr
 import com.gnoemes.shikimori.utils.dp
@@ -84,6 +85,7 @@ class ClubFragment : BaseFragment<ClubPresenter, ClubView>(), ClubView {
             setOnRefreshListener { getPresenter().onRefresh() }
         }
 
+        clubAdapter.commentFold = CommentFold(resources.configuration.screenHeightDp)
         with(defaultList.recyclerView) {
             adapter = clubAdapter
             layoutManager = NoAutoScrollLayoutManager(context)

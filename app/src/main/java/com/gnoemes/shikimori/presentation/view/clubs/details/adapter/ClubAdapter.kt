@@ -9,10 +9,13 @@ import com.gnoemes.shikimori.entity.club.presentation.ClubPicturesSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubPostersSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubTile
 import com.gnoemes.shikimori.entity.club.presentation.ClubTitleSkeletonRow
+import com.gnoemes.shikimori.entity.comment.presentation.CommentViewModel
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
 import com.gnoemes.shikimori.entity.common.presentation.BlockHeaderRow
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextListener
+import com.gnoemes.shikimori.entity.common.presentation.richtext.RichTextStates
+import com.gnoemes.shikimori.entity.topic.presentation.CommentSkeletonRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCardViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.presentation.view.common.adapter.AvatarTilesAdapter
@@ -24,6 +27,8 @@ import com.gnoemes.shikimori.presentation.view.common.adapter.LayoutRowAdapterDe
 import com.gnoemes.shikimori.presentation.view.common.adapter.ListDividerAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.common.adapter.SiteSectionAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.search.adapter.SearchAdapter
+import com.gnoemes.shikimori.presentation.view.topic.details.adapter.CommentAdapterDelegate
+import com.gnoemes.shikimori.presentation.view.topic.details.adapter.CommentFold
 import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicCardAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.topic.list.adapter.TopicCompactCardSkeletonAdapterDelegate
 import com.gnoemes.shikimori.utils.images.ImageLoader
@@ -40,6 +45,15 @@ class ClubAdapter(
         retryCallback: (ClubPart) -> Unit
 ) : BaseAdapter<Any>() {
 
+    //what the user opened in each comment, for as long as this adapter lives
+    private val commentStates = RichTextStates()
+
+    //only to read: its topic is where one writes
+    private val comments = CommentAdapterDelegate(imageLoader, navigationCallback, textListener, { commentStates.of(it.id, it.content) })
+
+    /** Which comments are folded on this screen; set before the list is shown. */
+    var commentFold: CommentFold by comments::fold
+
     init {
         delegatesManager.apply {
             addDelegate(ClubHeadSkeletonAdapterDelegate())
@@ -51,6 +65,7 @@ class ClubAdapter(
             addDelegate(BlockErrorAdapterDelegate(retryCallback))
             addDelegate(TopicCardAdapterDelegate(imageLoader, navigationCallback, isCompact = true))
             addDelegate(ClubPicturesAdapterDelegate(imageLoader, pictureCallback))
+            addDelegate(comments)
             addDelegate(SiteSectionAdapterDelegate(siteCallback))
             listOf(ClubPart.ANIME, ClubPart.MANGA, ClubPart.RANOBE, ClubPart.CHARACTERS).forEach { part ->
                 addDelegate(ClubCardsAdapterDelegate(part, sidesDp = 16) { SearchAdapter(imageLoader, navigationCallback, POSTER_DP) })
@@ -65,6 +80,7 @@ class ClubAdapter(
             addDelegate(LayoutRowAdapterDelegate(ClubTitleSkeletonRow, R.layout.item_block_header_skeleton))
             addDelegate(TopicCompactCardSkeletonAdapterDelegate())
             addDelegate(LayoutRowAdapterDelegate(ClubPicturesSkeletonRow, R.layout.item_club_pictures_skeleton))
+            addDelegate(LayoutRowAdapterDelegate(CommentSkeletonRow, R.layout.item_comment_skeleton))
             addDelegate(LayoutRowAdapterDelegate(ClubPostersSkeletonRow, R.layout.item_home_ongoings_skeleton))
             addDelegate(LayoutRowAdapterDelegate(ClubAvatarsSkeletonRow, R.layout.item_avatar_tiles_skeleton))
         }
@@ -80,6 +96,7 @@ class ClubAdapter(
         oldItem is BlockHeaderRow<*> && newItem is BlockHeaderRow<*> -> oldItem.title == newItem.title
         oldItem is BlockErrorRow<*> && newItem is BlockErrorRow<*> -> oldItem.block == newItem.block
         oldItem is TopicCardViewModel && newItem is TopicCardViewModel -> oldItem.id == newItem.id
+        oldItem is CommentViewModel && newItem is CommentViewModel -> oldItem.id == newItem.id
         oldItem is ClubCardsRow && newItem is ClubCardsRow -> oldItem.part == newItem.part
         oldItem is TopicCompactCardSkeleton && newItem is TopicCompactCardSkeleton -> oldItem.index == newItem.index
         //every other row is one of a kind, or a skeleton like the others of its kind

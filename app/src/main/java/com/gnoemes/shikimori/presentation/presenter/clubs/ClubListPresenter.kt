@@ -68,7 +68,7 @@ class ClubListPresenter @Inject constructor(
             ClubPart.MEMBERS -> interactor.getMembers(id, page).toRows(userConverter::convert)
             ClubPart.CLUBS -> interactor.getLinkedClubs(id, page).toRows(clubConverter::apply)
             ClubPart.PICTURES -> interactor.getPictures(id, page).toRows { it }
-            ClubPart.TOPICS, ClubPart.COLLECTIONS, ClubPart.PAGES -> error("${data.part} is no list of this screen")
+            ClubPart.TOPICS, ClubPart.COLLECTIONS, ClubPart.COMMENTS, ClubPart.PAGES -> error("${data.part} is no list of this screen")
         }
     }
 

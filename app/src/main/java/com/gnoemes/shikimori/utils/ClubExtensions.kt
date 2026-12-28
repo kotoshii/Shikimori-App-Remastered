@@ -11,6 +11,7 @@ val ClubPart.nameRes: Int
     get() = when (this) {
         ClubPart.TOPICS -> R.string.club_topics
         ClubPart.PICTURES -> R.string.club_pictures
+        ClubPart.COMMENTS -> R.string.common_comments
         ClubPart.PAGES -> R.string.club_pages
         ClubPart.ANIME -> R.string.common_anime
         ClubPart.MANGA -> R.string.common_manga
@@ -21,12 +22,12 @@ val ClubPart.nameRes: Int
         ClubPart.COLLECTIONS -> R.string.forum_collection
     }
 
-/** The site's page with the whole part; [clubId]: of the club. Its own pages are only in the menu of the club's page. */
+/** The site's page with the whole part; [clubId]: of the club. Its own pages and its comments are only on the club's page. */
 fun ClubPart.siteUrl(clubId: Long): String {
     val list = when (this) {
         ClubPart.TOPICS -> "/topics"
         ClubPart.PICTURES -> "/images"
-        ClubPart.PAGES -> ""
+        ClubPart.COMMENTS, ClubPart.PAGES -> ""
         ClubPart.ANIME -> "/animes"
         ClubPart.MANGA -> "/mangas"
         ClubPart.RANOBE -> "/ranobe"
@@ -43,6 +44,7 @@ fun ClubPart.siteUrl(clubId: Long): String {
 val ClubPart.errorRes: Int?
     get() = when (this) {
         ClubPart.TOPICS -> R.string.club_topics_failed
+        ClubPart.COMMENTS -> R.string.topic_comments_failed
         ClubPart.RANOBE -> R.string.club_ranobe_failed
         ClubPart.CLUBS -> R.string.club_clubs_failed
         ClubPart.COLLECTIONS -> R.string.club_collections_failed
