@@ -19,6 +19,7 @@ import com.gnoemes.shikimori.utils.images.ImageLoader
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.nameRes
 import com.gnoemes.shikimori.utils.onClick
+import com.gnoemes.shikimori.utils.opensSite
 import com.gnoemes.shikimori.utils.setUp
 import com.gnoemes.shikimori.utils.visibleIf
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
@@ -63,7 +64,7 @@ class ClubHeadAdapterDelegate(
 
         private fun createTile(tile: ClubTile): View {
             val view = binding.clubTilesView.inflate(R.layout.item_action_tile)
-            ItemActionTileBinding.bind(view).setUp(tile.iconRes, tile.nameRes, opensSite = true)
+            ItemActionTileBinding.bind(view).setUp(tile.iconRes, tile.nameRes, tile.opensSite)
             view.onClick { tileCallback(tile) }
             return view
         }

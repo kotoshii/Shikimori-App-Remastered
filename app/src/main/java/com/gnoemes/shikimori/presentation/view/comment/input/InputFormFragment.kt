@@ -16,6 +16,9 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
  */
 abstract class InputFormFragment<P : InputFormPresenter<V, *>, V : InputFormView> : BaseFragment<P, V>(), InputFormView, FormInputHost {
 
+    protected open val inputTarget: InputTarget
+        get() = InputTarget.Form
+
     protected val input: CommentInputFragment?
         get() = childFragmentManager.findFragmentById(R.id.formContainer) as? CommentInputFragment
 
@@ -28,7 +31,7 @@ abstract class InputFormFragment<P : InputFormPresenter<V, *>, V : InputFormView
         //once: the fragment manager brings the input back by itself
         if (input == null) {
             childFragmentManager.beginTransaction()
-                    .add(R.id.formContainer, CommentInputFragment.newInstance(InputTarget.Form))
+                    .add(R.id.formContainer, CommentInputFragment.newInstance(inputTarget))
                     .commitNow()
         }
     }

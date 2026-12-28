@@ -9,6 +9,7 @@ import com.gnoemes.shikimori.entity.anime.domain.ScreenshotsNavigationData
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.chronology.ChronologyNavigationData
+import com.gnoemes.shikimori.entity.club.domain.ClubBroadcastNavigationData
 import com.gnoemes.shikimori.entity.club.domain.ClubListNavigationData
 import com.gnoemes.shikimori.entity.common.domain.CommonNavigationData
 import com.gnoemes.shikimori.entity.common.domain.Screens
@@ -32,6 +33,7 @@ import com.gnoemes.shikimori.presentation.view.character.CharacterFragment
 import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment
 import com.gnoemes.shikimori.presentation.view.clubs.ClubsFragment
 import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment
+import com.gnoemes.shikimori.presentation.view.clubs.broadcast.ClubBroadcastFragment
 import com.gnoemes.shikimori.presentation.view.clubs.details.ClubFragment
 import com.gnoemes.shikimori.presentation.view.clubs.list.ClubListFragment
 import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment
@@ -94,6 +96,7 @@ object RouteHolder {
             Screens.CLUBS -> ClubsFragment.newInstance()
             Screens.CLUB_DETAILS -> ClubFragment.newInstance(data as Long)
             Screens.CLUB_LIST -> ClubListFragment.newInstance(data as ClubListNavigationData)
+            Screens.CLUB_BROADCAST -> ClubBroadcastFragment.newInstance(data as ClubBroadcastNavigationData)
             Screens.USER_SEARCH -> UserSearchFragment.newInstance()
             Screens.USER_FRIENDS -> FriendsFragment.newInstance(data as Long)
             Screens.USER_CLUBS -> UserClubsFragment.newInstance(data as Long)

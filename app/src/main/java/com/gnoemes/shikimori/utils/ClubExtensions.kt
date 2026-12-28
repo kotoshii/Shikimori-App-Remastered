@@ -58,6 +58,7 @@ val ClubTile.iconRes: Int
         ClubTile.LEAVE -> R.drawable.ic_logout
         ClubTile.INVITE -> R.drawable.ic_add_person
         ClubTile.CREATE_TOPIC -> R.drawable.ic_plus
+        ClubTile.BROADCAST -> R.drawable.ic_mail
     }
 
 @get:StringRes
@@ -67,7 +68,12 @@ val ClubTile.nameRes: Int
         ClubTile.LEAVE -> R.string.club_tile_leave
         ClubTile.INVITE -> R.string.club_tile_invite
         ClubTile.CREATE_TOPIC -> R.string.topic_create
+        ClubTile.BROADCAST -> R.string.club_broadcast
     }
+
+/** The tile opens a page of the site ([siteForm]), not one of the app. */
+val ClubTile.opensSite: Boolean
+    get() = this != ClubTile.BROADCAST
 
 /**
  * The page of the site that a tile opens; [clubId]: of the club. Only an admin gets the form of a new topic itself: some clubs let

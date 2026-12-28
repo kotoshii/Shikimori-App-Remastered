@@ -62,10 +62,14 @@ class CommentInputPresenter @Inject constructor(
 
     lateinit var target: InputTarget
 
-    //what the screen of a form says of it (FormInputHost), which keeps the text and sends it; the comments have none of this
+    //what the screen of a form says of it (FormInputHost), which sends the text; the comments have none of this
     private var form = FormState()
     private val isForm: Boolean
-        get() = target is InputTarget.Form
+        get() = target !is InputTarget.Comments
+
+    //the server takes only so much of a comment; a topic's text can be of any length
+    private val hasLimits: Boolean
+        get() = target !is InputTarget.Form
 
     //whether a new comment may be written here, as the screen found out
     private var access = InputAccess.OPEN
@@ -230,10 +234,8 @@ class CommentInputPresenter @Inject constructor(
         get() = sending != null || isEditLoading || form.isSending || !form.isOpen
 
     private val canSend: Boolean
-        get() = !isLocked && !pictures.isRunning && when (target) {
-            is InputTarget.Comments -> CommentLimits.fits(CommentLimits.length(body))
-            is InputTarget.Form -> form.canSend && body.isNotEmpty()
-        }
+        get() = !isLocked && !pictures.isRunning && (!isForm || form.canSend) &&
+                if (hasLimits) CommentLimits.fits(CommentLimits.length(body)) else body.isNotEmpty()
 
     private val canClear: Boolean
         get() = !isLocked && (text.isNotEmpty() || form.canClear)
@@ -273,7 +275,7 @@ class CommentInputPresenter @Inject constructor(
     /** «Очистить», which asks first. */
     fun onClearClicked() {
         if (canClear) viewState.askToClear(when {
-            isForm -> if (form.isEditing) ClearQuestion.FORM_EDIT else ClearQuestion.FORM
+            target is InputTarget.Form -> if (form.isEditing) ClearQuestion.FORM_EDIT else ClearQuestion.FORM
             editOf != null -> ClearQuestion.EDIT
             else -> ClearQuestion.COMMENT
         })
@@ -300,7 +302,7 @@ class CommentInputPresenter @Inject constructor(
     }
 
     //an empty box keeps no draft (P15-T1 spec §6.3), and neither does a comment opened to be changed and left as it was: the
-    //next time it is loaded fresh. A form's draft is its screen's
+    //next time it is loaded fresh. A topic's draft is its form's
     private fun keepDraft() {
         if (isForm) viewState.reportFormText(text)
         val key = draftKey ?: return
@@ -903,7 +905,7 @@ class CommentInputPresenter @Inject constructor(
         if (!canSend) return
         when (val target = target) {
             is InputTarget.Comments -> post(target)
-            is InputTarget.Form -> submitForm()
+            is InputTarget.Form, is InputTarget.Broadcast -> submitForm()
         }
     }
 
@@ -1019,7 +1021,7 @@ class CommentInputPresenter @Inject constructor(
                 canPreview = !isLocked && length > 0,
                 canClear = canClear,
                 error = if (isForm) form.error else error,
-                counter = if (!isForm && !isLocked && CommentLimits.showsCounter(length)) texts.counter(length, CommentLimits.COMMENT_MAX) else null,
+                counter = if (hasLimits && !isLocked && CommentLimits.showsCounter(length)) texts.counter(length, CommentLimits.COMMENT_MAX) else null,
                 isOverLimit = length > CommentLimits.COMMENT_MAX,
                 //the mark of a posted comment is not changed with its text (S9 §6.4)
                 hasOfftopic = target is InputTarget.Comments && editOf == null,

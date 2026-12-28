@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The comment input as the whole page of a form (E1, InputTarget.Form): the full-screen look with the screen's own fields
+<!-- The comment input as the whole page of a form (E1, InputTarget.Form and Broadcast): the full-screen look with the screen's own fields
      over the text. The alert, the fields and the text scroll together; the bar and the format row stay. The views it has in
      common with the other two looks are in CommentInputViews. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -88,6 +88,14 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="8dp"
+        android:visibility="gone" />
+
+    <!-- only for a text that goes as a comment: a topic's can be of any length -->
+    <include
+        android:id="@+id/counter"
+        layout="@layout/layout_full_input_counter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:visibility="gone" />
 
     <include

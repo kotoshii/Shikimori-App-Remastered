@@ -958,6 +958,11 @@
     <string name="club_tile_join">Вступить</string>
     <string name="club_tile_leave">Покинуть</string>
     <string name="club_tile_invite">Пригласить</string>
+    <!--a comment that goes to every member of the club: the tile, and the title of its page-->
+    <string name="club_broadcast">Рассылка</string>
+    <string name="club_broadcast_note">Комментарий получит каждый участник клуба личным сообщением.</string>
+    <string name="club_broadcast_sent">Рассылка отправлена</string>
+    <string name="club_broadcast_only_comment">Комментарий отправлен, но без рассылки</string>
     <string name="club_no_description">нет описания</string>
     <string name="club_topics">Топики</string>
     <string name="club_topics_failed">Не удалось загрузить топики.</string>

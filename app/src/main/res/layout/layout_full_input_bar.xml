@@ -20,17 +20,34 @@
         app:tint="?attr/colorOnPrimary"
         app:tintMode="src_in" />
 
-    <TextView
-        android:id="@+id/titleView"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:ellipsize="end"
-        android:fontFamily="sans-serif-medium"
-        android:maxLines="1"
-        android:text="@string/comment_input_title"
-        android:textColor="?attr/colorOnPrimary"
-        android:textSize="20sp" />
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/titleView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/comment_input_title"
+            android:textColor="?attr/colorOnPrimary"
+            android:textSize="20sp" />
+
+        <!--a form's (FormInputHost)-->
+        <TextView
+            android:id="@+id/subtitleView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnPrimarySecondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <ImageButton
         android:id="@+id/clearButton"

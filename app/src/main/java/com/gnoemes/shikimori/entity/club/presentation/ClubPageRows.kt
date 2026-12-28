@@ -18,12 +18,15 @@ data class ClubHeadRow(
         val tiles: List<ClubTile>
 )
 
-/** What the user can do from the top of the page, in the order there; all open the site. */
+/** What the user can do from the top of the page, in the order there; all but [BROADCAST] open the site. */
 enum class ClubTile {
     JOIN,
     LEAVE,
     INVITE,
-    CREATE_TOPIC
+    CREATE_TOPIC,
+
+    /** Only for the club's admins. */
+    BROADCAST
 }
 
 /** In the place of an empty description. */

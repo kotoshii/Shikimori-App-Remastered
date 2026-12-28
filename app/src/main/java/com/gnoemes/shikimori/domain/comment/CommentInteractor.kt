@@ -14,6 +14,12 @@ interface CommentInteractor {
     /** One comment, for the sheet a mention of it opens; a deleted one fails with 404. */
     fun getComment(id: Long): Single<Comment>
 
+    /**
+     * A comment in a club's own topic that every member of the club gets as a private message too. Never fails: what it came to is a
+     * [WriteResult]. From one who is not an admin of the club the server takes it as any other comment ([Comment.isBroadcast]).
+     */
+    fun broadcast(topicId: Long, body: String): Single<WriteResult<Comment>>
+
     /** Never fails: what it came to is a [WriteResult]. */
     fun delete(id: Long): Single<WriteResult<Unit>>
 }

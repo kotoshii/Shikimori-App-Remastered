@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.presenter.clubs
 import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.data.local.topic.WrittenTopics
 import com.gnoemes.shikimori.domain.club.ClubInteractor
 import com.gnoemes.shikimori.domain.comment.CommentInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
@@ -10,6 +11,7 @@ import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.anime.domain.ScreenshotsNavigationData
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.auth.AuthType
+import com.gnoemes.shikimori.entity.club.domain.ClubBroadcastNavigationData
 import com.gnoemes.shikimori.entity.club.domain.ClubDetails
 import com.gnoemes.shikimori.entity.club.domain.ClubListNavigationData
 import com.gnoemes.shikimori.entity.club.domain.ClubPart
@@ -62,6 +64,7 @@ class ClubPresenter @Inject constructor(
         private val topicInteractor: TopicInteractor,
         private val commentInteractor: CommentInteractor,
         private val userInteractor: UserInteractor,
+        private val writtenTopics: WrittenTopics,
         private val parser: HtmlContentParser,
         private val converter: ClubPageConverter
 ) : BaseNetworkPresenter<ClubView>() {
@@ -105,6 +108,11 @@ class ClubPresenter @Inject constructor(
     //the comments are that topic's, so they wait for its number
     private var areCommentsWaiting = false
 
+    //how often that topic was changed, now and when they were asked for (WrittenTopics)
+    private val topicChanges: Int
+        get() = topicId?.let(writtenTopics::changes) ?: 0
+    private var loadedChanges = 0
+
     //the user asked for the page again: the circle is on until every load has ended
     private var isRefreshing = false
     private var refreshError: Throwable? = null
@@ -133,6 +141,14 @@ class ClubPresenter @Inject constructor(
 
     override fun onViewReattached() {
         if (loadedFor != userInteractor.getSignedInUserId()) initData()
+        else if (loadedChanges != topicChanges) reloadComments()
+    }
+
+    //the user is back from «Рассылка», which is a comment in the club's topic
+    private fun reloadComments() {
+        loadPart(ClubPart.COMMENTS, isRetry = true)
+        isOwnTopicNew = false
+        loadOwnTopic()
     }
 
     /** What is on screen stays until the answers come. */
@@ -182,6 +198,7 @@ class ClubPresenter @Inject constructor(
         if (states[part] !is PartState.Loaded) states[part] = PartState.Loading
         running += part
         if (part == ClubPart.COMMENTS) {
+            loadedChanges = topicChanges
             areCommentsWaiting = topicId == null
             if (areCommentsWaiting) return
         }
@@ -325,7 +342,12 @@ class ClubPresenter @Inject constructor(
         if (details.role == null) return listOfNotNull(ClubTile.JOIN.takeIf { details.club.policyJoin == ClubPolicy.FREE })
         //the api does not name the club's owner: its topic is the owner's
         val isOwner = ownTopic?.user?.id == loadedFor
-        return listOfNotNull(ClubTile.LEAVE, ClubTile.INVITE.takeIf { details.canInvite(isOwner) }, ClubTile.CREATE_TOPIC)
+        return listOfNotNull(
+                ClubTile.LEAVE,
+                ClubTile.INVITE.takeIf { details.canInvite(isOwner) },
+                ClubTile.CREATE_TOPIC,
+                ClubTile.BROADCAST.takeIf { details.role == ClubRole.ADMIN && topicId != null }
+        )
     }
 
     private fun partRows(part: ClubPart): List<Any> {
@@ -398,8 +420,15 @@ class ClubPresenter @Inject constructor(
         router.navigateTo(Screens.SCREENSHOTS, ScreenshotsNavigationData(index, pictures, galleryName))
     }
 
-    fun onTileClicked(tile: ClubTile) =
-            openSiteForm(tile.siteForm(id, isAdmin = loaded?.details?.role == ClubRole.ADMIN), userInteractor, ::initData)
+    fun onTileClicked(tile: ClubTile) {
+        if (tile == ClubTile.BROADCAST) openBroadcast()
+        else openSiteForm(tile.siteForm(id, isAdmin = loaded?.details?.role == ClubRole.ADMIN), userInteractor, ::initData)
+    }
+
+    private fun openBroadcast() {
+        val name = loaded?.club?.name ?: return
+        topicId?.let { router.navigateTo(Screens.CLUB_BROADCAST, ClubBroadcastNavigationData(it, name)) }
+    }
 
     fun onOpenSite() = onOpenWeb(siteUrl)
 
