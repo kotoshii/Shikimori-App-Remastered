@@ -3,12 +3,19 @@ package com.gnoemes.shikimori.data.repository.review
 import com.gnoemes.shikimori.data.network.SiteApi
 import com.gnoemes.shikimori.data.repository.common.SiteLogin
 import com.gnoemes.shikimori.data.repository.review.converter.ReviewCardsConverter
+import com.gnoemes.shikimori.data.repository.topic.IgnoredTopics
 import com.gnoemes.shikimori.entity.app.domain.exceptions.CensoredPageException
+import com.gnoemes.shikimori.entity.common.data.SitePageResponse
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.review.domain.ReviewCard
+import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
+import com.gnoemes.shikimori.entity.review.domain.TitleReview
+import com.gnoemes.shikimori.entity.review.domain.TitleReviews
 import com.gnoemes.shikimori.utils.network.isCensoredPage
 import io.reactivex.Maybe
 import io.reactivex.Single
+import io.reactivex.functions.BiFunction
+import okhttp3.HttpUrl
 import org.joda.time.DateTime
 import retrofit2.HttpException
 import javax.inject.Inject
@@ -16,7 +23,8 @@ import javax.inject.Inject
 class ReviewRepositoryImpl @Inject constructor(
         private val api: SiteApi,
         private val converter: ReviewCardsConverter,
-        private val siteLogin: SiteLogin
+        private val siteLogin: SiteLogin,
+        private val ignored: IgnoredTopics
 ) : ReviewRepository {
 
     //as a guest, and with the user's login only where a guest is refused, as a tierlist
@@ -30,11 +38,35 @@ class ReviewRepositoryImpl @Inject constructor(
 
     //a name's spaces are pluses in the site's addresses
     private fun getAuthorPage(nickname: String, page: Int, cookies: String?): Single<Page<ReviewCard>> =
-            api.getUserReviews(nickname.replace(' ', '+'), page, cookies)
+            readPage(api.getUserReviews(nickname.replace(' ', '+'), page, cookies), converter::convert)
+
+    //the first page as a guest too, the next ones as the first one was read
+    override fun getTitleReviews(titleUrl: String, opinion: ReviewOpinion?, page: Int, isCensored: Boolean): Single<TitleReviews> {
+        val load = { cookies: String? -> getTitlePage(titleUrl, opinion, page, cookies).map { TitleReviews(it, isCensored = cookies != null) } }
+        if (isCensored && page > 1) return Single.defer { load(siteLogin.cookies()) }
+        return load(null).onErrorResumeNext { e: Throwable ->
+            val cookies = if (e is CensoredPageException) siteLogin.cookies() else null
+            if (cookies == null) Single.error(e) else load(cookies)
+        }
+    }
+
+    //which topics the user ignores is asked anew with the first page, as in the lists of topics (TopicRepositoryImpl)
+    private fun getTitlePage(titleUrl: String, opinion: ReviewOpinion?, page: Int, cookies: String?): Single<Page<TitleReview>> = Single.zip(
+            if (page == 1) ignored.load() else ignored.get(),
+            readPage(api.getTitleReviews(pathOf(titleUrl), opinion?.let { "/${it.key}" }.orEmpty(), page, cookies), converter::convertTitleReviews),
+            BiFunction { ids, reviews -> reviews.map { rows -> rows.filterNot { it.topicId in ids } } }
+    )
+
+    //only the path: the user's login goes to no other host
+    private fun pathOf(url: String): String =
+            checkNotNull(HttpUrl.parse(url)) { "no address of the title: $url" }.encodedPath().removePrefix("/")
+
+    private fun <T> readPage(request: Single<SitePageResponse>, convert: (html: String?) -> List<T>): Single<Page<T>> =
+            request
                     .onErrorResumeNext { e: Throwable ->
                         Single.error(if (e is HttpException && e.response().isCensoredPage()) CensoredPageException() else e)
                     }
-                    .map { Page(converter.convert(it.content), isLast = it.postloader.isNullOrBlank()) }
+                    .map { Page(convert(it.content), isLast = it.postloader.isNullOrBlank()) }
 }
 
 /**
