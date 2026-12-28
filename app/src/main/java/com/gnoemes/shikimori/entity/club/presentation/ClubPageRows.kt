@@ -12,8 +12,17 @@ data class ClubHeadRow(
         val club: UserClubViewModel,
         val membersCount: Int,
         /** Of the club's own topic; null until it is known. */
-        val commentsCount: Long?
+        val commentsCount: Long?,
+        val tiles: List<ClubTile>
 )
+
+/** What the user can do from the top of the page, in the order there; all open the site. */
+enum class ClubTile {
+    JOIN,
+    LEAVE,
+    INVITE,
+    CREATE_TOPIC
+}
 
 /** In the place of an empty description. */
 object ClubNoDescriptionRow
@@ -25,7 +34,7 @@ data class ClubPicturesRow(val pictures: List<Screenshot>)
 data class ClubCardsRow(val part: ClubPart, val cards: List<Any>, val ids: List<Long>)
 
 /** What stands in the page until it loads: the top with the description, the title of a part, and its content. */
-object ClubHeadSkeletonRow
+data class ClubHeadSkeletonRow(val hasTiles: Boolean)
 object ClubTitleSkeletonRow
 object ClubPicturesSkeletonRow
 object ClubPostersSkeletonRow

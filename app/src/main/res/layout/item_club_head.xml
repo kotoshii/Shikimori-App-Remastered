@@ -64,4 +64,17 @@
                 tools:text="1 183 участника · 506 комментариев" />
         </LinearLayout>
     </LinearLayout>
+
+    <!--up to four tiles, each a quarter of the row; a tile has 4 dp on each side-->
+    <LinearLayout
+        android:id="@+id/clubTilesView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:weightSum="4"
+        tools:layout_height="64dp" />
 </LinearLayout>

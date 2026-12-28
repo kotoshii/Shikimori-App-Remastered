@@ -956,6 +956,9 @@
     <string name="club">Клуб</string>
     <!--the members and the comments, or the members alone while the comments load-->
     <string name="club_numbers">%1$s · %2$s</string>
+    <string name="club_tile_join">Вступить</string>
+    <string name="club_tile_leave">Покинуть</string>
+    <string name="club_tile_invite">Пригласить</string>
     <string name="club_no_description">нет описания</string>
     <string name="club_topics">Топики</string>
     <string name="club_topics_failed">Не удалось загрузить топики.</string>

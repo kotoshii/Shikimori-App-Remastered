@@ -22,4 +22,12 @@ data class ClubDetails(
         val mangas: ListStart<Manga>,
         val characters: ListStart<Character>,
         val pictures: ListStart<Screenshot>
-)
+) {
+
+    /** Whether the user may ask others into the club; the site's own rule (`Ability`, `:invite`). */
+    fun canInvite(isOwner: Boolean): Boolean = role != null && when (club.policyJoin) {
+        ClubPolicy.FREE, ClubPolicy.MEMBER_INVITE -> true
+        ClubPolicy.ADMIN_INVITE -> role == ClubRole.ADMIN
+        ClubPolicy.OWNER_INVITE -> isOwner
+    }
+}

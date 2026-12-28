@@ -11,6 +11,8 @@ import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
 import com.gnoemes.shikimori.entity.auth.AuthType
 import com.gnoemes.shikimori.entity.club.domain.ClubDetails
 import com.gnoemes.shikimori.entity.club.domain.ClubPart
+import com.gnoemes.shikimori.entity.club.domain.ClubPolicy
+import com.gnoemes.shikimori.entity.club.domain.ClubRole
 import com.gnoemes.shikimori.entity.club.presentation.ClubAvatarsSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubHeadRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubHeadSkeletonRow
@@ -18,6 +20,7 @@ import com.gnoemes.shikimori.entity.club.presentation.ClubNoDescriptionRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubPartContent
 import com.gnoemes.shikimori.entity.club.presentation.ClubPicturesSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubPostersSkeletonRow
+import com.gnoemes.shikimori.entity.club.presentation.ClubTile
 import com.gnoemes.shikimori.entity.club.presentation.ClubTitleSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.UserClubViewModel
 import com.gnoemes.shikimori.entity.common.domain.Screens
@@ -36,6 +39,7 @@ import com.gnoemes.shikimori.presentation.view.clubs.details.ClubView
 import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.gnoemes.shikimori.utils.errorRes
 import com.gnoemes.shikimori.utils.nameRes
+import com.gnoemes.shikimori.utils.siteForm
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
@@ -272,11 +276,20 @@ class ClubPresenter @Inject constructor(
     private fun showPage() = viewState.showRows(topRows() + ClubPart.values().flatMap(::partRows))
 
     private fun topRows(): List<Any> {
-        val loaded = loaded ?: return listOf(ClubHeadSkeletonRow)
+        val loaded = loaded ?: return listOf(ClubHeadSkeletonRow(hasTiles = loadedFor != null))
         return listOf(
-                ClubHeadRow(loaded.club, loaded.details.members.total ?: 0, ownTopic?.commentsCount),
+                ClubHeadRow(loaded.club, loaded.details.members.total ?: 0, ownTopic?.commentsCount, tiles(loaded.details)),
                 if (loaded.description.isEmpty) ClubNoDescriptionRow else DescriptionRow(loaded.description)
         )
+    }
+
+    //as the site has its buttons: none for a guest, and none to join for one who needs an invitation
+    private fun tiles(details: ClubDetails): List<ClubTile> {
+        if (loadedFor == null) return emptyList()
+        if (details.role == null) return listOfNotNull(ClubTile.JOIN.takeIf { details.club.policyJoin == ClubPolicy.FREE })
+        //the api does not name the club's owner: its topic is the owner's
+        val isOwner = ownTopic?.user?.id == loadedFor
+        return listOfNotNull(ClubTile.LEAVE, ClubTile.INVITE.takeIf { details.canInvite(isOwner) }, ClubTile.CREATE_TOPIC)
     }
 
     private fun partRows(part: ClubPart): List<Any> {
@@ -326,6 +339,9 @@ class ClubPresenter @Inject constructor(
         val pictures = loaded?.details?.pictures?.items ?: return
         router.navigateTo(Screens.SCREENSHOTS, ScreenshotsNavigationData(index, pictures, galleryName))
     }
+
+    fun onTileClicked(tile: ClubTile) =
+            openSiteForm(tile.siteForm(id, isAdmin = loaded?.details?.role == ClubRole.ADMIN), userInteractor, ::initData)
 
     fun onOpenSite() = onOpenWeb(siteUrl)
 

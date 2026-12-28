@@ -4,10 +4,10 @@ import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.club.domain.ClubPart
 import com.gnoemes.shikimori.entity.club.presentation.ClubAvatarsSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubCardsRow
-import com.gnoemes.shikimori.entity.club.presentation.ClubHeadSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubNoDescriptionRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubPicturesSkeletonRow
 import com.gnoemes.shikimori.entity.club.presentation.ClubPostersSkeletonRow
+import com.gnoemes.shikimori.entity.club.presentation.ClubTile
 import com.gnoemes.shikimori.entity.club.presentation.ClubTitleSkeletonRow
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.BlockErrorRow
@@ -32,6 +32,7 @@ class ClubAdapter(
         imageLoader: ImageLoader,
         navigationCallback: (Type, Long) -> Unit,
         textListener: RichTextListener,
+        tileCallback: (ClubTile) -> Unit,
         pictureCallback: (Int) -> Unit,
         siteCallback: () -> Unit,
         retryCallback: (ClubPart) -> Unit
@@ -39,8 +40,8 @@ class ClubAdapter(
 
     init {
         delegatesManager.apply {
-            addDelegate(LayoutRowAdapterDelegate(ClubHeadSkeletonRow, R.layout.item_club_head_skeleton))
-            addDelegate(ClubHeadAdapterDelegate(imageLoader))
+            addDelegate(ClubHeadSkeletonAdapterDelegate())
+            addDelegate(ClubHeadAdapterDelegate(imageLoader, tileCallback))
             addDelegate(DescriptionAdapterDelegate(R.layout.item_club_description, imageLoader, textListener, foldDp = DESCRIPTION_DP))
             addDelegate(LayoutRowAdapterDelegate(ClubNoDescriptionRow, R.layout.item_club_no_description))
             addDelegate(BlockHeaderAdapterDelegate<ClubPart>({}))

@@ -1,8 +1,10 @@
 package com.gnoemes.shikimori.utils
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.club.domain.ClubPart
+import com.gnoemes.shikimori.entity.club.presentation.ClubTile
 
 @get:StringRes
 val ClubPart.nameRes: Int
@@ -29,3 +31,33 @@ val ClubPart.errorRes: Int?
         ClubPart.COLLECTIONS -> R.string.club_collections_failed
         else -> null
     }
+
+@get:DrawableRes
+val ClubTile.iconRes: Int
+    get() = when (this) {
+        ClubTile.JOIN -> R.drawable.ic_group_add
+        ClubTile.LEAVE -> R.drawable.ic_logout
+        ClubTile.INVITE -> R.drawable.ic_add_person
+        ClubTile.CREATE_TOPIC -> R.drawable.ic_plus
+    }
+
+@get:StringRes
+val ClubTile.nameRes: Int
+    get() = when (this) {
+        ClubTile.JOIN -> R.string.club_tile_join
+        ClubTile.LEAVE -> R.string.club_tile_leave
+        ClubTile.INVITE -> R.string.club_tile_invite
+        ClubTile.CREATE_TOPIC -> R.string.topic_create
+    }
+
+/**
+ * The page of the site that a tile opens; [clubId]: of the club. Only an admin gets the form of a new topic itself: some clubs let
+ * nobody else make topics, the api does not say which, and the form answers 404 there. The club's page has the button when it may
+ * be used.
+ */
+fun ClubTile.siteForm(clubId: Long, isAdmin: Boolean): SiteForm =
+        if (this == ClubTile.CREATE_TOPIC && isAdmin) SiteForm(nameRes) {
+            "/clubs/$clubId/topics/new?topic%5Bforum_id%5D=10&topic%5Blinked_id%5D=$clubId&topic%5Blinked_type%5D=Club" +
+                    "&topic%5Btype%5D=Topics::ClubUserTopic&topic%5Buser_id%5D=$it"
+        }
+        else SiteForm(nameRes) { "/clubs/$clubId" }
