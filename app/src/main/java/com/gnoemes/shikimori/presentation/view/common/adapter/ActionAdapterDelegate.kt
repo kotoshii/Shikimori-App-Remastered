@@ -41,6 +41,7 @@ class ActionAdapterDelegate(
                 val icon = when (item) {
                     DetailsActionType.CHRONOLOGY -> R.drawable.ic_chronology
                     DetailsActionType.DISCUSSION -> R.drawable.ic_comment
+                    DetailsActionType.REVIEWS -> R.drawable.ic_reviews
                     DetailsActionType.LINKS -> R.drawable.ic_links
                     DetailsActionType.SIMILAR -> R.drawable.ic_similar
                     DetailsActionType.STATISTIC -> R.drawable.ic_stats
@@ -49,6 +50,7 @@ class ActionAdapterDelegate(
                 val text =  when (item) {
                     DetailsActionType.CHRONOLOGY -> R.string.common_chronology
                     DetailsActionType.DISCUSSION -> R.string.common_discussion
+                    DetailsActionType.REVIEWS -> R.string.reviews
                     DetailsActionType.LINKS -> R.string.common_links
                     DetailsActionType.SIMILAR -> R.string.common_similar
                     DetailsActionType.STATISTIC -> R.string.common_statistic
@@ -62,6 +64,7 @@ class ActionAdapterDelegate(
         private fun getClickAction(type: DetailsActionType): DetailsAction = when (type) {
             DetailsActionType.CHRONOLOGY -> DetailsAction.Chronology
             DetailsActionType.DISCUSSION -> DetailsAction.Discussion
+            DetailsActionType.REVIEWS -> DetailsAction.Reviews
             DetailsActionType.LINKS -> DetailsAction.Links
             DetailsActionType.SIMILAR -> DetailsAction.Similar
             DetailsActionType.STATISTIC -> DetailsAction.Statistic

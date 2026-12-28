@@ -18,6 +18,7 @@ sealed class DetailsAction {
     object Similar : DetailsAction()
     object Statistic : DetailsAction()
     object Discussion : DetailsAction()
+    object Reviews : DetailsAction()
     object OpenInBrowser : DetailsAction()
     object Chronology : DetailsAction()
     object Share : DetailsAction()

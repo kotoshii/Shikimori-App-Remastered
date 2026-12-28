@@ -51,7 +51,8 @@ abstract class BaseTitleDetailsViewModelConverter<D : TitleDetails>(
     override fun getActions(status: Status): DetailsActionItem {
         val actions = DetailsActionType.values().toMutableList()
 
-        if (status == Status.ANONS) actions.remove(DetailsActionType.SIMILAR)
+        //nobody can review a title that is only announced
+        if (status == Status.ANONS) actions.removeAll(listOf(DetailsActionType.SIMILAR, DetailsActionType.REVIEWS))
 
         return DetailsActionItem(actions)
     }
