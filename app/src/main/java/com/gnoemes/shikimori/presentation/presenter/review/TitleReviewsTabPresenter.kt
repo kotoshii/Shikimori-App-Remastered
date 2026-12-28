@@ -8,15 +8,20 @@ import com.gnoemes.shikimori.domain.topic.TopicInteractor
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.app.domain.exceptions.CensoredPageException
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.presentation.ClosedPageReason
 import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
+import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.review.domain.TitleReviewsNavigationData
 import com.gnoemes.shikimori.entity.review.presentation.ReviewCardViewModel
 import com.gnoemes.shikimori.entity.review.presentation.ReviewSkeleton
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
+import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.presentation.presenter.base.SitePaginationPresenter
 import com.gnoemes.shikimori.presentation.presenter.common.whyClosed
 import com.gnoemes.shikimori.presentation.presenter.review.converter.ReviewCardViewModelConverter
+import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.review.TitleReviewsTabView
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -32,7 +37,8 @@ class TitleReviewsTabPresenter @Inject constructor(
         private val interactor: ReviewInteractor,
         private val topicInteractor: TopicInteractor,
         private val userInteractor: UserInteractor,
-        private val converter: ReviewCardViewModelConverter
+        private val converter: ReviewCardViewModelConverter,
+        private val topicResourceProvider: TopicResourceProvider
 ) : SitePaginationPresenter<ReviewCardViewModel, TitleReviewsTabView>() {
 
     lateinit var data: TitleReviewsNavigationData
@@ -141,6 +147,12 @@ class TitleReviewsTabPresenter @Inject constructor(
             }, { showEmptyError(true, it) })
         }
     }
+
+    fun onReviewClicked(review: ReviewCardViewModel) = router.navigateTo(Screens.TOPIC_DETAILS, TopicNavigationData(
+            review.topicId,
+            forumName = topicResourceProvider.getListName(TopicListType.Forum(ForumType.REVIEWS)),
+            review = review.review
+    ))
 
     fun onClosedAction(reason: ClosedPageReason) = openForClosedPage(reason, userInteractor)
 

@@ -198,7 +198,7 @@ class TopicPresenter @Inject constructor(
         marksLoad.cancel()
         post = null
         reviewed = null
-        card = CardState.Loading
+        card = data.review?.let { CardState.Loaded(it) } ?: CardState.Loading
         hasLeftForCard = false
         marks = data.marks
         club = null
@@ -306,7 +306,8 @@ class TopicPresenter @Inject constructor(
         loadClub(loaded, isFirstLoad)
         showCommentInput()
         item.reviewed?.let { loadReviewed(it) }
-        if (loaded.type == TopicType.REVIEW) loadCard()
+        //known from the list that the review was opened from; a refresh asks for the votes as they are now
+        if (loaded.type == TopicType.REVIEW && !(isFirstLoad && data.review != null)) loadCard()
         if (loaded.type == TopicType.COLLECTION && marks == null) loadMarks()
     }
 
@@ -439,7 +440,8 @@ class TopicPresenter @Inject constructor(
     private fun onCardFailed(throwable: Throwable) {
         Log.e(TAG, "the opinion and the votes of the review ${topic.linkedId}", throwable)
         when {
-            throwable is CensoredPageException -> onCardClosed()
+            //an 18+ profile closes its author's list; the title's list, which has the review too, can be open
+            throwable is CensoredPageException && data.review == null -> onCardClosed()
             card is CardState.Loaded -> viewState.showErrorMessage(resourceProvider.reviewFailed)
             else -> {
                 showCard(CardState.Failed(R.string.review_failed, canRetry = true))

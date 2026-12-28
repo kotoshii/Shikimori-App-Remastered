@@ -50,7 +50,7 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
         }
     }
 
-    private val reviewsAdapter by lazy { ReviewsAdapter(imageLoader, { getPresenter().onTopicClicked(it.topicId) }, getPresenter()::onContentClicked) }
+    private val reviewsAdapter by lazy { ReviewsAdapter(imageLoader, getPresenter()::onReviewClicked, getPresenter()::onContentClicked) }
 
     override val adapter: BasePaginationAdapter
         get() = reviewsAdapter
