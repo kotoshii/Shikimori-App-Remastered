@@ -53,6 +53,13 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!--«Обсуждение»-->
+        <View
+            android:layout_width="140dp"
+            android:layout_height="32dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_skeleton_line" />
+
         <LinearLayout
             android:id="@+id/skeletonTilesView"
             android:layout_width="match_parent"

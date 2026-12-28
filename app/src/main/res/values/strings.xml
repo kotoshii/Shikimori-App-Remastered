@@ -955,8 +955,6 @@
     <string name="club_censored_rule">18+ · %s</string>
     <!--a club's page-->
     <string name="club">Клуб</string>
-    <!--the members and the comments, or the members alone while the comments load-->
-    <string name="club_numbers">%1$s · %2$s</string>
     <string name="club_tile_join">Вступить</string>
     <string name="club_tile_leave">Покинуть</string>
     <string name="club_tile_invite">Пригласить</string>

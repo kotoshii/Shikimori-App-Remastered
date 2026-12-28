@@ -70,12 +70,6 @@
         <item quantity="many">%1$s участников</item>
         <item quantity="other">%1$s участников</item>
     </plurals>
-    <plurals name="club_comments_count">
-        <item quantity="one">%1$s комментарий</item>
-        <item quantity="few">%1$s комментария</item>
-        <item quantity="many">%1$s комментариев</item>
-        <item quantity="other">%1$s комментариев</item>
-    </plurals>
 
     <!--a contest's page. The votes are written «14 688», so the number comes as a text-->
     <plurals name="contest_members">

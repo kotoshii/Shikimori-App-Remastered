@@ -16,7 +16,7 @@
         android:paddingStart="16dp"
         android:paddingTop="16dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="12dp">
+        android:paddingBottom="4dp">
 
         <com.gnoemes.shikimori.presentation.view.clubs.widget.ClubLogoView
             android:id="@+id/clubLogoView"
@@ -54,22 +54,33 @@
                 tools:text="@string/club_free" />
 
             <TextView
-                android:id="@+id/clubNumbersView"
+                android:id="@+id/clubMembersView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textColor="?attr/colorOnPrimarySecondary"
                 android:textSize="14sp"
                 app:lineHeight="20sp"
-                tools:text="1 183 участника · 506 комментариев" />
+                tools:text="1 183 участника" />
         </LinearLayout>
     </LinearLayout>
+
+    <!--as on a contest's page. A chip's view has 8 dp above and below what it draws: 12 dp are seen on both sides of it-->
+    <com.google.android.material.chip.Chip
+        android:id="@+id/discussionView"
+        style="@style/PlainChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        app:chipIcon="@drawable/ic_comment"
+        tools:text="Обсуждение 536" />
 
     <!--up to four tiles, each a quarter of the row; a tile has 4 dp on each side-->
     <LinearLayout
         android:id="@+id/clubTilesView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:layout_marginBottom="8dp"
         android:baselineAligned="false"
         android:orientation="horizontal"

@@ -312,7 +312,7 @@ class ClubPresenter @Inject constructor(
     private fun topRows(): List<Any> {
         val loaded = loaded ?: return listOf(ClubHeadSkeletonRow(hasTiles = loadedFor != null))
         return listOf(
-                ClubHeadRow(loaded.club, loaded.details.members.total ?: 0, ownTopic?.commentsCount, tiles(loaded.details)),
+                ClubHeadRow(loaded.club, loaded.details.members.total ?: 0, topicId != null, ownTopic?.commentsCount, tiles(loaded.details)),
                 //a description can start with a picture, which looked like a part of the top
                 ListDividerItem,
                 if (loaded.description.isEmpty) ClubNoDescriptionRow else DescriptionRow(loaded.description)
@@ -377,13 +377,13 @@ class ClubPresenter @Inject constructor(
         when (part) {
             ClubPart.TOPICS -> router.navigateTo(Screens.TOPICS, TopicListType.ClubTopics(id, name))
             ClubPart.COLLECTIONS -> router.navigateTo(Screens.TOPICS, TopicListType.ClubCollections(id, name))
-            ClubPart.COMMENTS -> openOwnTopic()
+            ClubPart.COMMENTS -> onDiscussionClicked()
             else -> router.navigateTo(Screens.CLUB_LIST, ClubListNavigationData(id, name, part))
         }
     }
 
     /** The topic where the club is discussed. */
-    private fun openOwnTopic() {
+    fun onDiscussionClicked() {
         val page = ownTopic?.let(converter::pageOf) ?: topicId?.let { TopicNavigationData(it) } ?: return
         router.navigateTo(Screens.TOPIC_DETAILS, page)
     }

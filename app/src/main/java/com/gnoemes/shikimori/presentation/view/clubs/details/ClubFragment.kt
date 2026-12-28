@@ -51,7 +51,7 @@ class ClubFragment : BaseFragment<ClubPresenter, ClubView>(), ClubView {
 
     //kept with the fragment, not its view: what the user opened in the description stays while the view is rebuilt
     private val clubAdapter by lazy {
-        ClubAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter(), getPresenter()::onTileClicked,
+        ClubAdapter(imageLoader, getPresenter()::onContentClicked, getPresenter(), getPresenter()::onDiscussionClicked, getPresenter()::onTileClicked,
                 getPresenter()::onPictureClicked, getPresenter()::onOpenSite, getPresenter()::onPartClicked, getPresenter()::onRetryPart)
     }
 

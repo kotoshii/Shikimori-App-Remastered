@@ -146,7 +146,7 @@ fun TextView.bindDiscussion(commentsCount: Long?) {
     val discussion = context.getString(R.string.common_discussion)
     text = if (commentsCount == null) discussion
     else "$discussion ".colorSpan(context.colorAttr(R.attr.colorOnSurface))
-            .append(commentsCount.toString().colorSpan(context.colorAttr(R.attr.colorOnPrimarySecondary)))
+            .append(commentsCount.grouped().colorSpan(context.colorAttr(R.attr.colorOnPrimarySecondary)))
 }
 
 /** «анонс», «релиз»…: what a generated news says happened to its title, shown in place of [TopicType.tag]. */

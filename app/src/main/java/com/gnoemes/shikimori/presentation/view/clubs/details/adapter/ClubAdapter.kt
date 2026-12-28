@@ -38,6 +38,7 @@ class ClubAdapter(
         imageLoader: ImageLoader,
         navigationCallback: (Type, Long) -> Unit,
         textListener: RichTextListener,
+        discussionCallback: () -> Unit,
         tileCallback: (ClubTile) -> Unit,
         pictureCallback: (Int) -> Unit,
         siteCallback: () -> Unit,
@@ -57,7 +58,7 @@ class ClubAdapter(
     init {
         delegatesManager.apply {
             addDelegate(ClubHeadSkeletonAdapterDelegate())
-            addDelegate(ClubHeadAdapterDelegate(imageLoader, tileCallback))
+            addDelegate(ClubHeadAdapterDelegate(imageLoader, discussionCallback, tileCallback))
             addDelegate(ListDividerAdapterDelegate())
             addDelegate(DescriptionAdapterDelegate(R.layout.item_club_description, imageLoader, textListener, foldDp = DESCRIPTION_DP))
             addDelegate(LayoutRowAdapterDelegate(ClubNoDescriptionRow, R.layout.item_club_no_description))

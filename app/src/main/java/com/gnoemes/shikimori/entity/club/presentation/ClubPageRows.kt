@@ -11,7 +11,9 @@ import com.gnoemes.shikimori.entity.club.domain.ClubPart
 data class ClubHeadRow(
         val club: UserClubViewModel,
         val membersCount: Int,
-        /** Of the club's own topic; null until it is known. */
+        /** There is a topic where the club is discussed. */
+        val hasDiscussion: Boolean,
+        /** Of that topic; null until it is known. */
         val commentsCount: Long?,
         val tiles: List<ClubTile>
 )
