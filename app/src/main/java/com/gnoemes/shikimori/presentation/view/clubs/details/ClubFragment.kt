@@ -96,9 +96,11 @@ class ClubFragment : BaseFragment<ClubPresenter, ClubView>(), ClubView {
                     ownSpacing = { !clubAdapter.isCardUnderCard(it) }))
             clipToPadding = false
             setPadding(0, 0, 0, dp(24))
-            //also called after a layout that brings other rows on the screen, as when the page comes back to its place
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = showToolbarClub(isTopAway(recyclerView))
+                //with no distance it is not a scroll but a layout with other rows on the screen, as when the page comes back to its
+                //place: a fade then would show «Клуб» for a moment first
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) =
+                        showToolbarClub(isTopAway(recyclerView), isFading = dy != 0)
             })
         }
     }
@@ -121,21 +123,29 @@ class ClubFragment : BaseFragment<ClubPresenter, ClubView>(), ClubView {
     }
 
     /** The club in the place of «Клуб», or the other way round. */
-    private fun showToolbarClub(show: Boolean) {
+    private fun showToolbarClub(show: Boolean, isFading: Boolean) {
         val toolbar = toolbarClub ?: return
         if (toolbar.root.isSelected == show) return
         toolbar.root.isSelected = show
-        fade(toolbar.toolbarClubView) { toolbar.root.isSelected }
-        fade(toolbar.toolbarTitleView) { !toolbar.root.isSelected }
+        showInToolbar(toolbar.toolbarClubView, show, isFading)
+        showInToolbar(toolbar.toolbarTitleView, !show, isFading)
     }
 
     //both keep their place in the toolbar: it is also called while the list is laid out, when a view that comes back is not measured
-    private fun fade(view: View, isShown: () -> Boolean) {
-        view.visibility = View.VISIBLE
-        view.animate()
-                .alpha(if (isShown()) 1f else 0f)
-                .setDuration(TOOLBAR_FADE_MILLIS)
-                .withEndAction { if (!isShown()) view.visibility = View.INVISIBLE }
+    private fun showInToolbar(view: View, show: Boolean, isFading: Boolean) {
+        val alpha = if (show) 1f else 0f
+        //its end action does not run then
+        view.animate().cancel()
+        if (isFading) {
+            view.visibility = View.VISIBLE
+            view.animate()
+                    .alpha(alpha)
+                    .setDuration(TOOLBAR_FADE_MILLIS)
+                    .withEndAction { if (!show) view.visibility = View.INVISIBLE }
+        } else {
+            view.alpha = alpha
+            view.visibility = if (show) View.VISIBLE else View.INVISIBLE
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -168,13 +178,13 @@ class ClubFragment : BaseFragment<ClubPresenter, ClubView>(), ClubView {
     }
 
     override fun showNetworkView() {
-        showToolbarClub(false)
+        showToolbarClub(false, isFading = false)
         screenErrorView?.showFailed()
         super<BaseFragment>.showNetworkView()
     }
 
     override fun showUnavailable(isGuest: Boolean) {
-        showToolbarClub(false)
+        showToolbarClub(false, isFading = false)
         screenErrorView?.showUnavailable(
                 R.string.club_unavailable,
                 if (isGuest) R.string.club_unavailable_guest else R.string.club_unavailable_description,
