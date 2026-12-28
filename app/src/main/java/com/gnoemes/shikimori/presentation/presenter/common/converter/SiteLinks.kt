@@ -55,17 +55,17 @@ object SiteLinks {
 
     private val PATH_TYPES = mapOf(
             "animes" to Type.ANIME, "mangas" to Type.MANGA, "ranobe" to Type.RANOBE,
-            "characters" to Type.CHARACTER, "people" to Type.PERSON
+            "characters" to Type.CHARACTER, "people" to Type.PERSON, "clubs" to Type.CLUB
     )
 
     private val SHIKIMORI_HOST = Regex("(www\\.)?shikimori\\.(io|one|me|org)")
-    //a title's or a person's own page only (a letter before the id is a DMCA prefix); of its sub-pages, a
-    //critique and a review are topics (ENTRY_TOPIC_PATHS), the rest open in the browser
-    private val ENTITY_PATH = Regex("/(animes|mangas|ranobe|characters|people)/[a-z]?(\\d+)(-[^/]*)?/?")
+    //a title's, a person's or a club's own page only (a letter before the id is a DMCA prefix); of its sub-pages, a
+    //critique, a review and a club's topic are topics (ENTRY_TOPIC_PATHS, CLUB_TOPIC_PATH), the rest open in the browser
+    private val ENTITY_PATH = Regex("/(animes|mangas|ranobe|characters|people|clubs)/[a-z]?(\\d+)(-[^/]*)?/?")
     private val FORUM_TOPIC_PATH = Regex("/forum/(?:[^/]+/)+(\\d+)(-[^/]*)?/?")
     private val TOPIC_PATH = Regex("/topics/(\\d+)(-[^/]*)?/?")
     //a club's topic: the site shows it inside the club's page, but it is a topic (`lib/routing.rb` topic_url,
-    //`Clubs::ClubTopicsController#show`). The club itself and its pages (`/clubs/<id>/pages/<id>`) are not
+    //`Clubs::ClubTopicsController#show`). The club's pages (`/clubs/<id>/pages/<id>`) have no screen
     private val CLUB_TOPIC_PATH = Regex("/clubs/[^/]+/topics/(\\d+)(-[^/]*)?/?")
     //the pages the site builds from the entry's topic (BB_CODES.md §4); the id is the entry's, not the topic's
     private val ENTRY_TOPIC_PATHS = listOf(

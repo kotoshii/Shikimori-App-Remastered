@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.data.repository.comments
 
+import com.gnoemes.shikimori.data.local.topic.WrittenTopics
 import com.gnoemes.shikimori.data.network.CommentApi
 import com.gnoemes.shikimori.data.network.CommentWriteApi
 import com.gnoemes.shikimori.data.repository.common.WriteAnswerReader
@@ -21,6 +22,7 @@ class CommentRepositoryImpl @Inject constructor(
         private val api: CommentApi,
         private val writeApi: CommentWriteApi,
         private val reader: WriteAnswerReader,
+        private val written: WrittenTopics,
         private val converter: CommentResponseConverter
 ) : CommentRepository {
 
@@ -34,7 +36,14 @@ class CommentRepositoryImpl @Inject constructor(
                     .map(converter::convertResponse)
 
     override fun create(commentableId: Long, type: CommentableType, body: String, isOfftopic: Boolean): Single<WriteResult<Comment>> =
-            writeApi.create(CommentCreateRequest(CommentCreateBody(body, commentableId, type, isOfftopic)))
+            create(CommentCreateRequest(CommentCreateBody(body, commentableId, type, isOfftopic)))
+
+    override fun broadcast(topicId: Long, body: String): Single<WriteResult<Comment>> =
+            create(CommentCreateRequest(CommentCreateBody(body, topicId, CommentableType.TOPIC, isOfftopic = false), isBroadcast = true))
+                    .doOnSuccess { if (it is WriteResult.Done) written.addChange(topicId) }
+
+    private fun create(request: CommentCreateRequest): Single<WriteResult<Comment>> =
+            writeApi.create(request)
                     .map(::readComment)
                     .onErrorReturn(reader::failed)
 

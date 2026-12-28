@@ -36,7 +36,6 @@ import com.google.android.material.chip.Chip
  * @param sizeButton to the other look: «Развернуть на весь экран», «Свернуть»; in a form, the way back
  * @param title the full-screen one's: a new comment, an answer or a change; the small one has a line over its box for that
  * @param skeletonLines the grey lines of the small look's preview; none for the full-screen one, whose page does not change its height
- * @param counter none in a form: a text of any length is taken there
  */
 class CommentInputViews private constructor(
         val isFull: Boolean,
@@ -59,7 +58,7 @@ class CommentInputViews private constructor(
         val sizeButton: ImageButton,
         val title: TextView?,
         val sendButton: ImageButton,
-        val counter: TextView?,
+        val counter: TextView,
         val form: LayoutCommentInputFormBinding?
 ) {
 
@@ -95,7 +94,7 @@ class CommentInputViews private constructor(
             text: LayoutFullInputTextBinding,
             pictureRow: LayoutPictureRowBinding,
             tools: LayoutFullInputToolsBinding,
-            counter: TextView?,
+            counter: TextView,
             form: LayoutCommentInputFormBinding?
     ) : this(
             isFull = true,
@@ -123,10 +122,10 @@ class CommentInputViews private constructor(
     )
 
     constructor(full: LayoutCommentInputFullBinding) :
-            this(full.root, full.bar, full.pageScroll, full.boxFrame, full.pictureRow, full.formatRow, full.counter, form = null)
+            this(full.root, full.bar, full.pageScroll, full.boxFrame, full.pictureRow, full.formatRow, full.counter.root, form = null)
 
     constructor(form: LayoutCommentInputFormBinding) :
-            this(form.root, form.bar, form.pageScroll, form.boxFrame, form.pictureRow, form.formatRow, counter = null, form = form) {
+            this(form.root, form.bar, form.pageScroll, form.boxFrame, form.pictureRow, form.formatRow, form.counter.root, form = form) {
         form.formatRow.formatTools.offtopicDivider.gone()
     }
 

@@ -1,7 +1,7 @@
 package com.gnoemes.shikimori.entity.comment.presentation.input
 
 /**
- * What the screen of a form knows, and the input under its fields shows ([InputTarget.Form]).
+ * What the screen of a form knows, and the input under its fields shows ([InputTarget.Form], [InputTarget.Broadcast]).
  *
  * @param canSend the screen's own fields are filled; the input adds its own rule, that there is a text
  * @param canClear something is filled in the screen's own fields; the input adds its own rule, that there is a text

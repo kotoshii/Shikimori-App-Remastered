@@ -477,6 +477,7 @@
     <string name="topic_tag_article">статья</string>
     <string name="topic_tag_contest">турнир</string>
     <string name="topic_tag_offtopic">оффтоп</string>
+    <string name="topic_tag_broadcast">рассылка</string>
     <string name="topic_tag_summary">отзыв</string>
     <string name="topic_tag_positive">положительный</string>
     <string name="topic_tag_neutral">нейтральный</string>
@@ -487,6 +488,7 @@
 
     <!--a topic's card: the line about its club, the box of a contest that finished, what TalkBack reads for the icons-->
     <string name="topic_linked_club">Клуб</string>
+    <string name="topic_club_page">Страница клуба</string>
     <string name="topic">Топик</string>
     <string name="topic_refresh_failed">Не удалось обновить топик</string>
     <string name="topic_comments_failed">Не удалось загрузить комментарии.</string>
@@ -945,12 +947,35 @@
     <string name="club_free_join">Свободное вступление</string>
     <string name="club_free_discussion">Свободное обсуждение</string>
     <string name="club_invite">По приглашениям</string>
-    <!--what TalkBack reads for the icon of the members' number-->
+    <!--also what TalkBack reads for the icon of the members' number in the list of clubs-->
     <string name="club_members">Участники</string>
     <string name="club_numbers_failed">Не удалось загрузить данные клубов.</string>
     <string name="club_censored">18+</string>
     <!--an 18+ club, and one of the four rules above-->
     <string name="club_censored_rule">18+ · %s</string>
+    <!--a club's page-->
+    <string name="club">Клуб</string>
+    <string name="club_tile_join">Вступить</string>
+    <string name="club_tile_leave">Покинуть</string>
+    <string name="club_tile_invite">Пригласить</string>
+    <!--a comment that goes to every member of the club: the tile, and the title of its page-->
+    <string name="club_broadcast">Рассылка</string>
+    <string name="club_broadcast_note">Комментарий получит каждый участник клуба личным сообщением.</string>
+    <string name="club_broadcast_sent">Рассылка отправлена</string>
+    <string name="club_broadcast_only_comment">Комментарий отправлен, но без рассылки</string>
+    <string name="club_no_description">нет описания</string>
+    <string name="club_topics">Топики</string>
+    <string name="club_topics_failed">Не удалось загрузить топики.</string>
+    <string name="club_pictures">Картинки</string>
+    <string name="club_pages">Страницы клуба</string>
+    <string name="club_pages_text">Страницы клуба открываются только на сайте.</string>
+    <string name="club_ranobe_failed">Не удалось загрузить ранобэ.</string>
+    <string name="club_clubs_failed">Не удалось загрузить клубы.</string>
+    <string name="club_collections_failed">Не удалось загрузить коллекции.</string>
+    <string name="club_refresh_failed">Не удалось обновить клуб</string>
+    <string name="club_unavailable">Клуб недоступен</string>
+    <string name="club_unavailable_guest">Возможно, клуб удалили или он закрытый. Клубы 18+ открываются после входа в аккаунт.</string>
+    <string name="club_unavailable_description">Возможно, клуб удалили или он закрытый: такие клубы видят только участники.</string>
 
     <string name="favorites_producers">Режиссеры</string>
     <string name="favorites_mangakas">Мангаки</string>

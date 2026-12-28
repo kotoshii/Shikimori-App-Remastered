@@ -22,7 +22,11 @@ class CommentInteractorImpl @Inject constructor(
             repository.getComment(id)
                     .applyErrorHandlerAndSchedulers()
 
-    //the write folds its errors into the result, so only the threads are set here
+    //the writes fold their errors into the result, so only the threads are set here
+    override fun broadcast(topicId: Long, body: String): Single<WriteResult<Comment>> =
+            repository.broadcast(topicId, body)
+                    .applySingleSchedulers()
+
     override fun delete(id: Long): Single<WriteResult<Unit>> =
             repository.delete(id)
                     .applySingleSchedulers()

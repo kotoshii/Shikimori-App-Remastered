@@ -122,11 +122,11 @@ class ShikimoriContentView @JvmOverloads constructor(
     }
 
     /**
-     * Once, by the holder, for texts that fold by the height of the screen (the comments; the design system's CommentRow): only
-     * one taller than [over] is cut, at [cut], both in px, so that a text a little longer than the cut is shown whole. The cut
-     * fades, and the chevron stands under it.
+     * Once, by the holder, for a text whose cut fades, with the chevron under it: a comment (the design system's CommentRow), a
+     * club's description (FoldedText). Only one taller than [over] is cut, at [cut], both in px, so that a text a little longer
+     * than the cut can be shown whole. [fadeDp]: how much of it fades.
      */
-    fun setFold(over: Int, cut: Int) {
+    fun setFold(over: Int, cut: Int, fadeDp: Int = FADE_DP) {
         foldOver = over
         collapsedHeight = cut
         isChevronUnder = true
@@ -136,7 +136,7 @@ class ShikimoriContentView @JvmOverloads constructor(
         }
         binding.gradient.setImageResource(R.drawable.text_fade)
         binding.gradient.updateLayoutParams<ConstraintLayout.LayoutParams> {
-            height = dp(FADE_DP)
+            height = dp(fadeDp)
             topToTop = ConstraintLayout.LayoutParams.UNSET
             bottomToBottom = clamp.id
         }

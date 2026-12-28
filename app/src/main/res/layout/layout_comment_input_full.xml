@@ -41,17 +41,11 @@
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
 
-    <TextView
+    <include
         android:id="@+id/counter"
+        layout="@layout/layout_full_input_counter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="end"
-        android:paddingStart="16dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="8dp"
-        android:textColor="?attr/colorOnPrimarySecondary"
-        android:textSize="12sp"
         android:visibility="gone" />
 
     <include

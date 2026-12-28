@@ -24,6 +24,7 @@ import androidx.core.view.iterator
 import androidx.fragment.app.Fragment
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.databinding.ItemActionTileBinding
 import com.gnoemes.shikimori.databinding.LayoutSwitchRowBinding
 import com.gnoemes.shikimori.entity.app.domain.Constants
 import com.gnoemes.shikimori.utils.widgets.DebouncedOnClickListener
@@ -31,6 +32,7 @@ import com.gnoemes.shikimori.utils.widgets.DebouncedOnMenuClickListener
 import com.gnoemes.shikimori.utils.widgets.OverlapHeaderScrollingBehavior
 import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
+import java.util.Locale
 
 fun View.visible() {
     visibility = View.VISIBLE
@@ -258,6 +260,15 @@ fun Fragment.hideSoftInput() {
     root.findFocus()?.clearFocus()
     val window = root.windowToken ?: return
     context?.inputMethodManager()?.hideSoftInputFromWindow(window, 0)
+}
+
+/** A tile of a grid; [opensSite]: with the mark of a page of the site. */
+fun ItemActionTileBinding.setUp(@DrawableRes icon: Int, @StringRes label: Int, opensSite: Boolean) {
+    tileIconView.setImageResource(icon)
+    tileLabelView.setText(label)
+    //the labels are Russian on a phone in any language: a word too long for its line is broken by these rules
+    tileLabelView.textLocale = Locale("ru")
+    tileSiteView.visibleIf { opensSite }
 }
 
 /**

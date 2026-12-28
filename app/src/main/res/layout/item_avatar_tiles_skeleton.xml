@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--a sideways row of item_avatar_tile while it loads-->
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:shimmer_auto_start="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="0dp">
+
+        <LinearLayout
+            android:layout_width="72dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_skeleton_circle" />
+
+            <View
+                android:layout_width="48dp"
+                android:layout_height="10dp"
+                android:layout_marginTop="9dp"
+                android:layout_marginBottom="3dp"
+                android:background="@drawable/bg_skeleton_line" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="72dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_skeleton_circle" />
+
+            <View
+                android:layout_width="48dp"
+                android:layout_height="10dp"
+                android:layout_marginTop="9dp"
+                android:layout_marginBottom="3dp"
+                android:background="@drawable/bg_skeleton_line" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="72dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_skeleton_circle" />
+
+            <View
+                android:layout_width="48dp"
+                android:layout_height="10dp"
+                android:layout_marginTop="9dp"
+                android:layout_marginBottom="3dp"
+                android:background="@drawable/bg_skeleton_line" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="72dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_skeleton_circle" />
+
+            <View
+                android:layout_width="48dp"
+                android:layout_height="10dp"
+                android:layout_marginTop="9dp"
+                android:layout_marginBottom="3dp"
+                android:background="@drawable/bg_skeleton_line" />
+        </LinearLayout>
+    </LinearLayout>
+</com.facebook.shimmer.ShimmerFrameLayout>

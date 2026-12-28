@@ -5,9 +5,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * How many topics the user has started in each section since the app was opened, and how often each topic was changed. What waits under
- * the form compares it as it comes back on screen: a list loads anew for a topic that it does not have yet (P15-T6 Q5 a), and the page of
- * a topic for its change.
+ * How many topics the user has started in each section since the app was opened, and how often each topic was changed, or got a club's
+ * «Рассылка» for a comment. What waits under the form compares it as it comes back on screen: a list loads anew for a topic that it does
+ * not have yet (P15-T6 Q5 a), and the page of a topic, or of the club that it is about, for its change.
  */
 @Singleton
 class WrittenTopics @Inject constructor() {

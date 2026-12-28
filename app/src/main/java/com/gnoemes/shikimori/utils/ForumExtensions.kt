@@ -6,6 +6,7 @@ import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.entity.club.domain.ClubPart
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.topic.domain.CritiqueScore
@@ -49,9 +50,20 @@ val TopicListType.nameRes: Int
         is TopicListType.Forum -> type.nameRes
         is TopicListType.Hot -> R.string.home_hot_topics
         is TopicListType.Content -> R.string.home_content
+        is TopicListType.ClubTopics -> ClubPart.TOPICS.nameRes
+        is TopicListType.ClubCollections -> ClubPart.COLLECTIONS.nameRes
     }
 
-/** The site's page with the same list of topics. */
+/** The site's page with the same list of topics; null for a block of the homepage, which has none. */
+val TopicListType.siteUrl: String?
+    get() = when (this) {
+        is TopicListType.Forum -> type.siteUrl
+        is TopicListType.ClubTopics -> ClubPart.TOPICS.siteUrl(clubId)
+        is TopicListType.ClubCollections -> ClubPart.COLLECTIONS.siteUrl(clubId)
+        is TopicListType.Hot, is TopicListType.Content -> null
+    }
+
+/** The site's page of the forum. */
 val ForumType.siteUrl: String
     get() = (if (this == ForumType.ALL) "/forum" else "/forum/$type").appendHostIfNeed()
 
@@ -134,7 +146,7 @@ fun TextView.bindDiscussion(commentsCount: Long?) {
     val discussion = context.getString(R.string.common_discussion)
     text = if (commentsCount == null) discussion
     else "$discussion ".colorSpan(context.colorAttr(R.attr.colorOnSurface))
-            .append(commentsCount.toString().colorSpan(context.colorAttr(R.attr.colorOnPrimarySecondary)))
+            .append(commentsCount.grouped().colorSpan(context.colorAttr(R.attr.colorOnPrimarySecondary)))
 }
 
 /** «анонс», «релиз»…: what a generated news says happened to its title, shown in place of [TopicType.tag]. */

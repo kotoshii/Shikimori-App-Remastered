@@ -16,6 +16,12 @@ interface CommentRepository {
     /** Posts a comment under a topic or on a profile; never fails, a failure is a [WriteResult]. */
     fun create(commentableId: Long, type: CommentableType, body: String, isOfftopic: Boolean): Single<WriteResult<Comment>>
 
+    /**
+     * Posts a comment in a club's own topic that every member of the club gets as a private message too; never fails, a failure is a
+     * [WriteResult]. From one who is not an admin of the club the server takes it as any other comment ([Comment.isBroadcast]).
+     */
+    fun broadcast(topicId: Long, body: String): Single<WriteResult<Comment>>
+
     /** Changes an own comment's text; never fails, a failure is a [WriteResult]. */
     fun update(id: Long, body: String): Single<WriteResult<Comment>>
 

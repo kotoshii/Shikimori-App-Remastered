@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--what only the site has, under the title of a block: the design system's SiteSection (SPEC §5.3). A chip's view has 8 dp above
+and below what it draws: 12 dp are seen over it-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp">
+
+    <TextView
+        android:id="@+id/sectionTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="14sp"
+        app:lineHeight="20sp"
+        tools:text="@string/club_pages_text" />
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/sectionSiteView"
+        style="@style/SiteChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/common_open_in_browser" />
+</LinearLayout>

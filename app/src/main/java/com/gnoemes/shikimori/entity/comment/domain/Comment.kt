@@ -16,4 +16,13 @@ data class Comment(
         val isSummary: Boolean,
         val isEditable: Boolean,
         val user: UserBrief
-)
+) {
+
+    /** A club's admin has sent it to all of the club's members too («Рассылка»). The server says so only in the text, never in its HTML. */
+    val isBroadcast: Boolean
+        get() = body?.contains(BROADCAST_TAG) == true
+
+    private companion object {
+        const val BROADCAST_TAG = "[broadcast]"
+    }
+}

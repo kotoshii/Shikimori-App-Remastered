@@ -11,10 +11,13 @@ import com.gnoemes.shikimori.entity.forum.domain.Forum
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
 import com.gnoemes.shikimori.entity.topic.data.TopicCreateBody
 import com.gnoemes.shikimori.entity.topic.data.TopicCreateRequest
+import com.gnoemes.shikimori.entity.topic.data.TopicResponse
+import com.gnoemes.shikimori.entity.topic.domain.ClubTopics
 import com.gnoemes.shikimori.entity.topic.domain.Topic
 import com.gnoemes.shikimori.entity.topic.domain.TopicLink
 import com.gnoemes.shikimori.entity.topic.domain.TopicLinkEdit
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
+import com.gnoemes.shikimori.entity.common.domain.ListStart
 import com.gnoemes.shikimori.entity.common.domain.Page
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.google.gson.GsonBuilder
@@ -41,15 +44,16 @@ class TopicRepositoryImpl @Inject constructor(
 ) : TopicRepository {
 
     override fun getList(page: Int, limit: Int, type: ForumType): Single<Page<Topic>> =
-            withoutIgnored(
-                    if (page == 1) ignored.load() else ignored.get(),
-                    api.getList(page, limit, type.type)
-                            .map { Page.endsWhenEmpty(it, limit) }
-                            .map { it.map(converter::apply) }
-            ) { topics, ids -> topics.map { rows -> rows.filterNot { it.id in ids } } }
+            pageWithoutIgnored(page, api.getList(page, limit, type.type).map { Page.endsWhenEmpty(it, limit) })
 
     override fun getFirst(type: ForumType, count: Int, spare: Int): Single<List<Topic>> =
             firstTopics(count) { page -> getList(page, count + spare, type) }
+
+    //which topics the user ignores is asked anew with a list's first page
+    private fun pageWithoutIgnored(page: Int, topics: Single<Page<TopicResponse>>): Single<Page<Topic>> =
+            withoutIgnored(if (page == 1) ignored.load() else ignored.get(), topics.map { it.map(converter::apply) }) { loaded, ids ->
+                loaded.map { rows -> rows.filterNot { it.id in ids } }
+            }
 
     //the ids first: they are asked for on a thread of their own, so both requests run at once
     private fun <T : Any> withoutIgnored(ids: Single<Set<Long>>, topics: Single<T>, drop: (T, Set<Long>) -> T): Single<T> =
@@ -128,11 +132,32 @@ class TopicRepositoryImpl @Inject constructor(
         return shown.flatMapMaybe { topics -> topics.firstOrNull { it.type == TopicType.CONTEST }?.let { Maybe.just(it) } ?: Maybe.empty() }
     }
 
+    override fun getFirstClubTopics(clubId: Long, count: Int): Single<ClubTopics> =
+            Single.zip(ignored.get(), api.getList(1, CLUB_TOPICS, null, "Club", clubId).map(converter), BiFunction { ignoredIds, topics ->
+                clubTopics(topics, ignoredIds, CLUB_TOPICS, count)
+            })
+
+    override fun getFirstClubCollections(clubId: Long): Single<List<Topic>> =
+            withoutIgnored(ignored.get(), api.getClubCollections(clubId, page = 1).map(converter)) { topics, ids -> topics.filterNot { it.id in ids } }
+
+    override fun getClubTopics(clubId: Long, page: Int, limit: Int): Single<Page<Topic>> =
+            pageWithoutIgnored(page, api.getList(page, limit, null, "Club", clubId).map { Page.endsWhenEmpty(it, limit) })
+                    .map { it.map { topics -> topics.filterNot { topic -> topic.type == TopicType.CLUB } } }
+
+    override fun getClubCollections(clubId: Long, page: Int): Single<Page<Topic>> =
+            pageWithoutIgnored(page, api.getClubCollections(clubId, page).map { Page.exact(it, CLUB_COLLECTIONS_PAGE) })
+
     override fun getForums(): Single<List<Forum>> = api.getForums().map(forumConverter)
 
     private companion object {
         /** As many as the api has. */
         const val HOT_TOPICS = 10
+
+        /** Few clubs have more, so mostly it is known how many there are. */
+        const val CLUB_TOPICS = 30
+
+        /** The api's own page, whatever the limit. */
+        const val CLUB_COLLECTIONS_PAGE = 4
 
         /** The kind of a topic that a user writes in a section of the forum. */
         const val PLAIN_TOPIC = "Topic"
@@ -149,3 +174,10 @@ internal fun firstTopics(count: Int, page: Int = 1, found: List<Topic> = emptyLi
             if (topics.size >= count || next.isLast) Single.just(topics.take(count))
             else firstTopics(count, page + 1, topics, load)
         }
+
+/** [loaded]: a club's latest topics, [asked] at once; when fewer came, they are all that it has. */
+internal fun clubTopics(loaded: List<Topic>, ignored: Set<Long>, asked: Int, count: Int): ClubTopics {
+    val (own, others) = loaded.partition { it.type == TopicType.CLUB }
+    val shown = others.filterNot { it.id in ignored }
+    return ClubTopics(own.firstOrNull(), ListStart(shown.take(count), shown.size.takeIf { loaded.size < asked }))
+}

@@ -65,6 +65,7 @@ class TopicListFragment : BasePaginationFragment<TopicCardViewModel, TopicListPr
 
         screenToolbar?.apply {
             addBackButton { topicPresenter.onBackPressed() }
+            subtitle = topicPresenter.clubName
             if (topicPresenter.hasSitePage) inflateMenu(R.menu.menu_browser)
             showMenuIcons()
             setOnMenuItemClickListener {

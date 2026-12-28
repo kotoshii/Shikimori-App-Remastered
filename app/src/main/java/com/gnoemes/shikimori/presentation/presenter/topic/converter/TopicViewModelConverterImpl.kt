@@ -223,20 +223,25 @@ class TopicViewModelConverterImpl @Inject constructor(
     override fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel> =
             topics.map { convertCard(it, withForum = true, isCompact = true) }
 
-    override fun convertNewsCards(topics: List<Topic>): List<TopicCardViewModel> = topics.map {
-        TopicCardViewModel(
-                it.id,
-                tags = emptyList(),
-                forum = null,
-                title = it.title,
-                linked = null,
-                preview = null,
-                votes = null,
-                author = convertAuthor(it.user),
-                createdDate = dateTimeConverter.convertDateAgoToString(it.dateCreated),
-                commentsCount = it.commentsCount
-        )
+    override fun convertClubTopics(topics: List<Topic>): List<TopicCardViewModel> = topics.map { topic ->
+        convertTitleCard(topic, forum = context.getString(R.string.topic_club_page).takeIf { topic.type == TopicType.CLUB_PAGE })
     }
+
+    override fun convertNewsCards(topics: List<Topic>): List<TopicCardViewModel> =
+            topics.map { convertTitleCard(it, forum = null) }
+
+    private fun convertTitleCard(topic: Topic, forum: String?) = TopicCardViewModel(
+            topic.id,
+            tags = emptyList(),
+            forum = forum,
+            title = topic.title,
+            linked = null,
+            preview = null,
+            votes = null,
+            author = convertAuthor(topic.user),
+            createdDate = dateTimeConverter.convertDateAgoToString(topic.dateCreated),
+            commentsCount = topic.commentsCount
+    )
 
     private fun convertCard(topic: Topic, withForum: Boolean, isCompact: Boolean = false): TopicCardViewModel {
         //a compact card needs it too: only the preview knows that a collection or a tierlist has spoilers or is 18+

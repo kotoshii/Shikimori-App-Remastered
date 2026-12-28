@@ -265,11 +265,15 @@ class HtmlContentParserTest {
     }
 
     @Test
+    fun `a club opens in the app, with a name in its address or without`() {
+        assertEquals(LinkTarget.Screen(Type.CLUB, 4266), fixture("topic_486006_body").textWith("клуба").style.link)
+        assertEquals(LinkTarget.Screen(Type.CLUB, 811), parse("<a class=\"b-link\" href=\"/clubs/811\">club</a>").textWith("club").style.link)
+    }
+
+    @Test
     fun `other site pages and outside links open the browser`() {
         assertEquals(LinkTarget.Web("https://kujico.jp/detail/158"), fixture("comment_14156778").textWith("kujico.jp").style.link)
-        //a club, a club's page, a collection's edit page: no app screen
-        assertEquals(LinkTarget.Web("https://shikimori.io/clubs/4266-honkai-star-rail"),
-                fixture("topic_486006_body").textWith("клуба").style.link)
+        //a club's page, a collection's edit page: no app screen
         assertEquals(LinkTarget.Web("https://shikimori.io/clubs/811/pages/82"),
                 parse("<a class=\"b-link\" href=\"/clubs/811/pages/82\">page</a>").textWith("page").style.link)
         assertEquals(LinkTarget.Web("https://shikimori.io/collections/22227/edit"),

@@ -13,7 +13,7 @@ import com.gnoemes.shikimori.entity.topic.presentation.TopicTagViewModel
 import com.gnoemes.shikimori.entity.topic.presentation.TopicLinkedRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicViewModel
 
-/** All read HTML, but for [convertNewsCards]: not on the main thread. */
+/** All read HTML, but for [convertNewsCards] and [convertClubTopics]: not on the main thread. */
 interface TopicViewModelConverter {
 
     /** «в игноре», after a topic's other tags. */
@@ -54,6 +54,12 @@ interface TopicViewModelConverter {
 
     /** Compact cards for a block of a page: a title of one line, no preview, and what the topic is about in one line. */
     fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel>
+
+    /**
+     * The topics of one club, on its page and in full: the title in up to two lines, and nothing of the club itself. The topic of one
+     * of the club's pages says so, for a page and a topic can have one name.
+     */
+    fun convertClubTopics(topics: List<Topic>): List<TopicCardViewModel>
 
     /** Compact cards for a block of news only: the title, without the tag and the linked title it repeats. */
     fun convertNewsCards(topics: List<Topic>): List<TopicCardViewModel>

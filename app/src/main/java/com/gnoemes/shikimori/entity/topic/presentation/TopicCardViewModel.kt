@@ -13,7 +13,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicType
 data class TopicCardViewModel(
         val id: Long,
         val tags: List<TopicTagViewModel>,
-        /** Only in a list of several forums, for a topic without a tag. */
+        /** Only in a list of several forums, for a topic without a tag; on a club's page, for the topic of one of its pages. */
         val forum: String?,
         /** Null when the topic is named only by what it is about: [linked] stands in its place. */
         val title: String?,

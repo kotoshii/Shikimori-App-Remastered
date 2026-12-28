@@ -19,6 +19,14 @@ class CommentInputTexts @Inject constructor(
     val postNotTaken: String
         get() = context.getString(R.string.comment_input_not_taken)
 
+    /** «Рассылка»: the comment is there, and is on its way to the club's members. */
+    val broadcastSent: String
+        get() = context.getString(R.string.club_broadcast_sent)
+
+    /** The server took it as any other comment, as from one who is not an admin of the club any more. */
+    val broadcastOnlyComment: String
+        get() = context.getString(R.string.club_broadcast_only_comment)
+
     /** The same two for a comment being changed: the first is what a day after its post comes to (S7-P8). */
     val editRefused: String
         get() = context.getString(R.string.comment_edit_refused)

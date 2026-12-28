@@ -3,9 +3,13 @@ package com.gnoemes.shikimori.entity.comment.data
 import com.gnoemes.shikimori.entity.comment.domain.CommentableType
 import com.google.gson.annotations.SerializedName
 
-/** `POST /api/comments`: `{"comment": {...}}`. */
+/**
+ * `POST /api/comments`: `{"comment": {...}}`. [isBroadcast]: a club's admin posts it in the club's topic, and every member gets it as a
+ * private message too; null, which leaves the field out, for any other comment.
+ */
 data class CommentCreateRequest(
-        @field:SerializedName("comment") val comment: CommentCreateBody
+        @field:SerializedName("comment") val comment: CommentCreateBody,
+        @field:SerializedName("broadcast") val isBroadcast: Boolean? = null
 )
 
 data class CommentCreateBody(

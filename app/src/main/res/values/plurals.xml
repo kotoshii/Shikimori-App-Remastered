@@ -63,6 +63,14 @@
         <item quantity="other">%1$d глав</item>
     </plurals>
 
+    <!--a club's page. The numbers are written «1 188», so they come as a text-->
+    <plurals name="club_members_count">
+        <item quantity="one">%1$s участник</item>
+        <item quantity="few">%1$s участника</item>
+        <item quantity="many">%1$s участников</item>
+        <item quantity="other">%1$s участников</item>
+    </plurals>
+
     <!--a contest's page. The votes are written «14 688», so the number comes as a text-->
     <plurals name="contest_members">
         <item quantity="one">%1$d участник</item>

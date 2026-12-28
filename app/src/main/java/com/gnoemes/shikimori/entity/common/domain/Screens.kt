@@ -38,6 +38,8 @@ object Screens {
     const val ANIME_UPDATES = "ANIME_UPDATES"
     const val SERIES = "SERIES"
     const val CLUBS = "CLUBS"
+    const val CLUB_LIST = "CLUB_LIST"
+    const val CLUB_BROADCAST = "CLUB_BROADCAST"
     const val USER_SEARCH = "USER_SEARCH"
     const val USER_HISTORY = "USER_HISTORY"
     const val USER_FRIENDS = "USER_FRIENDS"

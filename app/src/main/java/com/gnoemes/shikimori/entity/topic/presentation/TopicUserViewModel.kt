@@ -6,5 +6,7 @@ data class TopicUserViewModel(
         val user: UserBrief,
         val createdDate: String,
         /** A comment's mark. */
-        val tag: String? = null
+        val tag: String? = null,
+        /** A comment with the mark «рассылка», which can stand next to the other one. */
+        val isBroadcast: Boolean = false
 )

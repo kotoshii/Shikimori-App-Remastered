@@ -9,7 +9,7 @@ import com.gnoemes.shikimori.presentation.view.search.adapter.CatalogCardLook
 import com.gnoemes.shikimori.utils.dp
 
 /**
- * How a collection's posters stand on the topic page: in equal columns, 16 dp from the sides of the screen and 8 dp apart, as
+ * How a collection's posters stand on the topic page, and a club's in its full lists: in equal columns, 16 dp from the sides of the screen and 8 dp apart, as
  * many as fit at [MIN_COLUMN_DP] each, two at least: three on a phone, as the poster cards in a text (PosterGridLayout).
  */
 class TopicPosterGrid(screenWidthDp: Int) {

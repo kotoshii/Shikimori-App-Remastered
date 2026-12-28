@@ -573,6 +573,11 @@
         <item name="android:textColor">@color/comment_offtopic</item>
     </style>
 
+    <!--a comment's «рассылка»: white on pink, as the site draws it-->
+    <style name="BroadcastTagStyle" parent="TypeTagStyle">
+        <item name="android:backgroundTint">@color/comment_broadcast</item>
+    </style>
+
     <!--the same pill in grey: a news's own tag, which a tap does nothing with (the design system's `plain` TypeTag)-->
     <style name="PlainTagStyle" parent="TypeTagStyle">
         <item name="android:background">@drawable/bg_plain_tag</item>

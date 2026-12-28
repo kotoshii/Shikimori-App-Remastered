@@ -14,9 +14,8 @@ import com.gnoemes.shikimori.utils.iconRes
 import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.nameRes
 import com.gnoemes.shikimori.utils.onClick
-import com.gnoemes.shikimori.utils.visibleIf
+import com.gnoemes.shikimori.utils.setUp
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
-import java.util.Locale
 
 class HomeTilesAdapterDelegate(
         private val callback: (HomeTile) -> Unit
@@ -41,13 +40,7 @@ class HomeTilesAdapterDelegate(
 
         private fun createTile(tile: HomeTile): View {
             val view = grid.inflate(R.layout.item_action_tile)
-            with(ItemActionTileBinding.bind(view)) {
-                tileIconView.setImageResource(tile.iconRes)
-                tileLabelView.setText(tile.nameRes)
-                //the labels are Russian on a phone in any language: a word too long for its line is broken by these rules
-                tileLabelView.textLocale = Locale("ru")
-                tileSiteView.visibleIf { tile.sitePath != null }
-            }
+            ItemActionTileBinding.bind(view).setUp(tile.iconRes, tile.nameRes, opensSite = tile.sitePath != null)
             view.onClick { callback(tile) }
             return view
         }

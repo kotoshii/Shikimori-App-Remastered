@@ -38,7 +38,7 @@ abstract class BaseNetworkPresenter<View : BaseNetworkView> : BaseNavigationPres
     override fun initData() {}
 
     /**
-     * A tap on a link in user text (P8-T4): a title, a character, a person, a user, a topic, a tierlist or a contest
+     * A tap on a link in user text (P8-T4): a title, a character, a person, a user, a club, a topic, a tierlist or a contest
      * opens its screen; a comment opens in a sheet over this screen; a studio opens the catalog filtered by it; a
      * collection, an article, a critique or a review opens its topic, looked up first, or the browser when the
      * api has none; any other page opens outside the app, through the navigator, which says so when nothing

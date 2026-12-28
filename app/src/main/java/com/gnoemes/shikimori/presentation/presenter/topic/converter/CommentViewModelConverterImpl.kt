@@ -20,7 +20,7 @@ class CommentViewModelConverterImpl @Inject constructor(
             t.map { convertComment(it) }
 
     override fun convertComment(it: Comment): CommentViewModel {
-        val userData = TopicUserViewModel(it.user, dateTimeConverter.convertPostTime(it.dateCreated), mark(it.isOfftopic))
+        val userData = TopicUserViewModel(it.user, dateTimeConverter.convertPostTime(it.dateCreated), mark(it.isOfftopic), it.isBroadcast)
         //a comment's page on the site shows it, a poll in it too (BB_CODES.md §6)
         val content = parser.parse(it.bodyHtml, "/comments/${it.id}".appendHostIfNeed())
 

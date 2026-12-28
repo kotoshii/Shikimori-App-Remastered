@@ -95,8 +95,8 @@ import javax.inject.Provider
  * one laid over the whole activity ([FullInputOverlay]). One is shown at a time, and only that one is filled ([shown]). So there
  * is one view for the presenter, and each of its commands and events goes out once (P15-T1 spec §2).
  *
- * In a form ([InputTarget.Form]) it is the screen's whole page, in a third look: the full-screen one as this fragment's own view,
- * with the screen's fields over the text (`FormInputHost`).
+ * In a form ([InputTarget.Form], [InputTarget.Broadcast]) it is the screen's whole page, in a third look: the full-screen one as this
+ * fragment's own view, with the screen's fields over the text (`FormInputHost`).
  */
 class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener, FormatSheet.Callback, ChoiceDialog.ChoiceCallback,
         SmileySheet.Callback, LinkSheet.Callback, RepliesSheet.Callback {
@@ -150,7 +150,7 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         get() = requireNotNull(arguments?.getParcelable<InputTarget>(ARGUMENT_TARGET))
 
     private val isForm: Boolean
-        get() = target is InputTarget.Form
+        get() = target !is InputTarget.Comments
 
     private val bindings = ViewBindings { view }
     private val binding by bindings.of(FragmentCommentInputBinding::bind)
@@ -227,6 +227,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         form.bar.leaveButton.contentDescription = getString(R.string.common_back)
         formHost?.let {
             form.bar.titleView.setText(it.formTitle)
+            form.bar.subtitleView.text = it.formSubtitle
+            form.bar.subtitleView.visibleIf { it.formSubtitle != null }
             form.boxFrame.box.setHint(it.formHint)
             it.createFields(form.fieldsFrame)
             it.createWaiting(form.waitingFrame)
@@ -312,8 +314,8 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        //a form's screen keeps the text itself: one of any length can be more than Android takes here
-        if (!isForm) outState.putParcelable(KEY_DRAFT, presenter.draft())
+        //a topic's form keeps the text itself: one of any length can be more than Android takes here
+        if (target.draftKey != null) outState.putParcelable(KEY_DRAFT, presenter.draft())
         outState.putBoolean(KEY_KEYBOARD_DUE, isKeyboardDue)
         super.onSaveInstanceState(outState)
     }
@@ -785,10 +787,10 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
             }
             clearButton?.setUsable(state.canClear)
             previewButton.setUsable(state.canPreview)
-            counter?.text = state.counter
-            counter?.setTextColor(root.context.colorAttr(if (state.isOverLimit) R.attr.colorError else R.attr.colorOnPrimarySecondary))
+            counter.text = state.counter
+            counter.setTextColor(root.context.colorAttr(if (state.isOverLimit) R.attr.colorError else R.attr.colorOnPrimarySecondary))
             //a refusal is told in the small one only (S9 §3.9)
-            counter?.visibleIf { state.counter != null && (isFull || state.error == null) }
+            counter.visibleIf { state.counter != null && (isFull || state.error == null) }
             offtopicChip.visibleIf { state.hasOfftopic }
             offtopicChip.isSelected = state.isOfftopic
             form?.let { showFormState(it, state) }

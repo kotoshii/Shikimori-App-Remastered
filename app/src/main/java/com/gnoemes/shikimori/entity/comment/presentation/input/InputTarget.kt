@@ -29,4 +29,14 @@ sealed class InputTarget : Parcelable {
         override val draftKey: String?
             get() = null
     }
+
+    /**
+     * A club's «Рассылка»: a page as a [Form]'s, sent by its screen too. But the text goes as a comment in the club's own topic,
+     * [topicId]: it has a comment's limits, and its draft is kept as the comments' are.
+     */
+    @Parcelize
+    data class Broadcast(val topicId: Long) : InputTarget() {
+        override val draftKey: String
+            get() = "broadcast:$topicId"
+    }
 }

@@ -33,6 +33,7 @@ class TopicUserViewHolder(
             binding.tagView.text = item.tag
             binding.tagView.visibleIf { !item.tag.isNullOrBlank() }
             binding.tagTapView.visibleIf { onTagClicked != null && !item.tag.isNullOrBlank() }
+            binding.broadcastView.visibleIf { item.isBroadcast }
         }
     }
 }

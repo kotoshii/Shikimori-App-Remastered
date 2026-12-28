@@ -6,8 +6,8 @@ import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.presentation.view.base.adapter.BasePaginationAdapter
 import com.gnoemes.shikimori.utils.images.ImageLoader
 
-/** The catalog's cards: in its grid, or in a sideways row with cards of [cardWidthDp]. */
-class SearchAdapter(
+/** The catalog's cards: in its grid, or in a sideways row with cards of [cardWidthDp]. A grid with grey cards: [PosterGridAdapter]. */
+open class SearchAdapter(
         imageLoader: ImageLoader,
         callback: (Type, Long) -> Unit,
         cardWidthDp: Int? = null
