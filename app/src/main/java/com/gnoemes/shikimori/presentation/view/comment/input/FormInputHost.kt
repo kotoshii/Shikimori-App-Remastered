@@ -8,7 +8,8 @@ import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
  * A screen whose whole page is the comment input, with fields of its own over the text (`InputTarget.Form`): the form of a
  * topic. The input is a child fragment that fills the screen's layout. It has the bar, the text with its preview and
  * pictures, and the format row; the screen has the fields, the send and what came of it, and tells the input with
- * `CommentInputFragment.showForm`. The text's draft is the screen's too: it gives the kept one with `showFormText`.
+ * `CommentInputFragment.showForm`. The text's draft is the screen's too: it gives the kept one with `showFormText`. [InputFormFragment]
+ * is such a screen, but for its fields.
  */
 interface FormInputHost {
 

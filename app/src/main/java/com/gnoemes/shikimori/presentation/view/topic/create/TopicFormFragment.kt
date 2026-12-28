@@ -1,24 +1,18 @@
 package com.gnoemes.shikimori.presentation.view.topic.create
 
-import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.core.widget.doAfterTextChanged
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.callbacks.onCancel
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.LayoutNewTopicFieldsBinding
-import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
-import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.entity.common.presentation.LinkRow
 import com.gnoemes.shikimori.entity.topic.presentation.TopicFormFields
 import com.gnoemes.shikimori.presentation.presenter.topic.create.TopicFormPresenter
-import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
-import com.gnoemes.shikimori.presentation.view.comment.input.CommentInputFragment
-import com.gnoemes.shikimori.presentation.view.comment.input.FormInputHost
+import com.gnoemes.shikimori.presentation.view.comment.input.InputFormFragment
 import com.gnoemes.shikimori.presentation.view.link.LinkSheet
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.hideSoftInput
@@ -29,12 +23,8 @@ import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.visibleIf
 import javax.inject.Inject
 
-/**
- * The form of a topic (E1). The page is the comment input as a form (P15-T1's input, [FormInputHost]): its bar, its text and its
- * format row; this screen gives it the fields over the text.
- */
-abstract class TopicFormFragment<P : TopicFormPresenter<V>, V : TopicFormView> : BaseFragment<P, V>(), TopicFormView, FormInputHost,
-        LinkSheet.Callback {
+/** The form of a topic (E1): the topic's text is the input's, and this screen gives it the fields over the text. */
+abstract class TopicFormFragment<P : TopicFormPresenter<V>, V : TopicFormView> : InputFormFragment<P, V>(), TopicFormView, LinkSheet.Callback {
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -42,23 +32,6 @@ abstract class TopicFormFragment<P : TopicFormPresenter<V>, V : TopicFormView> :
     //made for each view, by the input as it makes its own
     protected var fields: LayoutNewTopicFieldsBinding? = null
         private set
-
-    protected val input: CommentInputFragment?
-        get() = childFragmentManager.findFragmentById(R.id.formContainer) as? CommentInputFragment
-
-    //without fragment_base: the bar is the input's
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
-            inflater.inflate(getFragmentLayout(), container, false)
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        //once: the fragment manager brings the input back by itself
-        if (input == null) {
-            childFragmentManager.beginTransaction()
-                    .add(R.id.formContainer, CommentInputFragment.newInstance(InputTarget.Form))
-                    .commitNow()
-        }
-    }
 
     private var leaveDialog: MaterialDialog? = null
 
@@ -68,8 +41,6 @@ abstract class TopicFormFragment<P : TopicFormPresenter<V>, V : TopicFormView> :
         super.onDestroyView()
         fields = null
     }
-
-    override fun getFragmentLayout(): Int = R.layout.fragment_new_topic
 
     ///////////////////////////////////////////////////////////////////////////
     // THE FORM'S INPUT
@@ -97,14 +68,6 @@ abstract class TopicFormFragment<P : TopicFormPresenter<V>, V : TopicFormView> :
             }
         }
     }
-
-    override fun onFormTextChanged(text: String) = getPresenter().onTextChanged(text)
-
-    override fun onFormSend(text: String) = getPresenter().onSendClicked(text)
-
-    override fun onFormCleared() = getPresenter().onCleared()
-
-    override fun onFormLeave() = getPresenter().onBackPressed()
 
     ///////////////////////////////////////////////////////////////////////////
     // MVP
@@ -139,14 +102,6 @@ abstract class TopicFormFragment<P : TopicFormPresenter<V>, V : TopicFormView> :
             linkedLine.text = linked.line
             linkedLine.visibleIf { linked.line != null }
         }
-    }
-
-    override fun showForm(state: FormState) {
-        input?.showForm(state)
-    }
-
-    override fun showText(text: String) {
-        input?.showFormText(text)
     }
 
     /** What the question on the way out says, with its buttons. */
