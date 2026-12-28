@@ -28,14 +28,6 @@ class BlockErrorAdapterDelegate<Block : Any>(
         holder.bind(item)
     }
 
-    @get:StringRes
-    private val BlockErrorAction.nameRes: Int
-        get() = when (this) {
-            BlockErrorAction.RETRY -> R.string.common_repeat
-            BlockErrorAction.SIGN_IN -> R.string.common_sign_in
-            BlockErrorAction.OPEN_SITE_SETTINGS -> R.string.common_open_settings
-        }
-
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
 
         private val binding = LayoutFailedLineBinding.bind(view)
@@ -48,3 +40,11 @@ class BlockErrorAdapterDelegate<Block : Any>(
         }
     }
 }
+
+@get:StringRes
+val BlockErrorAction.nameRes: Int
+    get() = when (this) {
+        BlockErrorAction.RETRY -> R.string.common_repeat
+        BlockErrorAction.SIGN_IN -> R.string.common_sign_in
+        BlockErrorAction.OPEN_SITE_SETTINGS -> R.string.common_open_settings
+    }
