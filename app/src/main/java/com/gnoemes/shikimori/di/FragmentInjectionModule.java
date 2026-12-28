@@ -41,6 +41,7 @@ import com.gnoemes.shikimori.presentation.view.chronology.ChronologyFragment;
 import com.gnoemes.shikimori.presentation.view.clubs.ClubsFragment;
 import com.gnoemes.shikimori.presentation.view.clubs.UserClubsFragment;
 import com.gnoemes.shikimori.presentation.view.clubs.details.ClubFragment;
+import com.gnoemes.shikimori.presentation.view.clubs.list.ClubListFragment;
 import com.gnoemes.shikimori.presentation.view.favorites.FavoritesFragment;
 import com.gnoemes.shikimori.presentation.view.forum.ForumFragment;
 import com.gnoemes.shikimori.presentation.view.friends.FriendsFragment;
@@ -213,6 +214,10 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = ClubModule.class)
     ClubFragment clubFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = ClubModule.class)
+    ClubListFragment clubListFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = UserClubsModule.class)

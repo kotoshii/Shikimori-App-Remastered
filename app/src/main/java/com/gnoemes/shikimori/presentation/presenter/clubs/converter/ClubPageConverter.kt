@@ -22,7 +22,7 @@ import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewMod
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import javax.inject.Inject
 
-/** What stands under the titles of a club's page. Some of it reads HTML: not on the main thread. */
+/** What stands under the titles of a club's page, and the cards of its titles in full. Some of it reads HTML: not on the main thread. */
 class ClubPageConverter @Inject constructor(
         private val clubConverter: UserClubViewModelConverter,
         private val titleConverter: SearchViewModelConverter,
@@ -37,13 +37,13 @@ class ClubPageConverter @Inject constructor(
             ClubPart.PICTURES to ClubPartContent(
                     if (details.pictures.items.isEmpty()) emptyList() else listOf(ClubPicturesRow(details.pictures.items)),
                     details.pictures.total),
-            ClubPart.ANIME to convertPosters(ClubPart.ANIME, details.animes),
-            ClubPart.MANGA to convertPosters(ClubPart.MANGA, details.mangas),
-            ClubPart.CHARACTERS to convertPosters(ClubPart.CHARACTERS, details.characters),
+            ClubPart.ANIME to convertPosterRow(ClubPart.ANIME, details.animes),
+            ClubPart.MANGA to convertPosterRow(ClubPart.MANGA, details.mangas),
+            ClubPart.CHARACTERS to convertPosterRow(ClubPart.CHARACTERS, details.characters),
             ClubPart.MEMBERS to convertCards(ClubPart.MEMBERS, details.members.map { it.map(::convertMember) }) { it.id }
     )
 
-    fun convertRanobe(ranobe: ListStart<Manga>): ClubPartContent = convertPosters(ClubPart.RANOBE, ranobe)
+    fun convertRanobe(ranobe: ListStart<Manga>): ClubPartContent = convertPosterRow(ClubPart.RANOBE, ranobe)
 
     fun convertLinkedClubs(clubs: ListStart<Club>): ClubPartContent =
             convertCards(ClubPart.CLUBS, clubs.map(clubConverter::apply)) { it.id }
@@ -61,8 +61,11 @@ class ClubPageConverter @Inject constructor(
     private fun pagesOf(topics: List<Topic>): Map<Long, TopicNavigationData> =
             topics.associate { it.id to TopicNavigationData(it, topicConverter.marksOf(it)) }
 
-    private fun convertPosters(part: ClubPart, entries: ListStart<Any>): ClubPartContent =
-            convertCards(part, entries.map { it.flatMap(::convertPoster) }) { it.id }
+    /** Titles or characters. */
+    fun convertPosters(entries: List<Any>): List<SearchItem> = entries.flatMap(::convertPoster)
+
+    private fun convertPosterRow(part: ClubPart, entries: ListStart<Any>): ClubPartContent =
+            convertCards(part, entries.map(::convertPosters)) { it.id }
 
     private fun convertPoster(entry: Any): List<SearchItem> {
         val isNamedByPart = entry is Manga && entry.type in KINDS_NAMED_BY_PART

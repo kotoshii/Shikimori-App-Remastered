@@ -21,6 +21,23 @@ val ClubPart.nameRes: Int
         ClubPart.COLLECTIONS -> R.string.forum_collection
     }
 
+/** The site's page with the whole part; [clubId]: of the club. Its own pages are only in the menu of the club's page. */
+fun ClubPart.siteUrl(clubId: Long): String {
+    val list = when (this) {
+        ClubPart.TOPICS -> "/topics"
+        ClubPart.PICTURES -> "/images"
+        ClubPart.PAGES -> ""
+        ClubPart.ANIME -> "/animes"
+        ClubPart.MANGA -> "/mangas"
+        ClubPart.RANOBE -> "/ranobe"
+        ClubPart.CHARACTERS -> "/characters"
+        ClubPart.MEMBERS -> "/members"
+        ClubPart.CLUBS -> "/clubs"
+        ClubPart.COLLECTIONS -> "/collections"
+    }
+    return "/clubs/$clubId$list".appendHostIfNeed()
+}
+
 /** What a part says in its place when it did not load; null for one that comes with the club itself. */
 @get:StringRes
 val ClubPart.errorRes: Int?

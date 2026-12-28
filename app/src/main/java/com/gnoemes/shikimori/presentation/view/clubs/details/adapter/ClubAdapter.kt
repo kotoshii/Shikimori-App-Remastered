@@ -36,6 +36,7 @@ class ClubAdapter(
         tileCallback: (ClubTile) -> Unit,
         pictureCallback: (Int) -> Unit,
         siteCallback: () -> Unit,
+        partCallback: (ClubPart) -> Unit,
         retryCallback: (ClubPart) -> Unit
 ) : BaseAdapter<Any>() {
 
@@ -46,7 +47,7 @@ class ClubAdapter(
             addDelegate(ListDividerAdapterDelegate())
             addDelegate(DescriptionAdapterDelegate(R.layout.item_club_description, imageLoader, textListener, foldDp = DESCRIPTION_DP))
             addDelegate(LayoutRowAdapterDelegate(ClubNoDescriptionRow, R.layout.item_club_no_description))
-            addDelegate(BlockHeaderAdapterDelegate<ClubPart>({}))
+            addDelegate(BlockHeaderAdapterDelegate(partCallback))
             addDelegate(BlockErrorAdapterDelegate(retryCallback))
             addDelegate(TopicCardAdapterDelegate(imageLoader, navigationCallback, isCompact = true))
             addDelegate(ClubPicturesAdapterDelegate(imageLoader, pictureCallback))
