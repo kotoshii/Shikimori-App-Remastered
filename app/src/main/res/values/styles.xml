@@ -106,7 +106,7 @@
          The strip starts tabContentStart − tabPaddingStart in (4 dp), so the first label starts 20 dp in. -->
     <style name="TabLayoutStyle">
         <item name="android:layout_height">?actionBarSize</item>
-        <item name="android:background">?attr/colorPrimary</item>
+        <item name="android:background">@drawable/bg_tabs</item>
         <item name="tabContentStart">20dp</item>
         <item name="tabIndicatorColor">?attr/colorAccent</item>
         <item name="tabIndicatorFullWidth">true</item>

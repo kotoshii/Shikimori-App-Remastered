@@ -21,6 +21,8 @@
     <attr name="colorOpinionNeutral" format="color" />
     <attr name="colorOpinionNegative" format="color" />
     <attr name="colorVoteDown" format="color" />
+    <!--under the tabs, on the light theme only: there the bar is as white as the page-->
+    <attr name="colorTabsLine" format="color" />
     <!--a switch that is off (SwitchStyle): Material's own colours are for a light surface only-->
     <attr name="colorSwitchTrackOff" format="color" />
     <attr name="colorSwitchThumbOff" format="color" />

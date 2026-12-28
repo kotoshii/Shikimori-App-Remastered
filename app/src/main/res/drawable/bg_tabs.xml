@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--the tab bar, with a line at its lower edge where the bar and the page under it are both white (colorTabsLine)-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimary" />
+        </shape>
+    </item>
+    <item
+        android:gravity="bottom"
+        android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorTabsLine" />
+        </shape>
+    </item>
+</layer-list>

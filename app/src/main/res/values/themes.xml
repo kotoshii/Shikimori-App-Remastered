@@ -111,6 +111,7 @@
         <item name="colorOnPrimaryFaint">@color/default_colorOnPrimaryFaint</item>
         <item name="colorTrack">@color/default_colorTrack</item>
         <item name="colorTileBorder">@color/default_colorTileBorder</item>
+        <item name="colorTabsLine">@color/default_colorTileBorder</item>
         <item name="colorFill">@color/default_colorFill</item>
         <item name="colorFillBorder">@android:color/transparent</item>
         <item name="colorFieldBorder">@color/default_colorFieldBorder</item>
@@ -188,6 +189,7 @@
         <item name="colorOnPrimaryFaint">@color/dark_colorOnPrimaryFaint</item>
         <item name="colorTrack">@color/dark_colorTrack</item>
         <item name="colorTileBorder">@color/dark_colorTileBorder</item>
+        <item name="colorTabsLine">@android:color/transparent</item>
         <item name="colorFill">@color/dark_colorFill</item>
         <item name="colorFillBorder">@android:color/transparent</item>
         <item name="colorFieldBorder">@color/dark_colorFieldBorder</item>
@@ -264,6 +266,7 @@
         <item name="colorOnPrimaryFaint">@color/dark_colorOnPrimaryFaint</item>
         <item name="colorTrack">@color/amoled_colorTrack</item>
         <item name="colorTileBorder">@color/amoled_colorTileBorder</item>
+        <item name="colorTabsLine">@android:color/transparent</item>
         <item name="colorFill">@android:color/transparent</item>
         <item name="colorFillBorder">@color/amoled_colorFillBorder</item>
         <item name="colorFieldBorder">@color/amoled_colorFieldBorder</item>
