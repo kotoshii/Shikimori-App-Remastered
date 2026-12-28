@@ -6,7 +6,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 sealed class LinkTarget {
 
     /**
-     * An app screen by id: `ANIME`, `MANGA`, `RANOBE`, `CHARACTER`, `PERSON`, `USER`, `TOPIC`, or a
+     * An app screen by id: `ANIME`, `MANGA`, `RANOBE`, `CHARACTER`, `PERSON`, `USER`, `CLUB`, `TOPIC`, or a
      * `COMMENT`, which the app shows in a sheet.
      */
     data class Screen(val type: Type, val id: Long) : LinkTarget()
