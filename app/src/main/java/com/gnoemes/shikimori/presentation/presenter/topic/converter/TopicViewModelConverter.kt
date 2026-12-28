@@ -56,8 +56,8 @@ interface TopicViewModelConverter {
     fun convertCompactCards(topics: List<Topic>): List<TopicCardViewModel>
 
     /**
-     * Compact cards for the topics on a club's page: the title in up to two lines. The topic of one of the club's pages says so,
-     * for a page and a topic can have one name.
+     * The topics of one club, on its page and in full: the title in up to two lines, and nothing of the club itself. The topic of one
+     * of the club's pages says so, for a page and a topic can have one name.
      */
     fun convertClubTopics(topics: List<Topic>): List<TopicCardViewModel>
 

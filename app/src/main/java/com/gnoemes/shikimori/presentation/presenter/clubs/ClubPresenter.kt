@@ -32,6 +32,7 @@ import com.gnoemes.shikimori.entity.common.presentation.ListDividerItem
 import com.gnoemes.shikimori.entity.common.presentation.SiteSectionRow
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.topic.domain.Topic
+import com.gnoemes.shikimori.entity.topic.domain.TopicListType
 import com.gnoemes.shikimori.entity.topic.domain.TopicNavigationData
 import com.gnoemes.shikimori.entity.topic.presentation.TopicCompactCardSkeleton
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
@@ -176,11 +177,11 @@ class ClubPresenter @Inject constructor(
     }
 
     private fun getContent(part: ClubPart): Single<ClubPartContent> = when (part) {
-        ClubPart.TOPICS -> topicInteractor.getClubTopics(id, TOPICS)
+        ClubPart.TOPICS -> topicInteractor.getFirstClubTopics(id, TOPICS)
                 .doOnSuccess { it.own?.let(::onOwnTopicLoaded) }
                 .observeOn(Schedulers.computation())
                 .map { converter.convertTopics(it.others) }
-        ClubPart.COLLECTIONS -> topicInteractor.getClubCollections(id)
+        ClubPart.COLLECTIONS -> topicInteractor.getFirstClubCollections(id)
                 .observeOn(Schedulers.computation())
                 .map(converter::convertCollections)
         ClubPart.RANOBE -> interactor.getFirstRanobe(id).map(converter::convertRanobe)
@@ -314,7 +315,7 @@ class ClubPresenter @Inject constructor(
     private fun contentRows(part: ClubPart, content: ClubPartContent): List<Any> {
         if (content.rows.isEmpty()) return emptyList()
         //the full list has the club's name too, so a part that is here before the club does not open it yet
-        val opens = part.takeIf { loaded != null && it !in TOPIC_PARTS }
+        val opens = part.takeIf { loaded != null }
         return listOf(BlockHeaderRow(part.nameRes, opens, count = content.total)) + content.rows
     }
 
@@ -340,7 +341,11 @@ class ClubPresenter @Inject constructor(
     /** The part in full. */
     fun onPartClicked(part: ClubPart) {
         val name = loaded?.club?.name ?: return
-        router.navigateTo(Screens.CLUB_LIST, ClubListNavigationData(id, name, part))
+        when (part) {
+            ClubPart.TOPICS -> router.navigateTo(Screens.TOPICS, TopicListType.ClubTopics(id, name))
+            ClubPart.COLLECTIONS -> router.navigateTo(Screens.TOPICS, TopicListType.ClubCollections(id, name))
+            else -> router.navigateTo(Screens.CLUB_LIST, ClubListNavigationData(id, name, part))
+        }
     }
 
     override fun onTopicClicked(id: Long) {
@@ -369,8 +374,6 @@ class ClubPresenter @Inject constructor(
 
         /** The parts that the club's own answer does not have, in the order of their requests. */
         val LOADED_APART = listOf(ClubPart.TOPICS, ClubPart.RANOBE, ClubPart.CLUBS, ClubPart.COLLECTIONS)
-
-        val TOPIC_PARTS = setOf(ClubPart.TOPICS, ClubPart.COLLECTIONS)
 
         val FIRST_SKELETONS = setOf(ClubPart.TOPICS, ClubPart.PICTURES, ClubPart.ANIME, ClubPart.MANGA, ClubPart.MEMBERS)
     }

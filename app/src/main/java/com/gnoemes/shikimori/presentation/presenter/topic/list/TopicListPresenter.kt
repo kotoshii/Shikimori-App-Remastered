@@ -49,7 +49,7 @@ class TopicListPresenter @Inject constructor(
 
     lateinit var type: TopicListType
 
-    /** Null for a list that is no forum: a block of the homepage in full. */
+    /** Null for a list that is no forum: a block of the homepage, or a part of a club's page. */
     private val forum: ForumType?
         get() = (type as? TopicListType.Forum)?.type
 
@@ -88,7 +88,11 @@ class TopicListPresenter @Inject constructor(
 
     /** A block of the homepage has no page of its own on the site. */
     val hasSitePage: Boolean
-        get() = forum != null
+        get() = type.siteUrl != null
+
+    /** Whose topics they are, under the list's name; null for a list of no club. */
+    val clubName: String?
+        get() = (type as? TopicListType.OfClub)?.clubName
 
     /** A critique or an article comes with its whole text, about 200 KB each: fewer of them at a time. */
     private val pageSize: Int
@@ -143,7 +147,9 @@ class TopicListPresenter @Inject constructor(
                     .observeOn(Schedulers.computation())
                     .map { page ->
                         val cards = page.map { topics ->
-                            val cards = converter.convertCards(topics, withForum = forum == ForumType.ALL || type is TopicListType.Hot, tierlistCards)
+                            //the club is named over the list, not again on each card
+                            val cards = if (type is TopicListType.ClubTopics) converter.convertClubTopics(topics)
+                            else converter.convertCards(topics, withForum = forum == ForumType.ALL || type is TopicListType.Hot, tierlistCards)
                             if (type is TopicListType.Content) cards.openingContests(topics) else cards
                         }
                         LoadedPage(
@@ -175,6 +181,8 @@ class TopicListPresenter @Inject constructor(
             if (type.type == ForumType.TIERLISTS) getTierlists(page) else interactor.getList(type.type, page, pageSize)
         is TopicListType.Hot -> wholeList(page) { interactor.getHotTopics() }
         is TopicListType.Content -> wholeList(page) { contentInteractor.getAll() }
+        is TopicListType.ClubTopics -> interactor.getClubTopics(type.clubId, page, pageSize)
+        is TopicListType.ClubCollections -> interactor.getClubCollections(type.clubId, page)
     }
 
     /**
@@ -250,7 +258,7 @@ class TopicListPresenter @Inject constructor(
             if (page > 1) Single.just(Page(emptyList(), isLast = true))
             else load().map { Page(it, isLast = true) }
 
-    fun onOpenSite() = onOpenWeb(forum?.siteUrl)
+    fun onOpenSite() = onOpenWeb(type.siteUrl)
 
     //a list open to all sections picks none
     fun onNewTopicClicked() = router.navigateTo(Screens.NEW_TOPIC, forum.takeIf { it in NEW_TOPIC_SECTIONS })

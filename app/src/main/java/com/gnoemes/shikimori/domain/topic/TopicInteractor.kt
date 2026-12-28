@@ -38,10 +38,16 @@ interface TopicInteractor {
      * The latest [count] topics of a club and of its pages, but for the club's own one, which comes apart. Without those the user
      * ignores: the next ones stand in for them.
      */
-    fun getClubTopics(clubId: Long, count: Int): Single<ClubTopics>
+    fun getFirstClubTopics(clubId: Long, count: Int): Single<ClubTopics>
 
     /** The topics of the collections that a club links to, 4 at most, without those the user ignores. */
-    fun getClubCollections(clubId: Long): Single<List<Topic>>
+    fun getFirstClubCollections(clubId: Long): Single<List<Topic>>
+
+    /** All of them, a page at a time, without the club's own one. */
+    fun getClubTopics(clubId: Long, page: Int, limit: Int): Single<Page<Topic>>
+
+    /** All of them, a page at a time: the api's page is 4. */
+    fun getClubCollections(clubId: Long, page: Int): Single<Page<Topic>>
 
     /** The lists are without the topics that the user ignores. */
     fun isIgnored(id: Long): Single<Boolean>

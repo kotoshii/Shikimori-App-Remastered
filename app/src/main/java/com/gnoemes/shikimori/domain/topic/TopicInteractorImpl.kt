@@ -49,12 +49,20 @@ class TopicInteractorImpl @Inject constructor(
             repository.getContestTopic(contestId, withIgnored = true)
                     .applyErrorHandlerAndSchedulers()
 
-    override fun getClubTopics(clubId: Long, count: Int): Single<ClubTopics> =
-            repository.getClubTopics(clubId, count)
+    override fun getFirstClubTopics(clubId: Long, count: Int): Single<ClubTopics> =
+            repository.getFirstClubTopics(clubId, count)
                     .applyErrorHandlerAndSchedulers()
 
-    override fun getClubCollections(clubId: Long): Single<List<Topic>> =
-            repository.getClubCollections(clubId)
+    override fun getFirstClubCollections(clubId: Long): Single<List<Topic>> =
+            repository.getFirstClubCollections(clubId)
+                    .applyErrorHandlerAndSchedulers()
+
+    override fun getClubTopics(clubId: Long, page: Int, limit: Int): Single<Page<Topic>> =
+            repository.getClubTopics(clubId, page, limit)
+                    .applyErrorHandlerAndSchedulers()
+
+    override fun getClubCollections(clubId: Long, page: Int): Single<Page<Topic>> =
+            repository.getClubCollections(clubId, page)
                     .applyErrorHandlerAndSchedulers()
 
     override fun isIgnored(id: Long): Single<Boolean> =

@@ -30,7 +30,7 @@ interface TopicApi {
 
     /** The topics of a club's collections: 4 a page, whatever the limit, each with its whole text. */
     @GET("/api/clubs/{id}/collections")
-    fun getClubCollections(@Path("id") clubId: Long): Single<List<TopicResponse>>
+    fun getClubCollections(@Path("id") clubId: Long, @Query("page") page: Int): Single<List<TopicResponse>>
 
     @GET("/api/topics/{id}")
     fun getDetails(@Path("id") id: Long): Single<TopicResponse>
