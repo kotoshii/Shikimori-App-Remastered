@@ -477,6 +477,7 @@
     <string name="topic_tag_article">статья</string>
     <string name="topic_tag_contest">турнир</string>
     <string name="topic_tag_offtopic">оффтоп</string>
+    <string name="topic_tag_broadcast">рассылка</string>
     <string name="topic_tag_summary">отзыв</string>
     <string name="topic_tag_positive">положительный</string>
     <string name="topic_tag_neutral">нейтральный</string>
