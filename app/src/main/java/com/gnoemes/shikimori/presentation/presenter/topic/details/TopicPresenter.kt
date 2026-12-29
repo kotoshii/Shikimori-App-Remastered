@@ -233,8 +233,14 @@ class TopicPresenter @Inject constructor(
     //the user signed in or out on a screen in another tab, or has changed the topic in the form that was over this page
     override fun onViewReattached() {
         if (loadedFor != userInteractor.getSignedInUserId()) initData()
-        else if (loadedChanges != writtenTopics.changes(id)) onRefresh()
+        else if (loadedChanges != writtenTopics.changes(id)) onChanged()
         else if (hasLeftForCard) reloadCard()
+    }
+
+    private fun onChanged() {
+        //the opinion that a review had in the list it was opened from
+        data = data.copy(review = null)
+        onRefresh()
     }
 
     override fun onDestroy() {

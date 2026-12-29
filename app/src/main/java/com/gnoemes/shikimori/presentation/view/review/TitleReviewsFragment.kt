@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.view.review
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentPagerAdapter
 import com.arellomobile.mvp.presenter.InjectPresenter
@@ -20,6 +21,7 @@ import com.gnoemes.shikimori.utils.listNameRes
 import com.gnoemes.shikimori.utils.showMenuIcons
 import com.gnoemes.shikimori.utils.withArgs
 import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.tabs.TabLayout
 import ru.terrakok.cicerone.Navigator
 import ru.terrakok.cicerone.Router
 
@@ -75,8 +77,17 @@ class TitleReviewsFragment : BaseFragment<TitleReviewsPresenter, TitleReviewsVie
         }
     }
 
-    override fun showAll() {
-        binding.tabsPager.currentItem = TABS.indexOf(null)
+    override fun showAll() = openTab(null)
+
+    override fun showMoved(opinion: ReviewOpinion) {
+        if (!isOpen(null)) openTab(opinion)
+    }
+
+    private fun openTab(opinion: ReviewOpinion?) {
+        val position = TABS.indexOf(opinion)
+        binding.tabsPager.currentItem = position
+        //the bar of a new view has no widths yet to scroll by, and goes back to its old place: the tab can be out of sight there
+        screenView<TabLayout>(R.id.tabsView)?.let { tabs -> tabs.doOnLayout { tabs.setScrollPosition(position, 0f, true) } }
     }
 
     /** Whether the tab of [opinion] is the one on screen. The pager tells its tabs too, but only once it is laid out. */
