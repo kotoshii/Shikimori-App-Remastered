@@ -4,13 +4,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.StringRes
 import com.afollestad.materialdialogs.MaterialDialog
+import com.afollestad.materialdialogs.WhichButton
 import com.afollestad.materialdialogs.callbacks.onCancel
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
 import com.gnoemes.shikimori.entity.comment.presentation.input.InputTarget
 import com.gnoemes.shikimori.presentation.presenter.comment.input.InputFormPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragment
+import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.inputMethodManager
 import com.gnoemes.shikimori.utils.materialDialog
 
@@ -73,6 +76,14 @@ abstract class InputFormFragment<P : InputFormPresenter<V, *>, V : InputFormView
             build()
             onCancel { onStay() }
         }
+    }
+
+    /** The question of a new thing, whose draft can stay on the phone; [text]: what the user can go on with. */
+    protected fun MaterialDialog.askToKeep(@StringRes text: Int, onAnswered: (isKept: Boolean) -> Unit) {
+        title(R.string.topic_new_keep_title)
+        message(text)
+        destructiveButton(R.string.common_delete, WhichButton.NEGATIVE) { onAnswered(false) }
+        positiveButton(R.string.topic_new_keep) { onAnswered(true) }
     }
 
     ///////////////////////////////////////////////////////////////////////////

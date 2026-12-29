@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.view.review.form
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import com.afollestad.materialdialogs.MaterialDialog
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -64,7 +65,7 @@ class EditReviewFragment : ReviewFormFragment<EditReviewPresenter, EditReviewVie
         waiting?.show(text)
     }
 
-    override fun askToLeave(isAsked: Boolean) = showLeaveQuestion(isAsked, { getPresenter().onLeaveCancelled() }) {
+    override fun MaterialDialog.askOnLeave() {
         title(R.string.topic_edit_leave_title)
         message(R.string.review_edit_leave_message)
         cancelButton { getPresenter().onLeaveCancelled() }

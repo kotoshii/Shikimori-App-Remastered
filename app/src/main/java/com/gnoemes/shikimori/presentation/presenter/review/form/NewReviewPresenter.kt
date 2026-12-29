@@ -12,8 +12,8 @@ import io.reactivex.Single
 import javax.inject.Inject
 
 /**
- * «Новый отзыв». Nothing is asked on the way out: the text stays on the phone, and the button that opened the form then says «Продолжить
- * отзыв». The title's lists see a new review as they come back (`WrittenTopics`).
+ * «Новый отзыв». The form opens with the draft that the phone has for the title, and whoever has changed something in it is asked on the way
+ * out whether to keep it, as in a new topic. The title's lists see a new review as they come back (`WrittenTopics`).
  */
 @InjectViewState
 class NewReviewPresenter @Inject constructor(
@@ -24,6 +24,9 @@ class NewReviewPresenter @Inject constructor(
 ) : ReviewFormPresenter<ReviewFormView>(drafts, texts, rules) {
 
     lateinit var title: ReviewedTitle
+
+    //the draft that the form opened with
+    private var opened: ReviewDraft? = null
 
     override val isFilled: Boolean
         get() = opinion != FIRST_OPINION
@@ -36,12 +39,17 @@ class NewReviewPresenter @Inject constructor(
 
     override fun initData() {
         val draft = drafts.getReview(title)
-        fill(draft?.opinion ?: FIRST_OPINION, draft?.text.orEmpty())
+        open(draft)
         if (draft != null) viewState.showText(draft.text)
     }
 
+    private fun open(draft: ReviewDraft?) {
+        fill(draft?.opinion ?: FIRST_OPINION, draft?.text.orEmpty())
+        opened = draft()
+    }
+
     //the form empties, as the input does with its text (CommentInputPresenter)
-    override fun onSignedOut() = fill(FIRST_OPINION, "")
+    override fun onSignedOut() = open(null)
 
     override fun keep() = drafts.putReview(title, draft())
 
@@ -49,7 +57,7 @@ class NewReviewPresenter @Inject constructor(
     private fun draft(): ReviewDraft? = if (text.isBlank()) null else ReviewDraft(opinion, text)
 
     override fun onCleared() {
-        fill(FIRST_OPINION, "")
+        open(null)
         keep()
     }
 
@@ -57,7 +65,16 @@ class NewReviewPresenter @Inject constructor(
 
     override fun onSent(sent: Long) = close(null)
 
-    override fun onLeave() = close(draft())
+    override fun onLeave() {
+        val draft = draft()
+        if (draft == null || draft == opened) close(draft) else viewState.askToLeave(true)
+    }
+
+    /** «Сохранить», or, not [isKept], «Удалить». */
+    fun onLeaveConfirmed(isKept: Boolean) {
+        viewState.askToLeave(false)
+        close(if (isKept) draft() else null)
+    }
 
     private fun close(draft: ReviewDraft?) {
         end()

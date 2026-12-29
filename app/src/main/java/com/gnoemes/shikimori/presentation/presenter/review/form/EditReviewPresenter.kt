@@ -113,9 +113,6 @@ class EditReviewPresenter @Inject constructor(
         if (edit.isChanged(form())) viewState.askToLeave(true) else close()
     }
 
-    /** The question on the way out is closed, and the user stays. */
-    fun onLeaveCancelled() = viewState.askToLeave(false)
-
     /** «Не сохранять». */
     fun onLeaveConfirmed() {
         viewState.askToLeave(false)

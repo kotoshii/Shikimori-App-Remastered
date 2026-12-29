@@ -4,6 +4,7 @@ import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import com.afollestad.materialdialogs.MaterialDialog
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ItemChoiceTileBinding
 import com.gnoemes.shikimori.databinding.LayoutReviewFieldsBinding
@@ -68,6 +69,11 @@ abstract class ReviewFormFragment<P : ReviewFormPresenter<V>, V : ReviewFormView
     ///////////////////////////////////////////////////////////////////////////
     // MVP
     ///////////////////////////////////////////////////////////////////////////
+
+    /** What the question on the way out says, with its buttons. */
+    protected abstract fun MaterialDialog.askOnLeave()
+
+    override fun askToLeave(isAsked: Boolean) = showLeaveQuestion(isAsked, { getPresenter().onLeaveCancelled() }) { askOnLeave() }
 
     override fun showOpinion(opinion: ReviewOpinion?, isLocked: Boolean) = tiles.forEach { (tileOpinion, tile) ->
         val isPicked = tileOpinion == opinion

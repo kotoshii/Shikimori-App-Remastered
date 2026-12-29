@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.presentation.view.review.form
 
+import com.afollestad.materialdialogs.MaterialDialog
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -35,4 +36,6 @@ class NewReviewFragment : ReviewFormFragment<NewReviewPresenter, ReviewFormView>
 
     override val formSubtitle: String
         get() = navigationData.name
+
+    override fun MaterialDialog.askOnLeave() = askToKeep(R.string.review_new_keep_message) { getPresenter().onLeaveConfirmed(it) }
 }

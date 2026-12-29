@@ -62,6 +62,9 @@ abstract class ReviewFormPresenter<View : ReviewFormView>(
         viewState.openRules(areRulesOpen)
     }
 
+    /** The question on the way out is closed, and the user stays. */
+    fun onLeaveCancelled() = viewState.askToLeave(false)
+
     private companion object {
         const val TAG = "ReviewForm"
 

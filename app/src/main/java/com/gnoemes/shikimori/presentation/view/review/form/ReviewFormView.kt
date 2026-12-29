@@ -18,4 +18,8 @@ interface ReviewFormView : InputFormView {
 
     @StateStrategyType(AddToEndSingleStrategy::class)
     fun openRules(isOpen: Boolean)
+
+    /** The question on the way out, shown again on a rebuilt view until it is answered; false closes it. */
+    @StateStrategyType(AddToEndSingleStrategy::class)
+    fun askToLeave(isAsked: Boolean)
 }

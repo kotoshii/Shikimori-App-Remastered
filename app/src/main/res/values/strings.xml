@@ -535,6 +535,7 @@
     <string name="review_create_refused">Нельзя оставить отзыв: аккаунт зарегистрирован меньше суток назад или забанен</string>
     <string name="review_create_failed">Не удалось оставить отзыв</string>
     <string name="review_create_still_sending">Отзыв ещё отправляется</string>
+    <string name="review_new_keep_message">Отзыв можно будет дописать позже.</string>
     <!--a change of one; its other words are a topic's (topic_edit)-->
     <string name="review_edit_refused">Нельзя изменить отзыв: аккаунт забанен</string>
     <string name="review_edit_failed">Не удалось изменить отзыв</string>
@@ -661,6 +662,7 @@
     <string name="topic_new_linked_hint">Аниме, манга, персонаж или человек</string>
     <string name="topic_new_linked_remove">Убрать связанное</string>
     <string name="topic_new_text_hint">Текст топика</string>
+    <!--a new review's too, but for the message (review_new_keep_message)-->
     <string name="topic_new_keep_title">Сохранить черновик?</string>
     <string name="topic_new_keep_message">Топик можно будет дописать позже.</string>
     <string name="topic_new_keep">Сохранить</string>
