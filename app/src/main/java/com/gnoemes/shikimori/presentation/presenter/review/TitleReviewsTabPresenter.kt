@@ -17,6 +17,8 @@ import com.gnoemes.shikimori.entity.common.domain.isDeleted
 import com.gnoemes.shikimori.entity.common.presentation.ClosedPageReason
 import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.review.domain.EditReviewNavigationData
+import com.gnoemes.shikimori.entity.review.domain.OwnReview
 import com.gnoemes.shikimori.entity.review.domain.ReviewDeletes
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.review.domain.TitleReviewsNavigationData
@@ -263,6 +265,12 @@ class TitleReviewsTabPresenter @Inject constructor(
             review.topicId,
             forumName = topicResourceProvider.getListName(TopicListType.Forum(ForumType.REVIEWS)),
             review = review.review
+    ))
+
+    fun onEditClicked(review: ReviewCardViewModel) = router.navigateTo(Screens.EDIT_REVIEW, EditReviewNavigationData(
+            OwnReview(review.review.id, review.topicId, data.title),
+            data.name,
+            review.review.opinion
     ))
 
     fun onDeleteClicked(review: ReviewCardViewModel) = viewState.showDeleteDialog(DeleteQuestion(DeleteTarget.REVIEW, review.review.id))

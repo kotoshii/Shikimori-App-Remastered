@@ -135,17 +135,35 @@ comments-->
 
         </LinearLayout>
 
-        <!--12 dp under the author and 8 over the text, as it is drawn: the chip is 32 dp high in its 48, and the author's line has 8 dp
+        <!--12 dp under the author and 8 over the text, as it is drawn: a chip is 32 dp high in its 48, and the author's line has 8 dp
         under it-->
-        <com.google.android.material.chip.Chip
-            android:id="@+id/deleteView"
-            style="@style/DeleteChipStyle"
-            android:layout_width="wrap_content"
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/ownView"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_marginTop="-4dp"
+            android:layout_marginEnd="12dp"
             android:visibility="gone"
-            tools:visibility="visible" />
+            app:chipSpacingHorizontal="8dp"
+            app:chipSpacingVertical="0dp"
+            tools:visibility="visible">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/editView"
+                style="@style/ActionIconChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/topic_change"
+                app:chipIcon="@drawable/ic_edit_small" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/deleteView"
+                style="@style/DeleteChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+        </com.google.android.material.chip.ChipGroup>
 
         <TextView
             android:id="@+id/reviewTextView"

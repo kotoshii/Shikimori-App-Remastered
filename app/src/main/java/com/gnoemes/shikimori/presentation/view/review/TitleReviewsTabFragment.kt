@@ -56,7 +56,14 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
     }
 
     private val reviewsAdapter by lazy {
-        ReviewsAdapter(imageLoader, getPresenter()::onNewReviewClicked, getPresenter()::onReviewClicked, getPresenter()::onDeleteClicked, getPresenter()::onContentClicked)
+        ReviewsAdapter(
+                imageLoader,
+                getPresenter()::onNewReviewClicked,
+                getPresenter()::onReviewClicked,
+                getPresenter()::onEditClicked,
+                getPresenter()::onDeleteClicked,
+                getPresenter()::onContentClicked
+        )
     }
 
     override val adapter: BasePaginationAdapter

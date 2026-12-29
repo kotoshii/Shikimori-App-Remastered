@@ -14,6 +14,7 @@ class ReviewsAdapter(
         imageLoader: ImageLoader,
         newReviewCallback: () -> Unit,
         reviewCallback: (ReviewCardViewModel) -> Unit,
+        editCallback: (ReviewCardViewModel) -> Unit,
         deleteCallback: (ReviewCardViewModel) -> Unit,
         navigationCallback: (Type, Long) -> Unit
 ) : BasePaginationAdapter() {
@@ -23,7 +24,7 @@ class ReviewsAdapter(
     init {
         delegatesManager.apply {
             addDelegate(NewReviewAdapterDelegate(newReviewCallback))
-            addDelegate(ReviewCardAdapterDelegate(imageLoader, reviewCallback, deleteCallback, navigationCallback))
+            addDelegate(ReviewCardAdapterDelegate(imageLoader, reviewCallback, editCallback, deleteCallback, navigationCallback))
             addDelegate(ReviewSkeletonAdapterDelegate())
             addDelegate(LayoutRowAdapterDelegate(PageSkeletonItem, R.layout.item_review_page_skeleton))
         }
