@@ -52,7 +52,7 @@ abstract class InputFormPresenter<View : InputFormView, Sent> : BaseNetworkPrese
     protected open fun show() = viewState.showForm(formState())
 
     /** The form has [text] from now on, and nothing was sent yet. It goes to the input apart ([InputFormView.showText]). */
-    protected fun startWith(text: String) {
+    protected open fun startWith(text: String) {
         this.text = text
         error = null
     }
