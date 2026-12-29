@@ -25,14 +25,17 @@ def oauthKey = { String name ->
 def shikimoriClientId = oauthKey('ShikimoriClientId')
 def shikimoriClientSecret = oauthKey('ShikimoriClientSecret')
 
-//The version. The name is the three numbers below; the code (versionCode) is a counter in version.properties: every
-//build takes the stored number plus one, and a release build stores that number, so each release is one higher than
-//the last one. What the advanced-build-version plugin did up to 1.7.3; its 3.0.0, the one for AGP 8, stored the number
-//before reading it, so a release got the stored number plus two (P7-T16)
-def versionMajor = 0
-def versionMinor = 10
-def versionPatch = 7
-def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
+//The version. The name is the three numbers below, and in a pre-release its test build's number, as in its tag
+//(v1.0.0-dev2); the code (versionCode) is a counter in version.properties: every build takes the stored number plus
+//one, and a release build stores that number, so each release is one higher than the last one. What the
+//advanced-build-version plugin did up to 1.7.3; its 3.0.0, the one for AGP 8, stored the number before reading it, so a
+//release got the stored number plus two (P7-T16)
+def versionMajor = 1
+def versionMinor = 0
+def versionPatch = 0
+//"-dev" and a number, which compareVersions (Versions.kt) reads; empty for the release itself
+def versionTestBuild = "-dev2"
+def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}${versionTestBuild}"
 
 def versionFile = file('version.properties')
 def versionProps = new Properties()
