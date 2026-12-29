@@ -29,6 +29,24 @@ class VersionsTest {
     }
 
     @Test
+    fun `a test build is older than its release`() {
+        assertTrue(compareVersions("v1.0.0", "1.0.0-dev2") > 0)
+        assertTrue(compareVersions("v1.0.1", "1.0.0-dev2") > 0)
+        assertTrue(compareVersions("v1.0.0-dev2", "1.0.0") < 0)
+    }
+
+    @Test
+    fun `a test build is newer than the release before it`() {
+        assertTrue(compareVersions("v0.10.7", "1.0.0-dev2") < 0)
+    }
+
+    @Test
+    fun `test builds compare by their number`() {
+        assertTrue(compareVersions("v1.0.0-dev10", "1.0.0-dev2") > 0)
+        assertEquals(0, compareVersions("v1.0.0-dev2", "1.0.0-dev2-SNAPSHOT"))
+    }
+
+    @Test
     fun `a missing version is older than any`() {
         assertTrue(compareVersions(null, "0.1") < 0)
     }
