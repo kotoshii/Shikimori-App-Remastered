@@ -26,6 +26,7 @@ import com.gnoemes.shikimori.di.similar.SimilarModule;
 import com.gnoemes.shikimori.di.topic.details.TopicModule;
 import com.gnoemes.shikimori.di.contest.ContestInteractorModule;
 import com.gnoemes.shikimori.di.contest.ContestModule;
+import com.gnoemes.shikimori.di.review.ReviewInteractorModule;
 import com.gnoemes.shikimori.di.review.TitleReviewsModule;
 import com.gnoemes.shikimori.di.tierlist.TierlistModule;
 import com.gnoemes.shikimori.di.tierlist.TierlistsModule;
@@ -65,6 +66,7 @@ import com.gnoemes.shikimori.presentation.view.contest.details.ContestFragment;
 import com.gnoemes.shikimori.presentation.view.contest.list.ContestsFragment;
 import com.gnoemes.shikimori.presentation.view.review.TitleReviewsFragment;
 import com.gnoemes.shikimori.presentation.view.review.TitleReviewsTabFragment;
+import com.gnoemes.shikimori.presentation.view.review.form.NewReviewFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.TierlistFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.fillers.TierlistFillersFragment;
 import com.gnoemes.shikimori.presentation.view.tierlist.list.TierlistsFragment;
@@ -188,6 +190,10 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = TitleReviewsModule.class)
     TitleReviewsTabFragment titleReviewsTabFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = ReviewInteractorModule.class)
+    NewReviewFragment newReviewFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = EpisodeModule.class)

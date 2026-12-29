@@ -48,6 +48,7 @@ object Screens {
     const val SIMILAR = "SIMILAR"
     const val CHRONOLOGY = "CHRONOLOGY"
     const val TITLE_REVIEWS = "TITLE_REVIEWS"
+    const val NEW_REVIEW = "NEW_REVIEW"
 
     ////////////////////////////////////////////////////////////////////////
     // Players

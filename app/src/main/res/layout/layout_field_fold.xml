@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The design system's Field `fold` (SPEC §5.6): a warning, and under it a block of text that opens in its place -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+
+    <TextView
+        android:id="@+id/foldWarning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="?attr/colorError"
+        android:textSize="14sp"
+        app:lineHeight="20sp"
+        tools:text="Пожалуйста, внимательно прочитай правила раздела!" />
+
+    <LinearLayout
+        android:id="@+id/foldBlock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_field_fold"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/foldHeader"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="8dp">
+
+            <TextView
+                android:id="@+id/foldName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="14sp"
+                tools:text="Правила" />
+
+            <ImageView
+                android:id="@+id/foldIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_chevron_down"
+                app:tint="?attr/colorOnPrimarySecondary"
+                app:tintMode="src_in" />
+
+        </LinearLayout>
+
+        <com.gnoemes.shikimori.presentation.view.common.widget.shikimori.ShikimoriContentView
+            android:id="@+id/foldText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="16dp"
+            android:visibility="gone"
+            app:content_margin_left="16dp"
+            app:content_margin_right="16dp"
+            app:expandable="false" />
+
+    </LinearLayout>
+
+</LinearLayout>

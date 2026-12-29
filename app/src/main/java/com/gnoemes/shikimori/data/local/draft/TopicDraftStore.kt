@@ -1,6 +1,8 @@
 package com.gnoemes.shikimori.data.local.draft
 
 import android.content.Context
+import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
+import com.gnoemes.shikimori.entity.review.presentation.ReviewDraft
 import com.gnoemes.shikimori.entity.topic.presentation.TopicDraft
 import com.gnoemes.shikimori.utils.putString
 import com.google.gson.Gson
@@ -9,9 +11,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The new topic that the user has not sent yet (P15-T6 Q3 a), on the phone until it is sent, deleted, or the user signs out
- * (`AuthHolder.forgetLogin`); the comments' drafts are in memory only ([CommentDraftStore]). And the changes of topics whose form is open,
- * for when Android closes the app under it.
+ * The new topic that the user has not sent yet (P15-T6 Q3 a), and the reviews, one of each title (P15-T11 Q3 a), on the phone until they
+ * are sent, deleted, or the user signs out (`AuthHolder.forgetLogin`); the comments' drafts are in memory only ([CommentDraftStore]). And
+ * the changes of topics whose form is open, for when Android closes the app under it.
  *
  * A settings file of its own: Android waits until such a file is written before it may close an app that has left the screen. Android's
  * backup does not keep it (backup_rules.xml).
@@ -29,15 +31,17 @@ class TopicDraftStore @Inject constructor(
     var clears = 0
         private set
 
-    fun get(): TopicDraft? = read(DRAFT)
+    fun get(): TopicDraft? = read(DRAFT, TopicDraft::class.java)
 
     /** What the user has made of the topic [id] in a form that Android closed with the app. */
-    fun getChange(id: Long): TopicDraft? = read(CHANGE + id)
+    fun getChange(id: Long): TopicDraft? = read(CHANGE + id, TopicDraft::class.java)
 
-    private fun read(key: String): TopicDraft? {
+    fun getReview(title: ReviewedTitle): ReviewDraft? = read(reviewKey(title), ReviewDraft::class.java)
+
+    private fun <T : Any> read(key: String, type: Class<T>): T? {
         val json = prefs.getString(key, null) ?: return null
         return try {
-            gson.fromJson(json, TopicDraft::class.java)
+            gson.fromJson(json, type)
         } catch (e: JsonParseException) {
             null
         }
@@ -49,7 +53,13 @@ class TopicDraftStore @Inject constructor(
     /** Null for none. */
     fun putChange(id: Long, draft: TopicDraft?) = write(CHANGE + id, draft)
 
-    private fun write(key: String, draft: TopicDraft?) = prefs.putString(key, draft?.let { gson.toJson(it) })
+    /** Null for none. */
+    fun putReview(title: ReviewedTitle, draft: ReviewDraft?) = write(reviewKey(title), draft)
+
+    //a manga and a ranobe never have the same id, but an anime and a manga can
+    private fun reviewKey(title: ReviewedTitle) = "$REVIEW${title.type.name}_${title.id}"
+
+    private fun write(key: String, draft: Any?) = prefs.putString(key, draft?.let { gson.toJson(it) })
 
     @Synchronized
     fun clear() {
@@ -60,5 +70,6 @@ class TopicDraftStore @Inject constructor(
     private companion object {
         const val DRAFT = "DRAFT"
         const val CHANGE = "CHANGE_"
+        const val REVIEW = "REVIEW_"
     }
 }

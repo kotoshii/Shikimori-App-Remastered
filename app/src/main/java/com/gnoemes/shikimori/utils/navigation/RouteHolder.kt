@@ -47,6 +47,7 @@ import com.gnoemes.shikimori.presentation.view.player.embedded.EmbeddedPlayerAct
 import com.gnoemes.shikimori.presentation.view.player.web.WebPlayerActivity
 import com.gnoemes.shikimori.presentation.view.rates.RateFragment
 import com.gnoemes.shikimori.presentation.view.review.TitleReviewsFragment
+import com.gnoemes.shikimori.presentation.view.review.form.NewReviewFragment
 import com.gnoemes.shikimori.presentation.view.screenshots.ScreenshotsActivity
 import com.gnoemes.shikimori.presentation.view.search.SearchFragment
 import com.gnoemes.shikimori.presentation.view.series.SeriesFragment
@@ -107,6 +108,7 @@ object RouteHolder {
             Screens.SIMILAR -> SimilarFragment.newInstance(data as CommonNavigationData)
             Screens.CHRONOLOGY -> ChronologyFragment.newInstance(data as ChronologyNavigationData)
             Screens.TITLE_REVIEWS -> TitleReviewsFragment.newInstance(data as TitleReviewsNavigationData)
+            Screens.NEW_REVIEW -> NewReviewFragment.newInstance(data as TitleReviewsNavigationData)
             else -> null
         }
     }
