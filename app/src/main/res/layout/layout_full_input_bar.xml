@@ -7,6 +7,7 @@
     android:layout_height="56dp"
     android:background="?attr/colorPrimary"
     android:elevation="4dp"
+    android:foreground="@drawable/bar_edge"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
