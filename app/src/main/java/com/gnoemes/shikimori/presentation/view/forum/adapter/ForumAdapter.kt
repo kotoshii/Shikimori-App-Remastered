@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.view.forum.adapter
 
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.topic.presentation.NewTopicRow
 import com.gnoemes.shikimori.presentation.view.common.adapter.BaseAdapter
 import com.gnoemes.shikimori.presentation.view.common.adapter.ListDividerAdapterDelegate
 import com.gnoemes.shikimori.presentation.view.topic.list.adapter.NewTopicAdapterDelegate
@@ -16,7 +17,7 @@ class ForumAdapter(callback: (ForumType) -> Unit, newTopicCallback: () -> Unit) 
         }
     }
 
-    override fun areItemsTheSame(oldItem: Any, newItem: Any): Boolean = oldItem == newItem
+    override fun areItemsTheSame(oldItem: Any, newItem: Any): Boolean = oldItem is NewTopicRow && newItem is NewTopicRow || oldItem == newItem
 
     override fun areContentsTheSame(oldItem: Any, newItem: Any): Boolean = oldItem == newItem
 }

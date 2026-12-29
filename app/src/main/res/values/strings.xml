@@ -651,6 +651,7 @@
 
     <!--the form of a new topic-->
     <string name="topic_create">Создать топик</string>
+    <string name="topic_continue">Продолжить создание топика</string>
     <string name="topic_new">Новый топик</string>
     <string name="topic_new_name">Название</string>
     <string name="topic_new_name_hint">Название топика</string>

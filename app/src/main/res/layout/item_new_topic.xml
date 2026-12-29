@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- «+ Создать топик» at the top of «Форум» and of a topic list, with the gaps of the site forms' row
+<!-- «+ Создать топик», or «Продолжить создание топика», at the top of «Форум» and of a topic list, with the gaps of the site forms' row
      (item_topic_site_form), whose place it takes. «Форум» has other gaps (NewTopicAdapterDelegate) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -16,8 +17,8 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        android:text="@string/topic_create"
-        app:chipIcon="@drawable/ic_plus" />
+        tools:chipIcon="@drawable/ic_plus"
+        tools:text="@string/topic_create" />
 
     <View
         android:layout_width="match_parent"

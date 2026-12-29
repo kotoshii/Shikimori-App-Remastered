@@ -33,6 +33,9 @@ class TopicDraftStore @Inject constructor(
 
     fun get(): TopicDraft? = read(DRAFT, TopicDraft::class.java)
 
+    /** [get] has one. */
+    fun has(): Boolean = prefs.contains(DRAFT)
+
     /** What the user has made of the topic [id] in a form that Android closed with the app. */
     fun getChange(id: Long): TopicDraft? = read(CHANGE + id, TopicDraft::class.java)
 

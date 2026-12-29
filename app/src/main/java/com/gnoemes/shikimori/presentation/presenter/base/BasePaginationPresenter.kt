@@ -16,6 +16,9 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
 
     private var paginator: PageOffsetPaginator<Items>? = null
 
+    //under the header; null while the list has none
+    private var shownRows: List<Any>? = null
+
     /** What the list shows while its first page loads: skeletons of its rows; none - the refresh circle. */
     protected open val firstLoadRows: List<SkeletonItem> = emptyList()
 
@@ -44,6 +47,16 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
     protected open fun destroyPaginator() {
         paginator?.release()
         paginator = null
+    }
+
+    /** The same rows under [headerRows] as they are now. */
+    protected fun showHeaderAnew() {
+        shownRows?.let(this::showUnderHeader)
+    }
+
+    private fun showUnderHeader(rows: List<Any>) {
+        shownRows = rows
+        viewState.showData(headerRows + rows)
     }
 
     /** Another list in this one's place: its first page with its skeletons, not a refresh over the old rows. */
@@ -77,7 +90,7 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
 
     override fun showData(show: Boolean, data: List<Items>) {
         if (show) {
-            viewState.showData(headerRows + rowsOf(data))
+            showUnderHeader(rowsOf(data))
             viewState.hideNetworkView()
         }
         viewState.showContent(show)
@@ -86,7 +99,10 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
     //an empty result empties the list as well as hiding it: hidden with its old rows, the list showed them again
     //when a pull on the empty result brought it back while page 1 loaded (P10-T3 Q22)
     override fun showEmptyView(show: Boolean) {
-        if (show) viewState.showData(emptyList())
+        if (show) {
+            shownRows = null
+            viewState.showData(emptyList())
+        }
         viewState.showContent(!show)
         if (show) viewState.showEmptyView()
         else viewState.hideEmptyView()
@@ -99,7 +115,7 @@ abstract class BasePaginationPresenter<Items : Any, View : BasePaginationView> :
 
     override fun showEmptyProgress(show: Boolean) {
         if (show && firstLoadRows.isNotEmpty()) {
-            viewState.showData(headerRows + firstLoadRows)
+            showUnderHeader(firstLoadRows)
             //hidden behind the error or the empty view until now
             viewState.showContent(true)
             //a pull on that view started the circle by itself: never both

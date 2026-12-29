@@ -3,6 +3,7 @@ package com.gnoemes.shikimori.presentation.presenter.topic.list
 import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.data.local.draft.TopicDraftStore
 import com.gnoemes.shikimori.data.local.topic.WrittenTopics
 import com.gnoemes.shikimori.domain.tierlist.TierlistInteractor
 import com.gnoemes.shikimori.domain.topic.ContentTopicsInteractor
@@ -43,6 +44,7 @@ class TopicListPresenter @Inject constructor(
         private val tierlistInteractor: TierlistInteractor,
         private val userInteractor: UserInteractor,
         private val writtenTopics: WrittenTopics,
+        private val drafts: TopicDraftStore,
         private val converter: TopicViewModelConverter,
         private val topicResourceProvider: TopicResourceProvider
 ) : BasePaginationPresenter<TopicCardViewModel, TopicListView>() {
@@ -114,7 +116,7 @@ class TopicListPresenter @Inject constructor(
     /** The app's own form, or the site's for the other kinds. Both let only a signed-in user fill them in. */
     override val headerRows: List<Any>
         get() = if (isGuest) emptyList()
-        else listOfNotNull(forum?.siteForm?.let { TopicSiteFormRow(it.name) }, NewTopicRow.takeIf { isForNewTopics })
+        else listOfNotNull(forum?.siteForm?.let { TopicSiteFormRow(it.name) }, NewTopicRow(isStarted = drafts.has()).takeIf { isForNewTopics })
 
     override fun initData() {
         super.initData()
@@ -138,6 +140,8 @@ class TopicListPresenter @Inject constructor(
         val wasSigningIn = isSigningInOnSite
         isSigningInOnSite = false
         if (loadedForGuest != null && (loadedForGuest != isGuest || wasSigningIn || loadedWritten != written)) loadAnew()
+        //back from the form, the button can have another word
+        else showHeaderAnew()
     }
 
     //the cards' previews are read from the topics' HTML, which takes a while on a long post: off the main thread
