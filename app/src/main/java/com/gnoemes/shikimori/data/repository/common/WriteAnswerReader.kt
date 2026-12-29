@@ -59,8 +59,8 @@ class WriteAnswerReader @Inject constructor(
         return gson.fromJson(comment, CommentResponse::class.java)
     }
 
-    /** The id of a topic the server saved, new or changed. */
-    fun topicId(json: JsonElement): Long? =
+    /** The id of a topic or a review that the server saved, new or changed. */
+    fun savedId(json: JsonElement): Long? =
             json.takeIf { it.isJsonObject }?.asJsonObject?.get("id")
                     ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asLong?.takeIf { it > 0 }
 

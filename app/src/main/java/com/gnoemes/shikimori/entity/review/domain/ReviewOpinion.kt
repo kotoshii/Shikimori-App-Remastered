@@ -1,8 +1,10 @@
 package com.gnoemes.shikimori.entity.review.domain
 
-/** [key]: the site's own name for it, in its addresses and its HTML. */
+import com.google.gson.annotations.SerializedName
+
+/** [key]: the site's own name for it, in its addresses, its HTML and the api. */
 enum class ReviewOpinion(val key: String) {
-    POSITIVE("positive"),
-    NEUTRAL("neutral"),
-    NEGATIVE("negative")
+    @field:SerializedName("positive") POSITIVE("positive"),
+    @field:SerializedName("neutral") NEUTRAL("neutral"),
+    @field:SerializedName("negative") NEGATIVE("negative")
 }

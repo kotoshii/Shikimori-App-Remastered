@@ -85,7 +85,7 @@ class TopicRepositoryImpl @Inject constructor(
                 TopicCreateRequest(TopicCreateBody(title, body, forumId, userId, PLAIN_TOPIC, link?.id, link?.type))
             })
                     .flatMap(writeApi::create)
-                    .map { reader.read(it, reader::topicId) }
+                    .map { reader.read(it, reader::savedId) }
                     .doOnSuccess { if (it is WriteResult.Done) written.add(section) }
                     .onErrorReturn(reader::failed)
 
@@ -95,7 +95,7 @@ class TopicRepositoryImpl @Inject constructor(
 
     override fun update(id: Long, title: String, body: String, link: TopicLinkEdit): Single<WriteResult<Long>> =
             writeApi.update(id, updateRequest(title, body, link))
-                    .map { reader.read(it, reader::topicId) }
+                    .map { reader.read(it, reader::savedId) }
                     .doOnSuccess { if (it is WriteResult.Done) written.addChange(id) }
                     .onErrorReturn(reader::failed)
 

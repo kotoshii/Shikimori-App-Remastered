@@ -1,10 +1,13 @@
 package com.gnoemes.shikimori.domain.review
 
 import com.gnoemes.shikimori.data.repository.review.ReviewRepository
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.review.domain.ReviewCard
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
+import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
 import com.gnoemes.shikimori.entity.review.domain.TitleReviews
 import com.gnoemes.shikimori.utils.applyErrorHandlerAndSchedulers
+import com.gnoemes.shikimori.utils.applySingleSchedulers
 import io.reactivex.Maybe
 import io.reactivex.Single
 import org.joda.time.DateTime
@@ -21,4 +24,13 @@ class ReviewInteractorImpl @Inject constructor(
     override fun getTitleReviews(titleUrl: String, opinion: ReviewOpinion?, page: Int, isCensored: Boolean): Single<TitleReviews> =
             repository.getTitleReviews(titleUrl, opinion, page, isCensored)
                     .applyErrorHandlerAndSchedulers()
+
+    //the writes fold their errors into the result, so only the threads are set here
+    override fun create(title: ReviewedTitle, opinion: ReviewOpinion, body: String): Single<WriteResult<Long>> =
+            repository.create(title, opinion, body)
+                    .applySingleSchedulers()
+
+    override fun update(id: Long, opinion: ReviewOpinion?, body: String): Single<WriteResult<Long>> =
+            repository.update(id, opinion, body)
+                    .applySingleSchedulers()
 }

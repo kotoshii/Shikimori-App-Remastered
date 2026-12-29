@@ -1,14 +1,22 @@
 package com.gnoemes.shikimori.data.repository.review
 
+import com.gnoemes.shikimori.data.local.topic.WrittenTopics
 import com.gnoemes.shikimori.data.network.SiteApi
+import com.gnoemes.shikimori.data.network.TopicWriteApi
 import com.gnoemes.shikimori.data.repository.common.SiteLogin
+import com.gnoemes.shikimori.data.repository.common.WriteAnswerReader
 import com.gnoemes.shikimori.data.repository.review.converter.ReviewCardsConverter
 import com.gnoemes.shikimori.data.repository.topic.IgnoredTopics
 import com.gnoemes.shikimori.entity.app.domain.exceptions.CensoredPageException
 import com.gnoemes.shikimori.entity.common.data.SitePageResponse
 import com.gnoemes.shikimori.entity.common.domain.Page
+import com.gnoemes.shikimori.entity.common.domain.Type
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.review.data.ReviewBody
+import com.gnoemes.shikimori.entity.review.data.ReviewWriteRequest
 import com.gnoemes.shikimori.entity.review.domain.ReviewCard
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
+import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
 import com.gnoemes.shikimori.entity.review.domain.TitleReview
 import com.gnoemes.shikimori.entity.review.domain.TitleReviews
 import com.gnoemes.shikimori.utils.network.isCensoredPage
@@ -24,7 +32,10 @@ class ReviewRepositoryImpl @Inject constructor(
         private val api: SiteApi,
         private val converter: ReviewCardsConverter,
         private val siteLogin: SiteLogin,
-        private val ignored: IgnoredTopics
+        private val ignored: IgnoredTopics,
+        private val writeApi: TopicWriteApi,
+        private val reader: WriteAnswerReader,
+        private val written: WrittenTopics
 ) : ReviewRepository {
 
     //as a guest, and with the user's login only where a guest is refused, as a tierlist
@@ -56,6 +67,20 @@ class ReviewRepositoryImpl @Inject constructor(
             readPage(api.getTitleReviews(pathOf(titleUrl), opinion?.let { "/${it.key}" }.orEmpty(), page, cookies), converter::convertTitleReviews),
             BiFunction { ids, reviews -> reviews.map { rows -> rows.filterNot { it.topicId in ids } } }
     )
+
+    override fun create(title: ReviewedTitle, opinion: ReviewOpinion, body: String): Single<WriteResult<Long>> {
+        val isAnime = title.type == Type.ANIME
+        val review = ReviewBody(title.id.takeIf { isAnime }, title.id.takeUnless { isAnime }, opinion, body)
+        return writeApi.createReview(ReviewWriteRequest(review))
+                .map { reader.read(it, reader::savedId) }
+                .doOnSuccess { if (it is WriteResult.Done) written.addReview(title) }
+                .onErrorReturn(reader::failed)
+    }
+
+    override fun update(id: Long, opinion: ReviewOpinion?, body: String): Single<WriteResult<Long>> =
+            writeApi.updateReview(id, ReviewWriteRequest(ReviewBody(opinion = opinion, body = body)))
+                    .map { reader.read(it, reader::savedId) }
+                    .onErrorReturn(reader::failed)
 
     //only the path: the user's login goes to no other host
     private fun pathOf(url: String): String =

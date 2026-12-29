@@ -1,7 +1,9 @@
 package com.gnoemes.shikimori.data.repository.review
 
+import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.review.domain.ReviewCard
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
+import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
 import com.gnoemes.shikimori.entity.review.domain.TitleReviews
 import io.reactivex.Maybe
 import io.reactivex.Single
@@ -21,4 +23,10 @@ interface ReviewRepository {
      * An 18+ title that the site does not show to this user is a `CensoredPageException`.
      */
     fun getTitleReviews(titleUrl: String, opinion: ReviewOpinion?, page: Int, isCensored: Boolean): Single<TitleReviews>
+
+    /** Gives the review's id. The server takes one review of a [title] from a user. */
+    fun create(title: ReviewedTitle, opinion: ReviewOpinion, body: String): Single<WriteResult<Long>>
+
+    /** [opinion]: null leaves the review its own. */
+    fun update(id: Long, opinion: ReviewOpinion?, body: String): Single<WriteResult<Long>>
 }
