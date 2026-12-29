@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Домен Shikimori» (SiteDomainDialog): the warning, what the change does, and the box -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/margin_biggest"
+    android:paddingRight="@dimen/margin_biggest">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/settings_site_domain_warning"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/restartNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="16dp"
+        android:textColor="?attr/colorOnPrimarySecondary"
+        android:textSize="14sp" />
+
+    <include
+        android:id="@+id/domainField"
+        layout="@layout/layout_field" />
+
+</LinearLayout>

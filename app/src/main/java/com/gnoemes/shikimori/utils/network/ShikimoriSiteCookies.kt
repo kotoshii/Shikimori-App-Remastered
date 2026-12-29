@@ -2,8 +2,6 @@ package com.gnoemes.shikimori.utils.network
 
 import android.util.Log
 import android.webkit.CookieManager
-import com.gnoemes.shikimori.BuildConfig
-import com.gnoemes.shikimori.utils.toUri
 import javax.inject.Inject
 
 /**
@@ -23,10 +21,6 @@ class ShikimoriSiteCookies @Inject constructor() {
     companion object {
         private const val TAG = "SiteCookies"
         private const val EXPIRED = "Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; Secure"
-
-        //the app signed in on these before shikimori.io, so an install that ran an older build may
-        //still hold their cookies
-        private val OLD_HOSTS = listOf("shikimori.one", "shikimori.me", "shikimori.org")
     }
 
     /**
@@ -34,18 +28,18 @@ class ShikimoriSiteCookies @Inject constructor() {
      * none. The login among them can be too old: the site then answers as to a guest.
      */
     fun header(): String? = try {
-        CookieManager.getInstance().getCookie(BuildConfig.ShikimoriBaseUrl)
+        CookieManager.getInstance().getCookie(SiteAddress.url)
     } catch (e: Exception) {
         //a phone whose WebView is turned off or is being updated
         Log.w(TAG, "no cookies: $e")
         null
     }
 
+    /** On every domain of the site: the app has signed in on others before the one in use. */
     fun forget() {
         val cookies = CookieManager.getInstance()
-        val hosts = listOfNotNull(BuildConfig.ShikimoriBaseUrl.toUri().host) + OLD_HOSTS
 
-        hosts.forEach { host ->
+        SiteAddress.all.forEach { host ->
             val url = "https://$host/"
             val names = cookies.getCookie(url)
                     ?.split(";")

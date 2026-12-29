@@ -21,9 +21,13 @@ import com.gnoemes.shikimori.entity.series.domain.Track
 import com.gnoemes.shikimori.utils.VideoMuxer
 import com.gnoemes.shikimori.utils.appFolder
 import com.gnoemes.shikimori.utils.notificationManager
+import io.reactivex.Completable
+import io.reactivex.schedulers.Schedulers
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -69,6 +73,11 @@ class DownloadService : Service() {
          */
         private const val MAX_NAME_BYTES = 240
 
+        private const val CANCEL_SECONDS = 10L
+
+        //while Android has it created, for cancelAll; on the main thread only
+        private var service: DownloadService? = null
+
         fun enqueue(context: Context, data: DownloadVideoData, folder: String) =
                 start(context, Intent(context, DownloadService::class.java)
                         .putExtra(EXTRA_DATA, data)
@@ -78,6 +87,17 @@ class DownloadService : Service() {
                 start(context, Intent(context, DownloadService::class.java)
                         .putExtra(EXTRA_FILE, data)
                         .putExtra(EXTRA_FOLDER, folder))
+
+        /**
+         * Drops the running download and those behind it, as «Отмена» in the notification does, before the app ends its process: a
+         * download cannot be resumed, and one that is cut off with the process leaves its half-made files. Completes when they are
+         * gone. Called on the main thread.
+         */
+        fun cancelAll(): Completable {
+            val stopped = service?.takeIf { it.pending.get() > 0 }?.cancel() ?: return Completable.complete()
+            return Completable.fromAction { stopped.awaitTermination(CANCEL_SECONDS, TimeUnit.SECONDS) }
+                    .subscribeOn(Schedulers.io())
+        }
 
         private fun start(context: Context, intent: Intent) {
             //a foreground service must be started as one from Android 8, or it is killed on start
@@ -103,6 +123,7 @@ class DownloadService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        service = this
         createChannel()
     }
 
@@ -130,14 +151,7 @@ class DownloadService : Service() {
                 notification(currentTitle ?: jobTitle.orEmpty(), 0, ongoing = true))
 
         if (isCancel) {
-            Log.d(TAG, "cancelled by the user")
-            cancelled = true
-            //interrupts the transfer; VideoFileDownloader deletes the partial file on the way out
-            executor.shutdownNow()
-            notificationManager().notify(FOREGROUND_ID + 1, finishedNotification(
-                    getString(R.string.download_notification_cancelled), ""))
-            stopForeground(true)
-            stopSelf()
+            cancel()
             return START_NOT_STICKY
         }
 
@@ -160,7 +174,21 @@ class DownloadService : Service() {
         return START_NOT_STICKY
     }
 
+    /** The executor ends once the running download has deleted its files. */
+    private fun cancel(): ExecutorService {
+        Log.d(TAG, "cancelled by the user")
+        cancelled = true
+        //interrupts the transfer; VideoFileDownloader deletes the partial file on the way out
+        executor.shutdownNow()
+        notificationManager().notify(FOREGROUND_ID + 1, finishedNotification(
+                getString(R.string.download_notification_cancelled), ""))
+        stopForeground(true)
+        stopSelf()
+        return executor
+    }
+
     override fun onDestroy() {
+        if (service === this) service = null
         cancelled = true
         executor.shutdownNow()
         super.onDestroy()

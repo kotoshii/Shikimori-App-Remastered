@@ -1,20 +1,31 @@
 package com.gnoemes.shikimori.data.network
 
 import com.gnoemes.shikimori.entity.common.data.SitePageResponse
+import com.gnoemes.shikimori.utils.network.UserAgentInterceptor
 import io.reactivex.Single
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Headers
 import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.QueryMap
+import retrofit2.http.Url
 
 /**
  * What the site's own pages load, for data that the api does not have. No api: shikimori can change it at any time, so
  * every call here has a check in tools/ that the Live check workflow runs each week.
  */
 interface SiteApi {
+
+    /**
+     * What a whole [address] answers, on any domain: an address of the api, asked with the app's name as the api is, for the check
+     * of a domain that is not in use yet (SiteCheck).
+     */
+    @Headers(UserAgentInterceptor.USER_AGENT_HEADER + ": " + UserAgentInterceptor.USER_AGENT_CLIENT)
+    @GET
+    fun getAnswer(@Url address: String): Single<Response<ResponseBody>>
 
     /**
      * Whom the site knows by the [cookies]: the user, or `null` for nobody. The api's own address, but asked without the app's

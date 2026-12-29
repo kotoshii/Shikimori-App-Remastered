@@ -11,7 +11,6 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
-import com.gnoemes.shikimori.BuildConfig
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.ActivityAuthBinding
 import com.gnoemes.shikimori.entity.app.domain.AppExtras
@@ -21,6 +20,7 @@ import com.gnoemes.shikimori.presentation.presenter.auth.AuthPresenter
 import com.gnoemes.shikimori.presentation.view.base.activity.BaseActivity
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.ifNotNull
+import com.gnoemes.shikimori.utils.network.SiteAddress
 import com.gnoemes.shikimori.utils.putString
 import com.gnoemes.shikimori.utils.visible
 import ru.terrakok.cicerone.Navigator
@@ -52,12 +52,15 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
     private val shikimoriClient by lazy { ShikimoriAuthClient() }
     private val anime365Client by lazy { Anime365AuthClient() }
 
+    //where the site shows the code once the app is allowed in
+    private val shikimoriCode by lazy {
+        Pattern.compile("https?://(?:www\\.)?" + Pattern.quote(SiteAddress.domain) + "/oauth/authorize/(?:.*)")
+    }
+
 
     companion object {
-        private const val SHIKIMORI_PATTERN =
-            "https?://(?:www\\.)?shikimori\\.io/oauth/authorize/(?:.*)"
-        private const val SHIKIMORI_SIGN_UP_URL = "https://shikimori.io/users/sign_up"
-        private const val SHIKIMORI_SIGN_IN_URL = "https://shikimori.io/users/sign_in"
+        private const val SIGN_UP_PATH = "users/sign_up"
+        private const val SIGN_IN_PATH = "users/sign_in"
 
         private const val ANIME_365_SIGN_IN = "https://smotret-anime.com/users/login"
 
@@ -110,11 +113,11 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
     ///////////////////////////////////////////////////////////////////////////
 
     override fun onSignIn() {
-        binding.webView.loadUrl(SHIKIMORI_SIGN_IN_URL)
+        binding.webView.loadUrl(SiteAddress.url + SIGN_IN_PATH)
     }
 
     override fun onSignUp() {
-        binding.webView.loadUrl(SHIKIMORI_SIGN_UP_URL)
+        binding.webView.loadUrl(SiteAddress.url + SIGN_UP_PATH)
     }
 
     override fun onAnime365() {
@@ -155,7 +158,7 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
             super.onPageStarted(view, url, favicon)
             binding.progressBar.visible()
             //where the site goes once the user has signed in
-            if (url == BuildConfig.ShikimoriBaseUrl) {
+            if (url == SiteAddress.url) {
                 if (presenter.authType == AuthType.SITE_SIGN_IN) onBackPressed()
                 else view?.loadUrl(Constants.AUTH_URL)
             }
@@ -169,7 +172,7 @@ class AuthActivity : BaseActivity<AuthPresenter, AuthView>(), AuthView {
         private fun interceptCode(url: String?) {
             //one pattern: an "old" one for the previous domain stayed, the same string, after both moved
             //to .io (BUGS #26.4)
-            val matcher = Pattern.compile(SHIKIMORI_PATTERN).matcher(url)
+            val matcher = shikimoriCode.matcher(url)
             if (matcher.find()) {
                 val authCode =
                     if (matcher.group().isNullOrEmpty()) ""

@@ -11,11 +11,13 @@ data class HomeCopy(
         @field:SerializedName("blocks") val blocks: Map<HomeBlock, LoadedBlock>
 )
 
-/** What the page depends on: the api leaves out the titles and the topics that the 18+ settings hide, the account's too. */
+/** What the page depends on: the api leaves out the titles and the topics that the 18+ settings hide, the account's too. And where the site is. */
 data class HomeViewer(
         /** Null for a guest. */
         @field:SerializedName("user_id") val userId: Long?,
-        @field:SerializedName("allows_r18") val allowsR18: Boolean
+        @field:SerializedName("allows_r18") val allowsR18: Boolean,
+        /** The site's domain: the links of the page are on it. */
+        @field:SerializedName("site") val site: String
 ) {
     val isGuest: Boolean
         get() = userId == null

@@ -1,16 +1,18 @@
 package com.gnoemes.shikimori.entity.app.domain
 
 import com.gnoemes.shikimori.BuildConfig
+import com.gnoemes.shikimori.utils.network.SiteAddress
 import java.net.URLEncoder
 
 object Constants {
     const val REDIRECT_URI = "urn:ietf:wg:oauth:2.0:oob"
 
-    //the sign-in page, from the same build values AuthApi exchanges the code with
-    val AUTH_URL = BuildConfig.ShikimoriBaseUrl + "oauth/authorize" +
-            "?client_id=" + BuildConfig.ShikimoriClientId +
-            "&redirect_uri=" + URLEncoder.encode(REDIRECT_URI, "UTF-8") +
-            "&response_type=code"
+    //the sign-in page, from the same address and build values AuthApi exchanges the code with
+    val AUTH_URL: String
+        get() = SiteAddress.url + "oauth/authorize" +
+                "?client_id=" + BuildConfig.ShikimoriClientId +
+                "&redirect_uri=" + URLEncoder.encode(REDIRECT_URI, "UTF-8") +
+                "&response_type=code"
 
     const val DEFAULT_TIMEOUT = 15
 

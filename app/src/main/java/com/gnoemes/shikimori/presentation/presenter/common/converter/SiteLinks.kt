@@ -4,6 +4,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.common.presentation.richtext.TopicEntry
 import com.gnoemes.shikimori.utils.appendHostIfNeed
+import com.gnoemes.shikimori.utils.network.SiteAddress
 import okhttp3.HttpUrl
 
 /** What the site's addresses open in the app: the links of user-written text, and an address the user pastes. */
@@ -50,15 +51,14 @@ object SiteLinks {
         return LinkTarget.Web(url)
     }
 
-    /** [url] in its parts when it is a page of the site, on any of its addresses; else null. */
-    fun sitePage(url: String): HttpUrl? = HttpUrl.parse(url)?.takeIf { SHIKIMORI_HOST.matches(it.host()) }
+    /** [url] in its parts when it is a page of the site, on any of its domains; else null. */
+    fun sitePage(url: String): HttpUrl? = HttpUrl.parse(url)?.takeIf { SiteAddress.isSite(it.host()) }
 
     private val PATH_TYPES = mapOf(
             "animes" to Type.ANIME, "mangas" to Type.MANGA, "ranobe" to Type.RANOBE,
             "characters" to Type.CHARACTER, "people" to Type.PERSON, "clubs" to Type.CLUB
     )
 
-    private val SHIKIMORI_HOST = Regex("(www\\.)?shikimori\\.(io|one|me|org)")
     //a title's, a person's or a club's own page only (a letter before the id is a DMCA prefix); of its sub-pages, a
     //critique, a review and a club's topic are topics (ENTRY_TOPIC_PATHS, CLUB_TOPIC_PATH), the rest open in the browser
     private val ENTITY_PATH = Regex("/(animes|mangas|ranobe|characters|people|clubs)/[a-z]?(\\d+)(-[^/]*)?/?")

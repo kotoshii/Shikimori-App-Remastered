@@ -8,6 +8,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.LinkTarget
 import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Style
 import com.gnoemes.shikimori.entity.common.presentation.richtext.TopicEntry
+import com.gnoemes.shikimori.utils.network.SiteAddress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -274,9 +275,9 @@ class HtmlContentParserTest {
     fun `other site pages and outside links open the browser`() {
         assertEquals(LinkTarget.Web("https://kujico.jp/detail/158"), fixture("comment_14156778").textWith("kujico.jp").style.link)
         //a club's page, a collection's edit page: no app screen
-        assertEquals(LinkTarget.Web("https://shikimori.io/clubs/811/pages/82"),
+        assertEquals(LinkTarget.Web("${SiteAddress.url}clubs/811/pages/82"),
                 parse("<a class=\"b-link\" href=\"/clubs/811/pages/82\">page</a>").textWith("page").style.link)
-        assertEquals(LinkTarget.Web("https://shikimori.io/collections/22227/edit"),
+        assertEquals(LinkTarget.Web("${SiteAddress.url}collections/22227/edit"),
                 parse("<a class=\"b-link\" href=\"/collections/22227/edit\">edit</a>").textWith("edit").style.link)
         //the site renders `[url=mailto:…]` as `http://mailto:…`
         assertEquals(LinkTarget.Web("mailto:a@b.c"),
@@ -285,20 +286,20 @@ class HtmlContentParserTest {
 
     @Test
     fun `a collection, an article, a critique and a review open their topic, a club's topic by its id`() {
-        val collection = "https://shikimori.io/collections/22227-interaktiv-v-ozhidanii-prodolzheniya-etogo-anime-ili-nadezhda-umiraet-posledney"
+        val collection = "${SiteAddress.url}collections/22227-interaktiv-v-ozhidanii-prodolzheniya-etogo-anime-ili-nadezhda-umiraet-posledney"
         assertEquals(LinkTarget.EntryTopic(TopicEntry.COLLECTION, 22227, collection),
                 fixture("topic_649710_body").textWith("надежда умирает последней").style.link)
         //root-relative, no slug, an old domain
-        assertEquals(LinkTarget.EntryTopic(TopicEntry.ARTICLE, 301, "https://shikimori.io/articles/301"),
+        assertEquals(LinkTarget.EntryTopic(TopicEntry.ARTICLE, 301, "${SiteAddress.url}articles/301"),
                 parse("<a class=\"b-link\" href=\"/articles/301\">art</a>").textWith("art").style.link)
         assertEquals(LinkTarget.EntryTopic(TopicEntry.COLLECTION, 22227, "https://shikimori.one/collections/22227-x/"),
                 parse("<a class=\"b-link\" href=\"https://shikimori.one/collections/22227-x/\">col</a>").textWith("col").style.link)
         //a title's sub-page, with a DMCA letter; a manga's, a ranobe's
         assertEquals(LinkTarget.EntryTopic(TopicEntry.CRITIQUE, 2382, "https://shikimori.io/animes/z16201-aku-no-hana/critiques/2382"),
                 parse("<a class=\"b-link\" href=\"https://shikimori.io/animes/z16201-aku-no-hana/critiques/2382\">cr</a>").textWith("cr").style.link)
-        assertEquals(LinkTarget.EntryTopic(TopicEntry.REVIEW, 5, "https://shikimori.io/mangas/1-x/reviews/5"),
+        assertEquals(LinkTarget.EntryTopic(TopicEntry.REVIEW, 5, "${SiteAddress.url}mangas/1-x/reviews/5"),
                 parse("<a class=\"b-link\" href=\"/mangas/1-x/reviews/5\">rv</a>").textWith("rv").style.link)
-        assertEquals(LinkTarget.EntryTopic(TopicEntry.CRITIQUE, 7, "https://shikimori.io/ranobe/9/critiques/7"),
+        assertEquals(LinkTarget.EntryTopic(TopicEntry.CRITIQUE, 7, "${SiteAddress.url}ranobe/9/critiques/7"),
                 parse("<a class=\"b-link\" href=\"/ranobe/9/critiques/7\">rn</a>").textWith("rn").style.link)
         //a club's topic: the topic's own id is in the address
         assertEquals(LinkTarget.Screen(Type.TOPIC, 596339),
@@ -318,7 +319,7 @@ class HtmlContentParserTest {
         assertEquals(LinkTarget.Contest(55, "2a"), target("https://shikimori.one/contests/55-x/rounds/2a"))
         //the other pages have no screen
         listOf("/contests", "/contests/55-x/grid", "/contests/55-x/edit", "/contests/current").forEach {
-            assertEquals(LinkTarget.Web("https://shikimori.io$it"), target(it))
+            assertEquals(LinkTarget.Web("https://${SiteAddress.domain}$it"), target(it))
         }
     }
 
@@ -332,7 +333,7 @@ class HtmlContentParserTest {
         assertEquals(LinkTarget.Tierlist(2266, 1711190), target("/tierlists/2266-samoe-uzhasnoe-anime-po-mneniyu-obschestva/1711190"))
         //the other pages have no screen
         listOf("/tierlists", "/tierlists/create", "/tierlists/2266-x/fillers", "/Arigoat/tierlists").forEach {
-            assertEquals(LinkTarget.Web("https://shikimori.io$it"), target(it))
+            assertEquals(LinkTarget.Web("https://${SiteAddress.domain}$it"), target(it))
         }
     }
 
@@ -505,11 +506,11 @@ class HtmlContentParserTest {
     }
 
     @Test
-    fun `old static hosts move to shikimori io, and http images to https`() {
+    fun `old static hosts move to the site's own domain, and http images to https`() {
         val old = parse("<a href=\"https://desu.shikimori.me/system/images/original/136572.png\" data-href=\"https://camo-v3.shikimori.io/abc?url=https%3A%2F%2Fdesu.shikimori.me%2Fsystem%2Fimages%2Foriginal%2F136572.png\" class=\"b-image unprocessed\" data-attrs=\"{&quot;src&quot;:&quot;https://desu.shikimori.me/system/images/original/136572.png&quot;}\"><img src=\"https://camo-v3.shikimori.io/abc?url=https%3A%2F%2Fdesu.shikimori.me%2Fsystem%2Fimages%2Foriginal%2F136572.png\" class=\"check-width\"></a>")
                 .all<Block.Images>().single().images.single()
-        assertEquals("https://shikimori.io/system/images/original/136572.png", old.url)
-        assertEquals("https://shikimori.io/system/images/original/136572.png", old.zoomUrl)
+        assertEquals("${SiteAddress.url}system/images/original/136572.png", old.url)
+        assertEquals("${SiteAddress.url}system/images/original/136572.png", old.zoomUrl)
 
         val tenor = parse("<span class=\"b-image no-zoom\" data-attrs=\"{&quot;src&quot;:&quot;https://media.tenor.com/a.gif&quot;}\"><img src=\"http://media.tenor.com/a.gif\" class=\"check-width\" width=\"80\"></span>")
                 .all<Block.Images>().single().images.single()
@@ -527,7 +528,7 @@ class HtmlContentParserTest {
     fun `an image inside a link follows the link`() {
         val image = parse("<a class=\"b-link\" href=\"/clubs/4266-x/pages/3929\"><span class=\"b-image no-zoom\"><img src=\"https://i.imgur.com/a.png\"></span></a>")
                 .all<Block.Images>().single().images.single()
-        assertEquals(LinkTarget.Web("https://shikimori.io/clubs/4266-x/pages/3929"), image.link)
+        assertEquals(LinkTarget.Web("${SiteAddress.url}clubs/4266-x/pages/3929"), image.link)
     }
 
     @Test
@@ -539,7 +540,7 @@ class HtmlContentParserTest {
     fun `smileys, a code with a space among them`() {
         val tea = fixture("comment_14161713").allInlines().filterIsInstance<Inline.Smiley>().single()
         assertEquals(":tea shock:", tea.code)
-        assertEquals("https://shikimori.io/images/smileys/:tea%20shock:.gif", tea.url)
+        assertEquals("${SiteAddress.url}images/smileys/:tea%20shock:.gif", tea.url)
         //one alone, then three in a row, which stay three: the server collapses only four or more
         val ololo = (fixture("comment_14163092").blocks.first() as Block.Paragraph).inlines
         assertEquals(4, ololo.count { it is Inline.Smiley })
@@ -555,7 +556,7 @@ class HtmlContentParserTest {
 
         val mp4 = fixture("comment_13311271").all<Block.VideoCard>().single().video
         assertEquals("https://i.imgur.com/qHAy7xs.mp4", mp4.url)
-        assertEquals("https://shikimori.io/system/webm_videos/normal/13400.jpg?1777640262", mp4.thumbnail)
+        assertEquals("${SiteAddress.url}system/webm_videos/normal/13400.jpg?1777640262", mp4.thumbnail)
         assertEquals("html5", mp4.host)
 
         val wall = fixture("topic_649866_footer").blocks.single() as Block.Wall

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_app">Приложение</string>
-    <string name="settings_app_summary">Папка загрузки, резервная копия, обновления</string>
+    <string name="settings_app_summary">Папка загрузки, резервная копия, обновления, домен</string>
     <string name="settings_content">Контент</string>
     <string name="settings_content_summary">Русские названия, 18+</string>
     <string name="settings_lists">Списки</string>
@@ -157,6 +157,23 @@
     <string name="settings_backup">BACKUP_SETTINGS</string>
     <string name="settings_backup_title">Резервная копия настроек</string>
     <string name="settings_backup_summary">Сохранить настройки в файл или восстановить из него</string>
+
+    <string name="settings_site_domain_title">Домен Shikimori</string>
+    <string name="settings_site_domain_key" translatable="false">SITE_DOMAIN</string>
+    <!--after the domain in use, on a line of its own-->
+    <string name="settings_site_domain_summary">С ним работает всё приложение. Смените, если сайт не открывается</string>
+    <string name="settings_site_domain_warning">Указывайте <b>только официальные домены Shikimori</b>, которые публикует администрация сайта. Разработчик приложения и администрация Shikimori <b>не несут ответственности</b> за потерю данных или доступа к аккаунту.</string>
+    <string name="settings_site_domain_restart">После смены домена приложение перезапустится, а текущие загрузки отменятся. Неотправленные комментарии пропадут.</string>
+    <string name="settings_site_domain_sign_in">Для корректной работы приложения рекомендуется выйти из аккаунта и войти снова.</string>
+    <string name="settings_site_domain_input_hint">Можно вставить ссылку целиком: домен определится сам</string>
+    <string name="settings_site_domain_empty">Введите домен</string>
+    <string name="settings_site_domain_checking">Проверяем…</string>
+    <string name="settings_site_domain_available">Сайт доступен</string>
+    <string name="settings_site_domain_redirected">%1$s перенаправляет на %2$s, поэтому домен в поле изменён. Сайт доступен</string>
+    <string name="settings_site_domain_unavailable">Сайт недоступен. Проверьте домен и подключение к интернету</string>
+    <string name="settings_site_domain_check">Проверить</string>
+    <string name="settings_site_domain_save">Сохранить</string>
+    <string name="settings_site_domain_reset">Сбросить</string>
 
     <string name="settings_anime_365">Anime 365</string>
     <string name="settings_anime_365_summary">Смотрите с подпиской через любой плеер</string>

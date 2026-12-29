@@ -6,6 +6,7 @@ import android.util.Log
 import com.gnoemes.shikimori.data.local.picture.UploadPictureStore
 import com.gnoemes.shikimori.di.app.annotations.BaseHttpClient
 import com.gnoemes.shikimori.di.app.component.DaggerAppComponent
+import com.gnoemes.shikimori.utils.network.SiteAddress
 import dagger.android.*
 import io.reactivex.exceptions.UndeliverableException
 import io.reactivex.plugins.RxJavaPlugins
@@ -32,6 +33,7 @@ class App : Application(), HasActivityInjector {
 
     override fun onCreate() {
         super.onCreate()
+        SiteAddress.load(this)
         RxJavaPlugins.setErrorHandler(::logUndeliverable)
         JodaTimeAndroid.init(this)
         DaggerAppComponent.builder().create(this).inject(this)

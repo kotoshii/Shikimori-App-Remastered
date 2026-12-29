@@ -1,9 +1,9 @@
 package com.gnoemes.shikimori.di.app.module.network;
 
-import com.gnoemes.shikimori.BuildConfig;
 import com.gnoemes.shikimori.di.app.annotations.BaseHttpClient;
 import com.gnoemes.shikimori.utils.network.MissingPosterInterceptor;
 import com.gnoemes.shikimori.utils.network.ShikimoriRateLimiter;
+import com.gnoemes.shikimori.utils.network.SiteAddress;
 import com.gnoemes.shikimori.utils.network.UserAgentInterceptor;
 
 import javax.inject.Singleton;
@@ -44,7 +44,7 @@ public interface CommonNetworkModule {
         return builder
                 .client(client)
                 .addConverterFactory(factory)
-                .baseUrl(BuildConfig.ShikimoriBaseUrl)
+                .baseUrl(SiteAddress.getUrl())
                 .build();
     }
 

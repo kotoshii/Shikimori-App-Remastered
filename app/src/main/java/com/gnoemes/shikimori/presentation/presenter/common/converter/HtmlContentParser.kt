@@ -15,6 +15,7 @@ import com.gnoemes.shikimori.entity.common.presentation.richtext.RichText
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Style
 import com.gnoemes.shikimori.entity.common.presentation.richtext.Video
 import com.gnoemes.shikimori.utils.appendHostIfNeed
+import com.gnoemes.shikimori.utils.network.SiteAddress
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -529,13 +530,13 @@ internal class HtmlContentReader(
 
     /**
      * An image address to load: whole, over https (comments get `http://` from the server's `//` rewrite,
-     * BB_CODES.md §8), and off the old static hosts, which are dead while the same path on shikimori.io works.
+     * BB_CODES.md §8), and off the old static hosts, which are dead while the same path on the site's own domain works.
      * Such an image comes through the image proxy, and its [original] address is in the wrapper's data.
      */
     private fun imageUrl(src: String, original: String?): String {
         val originalUrl = original?.let { absolute(it) }
-        if (originalUrl != null && OLD_STATIC_HOST.containsMatchIn(originalUrl)) return OLD_STATIC_HOST.replaceFirst(originalUrl, MAIN_HOST)
-        val url = OLD_STATIC_HOST.replaceFirst(absolute(src), MAIN_HOST)
+        if (originalUrl != null && OLD_STATIC_HOST.containsMatchIn(originalUrl)) return OLD_STATIC_HOST.replaceFirst(originalUrl, SiteAddress.url)
+        val url = OLD_STATIC_HOST.replaceFirst(absolute(src), SiteAddress.url)
         return if (url.startsWith("http://")) "https://" + url.removePrefix("http://") else url
     }
 
@@ -710,7 +711,6 @@ internal class HtmlContentReader(
         const val NOTE_ATTRIBUTE = "data-app-note"
         const val YEAR_LENGTH = 4
 
-        const val MAIN_HOST = "https://shikimori.io/"
         val OLD_STATIC_HOST = Regex("^https?://(desu|dere|moe|kawai|nyaa)\\.shikimori\\.(me|one|org)/(?=system/)")
     }
 }

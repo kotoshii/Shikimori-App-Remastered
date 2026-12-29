@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.InputType
 import android.view.LayoutInflater
 import android.view.WindowManager
+import androidx.annotation.AttrRes
 import androidx.annotation.StringRes
 import androidx.core.widget.doAfterTextChanged
 import com.afollestad.materialdialogs.MaterialDialog
@@ -37,7 +38,8 @@ class FieldsDialog internal constructor(private val dialog: MaterialDialog, priv
      * What was found out about the text of the box number [index]: a line under it until the text changes. With [isError]
      * the box does not take that text.
      */
-    fun showNote(index: Int, note: String, isError: Boolean) = boxes[index].showFound(note, isError)
+    fun showNote(index: Int, note: String, isError: Boolean) =
+            boxes[index].showFound(note, if (isError) FieldNote.ERROR else FieldNote.PLAIN)
 
     fun dismiss() {
         if (dialog.isShowing) dialog.dismiss()
@@ -91,14 +93,25 @@ fun Context.fieldsDialog(
     return FieldsDialog(dialog, boxes)
 }
 
+/** How the line under a box reads. */
+enum class FieldNote(@AttrRes internal val color: Int) {
+    PLAIN(R.attr.colorOnPrimarySecondary),
+    GOOD(R.attr.colorOpinionPositive),
+    ERROR(R.attr.colorError)
+}
+
 /** A [field] on screen. */
 internal class FieldBox(private val binding: LayoutFieldBinding, private val field: DialogField) {
 
     //what was found wrong with the text after it was typed
     private var foundError: String? = null
 
-    val text: String
+    var text: String
         get() = binding.fieldBox.text.toString()
+        set(value) {
+            binding.fieldBox.setText(value)
+            binding.fieldBox.setSelection(binding.fieldBox.length())
+        }
 
     init {
         binding.fieldLabel.visibleIf { field.label != null }
@@ -120,25 +133,25 @@ internal class FieldBox(private val binding: LayoutFieldBinding, private val fie
     /** Whether the box takes its text; says why under it when not. */
     fun check(): Boolean {
         val error = field.error(text)?.let { binding.root.context.getString(it) } ?: foundError ?: return true
-        show(error, isError = true)
+        show(error, FieldNote.ERROR)
         return false
     }
 
-    fun showFound(note: String, isError: Boolean) {
-        foundError = note.takeIf { isError }
-        show(note, isError)
+    fun showFound(note: String, look: FieldNote) {
+        foundError = note.takeIf { look == FieldNote.ERROR }
+        show(note, look)
     }
 
     fun focus() {
         binding.fieldBox.requestFocus()
     }
 
-    private fun showOwnNote() = show(field.note?.let { binding.root.context.getString(it) }, isError = false)
+    fun showOwnNote() = show(field.note?.let { binding.root.context.getString(it) }, FieldNote.PLAIN)
 
-    private fun show(note: String?, isError: Boolean) {
-        binding.fieldBox.isActivated = isError
+    private fun show(note: String?, look: FieldNote) {
+        binding.fieldBox.isActivated = look == FieldNote.ERROR
         binding.fieldNote.visibleIf { note != null }
         binding.fieldNote.text = note
-        binding.fieldNote.setTextColor(binding.root.context.colorAttr(if (isError) R.attr.colorError else R.attr.colorOnPrimarySecondary))
+        binding.fieldNote.setTextColor(binding.root.context.colorAttr(look.color))
     }
 }

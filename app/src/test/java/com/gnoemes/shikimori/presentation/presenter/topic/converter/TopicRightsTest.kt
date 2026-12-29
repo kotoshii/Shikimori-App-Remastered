@@ -6,6 +6,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicEvent
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.user.domain.UserBrief
 import com.gnoemes.shikimori.entity.user.domain.UserImage
+import com.gnoemes.shikimori.utils.network.SiteAddress
 import org.joda.time.DateTime
 import org.joda.time.DateTimeZone
 import org.junit.Assert.assertEquals
@@ -77,10 +78,10 @@ class TopicRightsTest {
 
     @Test
     fun `each kind is changed on its own page`() {
-        assertEquals("https://shikimori.io/forum/topics/654411/edit", topicEditPage(topic(TopicType.NEWS)))
-        assertEquals("https://shikimori.io/collections/7674/edit", topicEditPage(topic(TopicType.COLLECTION, linkedId = 7674)))
-        assertEquals("https://shikimori.io/articles/507/edit", topicEditPage(topic(TopicType.ARTICLE, linkedId = 507)))
-        assertEquals("https://shikimori.io/tierlists/3320/edit", topicEditPage(topic(TopicType.TIERLIST, linkedId = 3320)))
+        assertEquals("${SiteAddress.url}forum/topics/654411/edit", topicEditPage(topic(TopicType.NEWS)))
+        assertEquals("${SiteAddress.url}collections/7674/edit", topicEditPage(topic(TopicType.COLLECTION, linkedId = 7674)))
+        assertEquals("${SiteAddress.url}articles/507/edit", topicEditPage(topic(TopicType.ARTICLE, linkedId = 507)))
+        assertEquals("${SiteAddress.url}tierlists/3320/edit", topicEditPage(topic(TopicType.TIERLIST, linkedId = 3320)))
         assertEquals(
                 "https://shikimori.io/animes/52034-oshi-no-ko/critiques/2270/edit",
                 topicEditPage(topic(TopicType.CRITIQUE, url = "https://shikimori.io/animes/52034-oshi-no-ko/critiques/2270"))

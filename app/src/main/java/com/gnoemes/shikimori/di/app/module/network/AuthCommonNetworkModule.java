@@ -1,12 +1,12 @@
 package com.gnoemes.shikimori.di.app.module.network;
 
-import com.gnoemes.shikimori.BuildConfig;
 import com.gnoemes.shikimori.di.app.annotations.AuthCommonApi;
 import com.gnoemes.shikimori.di.app.annotations.AuthWriteApi;
 import com.gnoemes.shikimori.di.app.annotations.BaseHttpClient;
 import com.gnoemes.shikimori.utils.network.MissingPosterInterceptor;
 import com.gnoemes.shikimori.utils.network.ShikiAuthenticator;
 import com.gnoemes.shikimori.utils.network.ShikimoriRateLimiter;
+import com.gnoemes.shikimori.utils.network.SiteAddress;
 import com.gnoemes.shikimori.utils.network.TokenInterceptor;
 import com.gnoemes.shikimori.utils.network.UserAgentInterceptor;
 
@@ -50,7 +50,7 @@ public interface AuthCommonNetworkModule {
         return builder
                 .client(client)
                 .addConverterFactory(factory)
-                .baseUrl(BuildConfig.ShikimoriBaseUrl)
+                .baseUrl(SiteAddress.getUrl())
                 .build();
     }
 
@@ -77,7 +77,7 @@ public interface AuthCommonNetworkModule {
         return builder
                 .client(client)
                 .addConverterFactory(factory)
-                .baseUrl(BuildConfig.ShikimoriBaseUrl)
+                .baseUrl(SiteAddress.getUrl())
                 .build();
     }
 }

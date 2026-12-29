@@ -11,13 +11,18 @@ import androidx.annotation.StringRes
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.data.local.preference.SettingsBackup
 import com.gnoemes.shikimori.data.local.preference.SettingsSource
+import com.gnoemes.shikimori.data.local.preference.UserSource
+import com.gnoemes.shikimori.data.repository.common.SiteCheck
 import com.gnoemes.shikimori.entity.app.domain.SettingsExtras
+import com.gnoemes.shikimori.presentation.view.settings.SiteDomainDialog
 import com.gnoemes.shikimori.utils.appFolder
 import com.gnoemes.shikimori.utils.applySingleSchedulers
 import com.gnoemes.shikimori.utils.askDownloadFolder
 import com.gnoemes.shikimori.utils.askStoragePermission
 import com.gnoemes.shikimori.utils.downloadFolderPicker
 import com.gnoemes.shikimori.utils.navigation.startOutsideActivityForResult
+import com.gnoemes.shikimori.utils.network.SiteAddress
+import com.gnoemes.shikimori.utils.network.SiteChange
 import com.gnoemes.shikimori.utils.pathDialog
 import com.gnoemes.shikimori.utils.phonePicker
 import com.gnoemes.shikimori.utils.preference
@@ -27,7 +32,7 @@ import io.reactivex.disposables.Disposable
 import java.io.IOException
 import javax.inject.Inject
 
-/** «Приложение»: the download folder, the settings' backup, the check for updates at start. */
+/** «Приложение»: the download folder, the settings' backup, the check for updates at start, the site's domain. */
 class SettingsAppFragment : BaseSettingsFragment(), BackupSheet.Callback {
 
     companion object {
@@ -42,7 +47,17 @@ class SettingsAppFragment : BaseSettingsFragment(), BackupSheet.Callback {
     @Inject
     lateinit var settingsBackup: SettingsBackup
 
+    @Inject
+    lateinit var userSource: UserSource
+
+    @Inject
+    lateinit var siteCheck: SiteCheck
+
+    @Inject
+    lateinit var siteChange: SiteChange
+
     private var restoring: Disposable? = null
+    private var domainDialog: SiteDomainDialog? = null
 
     override val title: Int
         get() = R.string.settings_app
@@ -62,6 +77,11 @@ class SettingsAppFragment : BaseSettingsFragment(), BackupSheet.Callback {
             BackupSheet().show(childFragmentManager, BackupSheet.TAG)
             true
         }
+
+        preference(SettingsExtras.SITE_DOMAIN)?.setOnPreferenceClickListener {
+            showDomainDialog()
+            true
+        }
     }
 
     override fun showRows() {
@@ -72,6 +92,8 @@ class SettingsAppFragment : BaseSettingsFragment(), BackupSheet.Callback {
         preference(SettingsExtras.DOWNLOAD_FOLDER)?.summary =
                 if (folder.isEmpty()) getString(R.string.settings_content_download_folder_summary)
                 else appFolder(folder).absolutePath + "\n" + getString(R.string.settings_content_download_folder_hint)
+
+        preference(SettingsExtras.SITE_DOMAIN)?.summary = SiteAddress.domain + "\n" + getString(R.string.settings_site_domain_summary)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -80,6 +102,12 @@ class SettingsAppFragment : BaseSettingsFragment(), BackupSheet.Callback {
             FOLDER_REQUEST -> requireContext().saveDownloadFolder(resultCode, data)
             BACKUP_REQUEST -> if (resultCode == Activity.RESULT_OK) data?.data?.let { restoreFrom(it) }
         }
+    }
+
+    override fun onDestroyView() {
+        domainDialog?.dismiss()
+        domainDialog = null
+        super.onDestroyView()
     }
 
     override fun onDestroy() {
@@ -95,6 +123,13 @@ class SettingsAppFragment : BaseSettingsFragment(), BackupSheet.Callback {
 
     private fun pickFolder() {
         startOutsideActivityForResult(requireContext().downloadFolderPicker(), FOLDER_REQUEST)
+    }
+
+    private fun showDomainDialog() {
+        domainDialog?.dismiss()
+        domainDialog = SiteDomainDialog(requireContext(), userSource.isSignedIn(),
+                check = { siteCheck.check(it).applySingleSchedulers() },
+                onChange = { siteChange.moveTo(it) })
     }
 
     override fun onSaveBackup() = activity!!.askStoragePermission {

@@ -18,6 +18,8 @@ object SettingsExtras {
     const val ALLOW_R18_CONTENT = "ALLOW_R18_CONTENT"
     const val ALT_SOURCE_BY_DEFAULT = "ALT_SOURCE_BY_DEFAULT"
     const val DOWNLOAD_FOLDER = "DOWNLOAD_FOLDER"
+    //SiteAddress. Not in the backup: a restored domain would not be checked, and can be a dead one
+    const val SITE_DOMAIN = "SITE_DOMAIN"
     const val IS_AUTO_INCREMENT = "IS_AUTO_INCREMENT"
     const val IS_AUTO_STATUS = "IS_AUTO_STATUS"
     const val TRANSLATION_TYPE = "TRANSLATION_TYPE"

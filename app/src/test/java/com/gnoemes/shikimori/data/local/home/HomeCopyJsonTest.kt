@@ -75,12 +75,12 @@ class HomeCopyJsonTest {
     private fun reread(copy: HomeCopy): HomeCopy = gson.fromJson(gson.toJson(copy), HomeCopy::class.java)
 
     private fun copyOf(block: HomeBlock, content: HomeContent) =
-            HomeCopy(HomeViewer(userId = 10, allowsR18 = true), mapOf(block to LoadedBlock(content, now)))
+            HomeCopy(HomeViewer(userId = 10, allowsR18 = true, site = "shikimori.io"), mapOf(block to LoadedBlock(content, now)))
 
     @Test
     fun `the titles and their updates`() {
         val update = AnimeUpdate(8, anime, TopicEvent.EPISODE, "12", now, AgeRating.PG_13, listOf(GenreV2(9, "Drama", "Драма", GenreV2.Kind.GENRE)))
-        val copy = HomeCopy(HomeViewer(null, false), mapOf(
+        val copy = HomeCopy(HomeViewer(null, false, "shikimori.io"), mapOf(
                 HomeBlock.ONGOINGS to LoadedBlock(HomeContent.Titles(listOf(anime)), now),
                 HomeBlock.UPDATES to LoadedBlock(HomeContent.Updates(listOf(update), withEpisodes = true), now.minusDays(1))))
 

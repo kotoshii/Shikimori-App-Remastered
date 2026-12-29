@@ -51,6 +51,7 @@ import com.gnoemes.shikimori.utils.appendHostIfNeed
 import com.gnoemes.shikimori.utils.date.DateTimeConverter
 import com.gnoemes.shikimori.utils.errorRes
 import com.gnoemes.shikimori.utils.nameRes
+import com.gnoemes.shikimori.utils.network.SiteAddress
 import com.gnoemes.shikimori.utils.siteForm
 import io.reactivex.Completable
 import io.reactivex.Single
@@ -143,7 +144,7 @@ class HomePresenter @Inject constructor(
         get() = !userInteractor.isSignedIn()
 
     private val viewer: HomeViewer
-        get() = HomeViewer(userInteractor.getSignedInUserId(), settingsSource.allowR18Content)
+        get() = HomeViewer(userInteractor.getSignedInUserId(), settingsSource.allowR18Content, SiteAddress.domain)
 
     private val isNothingLoaded: Boolean
         get() = states.values.none { it is BlockState.Loaded }

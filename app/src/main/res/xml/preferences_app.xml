@@ -18,4 +18,9 @@
         android:summaryOn="@string/settings_system_check_updates_summary_on"
         android:title="@string/settings_system_check_updates_title" />
 
+    <Preference
+        android:key="@string/settings_site_domain_key"
+        android:summary="@string/settings_site_domain_summary"
+        android:title="@string/settings_site_domain_title" />
+
 </PreferenceScreen>

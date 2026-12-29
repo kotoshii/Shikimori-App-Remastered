@@ -20,9 +20,9 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.fragment.app.Fragment
-import com.gnoemes.shikimori.BuildConfig
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.presentation.view.base.activity.BaseView
+import com.gnoemes.shikimori.utils.network.SiteAddress
 import io.reactivex.Single
 import java.text.NumberFormat
 import java.util.Locale
@@ -34,8 +34,7 @@ import okhttp3.HttpUrl
  * so the site address's last "/" and the path's first one gave «shikimori.io//animes/…», 404 for every
  * web and share link (API_COVERAGE.md §6.1). A whole address stays as it is.
  */
-fun String.appendHostIfNeed(host: String = BuildConfig.ShikimoriBaseUrl): String =
-        HttpUrl.parse(host)?.resolve(this)?.toString() ?: this
+fun String.appendHostIfNeed(): String = HttpUrl.parse(SiteAddress.url)?.resolve(this)?.toString() ?: this
 
 /** 1234 as the app writes it: «1 234». */
 fun Number.grouped(): String = NumberFormat.getIntegerInstance(Locale("ru")).format(this)
