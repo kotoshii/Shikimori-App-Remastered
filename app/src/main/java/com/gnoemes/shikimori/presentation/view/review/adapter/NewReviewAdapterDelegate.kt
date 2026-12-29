@@ -10,7 +10,7 @@ import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.onClick
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
-/** «Написать отзыв», or «Продолжить отзыв». */
+/** «Написать отзыв», or «Продолжить написание отзыва». */
 class NewReviewAdapterDelegate(
         private val callback: () -> Unit
 ) : AbsListItemAdapterDelegate<NewReviewRow, Any, NewReviewAdapterDelegate.ViewHolder>() {

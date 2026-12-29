@@ -526,7 +526,7 @@
     <string name="reviews_closed_settings">Чтобы увидеть отзывы, измените настройки отображения 18+ контента на сайте.</string>
     <!--the button over them, and the form of a review (P15-T11)-->
     <string name="review_write">Написать отзыв</string>
-    <string name="review_continue">Продолжить отзыв</string>
+    <string name="review_continue">Продолжить написание отзыва</string>
     <string name="review_new">Новый отзыв</string>
     <string name="review_rules_warning">Пожалуйста, внимательно прочитай правила раздела!</string>
     <string name="review_rules">Правила</string>
