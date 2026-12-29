@@ -101,7 +101,7 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
 
     override fun onStart() {
         super.onStart()
-        //asked of the page: the tab that the page has just left for «Все» still has its old hint
+        //asked of the page: the tab that the page has just left for another still has its old hint
         if ((parentFragment as TitleReviewsFragment).isOpen(tabOpinion)) getPresenter().onShown()
     }
 

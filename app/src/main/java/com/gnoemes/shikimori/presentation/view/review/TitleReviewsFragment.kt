@@ -77,13 +77,8 @@ class TitleReviewsFragment : BaseFragment<TitleReviewsPresenter, TitleReviewsVie
         }
     }
 
-    override fun showAll() = openTab(null)
-
-    override fun showMoved(opinion: ReviewOpinion) {
-        if (!isOpen(null)) openTab(opinion)
-    }
-
-    private fun openTab(opinion: ReviewOpinion?) {
+    override fun showWritten(opinion: ReviewOpinion) {
+        if (isOpen(null)) return
         val position = TABS.indexOf(opinion)
         binding.tabsPager.currentItem = position
         //the bar of a new view has no widths yet to scroll by, and goes back to its old place: the tab can be out of sight there

@@ -16,29 +16,19 @@ class TitleReviewsPresenter @Inject constructor(
 
     lateinit var data: TitleReviewsNavigationData
 
-    //how many reviews of the title the user had written when the page was last on screen
-    private var shownWritten = 0
-
-    //the same of the changes
-    private var shownChanges = 0
+    //how many times the user had written or changed a review of the title when the page was last on screen
+    private var shownWrites = 0
 
     override fun initData() {
-        shownWritten = writtenTopics.reviews(data.title)
-        shownChanges = writtenTopics.reviewChanges(data.title).size
+        shownWrites = writtenTopics.reviewWrites(data.title).size
     }
 
-    //back from the form, or from the review's page with a change made there. A new review is the first of all of them, whatever its opinion;
-    //one with another opinion is in another tab now (P15-T11 Q10). The tabs load anew by themselves
+    //back from the form, or from the review's page with a change made there: a new review, or one with another opinion, can be in another tab
+    //than the open one (P15-T11 Q10). The tabs load anew by themselves
     override fun onViewReattached() {
-        val written = writtenTopics.reviews(data.title)
-        val changes = writtenTopics.reviewChanges(data.title)
-        val movedTo = changes.drop(shownChanges).lastOrNull { it != null }
-        when {
-            written != shownWritten -> viewState.showAll()
-            movedTo != null -> viewState.showMoved(movedTo)
-        }
-        shownWritten = written
-        shownChanges = changes.size
+        val writes = writtenTopics.reviewWrites(data.title)
+        writes.drop(shownWrites).lastOrNull { it != null }?.let(viewState::showWritten)
+        shownWrites = writes.size
     }
 
     /** [opinion]: the open tab's. */

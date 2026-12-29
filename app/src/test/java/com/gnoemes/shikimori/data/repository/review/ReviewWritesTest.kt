@@ -100,37 +100,35 @@ class ReviewWritesTest {
     fun `only a review that was taken counts, and for its title alone`() {
         answer = Response.error(422, json(fixture("second")))
         repository.create(anime, ReviewOpinion.NEUTRAL, "Текст").blockingGet()
-        assertEquals(0, written.reviews(anime))
+        assertEquals(emptyList<ReviewOpinion?>(), written.reviewWrites(anime))
 
         answer = Response.success(json(fixture("create")))
         repository.create(anime, ReviewOpinion.NEUTRAL, "Текст").blockingGet()
-        assertEquals(1, written.reviews(anime))
+        assertEquals(listOf(ReviewOpinion.NEUTRAL), written.reviewWrites(anime))
         //another title with the same number
-        assertEquals(0, written.reviews(ReviewedTitle(Type.MANGA, anime.id)))
+        assertEquals(emptyList<ReviewOpinion?>(), written.reviewWrites(ReviewedTitle(Type.MANGA, anime.id)))
     }
 
     @Test
-    fun `a change that was taken is one for the review's page and its title's lists, and no new review`() {
+    fun `a change that was taken is one for the review's page and its title's lists`() {
         answer = Response.error(422, json(fixture("short")))
         repository.update(own, null, "Слишком коротко.").blockingGet()
         assertEquals(0, written.changes(own.topicId))
-        assertEquals(0, written.reviewWrites(anime))
+        assertEquals(emptyList<ReviewOpinion?>(), written.reviewWrites(anime))
 
         answer = Response.success(json(fixture("change")))
         repository.update(own, null, "Текст 2").blockingGet()
         assertEquals(1, written.changes(own.topicId))
-        assertEquals(1, written.reviewWrites(anime))
-        assertEquals(listOf(null), written.reviewChanges(anime))
-        assertEquals(0, written.reviews(anime))
+        assertEquals(listOf(null), written.reviewWrites(anime))
 
         //its page did not say which title it is of
         answer = Response.success(json(fixture("change")))
         repository.update(own.copy(title = null), null, "Текст 2").blockingGet()
         assertEquals(2, written.changes(own.topicId))
-        assertEquals(1, written.reviewWrites(anime))
+        assertEquals(listOf(null), written.reviewWrites(anime))
 
         answer = Response.success(json(fixture("change")))
         repository.update(own, ReviewOpinion.NEGATIVE, "Текст 2").blockingGet()
-        assertEquals(listOf(null, ReviewOpinion.NEGATIVE), written.reviewChanges(anime))
+        assertEquals(listOf(null, ReviewOpinion.NEGATIVE), written.reviewWrites(anime))
     }
 }

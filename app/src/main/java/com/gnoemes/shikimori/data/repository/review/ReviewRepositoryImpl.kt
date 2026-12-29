@@ -74,7 +74,7 @@ class ReviewRepositoryImpl @Inject constructor(
         val review = ReviewBody(title.id.takeIf { isAnime }, title.id.takeUnless { isAnime }, opinion, body)
         return writeApi.createReview(ReviewWriteRequest(review))
                 .map { reader.read(it, reader::savedId) }
-                .doOnSuccess { if (it is WriteResult.Done) written.addReview(title) }
+                .doOnSuccess { if (it is WriteResult.Done) written.addReview(title, opinion) }
                 .onErrorReturn(reader::failed)
     }
 

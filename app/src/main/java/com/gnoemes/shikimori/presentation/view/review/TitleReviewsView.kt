@@ -8,11 +8,7 @@ import com.gnoemes.shikimori.presentation.view.base.fragment.BaseFragmentView
 /** The page has nothing of its own to load: its tabs do. */
 interface TitleReviewsView : BaseFragmentView {
 
-    /** Opens the tab «Все». */
+    /** The user has written a review of this [opinion], or given it to theirs: opens its tab, but not from «Все», which has the review too. */
     @StateStrategyType(SkipStrategy::class)
-    fun showAll()
-
-    /** The user's review is of this [opinion] now: opens its tab, but not from «Все», which has the review too. */
-    @StateStrategyType(SkipStrategy::class)
-    fun showMoved(opinion: ReviewOpinion)
+    fun showWritten(opinion: ReviewOpinion)
 }
