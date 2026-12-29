@@ -9,6 +9,7 @@ package com.gnoemes.shikimori.entity.comment.presentation.input
  * (`FormInputHost.createWaiting`)
  * @param isEditing the form changes something that is on the server already: send is ✓
  * @param isSending the form is on its way: nothing in it can be changed
+ * @param minLength the shortest text that the server takes, in characters; the input says how many there are until there are enough
  * @param error why the server refused the last send, over the fields; null for no alert
  */
 data class FormState(
@@ -17,5 +18,6 @@ data class FormState(
         val isOpen: Boolean = true,
         val isEditing: Boolean = false,
         val isSending: Boolean = false,
+        val minLength: Int = 0,
         val error: String? = null
 )

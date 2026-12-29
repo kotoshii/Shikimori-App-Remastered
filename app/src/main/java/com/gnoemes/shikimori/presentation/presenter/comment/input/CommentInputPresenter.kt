@@ -234,8 +234,9 @@ class CommentInputPresenter @Inject constructor(
         get() = sending != null || isEditLoading || form.isSending || !form.isOpen
 
     private val canSend: Boolean
-        get() = !isLocked && !pictures.isRunning && (!isForm || form.canSend) &&
-                if (hasLimits) CommentLimits.fits(CommentLimits.length(body)) else body.isNotEmpty()
+        get() = !isLocked && !pictures.isRunning && (!isForm || form.canSend) && fits(CommentLimits.length(body))
+
+    private fun fits(length: Int): Boolean = if (hasLimits) CommentLimits.fits(length) else length >= maxOf(form.minLength, 1)
 
     private val canClear: Boolean
         get() = !isLocked && (text.isNotEmpty() || form.canClear)
@@ -1022,6 +1023,7 @@ class CommentInputPresenter @Inject constructor(
                 canClear = canClear,
                 error = if (isForm) form.error else error,
                 counter = if (hasLimits && !isLocked && CommentLimits.showsCounter(length)) texts.counter(length, CommentLimits.COMMENT_MAX) else null,
+                lengthHint = if (!isLocked && length < form.minLength) texts.tooShort(length, form.minLength) else null,
                 isOverLimit = length > CommentLimits.COMMENT_MAX,
                 //the mark of a posted comment is not changed with its text (S9 §6.4)
                 hasOfftopic = target is InputTarget.Comments && editOf == null,

@@ -90,4 +90,9 @@ class CommentInputTexts @Inject constructor(
     /** «9 412 / 10 000»: the thousands apart, as Russian writes them. */
     fun counter(length: Int, max: Int): String =
             context.getString(R.string.comment_input_counter, length.grouped(), max.grouped())
+
+    /** «Не меньше 230 символов: сейчас 110». */
+    fun tooShort(length: Int, min: Int): String =
+            if (length == 0) context.getString(R.string.comment_input_shortest, min)
+            else context.getString(R.string.comment_input_too_short, min, length)
 }

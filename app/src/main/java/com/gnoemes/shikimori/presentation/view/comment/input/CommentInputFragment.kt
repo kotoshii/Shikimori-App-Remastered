@@ -17,6 +17,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.SuggestionSpan
 import android.text.style.TypefaceSpan
 import android.text.style.UpdateAppearance
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -78,6 +79,7 @@ import com.gnoemes.shikimori.utils.isVisible
 import com.gnoemes.shikimori.utils.materialDialog
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.setUsable
+import com.gnoemes.shikimori.utils.visible
 import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.withArgs
 import dagger.android.support.AndroidSupportInjection
@@ -817,6 +819,12 @@ class CommentInputFragment : MvpFragment(), CommentInputView, BackButtonListener
         form.sendProgress.visibleIf { isSending }
         form.pageScroll.alpha = if (isSending) SENDING_ALPHA else 1f
         shown.formatButtons.values.forEach { it.setUsable(!state.isLocked && !shown.isPreview) }
+        //a form with a shortest length has no longest one, so the counter's place is free
+        if (state.lengthHint != null) with(form.counter.root) {
+            text = state.lengthHint
+            gravity = Gravity.START
+            visible()
+        }
         val isNew = state.error != null && !form.alert.root.isVisible()
         form.alert.alertText.text = state.error
         form.alert.root.visibleIf { state.error != null }

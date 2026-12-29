@@ -702,6 +702,9 @@
     <string name="comment_input_send">Отправить</string>
     <string name="comment_input_offtopic">Оффтоп</string>
     <string name="comment_input_counter">%1$s / %2$s</string>
+    <!--a form whose text must not be too short: before anything is typed, and then-->
+    <string name="comment_input_shortest">Не меньше %1$d символов</string>
+    <string name="comment_input_too_short">Не меньше %1$d символов: сейчас %2$d</string>
     <string name="comment_input_refused">Нельзя оставить комментарий: аккаунт зарегистрирован меньше суток назад или забанен</string>
     <string name="comment_input_refused_topic">Нельзя оставить комментарий: топик закрыт, аккаунт зарегистрирован меньше суток назад или забанен</string>
     <string name="comment_input_only_members">Комментирование разрешено только членам клуба</string>

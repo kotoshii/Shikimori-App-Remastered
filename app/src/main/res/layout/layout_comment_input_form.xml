@@ -90,7 +90,7 @@
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
 
-    <!-- only for a text that goes as a comment: a topic's can be of any length -->
+    <!-- only for a text that goes as a comment, or that must not be too short: a topic's can be of any length -->
     <include
         android:id="@+id/counter"
         layout="@layout/layout_full_input_counter"
