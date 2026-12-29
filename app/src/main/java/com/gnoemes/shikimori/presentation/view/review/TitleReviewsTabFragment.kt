@@ -53,7 +53,7 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
     }
 
     private val reviewsAdapter by lazy {
-        ReviewsAdapter(imageLoader, getPresenter()::onReviewClicked, getPresenter()::onDeleteClicked, getPresenter()::onContentClicked)
+        ReviewsAdapter(imageLoader, getPresenter()::onNewReviewClicked, getPresenter()::onReviewClicked, getPresenter()::onDeleteClicked, getPresenter()::onContentClicked)
     }
 
     override val adapter: BasePaginationAdapter
@@ -71,7 +71,7 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
             adapter = this@TitleReviewsTabFragment.adapter
             layoutManager = LinearLayoutManager(context)
             addItemDecoration(VerticalSpaceItemDecorator(dp(12), true, firstCustomSpacing = dp(16), lastCustomSpacing = dp(16),
-                    ownSpacing = reviewsAdapter::isEndRowAt))
+                    ownSpacing = reviewsAdapter::hasOwnSpacing, spaceAfterOwn = dp(4)))
             addOnScrollListener(nextPageListener)
             isNestedScrollingEnabled = false
         }
@@ -114,6 +114,15 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
     ///////////////////////////////////////////////////////////////////////////
     // MVP
     ///////////////////////////////////////////////////////////////////////////
+
+    //the button can come back over the cards, and the list would keep it out of sight above the first one. A new view has no rows yet: it
+    //goes back to its place by itself
+    override fun showData(data: List<Any>) {
+        val list = defaultList.recyclerView
+        val isAtTop = list.childCount > 0 && !list.canScrollVertically(-1)
+        super.showData(data)
+        if (isAtTop) list.scrollToPosition(0)
+    }
 
     override fun showNetworkView() {
         screenErrorView?.showFailed()

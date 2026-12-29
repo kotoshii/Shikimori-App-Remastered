@@ -38,6 +38,8 @@ class TopicDraftStore @Inject constructor(
 
     fun getReview(title: ReviewedTitle): ReviewDraft? = read(reviewKey(title), ReviewDraft::class.java)
 
+    fun hasReview(title: ReviewedTitle): Boolean = prefs.contains(reviewKey(title))
+
     private fun <T : Any> read(key: String, type: Class<T>): T? {
         val json = prefs.getString(key, null) ?: return null
         return try {

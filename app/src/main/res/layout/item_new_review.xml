@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Написать отзыв» over a title's reviews, with the gap of «Создать топик» above it (item_new_topic). The one under it is the list's -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="4dp">
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/newReviewView"
+        style="@style/ActionIconChipStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        app:chipIcon="@drawable/ic_edit_small"
+        tools:text="@string/review_write" />
+
+</FrameLayout>
