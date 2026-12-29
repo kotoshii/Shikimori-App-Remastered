@@ -125,8 +125,12 @@ class TopicRepositoryImpl @Inject constructor(
             api.getList(1, 1, null, linkedType, linkedId)
                     .flatMapMaybe { topics -> topics.firstOrNull()?.let { Maybe.just(it.id) } ?: Maybe.empty() }
 
-    override fun getCollectionTopic(collectionId: Long): Maybe<Topic> =
-            api.getList(1, 1, null, "Collection", collectionId).map(converter)
+    override fun getCollectionTopic(collectionId: Long): Maybe<Topic> = getEntryTopic("Collection", collectionId)
+
+    override fun getReviewTopic(reviewId: Long): Maybe<Topic> = getEntryTopic("Review", reviewId)
+
+    private fun getEntryTopic(linkedType: String, linkedId: Long): Maybe<Topic> =
+            api.getList(1, 1, null, linkedType, linkedId).map(converter)
                     .flatMapMaybe { topics -> topics.firstOrNull()?.let { Maybe.just(it) } ?: Maybe.empty() }
 
     //the news that the contest started and that it finished are linked to it too

@@ -13,7 +13,7 @@ import javax.inject.Singleton
 /**
  * The new topic that the user has not sent yet (P15-T6 Q3 a), and the reviews, one of each title (P15-T11 Q3 a), on the phone until they
  * are sent, deleted, or the user signs out (`AuthHolder.forgetLogin`); the comments' drafts are in memory only ([CommentDraftStore]). And
- * the changes of topics whose form is open, for when Android closes the app under it.
+ * the changes of topics and reviews whose form is open, for when Android closes the app under it.
  *
  * A settings file of its own: Android waits until such a file is written before it may close an app that has left the screen. Android's
  * backup does not keep it (backup_rules.xml).
@@ -40,6 +40,9 @@ class TopicDraftStore @Inject constructor(
 
     fun hasReview(title: ReviewedTitle): Boolean = prefs.contains(reviewKey(title))
 
+    /** As [getChange], of the review [id]. */
+    fun getReviewChange(id: Long): ReviewDraft? = read(REVIEW_CHANGE + id, ReviewDraft::class.java)
+
     private fun <T : Any> read(key: String, type: Class<T>): T? {
         val json = prefs.getString(key, null) ?: return null
         return try {
@@ -58,6 +61,9 @@ class TopicDraftStore @Inject constructor(
     /** Null for none. */
     fun putReview(title: ReviewedTitle, draft: ReviewDraft?) = write(reviewKey(title), draft)
 
+    /** Null for none. */
+    fun putReviewChange(id: Long, draft: ReviewDraft?) = write(REVIEW_CHANGE + id, draft)
+
     //a manga and a ranobe never have the same id, but an anime and a manga can
     private fun reviewKey(title: ReviewedTitle) = "$REVIEW${title.type.name}_${title.id}"
 
@@ -73,5 +79,6 @@ class TopicDraftStore @Inject constructor(
         const val DRAFT = "DRAFT"
         const val CHANGE = "CHANGE_"
         const val REVIEW = "REVIEW_"
+        const val REVIEW_CHANGE = "REVIEW_CHANGE_"
     }
 }

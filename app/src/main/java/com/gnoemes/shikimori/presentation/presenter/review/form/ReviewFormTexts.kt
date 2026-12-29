@@ -17,6 +17,14 @@ class ReviewFormTexts @Inject constructor(
     val notTaken: String
         get() = context.getString(R.string.review_create_failed)
 
+    /** The same for a change. */
+    val changeRefused: String
+        get() = context.getString(R.string.review_edit_refused)
+
+    /** The same for a change. */
+    val changeNotTaken: String
+        get() = context.getString(R.string.review_edit_failed)
+
     val stillSending: String
         get() = context.getString(R.string.review_create_still_sending)
 }

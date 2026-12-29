@@ -52,6 +52,7 @@ import com.gnoemes.shikimori.presentation.view.home.HomeFragment;
 import com.gnoemes.shikimori.presentation.view.manga.MangaFragment;
 import com.gnoemes.shikimori.presentation.view.person.PersonFragment;
 import com.gnoemes.shikimori.presentation.view.rates.RateFragment;
+import com.gnoemes.shikimori.presentation.view.review.form.EditReviewFragment;
 import com.gnoemes.shikimori.presentation.view.search.SearchFragment;
 import com.gnoemes.shikimori.presentation.view.search.filter.FilterFragment;
 import com.gnoemes.shikimori.presentation.view.search.filter.companies.FilterCompaniesFragment;
@@ -194,6 +195,10 @@ public interface FragmentInjectionModule {
     @BottomChildScope
     @ContributesAndroidInjector(modules = ReviewInteractorModule.class)
     NewReviewFragment newReviewFragment();
+
+    @BottomChildScope
+    @ContributesAndroidInjector(modules = {ReviewInteractorModule.class, TopicInteractorModule.class})
+    EditReviewFragment editReviewFragment();
 
     @BottomChildScope
     @ContributesAndroidInjector(modules = EpisodeModule.class)

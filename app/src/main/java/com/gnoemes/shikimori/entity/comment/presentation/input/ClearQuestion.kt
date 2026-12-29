@@ -14,5 +14,8 @@ enum class ClearQuestion(@StringRes val title: Int, @StringRes val message: Int)
     FORM(R.string.comment_clear_form_title, R.string.comment_clear_form_message),
 
     /** The same in a change of a topic, which stays as it is. */
-    TOPIC_EDIT(R.string.comment_clear_form_title, R.string.comment_clear_form_edit_message)
+    TOPIC_EDIT(R.string.comment_clear_form_title, R.string.comment_clear_form_edit_message),
+
+    /** The same in a change of a review. */
+    REVIEW_EDIT(R.string.comment_clear_form_title, R.string.comment_clear_review_edit_message)
 }

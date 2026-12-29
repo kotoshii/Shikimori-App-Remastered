@@ -14,6 +14,7 @@ import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.review.data.ReviewBody
 import com.gnoemes.shikimori.entity.review.data.ReviewWriteRequest
+import com.gnoemes.shikimori.entity.review.domain.OwnReview
 import com.gnoemes.shikimori.entity.review.domain.ReviewCard
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
@@ -77,9 +78,10 @@ class ReviewRepositoryImpl @Inject constructor(
                 .onErrorReturn(reader::failed)
     }
 
-    override fun update(id: Long, opinion: ReviewOpinion?, body: String): Single<WriteResult<Long>> =
-            writeApi.updateReview(id, ReviewWriteRequest(ReviewBody(opinion = opinion, body = body)))
+    override fun update(review: OwnReview, opinion: ReviewOpinion?, body: String): Single<WriteResult<Long>> =
+            writeApi.updateReview(review.id, ReviewWriteRequest(ReviewBody(opinion = opinion, body = body)))
                     .map { reader.read(it, reader::savedId) }
+                    .doOnSuccess { if (it is WriteResult.Done) written.addReviewChange(review, opinion) }
                     .onErrorReturn(reader::failed)
 
     //only the path: the user's login goes to no other host

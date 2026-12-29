@@ -8,6 +8,7 @@ import com.gnoemes.shikimori.data.repository.review.converter.ReviewCardsConvert
 import com.gnoemes.shikimori.data.repository.topic.IgnoredTopics
 import com.gnoemes.shikimori.entity.common.domain.Type
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.review.domain.OwnReview
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
 import com.gnoemes.shikimori.utils.network.ShikimoriSiteCookies
@@ -58,6 +59,7 @@ class ReviewWritesTest {
     )
 
     private val anime = ReviewedTitle(Type.ANIME, 23909)
+    private val own = OwnReview(142797, topicId = 654411, title = anime)
 
     @Test
     fun `a new review of an anime gives its id`() {
@@ -77,10 +79,10 @@ class ReviewWritesTest {
     fun `a change of the text alone sends no opinion`() {
         answer = Response.success(json(fixture("change")))
 
-        assertEquals(WriteResult.Done(142797L), repository.update(142797, null, "Текст 2").blockingGet())
+        assertEquals(WriteResult.Done(142797L), repository.update(own, null, "Текст 2").blockingGet())
         assertEquals("""142797 {"review":{"body":"Текст 2"}}""", sent)
 
-        repository.update(142797, ReviewOpinion.NEGATIVE, "Текст 2").blockingGet()
+        repository.update(own, ReviewOpinion.NEGATIVE, "Текст 2").blockingGet()
         assertEquals("""142797 {"review":{"opinion":"negative","body":"Текст 2"}}""", sent)
     }
 
@@ -105,5 +107,30 @@ class ReviewWritesTest {
         assertEquals(1, written.reviews(anime))
         //another title with the same number
         assertEquals(0, written.reviews(ReviewedTitle(Type.MANGA, anime.id)))
+    }
+
+    @Test
+    fun `a change that was taken is one for the review's page and its title's lists, and no new review`() {
+        answer = Response.error(422, json(fixture("short")))
+        repository.update(own, null, "Слишком коротко.").blockingGet()
+        assertEquals(0, written.changes(own.topicId))
+        assertEquals(0, written.reviewWrites(anime))
+
+        answer = Response.success(json(fixture("change")))
+        repository.update(own, null, "Текст 2").blockingGet()
+        assertEquals(1, written.changes(own.topicId))
+        assertEquals(1, written.reviewWrites(anime))
+        assertEquals(listOf(null), written.reviewChanges(anime))
+        assertEquals(0, written.reviews(anime))
+
+        //its page did not say which title it is of
+        answer = Response.success(json(fixture("change")))
+        repository.update(own.copy(title = null), null, "Текст 2").blockingGet()
+        assertEquals(2, written.changes(own.topicId))
+        assertEquals(1, written.reviewWrites(anime))
+
+        answer = Response.success(json(fixture("change")))
+        repository.update(own, ReviewOpinion.NEGATIVE, "Текст 2").blockingGet()
+        assertEquals(listOf(null, ReviewOpinion.NEGATIVE), written.reviewChanges(anime))
     }
 }

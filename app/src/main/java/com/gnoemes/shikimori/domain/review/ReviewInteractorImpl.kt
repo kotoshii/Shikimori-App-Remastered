@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.domain.review
 
 import com.gnoemes.shikimori.data.repository.review.ReviewRepository
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.review.domain.OwnReview
 import com.gnoemes.shikimori.entity.review.domain.ReviewCard
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
@@ -30,7 +31,7 @@ class ReviewInteractorImpl @Inject constructor(
             repository.create(title, opinion, body)
                     .applySingleSchedulers()
 
-    override fun update(id: Long, opinion: ReviewOpinion?, body: String): Single<WriteResult<Long>> =
-            repository.update(id, opinion, body)
+    override fun update(review: OwnReview, opinion: ReviewOpinion?, body: String): Single<WriteResult<Long>> =
+            repository.update(review, opinion, body)
                     .applySingleSchedulers()
 }

@@ -1,6 +1,7 @@
 package com.gnoemes.shikimori.domain.review
 
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
+import com.gnoemes.shikimori.entity.review.domain.OwnReview
 import com.gnoemes.shikimori.entity.review.domain.ReviewCard
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
@@ -28,5 +29,5 @@ interface ReviewInteractor {
     fun create(title: ReviewedTitle, opinion: ReviewOpinion, body: String): Single<WriteResult<Long>>
 
     /** [opinion]: null leaves the review its own. */
-    fun update(id: Long, opinion: ReviewOpinion?, body: String): Single<WriteResult<Long>>
+    fun update(review: OwnReview, opinion: ReviewOpinion?, body: String): Single<WriteResult<Long>>
 }

@@ -535,6 +535,11 @@
     <string name="review_create_refused">Нельзя оставить отзыв: аккаунт зарегистрирован меньше суток назад или забанен</string>
     <string name="review_create_failed">Не удалось оставить отзыв</string>
     <string name="review_create_still_sending">Отзыв ещё отправляется</string>
+    <!--a change of one; its other words are a topic's (topic_edit)-->
+    <string name="review_edit_refused">Нельзя изменить отзыв: аккаунт забанен</string>
+    <string name="review_edit_failed">Не удалось изменить отзыв</string>
+    <string name="review_edit_not_loaded">Не удалось загрузить отзыв.</string>
+    <string name="review_edit_leave_message">Отзыв останется таким, какой он сейчас на сайте.</string>
     <string name="review_positive">Положительный</string>
     <string name="review_neutral">Нейтральный</string>
     <string name="review_negative">Отрицательный</string>
@@ -741,6 +746,7 @@
     <string name="comment_clear_edit_message">Текст будет удалён только в редакторе, сам комментарий не изменится.</string>
     <string name="comment_clear_form_title">Очистить форму?</string>
     <string name="comment_clear_form_edit_message">Всё будет удалено только в форме, сам топик не изменится.</string>
+    <string name="comment_clear_review_edit_message">Всё будет удалено только в форме, сам отзыв не изменится.</string>
     <string name="comment_clear_form_message">Всё введённое и сохранённый черновик будут удалены.</string>
     <string name="comment_edit_refused">Комментарий больше нельзя изменить</string>
     <string name="comment_edit_not_taken">Не удалось изменить комментарий</string>
