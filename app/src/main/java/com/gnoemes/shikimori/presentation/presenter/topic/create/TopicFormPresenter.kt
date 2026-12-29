@@ -24,14 +24,6 @@ abstract class TopicFormPresenter<View : TopicFormView>(
 
     protected abstract val sectionName: String?
 
-    /** False while what the form changes is not here yet. */
-    protected open val isOpen: Boolean
-        get() = true
-
-    /** The form is of a topic that is there already. */
-    protected open val isEditing: Boolean
-        get() = false
-
     /** The topic's section and what it is linked to are the user's to see. */
     protected open val hasPlace: Boolean
         get() = true
@@ -61,8 +53,7 @@ abstract class TopicFormPresenter<View : TopicFormView>(
         super.show()
     }
 
-    override fun formState(): FormState =
-            super.formState().copy(canSend = isOpen && isComplete, canClear = isFilled, isOpen = isOpen, isEditing = isEditing)
+    override fun formState(): FormState = super.formState().copy(canClear = isFilled)
 
     fun onTitleChanged(title: String) {
         if (title == this.title) return

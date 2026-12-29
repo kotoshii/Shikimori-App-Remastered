@@ -6,6 +6,7 @@ import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.data.local.draft.TopicDraftStore
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
+import com.gnoemes.shikimori.entity.comment.presentation.input.ClearQuestion
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.entity.common.presentation.LinkRow
 import com.gnoemes.shikimori.entity.topic.domain.Topic
@@ -13,6 +14,7 @@ import com.gnoemes.shikimori.entity.topic.domain.TopicLink
 import com.gnoemes.shikimori.entity.topic.domain.TopicLinkEdit
 import com.gnoemes.shikimori.entity.topic.domain.TopicType
 import com.gnoemes.shikimori.entity.topic.presentation.TopicDraft
+import com.gnoemes.shikimori.presentation.presenter.comment.input.FormEdit
 import com.gnoemes.shikimori.presentation.presenter.comment.input.withPlainLineBreaks
 import com.gnoemes.shikimori.presentation.presenter.link.LinkRowConverter
 import com.gnoemes.shikimori.presentation.view.topic.create.EditTopicView
@@ -21,10 +23,7 @@ import javax.inject.Inject
 
 /**
  * «Изменение топика». The topic is loaded anew, not taken from its page: the server adds the answers that a topic gets to its text, and
- * an older copy would drop them.
- *
- * Whoever leaves drops the change, and is asked first when there is one (the user, the test of P15-T6 stage 3). It is on the phone only for
- * the time that Android closes the app under the form.
+ * an older copy would drop them. What becomes of the change on the way out: [FormEdit].
  */
 @InjectViewState
 class EditTopicPresenter @Inject constructor(
@@ -36,23 +35,25 @@ class EditTopicPresenter @Inject constructor(
 
     var topicId = 0L
 
-    /** Android closed the app under the form, and has brought the form back: it goes on with what the user had in it. */
-    var isRestored = false
+    private val edit = FormEdit({ drafts.getChange(topicId) }, { drafts.putChange(topicId, it) })
+
+    /** [FormEdit.isRestored]. */
+    var isRestored by edit::isRestored
 
     //null until it is here with all that the form needs
     private var topic: Topic? = null
-
-    //what the topic had as the form opened; null for a form brought back, where that is not known any more
-    private var opened: TopicDraft? = null
 
     private val topicLoad = loadSlot()
     private val titleLoad = loadSlot()
 
     override val isOpen: Boolean
-        get() = topic != null
+        get() = edit.isOpen
 
     override val isEditing: Boolean
         get() = true
+
+    override val clearQuestion: ClearQuestion
+        get() = ClearQuestion.TOPIC_EDIT
 
     //in a club both are the club's, and the site's form has neither (P15-T6 Q4, Q6)
     override val hasPlace: Boolean
@@ -77,7 +78,7 @@ class EditTopicPresenter @Inject constructor(
     override fun initData() {
         titleLoad.cancel()
         topic = null
-        if (!isRestored) drafts.putChange(topicId, null)
+        edit.start()
         viewState.showNotLoaded(null)
         fill("", null, "")
         topicLoad.start {
@@ -86,9 +87,10 @@ class EditTopicPresenter @Inject constructor(
     }
 
     private fun onTopicLoaded(topic: Topic) {
-        val kept = if (isRestored) drafts.getChange(topicId) else null
+        val kept = edit.kept()
         when {
-            kept != null -> open(topic, kept)
+            //what the topic has now is not asked for in full: its own title can take one more request
+            kept != null -> open(topic, kept, opened = null)
             isNamedByLink(topic) -> loadOwnTitle(topic)
             else -> openLoaded(topic, topic.title)
         }
@@ -103,13 +105,12 @@ class EditTopicPresenter @Inject constructor(
 
     private fun openLoaded(topic: Topic, title: String) {
         val loaded = TopicDraft(title, null, linkOf(topic), topic.description.orEmpty().withPlainLineBreaks())
-        open(topic, loaded)
-        opened = loaded
+        open(topic, loaded, opened = loaded)
     }
 
-    private fun open(topic: Topic, form: TopicDraft) {
+    private fun open(topic: Topic, form: TopicDraft, opened: TopicDraft?) {
         this.topic = topic
-        opened = null
+        edit.open(opened)
         viewState.showText(form.text)
         fill(form.title, form.linked, form.text)
     }
@@ -129,10 +130,7 @@ class EditTopicPresenter @Inject constructor(
         initData()
     }
 
-    //what the phone has stays there until the form is open
-    override fun keep() {
-        if (isOpen) drafts.putChange(topicId, form().takeIf { it != opened })
-    }
+    override fun keep() = edit.keep(form())
 
     private fun form() = TopicDraft(title, null, linked, text)
 
@@ -152,7 +150,7 @@ class EditTopicPresenter @Inject constructor(
     override fun onSent(id: Long) = close()
 
     override fun onLeave() {
-        if (isOpen && form() != opened) viewState.askToLeave(true) else close()
+        if (edit.isChanged(form())) viewState.askToLeave(true) else close()
     }
 
     /** «Не сохранять». */
@@ -163,7 +161,7 @@ class EditTopicPresenter @Inject constructor(
 
     private fun close() {
         end()
-        drafts.putChange(topicId, null)
+        edit.end()
         leave()
     }
 

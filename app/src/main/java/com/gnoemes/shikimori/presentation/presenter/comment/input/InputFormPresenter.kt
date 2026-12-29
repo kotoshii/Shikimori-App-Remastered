@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.comment.input
 
 import android.util.Log
 import com.gnoemes.shikimori.entity.app.domain.exceptions.ServiceCodeException
+import com.gnoemes.shikimori.entity.comment.presentation.input.ClearQuestion
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
 import com.gnoemes.shikimori.entity.common.domain.WriteResult
 import com.gnoemes.shikimori.presentation.presenter.base.BaseNetworkPresenter
@@ -27,6 +28,18 @@ abstract class InputFormPresenter<View : InputFormView, Sent> : BaseNetworkPrese
     protected open val isComplete: Boolean
         get() = true
 
+    /** False while what the form changes is not here yet. */
+    protected open val isOpen: Boolean
+        get() = true
+
+    /** The form is of something that is there already. */
+    protected open val isEditing: Boolean
+        get() = false
+
+    /** What «Очистить» asks. */
+    protected open val clearQuestion: ClearQuestion
+        get() = ClearQuestion.FORM
+
     /** Said when the server refuses with no words. */
     protected abstract val refusedText: String
 
@@ -47,7 +60,14 @@ abstract class InputFormPresenter<View : InputFormView, Sent> : BaseNetworkPrese
     /** The way back, while nothing is being sent. */
     protected abstract fun onLeave()
 
-    protected open fun formState() = FormState(canSend = isComplete, isSending = isSending, error = error)
+    protected open fun formState() = FormState(
+            canSend = isOpen && isComplete,
+            isOpen = isOpen,
+            isEditing = isEditing,
+            isSending = isSending,
+            clearQuestion = clearQuestion,
+            error = error
+    )
 
     protected open fun show() = viewState.showForm(formState())
 

@@ -276,7 +276,7 @@ class CommentInputPresenter @Inject constructor(
     /** «Очистить», which asks first. */
     fun onClearClicked() {
         if (canClear) viewState.askToClear(when {
-            target is InputTarget.Form -> if (form.isEditing) ClearQuestion.FORM_EDIT else ClearQuestion.FORM
+            target is InputTarget.Form -> form.clearQuestion
             editOf != null -> ClearQuestion.EDIT
             else -> ClearQuestion.COMMENT
         })
