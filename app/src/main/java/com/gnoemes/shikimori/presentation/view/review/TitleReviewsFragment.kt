@@ -75,6 +75,13 @@ class TitleReviewsFragment : BaseFragment<TitleReviewsPresenter, TitleReviewsVie
         }
     }
 
+    override fun showAll() {
+        binding.tabsPager.currentItem = TABS.indexOf(null)
+    }
+
+    /** Whether the tab of [opinion] is the one on screen. The pager tells its tabs too, but only once it is laid out. */
+    fun isOpen(opinion: ReviewOpinion?): Boolean = TABS[binding.tabsPager.currentItem] == opinion
+
     ///////////////////////////////////////////////////////////////////////////
     // GETTERS
     ///////////////////////////////////////////////////////////////////////////

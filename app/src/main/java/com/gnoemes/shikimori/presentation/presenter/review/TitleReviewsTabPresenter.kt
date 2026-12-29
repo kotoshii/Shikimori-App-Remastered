@@ -68,6 +68,9 @@ class TitleReviewsTabPresenter @Inject constructor(
     //the user the list was loaded for, null for a guest
     private var loadedFor: Long? = null
 
+    //how many reviews of the title the user had written then
+    private var loadedWritten = 0
+
     //the first page has come, also an empty one
     private var isLoaded = false
 
@@ -121,7 +124,7 @@ class TitleReviewsTabPresenter @Inject constructor(
     //the user has signed in or out meanwhile, or is back from the site, where a closed list can be opened. The tab on screen loads
     //right after this ([onShown]), the others when they are opened
     override fun onViewReattached() {
-        val isOld = isClosed || loadedFor != userInteractor.getSignedInUserId()
+        val isOld = isClosed || loadedFor != userInteractor.getSignedInUserId() || loadedWritten != writtenTopics.reviews(data.title)
         //back from the form, the button can have another word
         if (isShown && isOld) waitToBeShown() else showRows()
     }
@@ -130,6 +133,7 @@ class TitleReviewsTabPresenter @Inject constructor(
 
     override fun loadData() {
         loadedFor = userInteractor.getSignedInUserId()
+        loadedWritten = writtenTopics.reviews(data.title)
         isClosed = false
         closedLoad.cancel()
         super.loadData()

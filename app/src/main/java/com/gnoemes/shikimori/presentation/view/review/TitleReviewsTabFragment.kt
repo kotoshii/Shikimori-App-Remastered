@@ -42,8 +42,11 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
     fun providePresenter(): TitleReviewsTabPresenter = presenterProvider.get().apply {
         localRouter = (parentFragment as RouterProvider).localRouter
         data = requireNotNull(requireArguments().getParcelable(AppExtras.ARGUMENT_TITLE_REVIEWS))
-        opinion = requireArguments().getSerializable(AppExtras.ARGUMENT_REVIEW_OPINION) as? ReviewOpinion
+        opinion = tabOpinion
     }
+
+    private val tabOpinion: ReviewOpinion?
+        get() = requireArguments().getSerializable(AppExtras.ARGUMENT_REVIEW_OPINION) as? ReviewOpinion
 
     companion object {
         fun newInstance(data: TitleReviewsNavigationData, opinion: ReviewOpinion?) = TitleReviewsTabFragment().withArgs {
@@ -91,7 +94,8 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
 
     override fun onStart() {
         super.onStart()
-        if (userVisibleHint) getPresenter().onShown()
+        //asked of the page: the tab that the page has just left for «Все» still has its old hint
+        if ((parentFragment as TitleReviewsFragment).isOpen(tabOpinion)) getPresenter().onShown()
     }
 
     //the pager says which of its tabs is on screen, also before this one has started
