@@ -85,7 +85,7 @@ class TopicRepositoryImpl @Inject constructor(
                 TopicCreateRequest(TopicCreateBody(title, body, forumId, userId, PLAIN_TOPIC, link?.id, link?.type))
             })
                     .flatMap(writeApi::create)
-                    .map { reader.read(it, reader::topicId) }
+                    .map { reader.read(it, reader::savedId) }
                     .doOnSuccess { if (it is WriteResult.Done) written.add(section) }
                     .onErrorReturn(reader::failed)
 
@@ -95,7 +95,7 @@ class TopicRepositoryImpl @Inject constructor(
 
     override fun update(id: Long, title: String, body: String, link: TopicLinkEdit): Single<WriteResult<Long>> =
             writeApi.update(id, updateRequest(title, body, link))
-                    .map { reader.read(it, reader::topicId) }
+                    .map { reader.read(it, reader::savedId) }
                     .doOnSuccess { if (it is WriteResult.Done) written.addChange(id) }
                     .onErrorReturn(reader::failed)
 
@@ -125,8 +125,12 @@ class TopicRepositoryImpl @Inject constructor(
             api.getList(1, 1, null, linkedType, linkedId)
                     .flatMapMaybe { topics -> topics.firstOrNull()?.let { Maybe.just(it.id) } ?: Maybe.empty() }
 
-    override fun getCollectionTopic(collectionId: Long): Maybe<Topic> =
-            api.getList(1, 1, null, "Collection", collectionId).map(converter)
+    override fun getCollectionTopic(collectionId: Long): Maybe<Topic> = getEntryTopic("Collection", collectionId)
+
+    override fun getReviewTopic(reviewId: Long): Maybe<Topic> = getEntryTopic("Review", reviewId)
+
+    private fun getEntryTopic(linkedType: String, linkedId: Long): Maybe<Topic> =
+            api.getList(1, 1, null, linkedType, linkedId).map(converter)
                     .flatMapMaybe { topics -> topics.firstOrNull()?.let { Maybe.just(it) } ?: Maybe.empty() }
 
     //the news that the contest started and that it finished are linked to it too

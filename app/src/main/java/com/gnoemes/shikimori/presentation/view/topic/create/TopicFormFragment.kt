@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.widget.doAfterTextChanged
 import com.afollestad.materialdialogs.MaterialDialog
-import com.afollestad.materialdialogs.callbacks.onCancel
 import com.gnoemes.shikimori.R
 import com.gnoemes.shikimori.databinding.LayoutNewTopicFieldsBinding
 import com.gnoemes.shikimori.entity.common.presentation.LinkRow
@@ -17,8 +16,6 @@ import com.gnoemes.shikimori.presentation.view.link.LinkSheet
 import com.gnoemes.shikimori.utils.gone
 import com.gnoemes.shikimori.utils.hideSoftInput
 import com.gnoemes.shikimori.utils.images.ImageLoader
-import com.gnoemes.shikimori.utils.inputMethodManager
-import com.gnoemes.shikimori.utils.materialDialog
 import com.gnoemes.shikimori.utils.onClick
 import com.gnoemes.shikimori.utils.visibleIf
 import javax.inject.Inject
@@ -33,11 +30,7 @@ abstract class TopicFormFragment<P : TopicFormPresenter<V>, V : TopicFormView> :
     protected var fields: LayoutNewTopicFieldsBinding? = null
         private set
 
-    private var leaveDialog: MaterialDialog? = null
-
     override fun onDestroyView() {
-        leaveDialog?.dismiss()
-        leaveDialog = null
         super.onDestroyView()
         fields = null
     }
@@ -107,17 +100,7 @@ abstract class TopicFormFragment<P : TopicFormPresenter<V>, V : TopicFormView> :
     /** What the question on the way out says, with its buttons. */
     protected abstract fun MaterialDialog.askOnLeave()
 
-    //the keyboard goes down, and the caret stays for whoever goes back to the text
-    override fun askToLeave(isAsked: Boolean) {
-        leaveDialog?.dismiss()
-        leaveDialog = null
-        if (!isAsked) return
-        view?.let { context?.inputMethodManager()?.hideSoftInputFromWindow(it.windowToken, 0) }
-        leaveDialog = context?.materialDialog()?.show {
-            askOnLeave()
-            onCancel { getPresenter().onLeaveCancelled() }
-        }
-    }
+    override fun askToLeave(isAsked: Boolean) = showLeaveQuestion(isAsked, { getPresenter().onLeaveCancelled() }) { askOnLeave() }
 
     //the keyboard goes down before the sheet comes, and does not come back: the user has left the box for the field, and the page
     //would go back to that box with it. The sheet brings its own keyboard, for its search

@@ -1,6 +1,5 @@
 package com.gnoemes.shikimori.presentation.view.topic.create
 
-import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import com.afollestad.materialdialogs.MaterialDialog
@@ -12,10 +11,10 @@ import com.gnoemes.shikimori.entity.app.domain.AppExtras
 import com.gnoemes.shikimori.entity.comment.presentation.input.FormState
 import com.gnoemes.shikimori.presentation.presenter.topic.create.EditTopicPresenter
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
+import com.gnoemes.shikimori.presentation.view.comment.input.FormWaiting
 import com.gnoemes.shikimori.utils.cancelButton
 import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.visible
-import com.gnoemes.shikimori.utils.visibleIf
 import com.gnoemes.shikimori.utils.withArgs
 
 /** «Изменение топика»: the form of a topic that is there already. */
@@ -37,15 +36,7 @@ class EditTopicFragment : TopicFormFragment<EditTopicPresenter, EditTopicView>()
         fun newInstance(topicId: Long) = EditTopicFragment().withArgs { putLong(AppExtras.ARGUMENT_TOPIC_ID, topicId) }
     }
 
-    //a presenter that is made for a saved screen: Android had closed the app. A rotation keeps the presenter
-    private var isRestored = false
-
-    private var waiting: LayoutTopicFormWaitingBinding? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        isRestored = savedInstanceState != null
-        super.onCreate(savedInstanceState)
-    }
+    private var waiting: FormWaiting? = null
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -71,10 +62,8 @@ class EditTopicFragment : TopicFormFragment<EditTopicPresenter, EditTopicView>()
     }
 
     override fun createWaiting(parent: ViewGroup) {
-        waiting = LayoutTopicFormWaitingBinding.inflate(LayoutInflater.from(parent.context), parent, true).apply {
-            failedView.callback = { getPresenter().onRetry() }
-            failedView.showButton()
-        }
+        val views = LayoutTopicFormWaitingBinding.inflate(LayoutInflater.from(parent.context), parent, true)
+        waiting = FormWaiting(views.skeletonView, views.failedView) { getPresenter().onRetry() }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -82,12 +71,7 @@ class EditTopicFragment : TopicFormFragment<EditTopicPresenter, EditTopicView>()
     ///////////////////////////////////////////////////////////////////////////
 
     override fun showNotLoaded(text: Int?) {
-        with(waiting ?: return) {
-            text?.let(failedView::setText)
-            failedView.visibleIf { text != null }
-            skeletonView.visibleIf { text == null }
-            if (text == null) skeletonView.startShimmer() else skeletonView.stopShimmer()
-        }
+        waiting?.show(text)
     }
 
     override fun MaterialDialog.askOnLeave() {
@@ -99,6 +83,6 @@ class EditTopicFragment : TopicFormFragment<EditTopicPresenter, EditTopicView>()
 
     override fun showForm(state: FormState) {
         super.showForm(state)
-        if (state.isOpen) waiting?.skeletonView?.stopShimmer()
+        if (state.isOpen) waiting?.end()
     }
 }

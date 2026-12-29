@@ -70,6 +70,13 @@ class TopicRightsTest {
     }
 
     @Test
+    fun `a review is changed in the app by its author alone`() {
+        assertTrue(canEditTopic(topic(TopicType.REVIEW), AUTHOR, isClubAdmin = false))
+        assertFalse(canEditTopic(topic(TopicType.REVIEW), OTHER, isClubAdmin = true))
+        assertFalse(canEditTopic(topic(TopicType.REVIEW, linkedId = null), AUTHOR, isClubAdmin = false))
+    }
+
+    @Test
     fun `no topic is changed both in the app and on the site`() {
         for (type in TopicType.values()) {
             assertFalse(type.name, canEditTopic(topic(type), AUTHOR, isClubAdmin = true) && topicEditPage(topic(type)) != null)

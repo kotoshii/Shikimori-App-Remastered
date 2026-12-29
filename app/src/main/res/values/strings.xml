@@ -524,6 +524,23 @@
     <string name="reviews_closed">Отзывы недоступны</string>
     <string name="reviews_closed_guest">Отзывы видны только после входа.</string>
     <string name="reviews_closed_settings">Чтобы увидеть отзывы, измените настройки отображения 18+ контента на сайте.</string>
+    <!--the button over them, and the form of a review (P15-T11)-->
+    <string name="review_write">Написать отзыв</string>
+    <string name="review_continue">Продолжить написание отзыва</string>
+    <string name="review_new">Новый отзыв</string>
+    <string name="review_rules_warning">Пожалуйста, внимательно прочитай правила раздела!</string>
+    <string name="review_rules">Правила</string>
+    <string name="review_opinion">Категория отзыва</string>
+    <string name="review_text_hint">Текст отзыва</string>
+    <string name="review_create_refused">Нельзя оставить отзыв: аккаунт зарегистрирован меньше суток назад или забанен</string>
+    <string name="review_create_failed">Не удалось оставить отзыв</string>
+    <string name="review_create_still_sending">Отзыв ещё отправляется</string>
+    <string name="review_new_keep_message">Отзыв можно будет дописать позже.</string>
+    <!--a change of one; its other words are a topic's (topic_edit)-->
+    <string name="review_edit_refused">Нельзя изменить отзыв: аккаунт забанен</string>
+    <string name="review_edit_failed">Не удалось изменить отзыв</string>
+    <string name="review_edit_not_loaded">Не удалось загрузить отзыв.</string>
+    <string name="review_edit_leave_message">Отзыв останется таким, какой он сейчас на сайте.</string>
     <string name="review_positive">Положительный</string>
     <string name="review_neutral">Нейтральный</string>
     <string name="review_negative">Отрицательный</string>
@@ -635,6 +652,7 @@
 
     <!--the form of a new topic-->
     <string name="topic_create">Создать топик</string>
+    <string name="topic_continue">Продолжить создание топика</string>
     <string name="topic_new">Новый топик</string>
     <string name="topic_new_name">Название</string>
     <string name="topic_new_name_hint">Название топика</string>
@@ -644,6 +662,7 @@
     <string name="topic_new_linked_hint">Аниме, манга, персонаж или человек</string>
     <string name="topic_new_linked_remove">Убрать связанное</string>
     <string name="topic_new_text_hint">Текст топика</string>
+    <!--a new review's too, but for the message (review_new_keep_message)-->
     <string name="topic_new_keep_title">Сохранить черновик?</string>
     <string name="topic_new_keep_message">Топик можно будет дописать позже.</string>
     <string name="topic_new_keep">Сохранить</string>
@@ -702,6 +721,9 @@
     <string name="comment_input_send">Отправить</string>
     <string name="comment_input_offtopic">Оффтоп</string>
     <string name="comment_input_counter">%1$s / %2$s</string>
+    <!--a form whose text must not be too short: before anything is typed, and then-->
+    <string name="comment_input_shortest">Не меньше %1$d символов</string>
+    <string name="comment_input_too_short">Не меньше %1$d символов: сейчас %2$d</string>
     <string name="comment_input_refused">Нельзя оставить комментарий: аккаунт зарегистрирован меньше суток назад или забанен</string>
     <string name="comment_input_refused_topic">Нельзя оставить комментарий: топик закрыт, аккаунт зарегистрирован меньше суток назад или забанен</string>
     <string name="comment_input_only_members">Комментирование разрешено только членам клуба</string>
@@ -727,6 +749,7 @@
     <string name="comment_clear_edit_message">Текст будет удалён только в редакторе, сам комментарий не изменится.</string>
     <string name="comment_clear_form_title">Очистить форму?</string>
     <string name="comment_clear_form_edit_message">Всё будет удалено только в форме, сам топик не изменится.</string>
+    <string name="comment_clear_review_edit_message">Всё будет удалено только в форме, сам отзыв не изменится.</string>
     <string name="comment_clear_form_message">Всё введённое и сохранённый черновик будут удалены.</string>
     <string name="comment_edit_refused">Комментарий больше нельзя изменить</string>
     <string name="comment_edit_not_taken">Не удалось изменить комментарий</string>

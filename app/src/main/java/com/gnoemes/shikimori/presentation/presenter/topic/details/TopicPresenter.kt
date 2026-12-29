@@ -40,7 +40,10 @@ import com.gnoemes.shikimori.entity.report.domain.ReportAnswer
 import com.gnoemes.shikimori.entity.report.domain.ReportTarget
 import com.gnoemes.shikimori.entity.report.presentation.ReportAction
 import com.gnoemes.shikimori.entity.report.presentation.ReportQuestion
+import com.gnoemes.shikimori.entity.review.domain.EditReviewNavigationData
+import com.gnoemes.shikimori.entity.review.domain.OwnReview
 import com.gnoemes.shikimori.entity.review.domain.ReviewCard
+import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
 import com.gnoemes.shikimori.entity.search.presentation.SearchItem
 import com.gnoemes.shikimori.entity.tierlist.domain.TierlistNavigationData
 import com.gnoemes.shikimori.entity.topic.domain.Topic
@@ -76,6 +79,8 @@ import com.gnoemes.shikimori.presentation.presenter.topic.converter.TopicViewMod
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.canDeleteTopic
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.canEditTopic
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.pageClub
+import com.gnoemes.shikimori.presentation.presenter.topic.converter.reviewedName
+import com.gnoemes.shikimori.presentation.presenter.topic.converter.reviewedTitle
 import com.gnoemes.shikimori.presentation.presenter.topic.converter.topicEditPage
 import com.gnoemes.shikimori.presentation.presenter.topic.provider.TopicResourceProvider
 import com.gnoemes.shikimori.presentation.view.topic.details.TopicView
@@ -228,8 +233,14 @@ class TopicPresenter @Inject constructor(
     //the user signed in or out on a screen in another tab, or has changed the topic in the form that was over this page
     override fun onViewReattached() {
         if (loadedFor != userInteractor.getSignedInUserId()) initData()
-        else if (loadedChanges != writtenTopics.changes(id)) onRefresh()
+        else if (loadedChanges != writtenTopics.changes(id)) onChanged()
         else if (hasLeftForCard) reloadCard()
+    }
+
+    private fun onChanged() {
+        //the opinion that a review had in the list it was opened from
+        data = data.copy(review = null)
+        onRefresh()
     }
 
     override fun onDestroy() {
@@ -660,12 +671,25 @@ class TopicPresenter @Inject constructor(
         return if (canEdit || canEditOnSite || canDelete) TopicOwnRow(canEdit, canEditOnSite, canDelete, isTopicBeingDeleted) else null
     }
 
-    fun onEditClicked() = router.navigateTo(Screens.EDIT_TOPIC, id)
+    //the review that the topic is of; null for another topic
+    private val reviewId: Long?
+        get() = topic.linkedId.takeIf { topic.type == TopicType.REVIEW }
+
+    fun onEditClicked() {
+        val reviewId = reviewId
+        if (reviewId == null) router.navigateTo(Screens.EDIT_TOPIC, id)
+        else router.navigateTo(Screens.EDIT_REVIEW, EditReviewNavigationData(
+                OwnReview(reviewId, id, reviewedTitle(topic.url)?.let { ReviewedTitle(it.type, it.id) }),
+                //both come after the post, or do not come
+                reviewed?.linked?.name ?: reviewedName(topic.title),
+                (card as? CardState.Loaded)?.card?.opinion
+        ))
+    }
 
     fun onEditOnSiteClicked() = onOpenWeb(topicEditPage(topic))
 
     fun onDeleteTopicClicked() {
-        val reviewId = topic.linkedId.takeIf { topic.type == TopicType.REVIEW }
+        val reviewId = reviewId
         viewState.showDeleteDialog(
                 if (reviewId != null) DeleteQuestion(DeleteTarget.REVIEW, reviewId) else DeleteQuestion(DeleteTarget.TOPIC, id)
         )

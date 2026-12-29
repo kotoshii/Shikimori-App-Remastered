@@ -31,6 +31,9 @@ interface TopicInteractor {
     /** A collection's topic as the lists have it: with the collection's marks, which [getDetails] does not have. */
     fun getCollectionTopic(collectionId: Long): Maybe<Topic>
 
+    /** A review's topic, with its whole text: the api has no other answer for a review. [reviewId]: the review's own. */
+    fun getReviewTopic(reviewId: Long): Maybe<Topic>
+
     /** The topic where a contest is discussed, also when the user ignores it; empty when the api gives none. */
     fun getContestTopic(contestId: Long): Maybe<Topic>
 

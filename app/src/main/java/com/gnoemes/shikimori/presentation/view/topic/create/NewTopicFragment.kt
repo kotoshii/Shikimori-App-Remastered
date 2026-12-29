@@ -2,7 +2,6 @@ package com.gnoemes.shikimori.presentation.view.topic.create
 
 import android.view.ViewGroup
 import com.afollestad.materialdialogs.MaterialDialog
-import com.afollestad.materialdialogs.WhichButton
 import com.arellomobile.mvp.presenter.InjectPresenter
 import com.arellomobile.mvp.presenter.ProvidePresenter
 import com.gnoemes.shikimori.R
@@ -12,7 +11,6 @@ import com.gnoemes.shikimori.presentation.presenter.topic.create.NewTopicPresent
 import com.gnoemes.shikimori.presentation.view.base.fragment.RouterProvider
 import com.gnoemes.shikimori.presentation.view.common.fragment.ChoiceDialog
 import com.gnoemes.shikimori.utils.NEW_TOPIC_SECTIONS
-import com.gnoemes.shikimori.utils.destructiveButton
 import com.gnoemes.shikimori.utils.hideSoftInput
 import com.gnoemes.shikimori.utils.nameRes
 import com.gnoemes.shikimori.utils.onClick
@@ -53,12 +51,7 @@ class NewTopicFragment : TopicFormFragment<NewTopicPresenter, NewTopicView>(), N
     // MVP
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun MaterialDialog.askOnLeave() {
-        title(R.string.topic_new_keep_title)
-        message(R.string.topic_new_keep_message)
-        destructiveButton(R.string.common_delete, WhichButton.NEGATIVE) { getPresenter().onLeaveConfirmed(isKept = false) }
-        positiveButton(R.string.topic_new_keep) { getPresenter().onLeaveConfirmed(isKept = true) }
-    }
+    override fun MaterialDialog.askOnLeave() = askToKeep(R.string.topic_new_keep_message) { getPresenter().onLeaveConfirmed(it) }
 
     //the keyboard goes as for the link sheet
     override fun showSections(sections: List<ForumType>, picked: ForumType?) {

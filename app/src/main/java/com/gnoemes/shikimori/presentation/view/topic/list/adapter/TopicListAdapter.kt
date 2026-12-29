@@ -33,9 +33,11 @@ class TopicListAdapter(
     /** The rows at the list's ends bring their own gaps. */
     fun hasOwnSpacing(position: Int) = items.getOrNull(position).let { it is TopicSiteFormRow || it is NewTopicRow } || isEndRowAt(position)
 
-    override fun areItemsTheSame(oldItem: Any, newItem: Any): Boolean =
-            if (oldItem is TopicCardViewModel && newItem is TopicCardViewModel) oldItem.id == newItem.id
-            else oldItem == newItem
+    override fun areItemsTheSame(oldItem: Any, newItem: Any): Boolean = when {
+        oldItem is TopicCardViewModel && newItem is TopicCardViewModel -> oldItem.id == newItem.id
+        oldItem is NewTopicRow && newItem is NewTopicRow -> true
+        else -> oldItem == newItem
+    }
 
     override fun areContentsTheSame(oldItem: Any, newItem: Any): Boolean = oldItem == newItem
 }

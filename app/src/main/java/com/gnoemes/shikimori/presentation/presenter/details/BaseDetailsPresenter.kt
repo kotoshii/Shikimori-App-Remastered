@@ -350,7 +350,7 @@ abstract class BaseDetailsPresenter<View : BaseDetailsView, D : TitleDetails>(
     }
 
     private fun onReviewsClicked() = withDetails {
-        router.navigateTo(Screens.TITLE_REVIEWS, TitleReviewsNavigationData(type, title, it.url))
+        router.navigateTo(Screens.TITLE_REVIEWS, TitleReviewsNavigationData(type, id, title, it.url))
     }
 
     private fun onOpenInBrowser() = withDetails {

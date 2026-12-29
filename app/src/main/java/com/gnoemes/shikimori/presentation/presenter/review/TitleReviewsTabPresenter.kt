@@ -3,6 +3,8 @@ package com.gnoemes.shikimori.presentation.presenter.review
 import android.util.Log
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.data.local.draft.TopicDraftStore
+import com.gnoemes.shikimori.data.local.topic.OwnReviews
 import com.gnoemes.shikimori.data.local.topic.WrittenTopics
 import com.gnoemes.shikimori.domain.review.ReviewInteractor
 import com.gnoemes.shikimori.domain.topic.TopicInteractor
@@ -15,9 +17,12 @@ import com.gnoemes.shikimori.entity.common.domain.isDeleted
 import com.gnoemes.shikimori.entity.common.presentation.ClosedPageReason
 import com.gnoemes.shikimori.entity.common.presentation.SkeletonItem
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.review.domain.EditReviewNavigationData
+import com.gnoemes.shikimori.entity.review.domain.OwnReview
 import com.gnoemes.shikimori.entity.review.domain.ReviewDeletes
 import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
 import com.gnoemes.shikimori.entity.review.domain.TitleReviewsNavigationData
+import com.gnoemes.shikimori.entity.review.presentation.NewReviewRow
 import com.gnoemes.shikimori.entity.review.presentation.ReviewCardViewModel
 import com.gnoemes.shikimori.entity.review.presentation.ReviewSkeleton
 import com.gnoemes.shikimori.entity.topic.domain.TopicListType
@@ -40,6 +45,8 @@ import javax.inject.Inject
  * has grey cards that stand still. The site's own list is the only source (`SiteApi.getTitleReviews`).
  *
  * A review that the user deletes, here, in another tab or on its own page, fades in every tab and goes with the server's answer.
+ *
+ * Over the reviews is the button for a new one ([headerRows]), and over none at all too: there a title's first one is written.
  */
 @InjectViewState
 class TitleReviewsTabPresenter @Inject constructor(
@@ -48,7 +55,9 @@ class TitleReviewsTabPresenter @Inject constructor(
         private val userInteractor: UserInteractor,
         private val converter: ReviewCardViewModelConverter,
         private val topicResourceProvider: TopicResourceProvider,
-        private val writtenTopics: WrittenTopics
+        private val writtenTopics: WrittenTopics,
+        private val ownReviews: OwnReviews,
+        private val drafts: TopicDraftStore
 ) : SitePaginationPresenter<ReviewCardViewModel, TitleReviewsTabView>() {
 
     lateinit var data: TitleReviewsNavigationData
@@ -60,6 +69,12 @@ class TitleReviewsTabPresenter @Inject constructor(
 
     //the user the list was loaded for, null for a guest
     private var loadedFor: Long? = null
+
+    //how many reviews of the title the user had written or changed then
+    private var loadedWrites = 0
+
+    //the first page has come, also an empty one
+    private var isLoaded = false
 
     //what the first page said of the title
     private var isCensored = false
@@ -82,6 +97,9 @@ class TitleReviewsTabPresenter @Inject constructor(
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(this::onDeletesChanged)
                 .addToDisposables()
+        ownReviews.changes(data.title)
+                .subscribe { showRows() }
+                .addToDisposables()
     }
 
     override fun initData() = waitToBeShown()
@@ -90,7 +108,8 @@ class TitleReviewsTabPresenter @Inject constructor(
         isShown = false
         closedLoad.cancel()
         destroyPaginator()
-        loaded = emptyList()
+        isLoaded = false
+        keepLoaded(emptyList())
         viewState.onHideLoading()
         showEmptyError(false, null)
         viewState.showData(skeletons(isLoading = false))
@@ -107,13 +126,16 @@ class TitleReviewsTabPresenter @Inject constructor(
     //the user has signed in or out meanwhile, or is back from the site, where a closed list can be opened. The tab on screen loads
     //right after this ([onShown]), the others when they are opened
     override fun onViewReattached() {
-        if (isShown && (isClosed || loadedFor != userInteractor.getSignedInUserId())) waitToBeShown()
+        val isOld = isClosed || loadedFor != userInteractor.getSignedInUserId() || loadedWrites != writtenTopics.reviewWrites(data.title).size
+        //back from the form, the button can have another word
+        if (isShown && isOld) waitToBeShown() else showRows()
     }
 
     override fun onRetry() = loadData()
 
     override fun loadData() {
         loadedFor = userInteractor.getSignedInUserId()
+        loadedWrites = writtenTopics.reviewWrites(data.title).size
         isClosed = false
         closedLoad.cancel()
         super.loadData()
@@ -144,18 +166,59 @@ class TitleReviewsTabPresenter @Inject constructor(
             .filterNot { it.review.id in deletes.gone }
             .map { if (it.review.id in deletes.running) it.copy(isBeingDeleted = true) else it }
 
+    //not for a guest, and not once the user has a review of the title: the server takes no second one. Until it has loaded nobody knows of it,
+    //and then the server says so (P15-T11 Q5 a)
+    override val headerRows: List<Any>
+        get() = listOf(NewReviewRow(isStarted = drafts.hasReview(data.title)))
+                .filter { isLoaded && loadedFor != null && (ownReviews.of(data.title) - deletes.gone).isEmpty() }
+
+    private fun keepLoaded(reviews: List<ReviewCardViewModel>) {
+        loaded = reviews
+        ownReviews.set(this, data.title, reviews.find { it.isOwn }?.review?.id)
+    }
+
     override fun showData(show: Boolean, data: List<ReviewCardViewModel>) {
+        if (show) isLoaded = true
         //a copy: the paginator goes on filling its own
-        loaded = data.toList()
+        keepLoaded(data.toList())
         if (show && rowsOf(loaded).isEmpty()) showNoRows() else super.showData(show, data)
+    }
+
+    override fun showEmptyProgress(show: Boolean) {
+        if (show) isLoaded = false
+        super.showEmptyProgress(show)
+    }
+
+    override fun showEmptyView(show: Boolean) {
+        if (show) isLoaded = true
+        super.showEmptyView(show)
+        val header = headerRows
+        if (show && header.isNotEmpty()) {
+            viewState.showData(header)
+            viewState.showContent(true)
+        }
     }
 
     private fun onDeletesChanged(deletes: ReviewDeletes) {
         this.deletes = deletes
+        showRows()
+    }
+
+    /** The list again, after a change in what is around it. */
+    private fun showRows() {
         //a closed list has its reason in its place
-        if (loaded.isEmpty() || isClosed) return
+        if (!isLoaded || isClosed) return
         val rows = rowsOf(loaded)
-        if (rows.isEmpty()) showNoRows() else viewState.showData(rows)
+        when {
+            rows.isNotEmpty() -> viewState.showData(headerRows + rows)
+            loaded.isNotEmpty() -> showNoRows()
+            else -> showEmptyView(true)
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        ownReviews.set(this, data.title, null)
     }
 
     override fun showEmptyError(show: Boolean, throwable: Throwable?) {
@@ -196,10 +259,18 @@ class TitleReviewsTabPresenter @Inject constructor(
         }
     }
 
+    fun onNewReviewClicked() = router.navigateTo(Screens.NEW_REVIEW, data)
+
     fun onReviewClicked(review: ReviewCardViewModel) = router.navigateTo(Screens.TOPIC_DETAILS, TopicNavigationData(
             review.topicId,
             forumName = topicResourceProvider.getListName(TopicListType.Forum(ForumType.REVIEWS)),
             review = review.review
+    ))
+
+    fun onEditClicked(review: ReviewCardViewModel) = router.navigateTo(Screens.EDIT_REVIEW, EditReviewNavigationData(
+            OwnReview(review.review.id, review.topicId, data.title),
+            data.name,
+            review.review.opinion
     ))
 
     fun onDeleteClicked(review: ReviewCardViewModel) = viewState.showDeleteDialog(DeleteQuestion(DeleteTarget.REVIEW, review.review.id))

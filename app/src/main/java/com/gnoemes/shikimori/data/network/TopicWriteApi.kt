@@ -1,5 +1,6 @@
 package com.gnoemes.shikimori.data.network
 
+import com.gnoemes.shikimori.entity.review.data.ReviewWriteRequest
 import com.gnoemes.shikimori.entity.topic.data.TopicCreateRequest
 import io.reactivex.Single
 import okhttp3.RequestBody
@@ -33,6 +34,13 @@ interface TopicWriteApi {
 
     @DELETE("/api/v2/topics/{id}/ignore")
     fun unignore(@Path("id") id: Long): Single<Response<ResponseBody>>
+
+    /** 200 and the review; at once in the site's list (live 2026-12-29). */
+    @POST("/api/reviews")
+    fun createReview(@Body request: ReviewWriteRequest): Single<Response<ResponseBody>>
+
+    @PATCH("/api/reviews/{id}")
+    fun updateReview(@Path("id") id: Long, @Body request: ReviewWriteRequest): Single<Response<ResponseBody>>
 
     /** A review's topic goes with it. */
     @DELETE("/api/reviews/{id}")

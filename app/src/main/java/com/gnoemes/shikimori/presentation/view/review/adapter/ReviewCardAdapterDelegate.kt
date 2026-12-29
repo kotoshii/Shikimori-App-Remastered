@@ -37,11 +37,12 @@ import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
 /**
  * A review in the list of a title's reviews. A tap opens it, but for a tap on its author, which opens the profile. The user's own has
- * «Удалить»; nothing opens it while it is being deleted.
+ * «Изменить» and «Удалить»; nothing opens it while it is being deleted.
  */
 class ReviewCardAdapterDelegate(
         private val imageLoader: ImageLoader,
         private val reviewCallback: (ReviewCardViewModel) -> Unit,
+        private val editCallback: (ReviewCardViewModel) -> Unit,
         private val deleteCallback: (ReviewCardViewModel) -> Unit,
         private val navigationCallback: (Type, Long) -> Unit
 ) : AbsListItemAdapterDelegate<ReviewCardViewModel, Any, ReviewCardAdapterDelegate.ViewHolder>() {
@@ -65,6 +66,7 @@ class ReviewCardAdapterDelegate(
             binding.container.setOnClickListener { reviewCallback(item) }
             binding.authorView.setOnClickListener { item.author.id?.let { navigationCallback(Type.USER, it) } }
             binding.scoreStarsView.setUpScoreStars()
+            binding.editView.onClick { editCallback(item) }
             binding.deleteView.setTone(context.colorAttr(R.attr.colorError))
             binding.deleteView.onClick { deleteCallback(item) }
         }
@@ -77,7 +79,8 @@ class ReviewCardAdapterDelegate(
             imageLoader.setCircleImage(binding.avatarView, item.author.avatar)
             binding.nameView.text = item.author.nickname
             bindListEntry(item)
-            binding.deleteView.visibleIf { item.isOwn }
+            binding.ownView.visibleIf { item.isOwn }
+            binding.editView.isEnabled = !item.isBeingDeleted
             binding.deleteView.isEnabled = !item.isBeingDeleted
 
             binding.reviewTextView.text = textOf(item.text)

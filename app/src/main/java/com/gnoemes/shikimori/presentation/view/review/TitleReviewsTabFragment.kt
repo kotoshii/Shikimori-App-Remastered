@@ -42,8 +42,11 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
     fun providePresenter(): TitleReviewsTabPresenter = presenterProvider.get().apply {
         localRouter = (parentFragment as RouterProvider).localRouter
         data = requireNotNull(requireArguments().getParcelable(AppExtras.ARGUMENT_TITLE_REVIEWS))
-        opinion = requireArguments().getSerializable(AppExtras.ARGUMENT_REVIEW_OPINION) as? ReviewOpinion
+        opinion = tabOpinion
     }
+
+    private val tabOpinion: ReviewOpinion?
+        get() = requireArguments().getSerializable(AppExtras.ARGUMENT_REVIEW_OPINION) as? ReviewOpinion
 
     companion object {
         fun newInstance(data: TitleReviewsNavigationData, opinion: ReviewOpinion?) = TitleReviewsTabFragment().withArgs {
@@ -53,7 +56,14 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
     }
 
     private val reviewsAdapter by lazy {
-        ReviewsAdapter(imageLoader, getPresenter()::onReviewClicked, getPresenter()::onDeleteClicked, getPresenter()::onContentClicked)
+        ReviewsAdapter(
+                imageLoader,
+                getPresenter()::onNewReviewClicked,
+                getPresenter()::onReviewClicked,
+                getPresenter()::onEditClicked,
+                getPresenter()::onDeleteClicked,
+                getPresenter()::onContentClicked
+        )
     }
 
     override val adapter: BasePaginationAdapter
@@ -71,7 +81,7 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
             adapter = this@TitleReviewsTabFragment.adapter
             layoutManager = LinearLayoutManager(context)
             addItemDecoration(VerticalSpaceItemDecorator(dp(12), true, firstCustomSpacing = dp(16), lastCustomSpacing = dp(16),
-                    ownSpacing = reviewsAdapter::isEndRowAt))
+                    ownSpacing = reviewsAdapter::hasOwnSpacing, spaceAfterOwn = dp(4)))
             addOnScrollListener(nextPageListener)
             isNestedScrollingEnabled = false
         }
@@ -91,7 +101,8 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
 
     override fun onStart() {
         super.onStart()
-        if (userVisibleHint) getPresenter().onShown()
+        //asked of the page: the tab that the page has just left for another still has its old hint
+        if ((parentFragment as TitleReviewsFragment).isOpen(tabOpinion)) getPresenter().onShown()
     }
 
     //the pager says which of its tabs is on screen, also before this one has started
@@ -114,6 +125,15 @@ class TitleReviewsTabFragment : BasePaginationFragment<ReviewCardViewModel, Titl
     ///////////////////////////////////////////////////////////////////////////
     // MVP
     ///////////////////////////////////////////////////////////////////////////
+
+    //the button can come back over the cards, and the list would keep it out of sight above the first one. A new view has no rows yet: it
+    //goes back to its place by itself
+    override fun showData(data: List<Any>) {
+        val list = defaultList.recyclerView
+        val isAtTop = list.childCount > 0 && !list.canScrollVertically(-1)
+        super.showData(data)
+        if (isAtTop) list.scrollToPosition(0)
+    }
 
     override fun showNetworkView() {
         screenErrorView?.showFailed()

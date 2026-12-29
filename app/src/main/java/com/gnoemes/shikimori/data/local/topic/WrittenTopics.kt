@@ -1,7 +1,10 @@
 package com.gnoemes.shikimori.data.local.topic
 
 import com.gnoemes.shikimori.entity.forum.domain.ForumType
+import com.gnoemes.shikimori.entity.review.domain.OwnReview
 import com.gnoemes.shikimori.entity.review.domain.ReviewDeletes
+import com.gnoemes.shikimori.entity.review.domain.ReviewOpinion
+import com.gnoemes.shikimori.entity.review.domain.ReviewedTitle
 import io.reactivex.Observable
 import io.reactivex.subjects.BehaviorSubject
 import javax.inject.Inject
@@ -12,6 +15,8 @@ import javax.inject.Singleton
  * «Рассылка» for a comment. What waits under the form compares it as it comes back on screen: a list loads anew for a topic that it does
  * not have yet (P15-T6 Q5 a), and the page of a topic, or of the club that it is about, for its change.
  *
+ * What reviews of a title the user has written and changed: its lists load anew for both.
+ *
  * And which of their reviews the user has deleted. The lists that have one follow it ([reviewDeletes]): several can be open at once.
  */
 @Singleton
@@ -19,6 +24,7 @@ class WrittenTopics @Inject constructor() {
 
     private val counts = HashMap<ForumType, Int>()
     private val changes = HashMap<Long, Int>()
+    private val reviewWrites = HashMap<ReviewedTitle, List<ReviewOpinion?>>()
     private val reviewDeletes = BehaviorSubject.createDefault(ReviewDeletes())
 
     @Synchronized
@@ -37,6 +43,24 @@ class WrittenTopics @Inject constructor() {
 
     @Synchronized
     fun changes(topicId: Long): Int = changes[topicId] ?: 0
+
+    @Synchronized
+    fun addReview(title: ReviewedTitle, opinion: ReviewOpinion) = addReviewWrite(title, opinion)
+
+    /** [opinion]: the one that the review has now, null when the change left it as it was. Its own page is a topic's, and sees it as one's change. */
+    @Synchronized
+    fun addReviewChange(review: OwnReview, opinion: ReviewOpinion?) {
+        addChange(review.topicId)
+        review.title?.let { addReviewWrite(it, opinion) }
+    }
+
+    private fun addReviewWrite(title: ReviewedTitle, opinion: ReviewOpinion?) {
+        reviewWrites[title] = reviewWrites(title) + opinion
+    }
+
+    /** The user's new reviews of the title and their changes, the oldest first: the opinion that each gave the review, null for a change that left it. */
+    @Synchronized
+    fun reviewWrites(title: ReviewedTitle): List<ReviewOpinion?> = reviewWrites[title].orEmpty()
 
     /** As they are now, and at every change, on the thread that made it. */
     fun reviewDeletes(): Observable<ReviewDeletes> = reviewDeletes.hide()

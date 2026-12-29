@@ -2,6 +2,7 @@ package com.gnoemes.shikimori.presentation.presenter.forum
 
 import com.arellomobile.mvp.InjectViewState
 import com.gnoemes.shikimori.R
+import com.gnoemes.shikimori.data.local.draft.TopicDraftStore
 import com.gnoemes.shikimori.domain.user.UserInteractor
 import com.gnoemes.shikimori.entity.common.domain.Screens
 import com.gnoemes.shikimori.entity.common.presentation.ListDividerItem
@@ -17,15 +18,16 @@ import javax.inject.Inject
 /** The forum's sections, in the groups of the site's menu, under the button for a new topic. The list is the app's own: no request. */
 @InjectViewState
 class ForumPresenter @Inject constructor(
-        private val userInteractor: UserInteractor
+        private val userInteractor: UserInteractor,
+        private val drafts: TopicDraftStore
 ) : BaseNetworkPresenter<ForumView>() {
 
     override fun initData() = showRows()
 
-    //the user can have signed in or out meanwhile
+    //the user can have signed in or out meanwhile, or is back from the form, and the button can have another word
     override fun onViewReattached() = showRows()
 
-    private fun showRows() = viewState.showRows(if (userInteractor.isSignedIn()) listOf(NewTopicRow) + ROWS else ROWS)
+    private fun showRows() = viewState.showRows(if (userInteractor.isSignedIn()) listOf(NewTopicRow(isStarted = drafts.has())) + ROWS else ROWS)
 
     fun onNewTopicClicked() = router.navigateTo(Screens.NEW_TOPIC)
 

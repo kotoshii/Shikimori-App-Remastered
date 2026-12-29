@@ -12,7 +12,7 @@ import com.gnoemes.shikimori.utils.inflate
 import com.gnoemes.shikimori.utils.onClick
 import com.hannesdorfmann.adapterdelegates4.AbsListItemAdapterDelegate
 
-/** «+ Создать топик»; [isInForum]: over the rows of «Форум», whose list has 4 dp of its own at the top, and not over cards. */
+/** «+ Создать топик», or «Продолжить создание топика»; [isInForum]: over the rows of «Форум», whose list has 4 dp of its own at the top, and not over cards. */
 class NewTopicAdapterDelegate(
         private val callback: () -> Unit,
         private val isInForum: Boolean = false
@@ -22,12 +22,20 @@ class NewTopicAdapterDelegate(
 
     override fun onCreateViewHolder(parent: ViewGroup): ViewHolder = ViewHolder(parent.inflate(R.layout.item_new_topic))
 
-    override fun onBindViewHolder(item: NewTopicRow, holder: ViewHolder, payloads: MutableList<Any>) = Unit
+    override fun onBindViewHolder(item: NewTopicRow, holder: ViewHolder, payloads: MutableList<Any>) = holder.bind(item)
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+
+        private val binding = ItemNewTopicBinding.bind(view)
+
         init {
-            ItemNewTopicBinding.bind(view).newTopicView.onClick { callback() }
+            binding.newTopicView.onClick { callback() }
             if (isInForum) view.updatePadding(top = 0, bottom = view.dp(4))
+        }
+
+        fun bind(item: NewTopicRow) = with(binding.newTopicView) {
+            setText(if (item.isStarted) R.string.topic_continue else R.string.topic_create)
+            setChipIconResource(if (item.isStarted) R.drawable.ic_edit_small else R.drawable.ic_plus)
         }
     }
 }

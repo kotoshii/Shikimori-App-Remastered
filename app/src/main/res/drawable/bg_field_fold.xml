@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a folded block of a form: the fill of a quote in user text. On Amoled that is black like the page, so there it has the ring of the
+     fields next to it; the other themes' width is 0, which draws nothing -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="8dp" />
+    <solid android:color="?attr/colorTextBlockBackground" />
+    <stroke
+        android:width="?attr/themeStrokeWidth"
+        android:color="?attr/colorFieldBorder" />
+</shape>
